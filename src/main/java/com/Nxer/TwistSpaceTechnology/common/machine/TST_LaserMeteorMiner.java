@@ -3,7 +3,7 @@ package com.Nxer.TwistSpaceTechnology.common.machine;
 import static com.Nxer.TwistSpaceTechnology.common.init.TstBlocks.LaserBeaconRender;
 import static com.Nxer.TwistSpaceTechnology.common.misc.StructureErrorDefs.SimpleStructureErrors.mixed_energy_hatches;
 import static com.Nxer.TwistSpaceTechnology.common.misc.StructureErrorDefs.SimpleStructureErrors.special_block_structure_issue;
-import static com.Nxer.TwistSpaceTechnology.config.Config.StandardRecipeDuration_Second_LaserMeteorMiner;
+import static com.Nxer.TwistSpaceTechnology.config.Config.StandardRecipeDuration_Tick_LaserMeteorMiner;
 import static com.Nxer.TwistSpaceTechnology.util.TSTUtils.tr;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.lazy;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
@@ -1010,7 +1010,7 @@ public class TST_LaserMeteorMiner extends MTEExtendedPowerMultiBlockBase<TST_Las
     /** Shared tier-specific OC, rounded up to whole ticks and capped at the first one-tick cycle. */
     public static OverclockCalculator calculateMiningOverclock(int miningTier, long voltage, long amperage,
         boolean amperageOC) {
-        int duration = StandardRecipeDuration_Second_LaserMeteorMiner * 20;
+        int duration = StandardRecipeDuration_Tick_LaserMeteorMiner;
         double timeDivisor = switch (miningTier) {
             case 1 -> OverclockType.PerfectOverclock.timeReduction;
             case 2 -> OverclockType.NormalOverclock.timeReduction;

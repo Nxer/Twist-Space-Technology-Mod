@@ -558,7 +558,7 @@ public class Config {
 
     // region Laser Meteor Miner
     public static boolean Enable_LaserMeteorMiner = true;
-    public static int StandardRecipeDuration_Second_LaserMeteorMiner = 2;
+    public static int StandardRecipeDuration_Tick_LaserMeteorMiner = 40;
     //endregion
 
     // region Skypiercer Tower
@@ -664,11 +664,11 @@ public class Config {
 
         // region LaserMeteorMiner
         configuration.setCategoryComment(LaserMeteorMiner,
-            "World mining probes the center line toward negative Z first, then positive Z if that line is unloaded. "
-                + "It checks the measured mining area before digging. A manual reset uses the maximum mining radius.\n"
-                + "Each overclock multiplies EU/t by 4. The cycle duration divisors for T1, T2 and T3 are 4, 2 and sqrt(2).");
+            "T1  EU/t x4, duration /4\n"
+                + "T2  EU/t x4, duration /2\n"
+                + "T3  EU/t x4, duration /sqrt(2)");
         Enable_LaserMeteorMiner = configuration.getBoolean("Enable_LaserMeteorMiner", LaserMeteorMiner, Enable_LaserMeteorMiner, "Enable Laser Meteor Miner.");
-        StandardRecipeDuration_Second_LaserMeteorMiner = configuration.getInt("StandardRecipeDuration_Second_LaserMeteorMiner", LaserMeteorMiner, StandardRecipeDuration_Second_LaserMeteorMiner, 1, 64, "Base time in seconds per mining cycle for all miner tiers, including when linked to The Star That Never Was.");
+        StandardRecipeDuration_Tick_LaserMeteorMiner = configuration.getInt("StandardRecipeDuration_Tick_LaserMeteorMiner", LaserMeteorMiner, StandardRecipeDuration_Tick_LaserMeteorMiner, 1, 1280, "Base mining cycle duration in ticks.");
         ConfigCategory meteorMinerConfig = configuration.getCategory(LaserMeteorMiner.toLowerCase(Locale.ROOT));
         if (meteorMinerConfig.containsKey("OverclockPowerMultiplier_LaserMeteorMiner")) {
             meteorMinerConfig.remove("OverclockPowerMultiplier_LaserMeteorMiner");
