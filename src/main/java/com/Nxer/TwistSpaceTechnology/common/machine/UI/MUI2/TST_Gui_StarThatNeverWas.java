@@ -21,6 +21,8 @@ import com.cleanroommc.modularui.value.sync.IntSyncValue;
 import com.cleanroommc.modularui.value.sync.InteractionSyncHandler;
 import com.cleanroommc.modularui.value.sync.LongSyncValue;
 import com.cleanroommc.modularui.value.sync.PanelSyncManager;
+import com.cleanroommc.modularui.widget.ParentWidget;
+import com.cleanroommc.modularui.widget.Widget;
 import com.cleanroommc.modularui.widgets.ButtonWidget;
 import com.cleanroommc.modularui.widgets.DynamicSyncedWidget;
 import com.cleanroommc.modularui.widgets.ListWidget;
@@ -33,6 +35,9 @@ import gregtech.api.structure.error.StructureError;
 import gregtech.api.util.GTUtility;
 
 public final class TST_Gui_StarThatNeverWas extends TST_Gui<TST_StarThatNeverWas> {
+
+    private static final int RENDER_PANEL_WIDTH = 216;
+    private static final int RENDER_CONTENT_WIDTH = RENDER_PANEL_WIDTH - 16;
 
     public TST_Gui_StarThatNeverWas(TST_StarThatNeverWas machine) {
         super(machine);
@@ -148,29 +153,31 @@ public final class TST_Gui_StarThatNeverWas extends TST_Gui<TST_StarThatNeverWas
         // # Meteor animation
         // #zh_CN 陨星动画
 
+        // #tr tst.star.render.style
+        // # Meteor style
+        // #zh_CN 陨星样式
+
         // #tr tst.star.render.clustered
-        // # Meteor style: clustered ores
-        // #zh_CN 陨星样式: 群聚矿石
+        // # Clustered ores
+        // #zh_CN 群聚矿石
 
         // #tr tst.star.render.surface
-        // # Meteor style: scattered ores
-        // #zh_CN 陨星样式: 散布矿石
+        // # Scattered ores
+        // #zh_CN 散布矿石
         BooleanSyncValue style = new BooleanSyncValue(multiblock::getClusteredRender, multiblock::setClusteredRender)
             .allowC2S();
         manager.syncValue("starRenderStyle", style);
-        Flow settings = Flow.column()
-            .width(208)
+
+        ParentWidget<?> master = createRenderToggle(
+            manager,
+            "starAnimations",
+            "tst.star.render.master",
+            multiblock::isRenderEnabled,
+            multiblock::setRenderEnabled).height(24)
+                .background(GTGuiTextures.BACKGROUND_GRAY_BORDER);
+        Flow effects = Flow.column()
+            .width(RENDER_CONTENT_WIDTH)
             .coverChildrenHeight()
-            .top(24)
-            .left(8)
-            .childPadding(4)
-            .child(
-                createRenderToggle(
-                    manager,
-                    "starAnimations",
-                    "tst.star.render.master",
-                    multiblock::isRenderEnabled,
-                    multiblock::setRenderEnabled))
             .child(
                 createRenderToggle(
                     manager,
@@ -198,38 +205,50 @@ public final class TST_Gui_StarThatNeverWas extends TST_Gui<TST_StarThatNeverWas
                     "starMeteorAnimations",
                     "tst.star.render.meteor_animation",
                     multiblock::isMeteorAnimationEnabled,
-                    multiblock::setMeteorAnimationEnabled))
-            .child(
-                new ToggleButton().size(208, 20)
-                    .value(style)
-                    .overlay(
-                        IKey.dynamic(
-                            () -> StatCollector.translateToLocal(
-                                style.getBoolValue() ? "tst.star.render.clustered" : "tst.star.render.surface"))));
-        return new ModularPanel("starRenderSettings").size(224, 166)
+                    multiblock::setMeteorAnimationEnabled));
+
+        ToggleButton styleButton = new ToggleButton().size(90, 18)
+            .value(style)
+            .overlay(false, IKey.lang("tst.star.render.surface"))
+            .overlay(true, IKey.lang("tst.star.render.clustered"));
+        ParentWidget<?> styleRow = createRenderControlRow("tst.star.render.style", styleButton).height(24)
+            .background(GTGuiTextures.BACKGROUND_GRAY_BORDER);
+
+        return new ModularPanel("starRenderSettings").size(RENDER_PANEL_WIDTH, 164)
             .center()
-            .child(
-                new TextWidget<>(IKey.lang("tst.star.render.settings")).top(8)
-                    .left(8))
+            .child(new TextWidget<>(IKey.lang("tst.star.render.settings")).pos(12, 8))
             .child(ButtonWidget.panelCloseButton())
-            .child(settings);
+            .child(
+                Flow.column()
+                    .width(RENDER_CONTENT_WIDTH)
+                    .coverChildrenHeight()
+                    .pos(8, 24)
+                    .childPadding(4)
+                    .child(master)
+                    .child(effects)
+                    .child(styleRow));
     }
 
-    private Flow createRenderToggle(PanelSyncManager manager, String id, String label, BooleanSupplier getter,
-        Consumer<Boolean> setter) {
+    private ParentWidget<?> createRenderToggle(PanelSyncManager manager, String id, String label,
+        BooleanSupplier getter, Consumer<Boolean> setter) {
         BooleanSyncValue value = new BooleanSyncValue(getter, setter::accept).allowC2S();
         manager.syncValue(id, value);
-        return Flow.row()
-            .width(208)
-            .height(18)
-            .childPadding(5)
-            .crossAxisAlignment(Alignment.CrossAxis.CENTER)
+        ToggleButton button = new ToggleButton().size(18, 18)
+            .value(value)
+            .overlay(false, GTGuiTextures.OVERLAY_BUTTON_POWER_SWITCH_OFF)
+            .overlay(true, GTGuiTextures.OVERLAY_BUTTON_POWER_SWITCH_ON)
+            .tooltipBuilder(t -> t.addLine(IKey.lang(label)));
+        return createRenderControlRow(label, button);
+    }
+
+    private ParentWidget<?> createRenderControlRow(String label, Widget<?> control) {
+        return new ParentWidget<>().size(RENDER_CONTENT_WIDTH, 20)
             .child(
-                new ToggleButton().size(18, 18)
-                    .value(value)
-                    .overlay(GTGuiTextures.OVERLAY_BUTTON_POWER_SWITCH_ON)
-                    .tooltipBuilder(t -> t.addLine(IKey.lang(label))))
-            .child(new TextWidget<>(IKey.lang(label)).width(185));
+                new TextWidget<>(IKey.lang(label)).left(8)
+                    .verticalCenter())
+            .child(
+                control.right(6)
+                    .verticalCenter());
     }
 
     @Override
