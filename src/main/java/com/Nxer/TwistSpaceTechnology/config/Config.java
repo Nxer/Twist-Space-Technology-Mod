@@ -6,9 +6,11 @@ import static com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_UMV;
 
 import java.io.File;
 import java.math.BigInteger;
+import java.util.Locale;
 import java.util.regex.Pattern;
 
 import net.minecraft.item.ItemStack;
+import net.minecraftforge.common.config.ConfigCategory;
 import net.minecraftforge.common.config.Configuration;
 
 import com.Nxer.TwistSpaceTechnology.TwistSpaceTechnology;
@@ -557,8 +559,6 @@ public class Config {
     // region Laser Meteor Miner
     public static boolean Enable_LaserMeteorMiner = true;
     public static int StandardRecipeDuration_Second_LaserMeteorMiner = 2;
-    public static double OverclockPowerMultiplier_LaserMeteorMiner = 4;
-    public static double OverclockTimeDivisor_LaserMeteorMiner = Math.sqrt(2);
     //endregion
 
     // region Skypiercer Tower
@@ -663,12 +663,19 @@ public class Config {
         // endregion
 
         // region LaserMeteorMiner
+        configuration.setCategoryComment(LaserMeteorMiner,
+            "World mining probes the center line toward negative Z first, then positive Z if that line is unloaded. "
+                + "It checks the measured mining area before digging. A manual reset uses the maximum mining radius.\n"
+                + "Each overclock multiplies EU/t by 4. The cycle duration divisors for T1, T2 and T3 are 4, 2 and sqrt(2).");
         Enable_LaserMeteorMiner = configuration.getBoolean("Enable_LaserMeteorMiner", LaserMeteorMiner, Enable_LaserMeteorMiner, "Enable Laser Meteor Miner.");
-        StandardRecipeDuration_Second_LaserMeteorMiner = configuration.getInt("StandardRecipeDuration_Second_LaserMeteorMiner", LaserMeteorMiner, StandardRecipeDuration_Second_LaserMeteorMiner, 1, 64, "Standard recipe time of Laser Meteor Miner, unit second. Type: int");
-        OverclockPowerMultiplier_LaserMeteorMiner = configuration.get(LaserMeteorMiner, "OverclockPowerMultiplier_LaserMeteorMiner", OverclockPowerMultiplier_LaserMeteorMiner, "EU/t multiplier per overclock, shared by the Laser Meteor Miner and The Star That Never Was. Must be greater than 1.", 1.0001, 64).getDouble();
-        OverclockTimeDivisor_LaserMeteorMiner = configuration.get(LaserMeteorMiner, "OverclockTimeDivisor_LaserMeteorMiner", OverclockTimeDivisor_LaserMeteorMiner, "Duration divisor per overclock for tier 3, shared by the Laser Meteor Miner and The Star That Never Was. Must be greater than 1.", 1.0001, 64).getDouble();
-        if (!Double.isFinite(OverclockPowerMultiplier_LaserMeteorMiner) || OverclockPowerMultiplier_LaserMeteorMiner <= 1) OverclockPowerMultiplier_LaserMeteorMiner = 4;
-        if (!Double.isFinite(OverclockTimeDivisor_LaserMeteorMiner) || OverclockTimeDivisor_LaserMeteorMiner <= 1) OverclockTimeDivisor_LaserMeteorMiner = Math.sqrt(2);
+        StandardRecipeDuration_Second_LaserMeteorMiner = configuration.getInt("StandardRecipeDuration_Second_LaserMeteorMiner", LaserMeteorMiner, StandardRecipeDuration_Second_LaserMeteorMiner, 1, 64, "Base time in seconds per mining cycle for all miner tiers, including when linked to The Star That Never Was.");
+        ConfigCategory meteorMinerConfig = configuration.getCategory(LaserMeteorMiner.toLowerCase(Locale.ROOT));
+        if (meteorMinerConfig.containsKey("OverclockPowerMultiplier_LaserMeteorMiner")) {
+            meteorMinerConfig.remove("OverclockPowerMultiplier_LaserMeteorMiner");
+        }
+        if (meteorMinerConfig.containsKey("OverclockTimeDivisor_LaserMeteorMiner")) {
+            meteorMinerConfig.remove("OverclockTimeDivisor_LaserMeteorMiner");
+        }
         // endregion
 
         // region SwelegfyrBlastFurnace

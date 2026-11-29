@@ -24,10 +24,16 @@ Build the rig to match your chosen [miner schematic](schematics.md). Use a Holog
 
 ## Mine your first meteor
 
-1. Insert the schematic in the controller slot. Fit a maintenance hatch, an energy hatch and an item output bus. Keep the chunks around the miner and the meteor loaded.
+1. Insert the schematic in the controller slot. Fit a maintenance hatch, an energy hatch and an item output bus.
 2. Activate the meteor ritual and switch on the miner. It sets the mining radius to fit the meteor, up to 40 blocks from the center. The laser mines from the bottom up, and the controller shows the progress and drops for this meteor.
 
 Leave the miner on when it finishes. It checks the space one block above the Warded Glass. When it finds a block there, it measures the radius again and starts the next run.
+
+## Chunk loading
+
+The miner first checks the 40-block probe line from the meteor center toward negative Z. If any chunk on that line is unloaded, it tries positive Z. Once it measures the radius `r`, it checks the chunks needed to mine. The range relative to the center is `-r` through `r+1` on both X and Z, inclusive.
+
+Using **Reset machine** to reset mining progress checks the area for the maximum radius of 40 blocks.
 
 ## Link to The Star That Never Was
 

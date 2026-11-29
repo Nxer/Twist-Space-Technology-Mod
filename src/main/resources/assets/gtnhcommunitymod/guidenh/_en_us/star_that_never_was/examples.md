@@ -8,7 +8,7 @@ navigation:
 
 # Worked examples
 
-All three runs use the same meteor. Its original radius is 32 and its base Life Essence cost is 10,000 L. The filler chance is 0%, so the entire yield is a single ore affected by Fortune. Use a T3 miner with Fortune IV and default overclock settings, with 1 A of UHV supplied to the mining overclock calculation. Each run has enough materials and ME storage.
+All three runs use the same meteor. Its original radius is 32 and its base Life Essence cost is 10,000 L. The filler chance is 0%, so the entire yield is a single ore affected by Fortune. A T3 miner applies Fortune IV and receives 1 A of UHV for the mining overclock calculation. Each run has enough materials and ME storage.
 
 | Run | Logical radius | Ordinary UV drones | Actual parallel |
 | --- | --- | --- | --- |
