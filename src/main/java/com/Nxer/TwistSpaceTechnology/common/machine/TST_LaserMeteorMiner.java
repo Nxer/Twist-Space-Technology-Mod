@@ -52,6 +52,7 @@ import com.Nxer.TwistSpaceTechnology.common.machine.UI.MUI2.TST_Gui_LaserMeteorM
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_MultiMachineBase.ItemStackLong;
 import com.Nxer.TwistSpaceTechnology.common.machine.starthatneverwas.StarControllerFrame;
 import com.Nxer.TwistSpaceTechnology.common.machine.starthatneverwas.StarStructure;
+import com.Nxer.TwistSpaceTechnology.common.misc.OverclockType;
 import com.Nxer.TwistSpaceTechnology.common.tile.TileStarContainment;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
@@ -998,15 +999,28 @@ public class TST_LaserMeteorMiner extends MTEExtendedPowerMultiBlockBase<TST_Las
     public static final class MiningOverclockLogic extends ProcessingLogic {
 
         public OverclockCalculator calculate() {
-            return calculateMiningOverclock(availableVoltage, availableAmperage, amperageOC);
+            return calculate(3);
+        }
+
+        public OverclockCalculator calculate(int miningTier) {
+            return calculateMiningOverclock(miningTier, availableVoltage, availableAmperage, amperageOC);
         }
     }
 
-    /** Shared configurable OC, rounded up to whole ticks and capped at the first one-tick cycle. */
     public static OverclockCalculator calculateMiningOverclock(long voltage, long amperage, boolean amperageOC) {
+        return calculateMiningOverclock(3, voltage, amperage, amperageOC);
+    }
+
+    /** Shared tier-specific OC, rounded up to whole ticks and capped at the first one-tick cycle. */
+    public static OverclockCalculator calculateMiningOverclock(int miningTier, long voltage, long amperage,
+        boolean amperageOC) {
         int duration = StandardRecipeDuration_Second_LaserMeteorMiner * 20;
         double powerMultiplier = OverclockPowerMultiplier_LaserMeteorMiner;
-        double timeDivisor = OverclockTimeDivisor_LaserMeteorMiner;
+        double timeDivisor = switch (miningTier) {
+            case 1 -> OverclockType.PerfectOverclock.timeReduction;
+            case 2 -> OverclockType.NormalOverclock.timeReduction;
+            default -> OverclockTimeDivisor_LaserMeteorMiner;
+        };
         long overclockVoltage = voltage / 16;
         double availablePower = (double) overclockVoltage * (amperageOC ? amperage : Math.min(amperage, 1));
         int maxOverclocks = 0;
@@ -1049,7 +1063,7 @@ public class TST_LaserMeteorMiner extends MTEExtendedPowerMultiBlockBase<TST_Las
         this.mEfficiencyIncrease = 10000;
 
         setProcessingLogicPower(miningOverclock);
-        OverclockCalculator calculator = miningOverclock.calculate();
+        OverclockCalculator calculator = miningOverclock.calculate(getMiningTier());
         this.mMaxProgresstime = isWaiting ? METEOR_POLL_INTERVAL_TICKS : calculator.getDuration();
         this.lEUt = isWaiting ? 0 : -calculator.getConsumption();
     }

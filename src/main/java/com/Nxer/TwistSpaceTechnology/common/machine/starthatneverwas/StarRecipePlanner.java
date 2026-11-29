@@ -63,7 +63,11 @@ public final class StarRecipePlanner {
         return null;
     }
 
-    public CheckRecipeResult checkPower(long miningEut, long availablePower) {
+    public CheckRecipeResult checkStartingPower(long availablePower) {
+        return checkPower(1, availablePower);
+    }
+
+    private CheckRecipeResult checkPower(long miningEut, long availablePower) {
         if (meteor.radius < 1 || meteor.radius > StarMath.MAX_RADIUS)
             return SimpleResultWithText.ofFailure("tst.star.result.star_radius");
         long requiredPower = Math.max(GTValues.VP[StarMath.recipeTier(meteor.radius)], miningEut);
@@ -75,6 +79,8 @@ public final class StarRecipePlanner {
     public CheckRecipeResult plan(StarDronePorts ports, int fortune, int miningTier, int referenceTicks, long miningEut,
         long availablePower, long seed) {
         if (miningTier < 1 || miningTier > 3) return SimpleResultWithText.ofFailure("tst.star.result.miner_tier");
+        CheckRecipeResult power = checkPower(miningEut, availablePower);
+        if (!power.wasSuccessful()) return power;
         if (!Mods.ExtraUtilities.isModLoaded()) return CheckRecipeResultRegistry.NO_RECIPE;
         ItemStack octuple = ModItem.getModItem(Mods.ExtraUtilities.ID, "cobblestone_compressed", 1, 7);
         if (octuple == null

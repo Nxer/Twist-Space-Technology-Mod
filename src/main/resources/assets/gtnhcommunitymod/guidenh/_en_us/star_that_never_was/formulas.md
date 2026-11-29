@@ -68,7 +68,7 @@ $$
 
 ## Mining overclocks and duration
 
-The base cycle per mining unit is `d₀` ticks (default 40) at 120 EU/t. The power multiplier `a` defaults to 4 and the time divisor `b` to √2. For voltage `U` and effective amperage `I` supplied to the miner's overclock calculator, the budget is `B = floor(U/16) × I`. Use one amp when amperage overclocking is off. A single ordinary energy hatch follows GT's amperage rules.
+The base cycle per mining unit is `d₀` ticks (default 40) at 120 EU/t. The power multiplier `a` defaults to 4. The time divisor `b` depends on the linked miner's tier: 4 for T1, 2 for T2 and √2 by default for T3. For voltage `U` and effective amperage `I` supplied to the miner's overclock calculator, the budget is `B = floor(U/16) × I`. Use one amp when amperage overclocking is off. A single ordinary energy hatch follows GT's amperage rules.
 
 $$
 d_k=\max(1,\lceil d_0/b^k\rceil),\qquad E_k=\lceil120\,a^k\rceil
