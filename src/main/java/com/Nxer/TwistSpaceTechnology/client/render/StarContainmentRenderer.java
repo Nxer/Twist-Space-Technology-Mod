@@ -61,7 +61,8 @@ public final class StarContainmentRenderer extends TileEntitySpecialRenderer {
             if (previous != null) previous.dispose();
         }
         if (!star.ringsVisible && !star.miningRenderEnabled && !star.meteorRenderEnabled) return;
-        double clock = tile.getWorldObj()
+        // Preserve partial ticks in worlds with large tick counts.
+        double clock = (double) tile.getWorldObj()
             .getTotalWorldTime() + partial;
         double enclosure = star.miningRenderEnabled ? star.field.value(clock) : 0;
         if (!star.formed && enclosure <= 0) return;
