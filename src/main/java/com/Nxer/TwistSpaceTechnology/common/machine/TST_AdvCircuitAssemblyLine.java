@@ -1,5 +1,6 @@
 package com.Nxer.TwistSpaceTechnology.common.machine;
 
+import static com.Nxer.TwistSpaceTechnology.common.machine.singleBlock.hatch.TST_CircuitImprintHatch.getCircuitOutput;
 import static com.Nxer.TwistSpaceTechnology.common.misc.StructureErrorDefs.SimpleStructureErrors.laser_hatch_incompatible;
 import static com.Nxer.TwistSpaceTechnology.common.misc.StructureErrorDefs.SimpleStructureErrors.special_hatch_amount_wrong;
 import static com.Nxer.TwistSpaceTechnology.config.Config.Debug_DisplayAdvCircuitAssemblyLineCurrentRecipe;
@@ -272,18 +273,10 @@ public class TST_AdvCircuitAssemblyLine extends GTCM_MultiMachineBase<TST_AdvCir
                     return CheckRecipeResultRegistry.insufficientPower(recipe.mEUt);
                 }
 
-                // The imprint's circuit field does not always match the recipe output (e.g. NAND arrays).
-                CircuitImprint requiredImprint = recipe.mSpecialItems instanceof ItemStack imprint
-                    ? CircuitImprint.findCircuitImprintByImprintStack(imprint)
-                    : null;
-                if (requiredImprint == null) {
-                    return CheckRecipeResultRegistry.NO_RECIPE;
-                }
-
                 // Check controller
                 CircuitImprint ci = CircuitImprint
                     .findCircuitImprintByImprintStack(TST_AdvCircuitAssemblyLine.this.getControllerSlot());
-                if (ci == requiredImprint) {
+                if (ci != null && getCircuitOutput(ci).isStackEqual(recipe.mOutputs[0])) {
                     return CheckRecipeResultRegistry.SUCCESSFUL;
                 }
 
@@ -293,7 +286,7 @@ public class TST_AdvCircuitAssemblyLine extends GTCM_MultiMachineBase<TST_AdvCir
                 }
                 circuitType = mCircuitImprintHatches.get(0)
                     .getStoredCircuitImprints();
-                if (circuitType.contains(TST_ItemID.create(requiredImprint.imprint.get(1)))) {
+                if (circuitType.contains(TST_ItemID.create(recipe.mOutputs[0]))) {
                     return CheckRecipeResultRegistry.SUCCESSFUL;
                 }
 

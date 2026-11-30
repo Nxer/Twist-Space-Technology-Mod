@@ -22,7 +22,6 @@ public class CircuitAssemblyLineWithoutImprintRecipePool {
                 builder.fluidInputs(originalRecipe.mFluidInputs);
             }
             builder.itemOutputs(originalRecipe.mOutputs)
-                .special(originalRecipe.mSpecialItems)
                 .eut(originalRecipe.mEUt)
                 .duration(originalRecipe.mDuration)
                 .addTo(GTCMRecipe.AdvCircuitAssemblyLineRecipeMap);

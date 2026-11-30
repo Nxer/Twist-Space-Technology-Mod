@@ -17,6 +17,7 @@ import com.gtnewhorizons.modularui.api.screen.ModularWindow;
 import com.gtnewhorizons.modularui.api.screen.UIBuildContext;
 
 import bartworks.API.enums.CircuitImprint;
+import gregtech.api.enums.ItemList;
 import gregtech.api.gui.modularui.GTUITextures;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity.SkipGenerateDescription;
@@ -154,13 +155,18 @@ public class TST_CircuitImprintHatch extends MTEHatch implements IAddUIWidgets, 
         return circuitType;
     }
 
+    public static ItemList getCircuitOutput(CircuitImprint imprint) {
+        // The upstream NAND imprint references a single chip, but CAL recipes output arrays.
+        return imprint == CircuitImprint.NANDChipArray ? ItemList.NandChipArray : imprint.circuit;
+    }
+
     public void refreshImprint() {
         circuitType = new HashSet<>();
         IGregTechTileEntity te = getBaseMetaTileEntity();
         for (int i = 0; i < te.getSizeInventory(); i++) {
             CircuitImprint ci = CircuitImprint.findCircuitImprintByImprintStack(te.getStackInSlot(i));
             if (ci != null) {
-                circuitType.add(TST_ItemID.create(ci.imprint.get(1)));
+                circuitType.add(TST_ItemID.create(getCircuitOutput(ci).get(1)));
             }
         }
     }
