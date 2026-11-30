@@ -175,7 +175,7 @@ public final class BottledChaosCraftingRecipes {
                 ItemList.Circuit_Chip_NeuroCPU.get(16),
                 ItemList.Gravistar.get(4),
 
-                MaterialsAlloy.QUANTUM.getPlate(8),
+                MaterialsAlloy.BOTMIUM.getPlate(8),
                 GTOreDictUnificator.get(OrePrefixes.foil, Materials.EnrichedHolmium, 16))
             .circuit(10)
             .fluidInputs(MaterialsAlloy.INDALLOY_140.getFluidStack(2304))
