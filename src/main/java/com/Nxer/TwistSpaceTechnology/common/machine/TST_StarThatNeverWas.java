@@ -403,10 +403,7 @@ public class TST_StarThatNeverWas extends GTCM_MultiMachineBase<TST_StarThatNeve
             plan = StarRecipePlanner.match(getLongItemInputs().getSources(), getLongFluidInputs().getSources());
             if (plan == null) return CheckRecipeResultRegistry.NO_RECIPE;
             long availablePower = getMaxInputEu();
-            setProcessingLogicPower(miningOverclock);
-            OverclockCalculator reference = miningOverclock.calculate();
-            long miningEut = reference.getConsumption();
-            CheckRecipeResult power = plan.checkPower(miningEut, availablePower);
+            CheckRecipeResult power = plan.checkStartingPower(availablePower);
             if (!power.wasSuccessful()) return power;
             if (!field.isOpen(clock)) {
                 // #tr tst.star.result.field_forming
@@ -418,12 +415,15 @@ public class TST_StarThatNeverWas extends GTCM_MultiMachineBase<TST_StarThatNeve
             if (miner == null || !miner.isLinkedToStar(this)) {
                 return SimpleResultWithText.ofFailure("tst.star.result.miner_missing");
             }
+            int miningTier = miner.getMiningTier();
+            setProcessingLogicPower(miningOverclock);
+            OverclockCalculator reference = miningOverclock.calculate(miningTier);
             CheckRecipeResult planned = plan.plan(
                 dronePorts,
                 miner.getFortuneTier(),
-                miner.getMiningTier(),
+                miningTier,
                 Math.max(1, reference.getDuration()),
-                miningEut,
+                reference.getConsumption(),
                 availablePower,
                 nextSeed);
             if (!planned.wasSuccessful()) return planned;

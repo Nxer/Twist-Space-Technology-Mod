@@ -18,11 +18,13 @@ item_ids:
 <ItemImage id="TwistSpaceTechnology:MetaItem01:46" scale="2" />
 <ItemImage id="TwistSpaceTechnology:MetaItem01:47" scale="2" />
 
-| 设计图 | 每次开采 | 时运 |
-| --- | --- | --- |
-| T1 | 一个方块 | 默认无时运 |
-| T2 | 一行 | III |
-| T3 | 一整层 | IV |
+| 设计图 | 每次开采 | 时运 | 每次超频的耗时除数 |
+| --- | --- | --- | --- |
+| T1 | 一个方块 | 默认无时运 | 4 |
+| T2 | 一行 | III | 2 |
+| T3 | 一整层 | IV | √2 |
+
+基础周期为 40 tick, 每次超频的功率倍率为 4. 周期向上取整至整 tick, 最短为 1 tick. 与未曾存在之星联动时也使用表中的超频规则.
 
 ## 给一级矿机加上时运
 

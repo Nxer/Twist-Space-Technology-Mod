@@ -3,9 +3,7 @@ package com.Nxer.TwistSpaceTechnology.common.machine;
 import static com.Nxer.TwistSpaceTechnology.common.init.TstBlocks.LaserBeaconRender;
 import static com.Nxer.TwistSpaceTechnology.common.misc.StructureErrorDefs.SimpleStructureErrors.mixed_energy_hatches;
 import static com.Nxer.TwistSpaceTechnology.common.misc.StructureErrorDefs.SimpleStructureErrors.special_block_structure_issue;
-import static com.Nxer.TwistSpaceTechnology.config.Config.OverclockPowerMultiplier_LaserMeteorMiner;
-import static com.Nxer.TwistSpaceTechnology.config.Config.OverclockTimeDivisor_LaserMeteorMiner;
-import static com.Nxer.TwistSpaceTechnology.config.Config.StandardRecipeDuration_Second_LaserMeteorMiner;
+import static com.Nxer.TwistSpaceTechnology.config.Config.StandardRecipeDuration_Tick_LaserMeteorMiner;
 import static com.Nxer.TwistSpaceTechnology.util.TSTUtils.tr;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.lazy;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
@@ -52,6 +50,7 @@ import com.Nxer.TwistSpaceTechnology.common.machine.UI.MUI2.TST_Gui_LaserMeteorM
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_MultiMachineBase.ItemStackLong;
 import com.Nxer.TwistSpaceTechnology.common.machine.starthatneverwas.StarControllerFrame;
 import com.Nxer.TwistSpaceTechnology.common.machine.starthatneverwas.StarStructure;
+import com.Nxer.TwistSpaceTechnology.common.misc.OverclockType;
 import com.Nxer.TwistSpaceTechnology.common.tile.TileStarContainment;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
@@ -384,6 +383,8 @@ public class TST_LaserMeteorMiner extends MTEExtendedPowerMultiBlockBase<TST_Las
     private static final int distanceFromMeteor = 48;
     private static final int MAX_RADIUS = 40;
     private static final int METEOR_POLL_INTERVAL_TICKS = 200;
+    private static final double OVERCLOCK_POWER_MULTIPLIER = 4;
+    private static final double TIER_3_OVERCLOCK_TIME_DIVISOR = Math.sqrt(2);
     /** Max air blocks the tier 1 drill skips in a single cycle, to avoid lag spikes. */
     private static final int MAX_AIR_CHECKS_PER_CYCLE = 4096;
     protected TileEntityLaserBeacon renderer;
@@ -509,13 +510,12 @@ public class TST_LaserMeteorMiner extends MTEExtendedPowerMultiBlockBase<TST_Las
 
         if (!isStartInitialized) {
             this.setStartCoords();
-            if (!isMeteorAreaLoaded(MAX_RADIUS)) return meteorAreaNotLoaded();
-            this.findBestRadius();
-            this.initializeDrillPos();
+            if (!setReady()) return meteorAreaNotLoaded();
+        } else if (!hasFinished && !isMeteorAreaLoaded(currentRadius)) {
+            return meteorAreaNotLoaded();
         }
 
         if (!hasFinished) {
-            if (!isMeteorAreaLoaded(currentRadius)) return meteorAreaNotLoaded();
             updateLaser(true, this.currentRadius + distanceFromMeteor + 0.5 + this.getLaserToEndHeight());
             this.setFortuneTier();
             this.startMining(this.multiTier);
@@ -528,14 +528,12 @@ public class TST_LaserMeteorMiner extends MTEExtendedPowerMultiBlockBase<TST_Las
             updateLaser(false, 0);
             this.isWaiting = true;
             this.setElectricityStats();
-            // Finding the new radius reads blocks up to the max radius
-            if (!isMeteorAreaLoaded(MAX_RADIUS)) return meteorAreaNotLoaded();
-            boolean isReady = checkCenter();
-            if (isReady) {
+            World world = getBaseMetaTileEntity().getWorld();
+            if (!world.blockExists(xStart, 0, zStart)) return meteorAreaNotLoaded();
+            if (!world.isAirBlock(xStart, yStart + 1, zStart)) {
+                if (!setReady()) return meteorAreaNotLoaded();
                 this.isWaiting = false;
                 this.setElectricityStats();
-                this.setReady();
-                this.hasFinished = false;
             } else {
                 // #tr GT5U.gui.text.recipe_result.meteor_waiting
                 // # {\LIGHT_PURPLE}Waiting for a Meteor...
@@ -958,9 +956,12 @@ public class TST_LaserMeteorMiner extends MTEExtendedPowerMultiBlockBase<TST_Las
         }
     }
 
-    private void setReady() {
-        this.findBestRadius();
+    private boolean setReady() {
+        int radius = findBestRadius();
+        if (radius == 0 || !isMeteorAreaLoaded(radius)) return false;
+        currentRadius = radius;
         this.initializeDrillPos();
+        return true;
     }
 
     private void initializeDrillPos() {
@@ -976,42 +977,50 @@ public class TST_LaserMeteorMiner extends MTEExtendedPowerMultiBlockBase<TST_Las
         meteorOutputs.clear();
     }
 
-    private boolean checkCenter() {
-        return !getBaseMetaTileEntity().getWorld()
-            .isAirBlock(xStart, yStart + 1, zStart);
-    }
-
-    private void findBestRadius() {
-        currentRadius = MAX_RADIUS;
-        int delta = 0;
-        for (int zCoord = zStart - currentRadius; delta < MAX_RADIUS - 1; zCoord++) {
-            if (!getBaseMetaTileEntity().getWorld()
-                .isAirBlock(xStart, yStart, zCoord)) {
-                break;
-            }
-            delta++;
+    private int findBestRadius() {
+        World world = getBaseMetaTileEntity().getWorld();
+        int direction = -1;
+        if (!world.checkChunksExist(xStart, yStart, zStart - MAX_RADIUS, xStart, yStart, zStart)) {
+            // A meteor is symmetric along its central probe line.
+            if (!world.checkChunksExist(xStart, yStart, zStart, xStart, yStart, zStart + MAX_RADIUS)) return 0;
+            direction = 1;
         }
-        currentRadius -= delta;
+        for (int radius = MAX_RADIUS; radius > 1; radius--) {
+            if (!world.isAirBlock(xStart, yStart, zStart + direction * radius)) return radius;
+        }
+        return 1;
     }
 
     /** Receives the inherited power settings, including the single-hatch and debug-energy rules. */
     public static final class MiningOverclockLogic extends ProcessingLogic {
 
         public OverclockCalculator calculate() {
-            return calculateMiningOverclock(availableVoltage, availableAmperage, amperageOC);
+            return calculate(3);
+        }
+
+        public OverclockCalculator calculate(int miningTier) {
+            return calculateMiningOverclock(miningTier, availableVoltage, availableAmperage, amperageOC);
         }
     }
 
-    /** Shared configurable OC, rounded up to whole ticks and capped at the first one-tick cycle. */
     public static OverclockCalculator calculateMiningOverclock(long voltage, long amperage, boolean amperageOC) {
-        int duration = StandardRecipeDuration_Second_LaserMeteorMiner * 20;
-        double powerMultiplier = OverclockPowerMultiplier_LaserMeteorMiner;
-        double timeDivisor = OverclockTimeDivisor_LaserMeteorMiner;
+        return calculateMiningOverclock(3, voltage, amperage, amperageOC);
+    }
+
+    /** Shared tier-specific OC, rounded up to whole ticks and capped at the first one-tick cycle. */
+    public static OverclockCalculator calculateMiningOverclock(int miningTier, long voltage, long amperage,
+        boolean amperageOC) {
+        int duration = StandardRecipeDuration_Tick_LaserMeteorMiner;
+        double timeDivisor = switch (miningTier) {
+            case 1 -> OverclockType.PerfectOverclock.timeReduction;
+            case 2 -> OverclockType.NormalOverclock.timeReduction;
+            default -> TIER_3_OVERCLOCK_TIME_DIVISOR;
+        };
         long overclockVoltage = voltage / 16;
         double availablePower = (double) overclockVoltage * (amperageOC ? amperage : Math.min(amperage, 1));
         int maxOverclocks = 0;
         while (maxOverclocks < Long.SIZE && miningDurationTicks(duration, maxOverclocks, timeDivisor) > 1
-            && RECIPE_MV * Math.pow(powerMultiplier, maxOverclocks + 1) <= availablePower) maxOverclocks++;
+            && RECIPE_MV * Math.pow(OVERCLOCK_POWER_MULTIPLIER, maxOverclocks + 1) <= availablePower) maxOverclocks++;
         return new OverclockCalculator() {
 
             @Override
@@ -1024,7 +1033,7 @@ public class TST_LaserMeteorMiner extends MTEExtendedPowerMultiBlockBase<TST_Las
             .setRecipeEUt(RECIPE_MV)
             .setDuration(duration)
             .setAmperageOC(amperageOC)
-            .setEUtIncreasePerOC(powerMultiplier)
+            .setEUtIncreasePerOC(OVERCLOCK_POWER_MULTIPLIER)
             .setDurationDecreasePerOC(timeDivisor)
             .setMaxOverclocks(maxOverclocks)
             .calculate();
@@ -1033,9 +1042,9 @@ public class TST_LaserMeteorMiner extends MTEExtendedPowerMultiBlockBase<TST_Las
     private static int miningDurationTicks(int baseTicks, int overclocks, double timeDivisor) {
         // Pair OCs into exact powers of two before rounding, without any fractional-tick state.
         double ticks;
-        if (timeDivisor == Math.sqrt(2)) {
+        if (timeDivisor == TIER_3_OVERCLOCK_TIME_DIVISOR) {
             ticks = Math.scalb((double) baseTicks, -(overclocks / 2));
-            if ((overclocks & 1) != 0) ticks /= Math.sqrt(2);
+            if ((overclocks & 1) != 0) ticks /= TIER_3_OVERCLOCK_TIME_DIVISOR;
         } else {
             ticks = baseTicks / Math.pow(timeDivisor, overclocks);
         }
@@ -1049,7 +1058,7 @@ public class TST_LaserMeteorMiner extends MTEExtendedPowerMultiBlockBase<TST_Las
         this.mEfficiencyIncrease = 10000;
 
         setProcessingLogicPower(miningOverclock);
-        OverclockCalculator calculator = miningOverclock.calculate();
+        OverclockCalculator calculator = miningOverclock.calculate(getMiningTier());
         this.mMaxProgresstime = isWaiting ? METEOR_POLL_INTERVAL_TICKS : calculator.getDuration();
         this.lEUt = isWaiting ? 0 : -calculator.getConsumption();
     }
