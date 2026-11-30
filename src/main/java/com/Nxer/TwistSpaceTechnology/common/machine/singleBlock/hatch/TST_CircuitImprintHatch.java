@@ -160,7 +160,7 @@ public class TST_CircuitImprintHatch extends MTEHatch implements IAddUIWidgets, 
         for (int i = 0; i < te.getSizeInventory(); i++) {
             CircuitImprint ci = CircuitImprint.findCircuitImprintByImprintStack(te.getStackInSlot(i));
             if (ci != null) {
-                circuitType.add(TST_ItemID.create(ci.circuit.get(1)));
+                circuitType.add(TST_ItemID.create(ci.imprint.get(1)));
             }
         }
     }

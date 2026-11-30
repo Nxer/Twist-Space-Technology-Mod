@@ -272,10 +272,18 @@ public class TST_AdvCircuitAssemblyLine extends GTCM_MultiMachineBase<TST_AdvCir
                     return CheckRecipeResultRegistry.insufficientPower(recipe.mEUt);
                 }
 
+                // The imprint's circuit field does not always match the recipe output (e.g. NAND arrays).
+                CircuitImprint requiredImprint = recipe.mSpecialItems instanceof ItemStack imprint
+                    ? CircuitImprint.findCircuitImprintByImprintStack(imprint)
+                    : null;
+                if (requiredImprint == null) {
+                    return CheckRecipeResultRegistry.NO_RECIPE;
+                }
+
                 // Check controller
                 CircuitImprint ci = CircuitImprint
                     .findCircuitImprintByImprintStack(TST_AdvCircuitAssemblyLine.this.getControllerSlot());
-                if (ci != null && ci.circuit.isStackEqual(recipe.mOutputs[0])) {
+                if (ci == requiredImprint) {
                     return CheckRecipeResultRegistry.SUCCESSFUL;
                 }
 
@@ -285,7 +293,7 @@ public class TST_AdvCircuitAssemblyLine extends GTCM_MultiMachineBase<TST_AdvCir
                 }
                 circuitType = mCircuitImprintHatches.get(0)
                     .getStoredCircuitImprints();
-                if (circuitType.contains(TST_ItemID.create(recipe.mOutputs[0]))) {
+                if (circuitType.contains(TST_ItemID.create(requiredImprint.imprint.get(1)))) {
                     return CheckRecipeResultRegistry.SUCCESSFUL;
                 }
 
