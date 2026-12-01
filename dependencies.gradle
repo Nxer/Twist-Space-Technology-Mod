@@ -66,6 +66,11 @@ dependencies {
 
     // JVM downgrader compatibility
     compileOnly("javax.xml.bind:jaxb-api:2.3.1")
+
+    // Unit testing (JUnit 5, Java 8 compatible; launcher required explicitly on Gradle 9+)
+    testImplementation(platform("org.junit:junit-bom:5.11.4"))
+    testImplementation("org.junit.jupiter:junit-jupiter")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
 // Resolve GTNH development artifacts from the selected modpack manifest.
