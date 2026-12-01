@@ -1,5 +1,6 @@
 package com.Nxer.TwistSpaceTechnology.common.machine;
 
+import static com.Nxer.TwistSpaceTechnology.common.machine.singleBlock.hatch.TST_CircuitImprintHatch.getCircuitOutput;
 import static com.Nxer.TwistSpaceTechnology.common.misc.StructureErrorDefs.SimpleStructureErrors.laser_hatch_incompatible;
 import static com.Nxer.TwistSpaceTechnology.common.misc.StructureErrorDefs.SimpleStructureErrors.special_hatch_amount_wrong;
 import static com.Nxer.TwistSpaceTechnology.config.Config.Debug_DisplayAdvCircuitAssemblyLineCurrentRecipe;
@@ -275,7 +276,7 @@ public class TST_AdvCircuitAssemblyLine extends GTCM_MultiMachineBase<TST_AdvCir
                 // Check controller
                 CircuitImprint ci = CircuitImprint
                     .findCircuitImprintByImprintStack(TST_AdvCircuitAssemblyLine.this.getControllerSlot());
-                if (ci != null && ci.circuit.isStackEqual(recipe.mOutputs[0])) {
+                if (ci != null && getCircuitOutput(ci).isStackEqual(recipe.mOutputs[0])) {
                     return CheckRecipeResultRegistry.SUCCESSFUL;
                 }
 
