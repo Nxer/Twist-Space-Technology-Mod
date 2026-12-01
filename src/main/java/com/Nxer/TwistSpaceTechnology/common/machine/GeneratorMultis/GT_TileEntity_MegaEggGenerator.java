@@ -13,6 +13,7 @@ import static gregtech.api.enums.Textures.BlockIcons.MACHINE_CASING_DRAGONEGG;
 import static gregtech.api.enums.Textures.BlockIcons.MACHINE_CASING_DRAGONEGG_GLOW;
 import static gregtech.api.util.GTStructureUtility.ofFrame;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import net.minecraft.block.Block;
@@ -51,6 +52,7 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity.SkipGenerateDescription;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.implementations.MTEHatch;
+import gregtech.api.metatileentity.implementations.MTEHatchDynamo;
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.structure.error.ErrorType;
@@ -252,15 +254,16 @@ public class GT_TileEntity_MegaEggGenerator extends TST_GeneratorBase<GT_TileEnt
         if (!checkPiece(STRUCTURE_PIECE_BASE, horizontalOffSet, verticalOffSet, depthOffSet, errors)) {
             return false;
         }
-        while (checkPiece(
-            STRUCTURE_PIECE_MIDDLE,
-            horizontalOffSet,
-            verticalOffSet + (this.mPieces + 1) * 2,
-            depthOffSet,
-            errors)) {
+        // checkPiece reports the first mismatch into the error list and already counts eggs / registers hatches
+        // for every element it passes, so probing for one more piece must not leak any of that into the real
+        // state.
+        final List<StructureError> probeErrors = new ArrayList<>();
+        while (checkNextMiddlePiece(probeErrors)) {
             this.mPieces++;
         }
-        if (mPieces < 1) {
+        if (this.mPieces < 1) {
+            // the first middle piece is mandatory, so the failed probe did find a real structure error
+            errors.addAll(probeErrors);
             return false;
         }
         return checkPiece(
@@ -269,6 +272,40 @@ public class GT_TileEntity_MegaEggGenerator extends TST_GeneratorBase<GT_TileEnt
             verticalOffSet + this.mPieces * 2 + 1,
             depthOffSet,
             errors);
+    }
+
+    /**
+     * Check whether a complete middle piece follows the pieces checked so far. A failed probe leaves no trace:
+     * its error goes to {@code probeErrors} instead of the real error list, and the egg counters and hatch lists
+     * it touched are rolled back.
+     *
+     * @param probeErrors receives the error of the failed probe, if any
+     * @return If the next middle piece is complete
+     */
+    private boolean checkNextMiddlePiece(List<StructureError> probeErrors) {
+        final int airPosed = this.mAirPosed;
+        final int creeperEggs = this.mCreeperEggs;
+        final int dragonEggs = this.mDragonEggs;
+        final int infinityEggs = this.mInfinityEggs;
+        final List<MTEHatchDynamo> dynamoHatches = new ArrayList<>(this.mDynamoHatches);
+        final List<MTEHatch> exoticDynamoHatches = new ArrayList<>(this.mExoticDynamoHatches);
+        if (checkPiece(
+            STRUCTURE_PIECE_MIDDLE,
+            horizontalOffSet,
+            verticalOffSet + (this.mPieces + 1) * 2,
+            depthOffSet,
+            probeErrors)) {
+            return true;
+        }
+        this.mAirPosed = airPosed;
+        this.mCreeperEggs = creeperEggs;
+        this.mDragonEggs = dragonEggs;
+        this.mInfinityEggs = infinityEggs;
+        this.mDynamoHatches.clear();
+        this.mDynamoHatches.addAll(dynamoHatches);
+        this.mExoticDynamoHatches.clear();
+        this.mExoticDynamoHatches.addAll(exoticDynamoHatches);
+        return false;
     }
 
     /**
