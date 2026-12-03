@@ -639,7 +639,7 @@ public class GT_TileEntity_IndustrialMagicMatrix extends GTCM_MultiMachineBase<G
         double e = Math.E;
         double ln1 = Math.log(1 + Math.pow(e, -Variance));
         double ln2 = Math.log(2);
-        double SpeedBonus = 1 + ((0.4 + Math.pow(0.45 * e, -0.005 * Variance) + 0.15 * (ln1 / ln2)) * Mean / 500);
+        double SpeedBonus = 1 + ((0.4 + 0.45 * Math.pow(e, -0.05 * Variance) + 0.15 * (ln1 / ln2)) * Mean / 500);
         mSpeedBonus = Math.max(1 / SpeedBonus, 1 / 11.4514);
     }
 
