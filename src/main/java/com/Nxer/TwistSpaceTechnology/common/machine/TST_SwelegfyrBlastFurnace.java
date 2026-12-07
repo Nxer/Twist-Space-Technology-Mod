@@ -1149,7 +1149,6 @@ public class TST_SwelegfyrBlastFurnace extends GTCM_MultiMachineBase<TST_Swelegf
         inPassiveMode = aNBT.getBoolean("inPassiveMode");
         isRapidHeating = aNBT.getBoolean("isRapidHeating");
         inRapidHeating = aNBT.getBoolean("inRapidHeating");
-        if (inRapidHeating) clearProcessingOutputs(); // Older saves can have stale outputs queued during heating.
         pendingRapidHeatingStep = aNBT.getInteger("pendingRapidHeatingStep");
         isHoldingHeat = aNBT.getBoolean("isHoldingHeat");
         previousRecipeCode = aNBT.getInteger("previousRecipeCode");
