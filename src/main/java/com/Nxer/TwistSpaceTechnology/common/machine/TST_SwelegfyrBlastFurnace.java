@@ -285,10 +285,13 @@ public class TST_SwelegfyrBlastFurnace extends GTCM_MultiMachineBase<TST_Swelegf
     @Override
     public int survivalConstruct(ItemStack stackSize, int elementBudget, ISurvivalBuildEnvironment env) {
         if (mMachine) return -1;
-        int built;
-        int builtW;
-        int structureTier = stackSize.stackSize > 1 ? 2 : 1;
-        built = survivalBuildPiece(
+        boolean preview = GregTechAPI.isDummyWorld(getBaseMetaTileEntity().getWorld());
+        int structureTier = controllerTier;
+        if (preview) {
+            // NEI uses the trigger stack to browse both tiers.
+            structureTier = stackSize.stackSize > 1 ? 2 : 1;
+        }
+        int built = survivalBuildPiece(
             "mainT" + structureTier,
             stackSize,
             baseHorizontalOffSet,
@@ -298,7 +301,10 @@ public class TST_SwelegfyrBlastFurnace extends GTCM_MultiMachineBase<TST_Swelegf
             env,
             false,
             true);
-        builtW = survivalBuildPiece(
+
+        // The placed furnace fills these blocks from its dedicated Pyrotheum hatch.
+        if (!preview) return built;
+        int builtBlaze = survivalBuildPiece(
             "BlazeT" + structureTier,
             stackSize,
             BlazeHorizontalOffSet,
@@ -308,9 +314,7 @@ public class TST_SwelegfyrBlastFurnace extends GTCM_MultiMachineBase<TST_Swelegf
             env,
             false,
             true);
-        if (built >= 0) return built;
-        return built + builtW;
-
+        return built >= 0 ? built : built + builtBlaze;
     }
 
     @Override
