@@ -27,12 +27,14 @@ public class DynamicSpeedController extends DynamicSpeedControllerBase {
         super(aID, aName, aNameRegional, aTier);
         registerTooltipCredits(ID.NXER);
         this.maxSpeedMultiplier = maxSpeedMultiplier;
+        this.speedMultiplier = maxSpeedMultiplier;
     }
 
     public DynamicSpeedController(String aName, int aTier, int maxSpeedMultiplier, String[] aDescription,
         ITexture[][][] aTextures) {
         super(aName, aTier, aDescription, aTextures);
         this.maxSpeedMultiplier = maxSpeedMultiplier;
+        this.speedMultiplier = maxSpeedMultiplier;
     }
 
     @Override
@@ -47,7 +49,7 @@ public class DynamicSpeedController extends DynamicSpeedControllerBase {
 
     // endregion
     protected final int maxSpeedMultiplier;
-    protected int speedMultiplier = 1;
+    protected int speedMultiplier;
 
     @Override
     public void saveNBTData(NBTTagCompound aNBT) {
@@ -58,7 +60,8 @@ public class DynamicSpeedController extends DynamicSpeedControllerBase {
     @Override
     public void loadNBTData(NBTTagCompound aNBT) {
         super.loadNBTData(aNBT);
-        speedMultiplier = aNBT.getInteger("speedMultiplier");
+        int savedSpeed = aNBT.getInteger("speedMultiplier");
+        speedMultiplier = savedSpeed > 0 ? Math.min(savedSpeed, maxSpeedMultiplier) : maxSpeedMultiplier;
     }
 
     @Override
