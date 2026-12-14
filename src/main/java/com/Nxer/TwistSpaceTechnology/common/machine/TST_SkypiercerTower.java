@@ -232,16 +232,17 @@ public class TST_SkypiercerTower extends GTCM_MultiMachineBase<TST_SkypiercerTow
 
     @Override
     public void construct(ItemStack stackSize, boolean hintsOnly) {
-        int rings = stackSize.stackSize;
-        rings--;
-        buildPiece(
-            STRUCTURE_PIECE_MAIN,
-            stackSize,
-            hintsOnly,
-            Main_horizontalOffSet,
-            Main_verticalOffSet,
-            Main_depthOffSet);
-        for (int i = 0; i < rings; i++) {
+        // Creative placement unconditionally replaces existing hatches with the default casing.
+        if (hintsOnly || !mainPieceComplete) {
+            buildPiece(
+                STRUCTURE_PIECE_MAIN,
+                stackSize,
+                hintsOnly,
+                Main_horizontalOffSet,
+                Main_verticalOffSet,
+                Main_depthOffSet);
+        }
+        for (int i = hintsOnly ? 0 : ringCount; i < stackSize.stackSize - 1; i++) {
             buildPiece(
                 STRUCTURE_PIECE_RINGS,
                 stackSize,
@@ -250,25 +251,28 @@ public class TST_SkypiercerTower extends GTCM_MultiMachineBase<TST_SkypiercerTow
                 Main_verticalOffSet + Rings_verticalOffSet * i + Rings_verticalOffSet,
                 Rings_depthOffSet);
         }
+        if (!hintsOnly) onMachineBlockUpdate();
     }
 
     @Override
     public int survivalConstruct(ItemStack stackSize, int elementBudget, ISurvivalBuildEnvironment env) {
-        if (this.mMachine) return -1;
-        int rings = stackSize.stackSize;
-        rings--;
+        int rings = stackSize.stackSize - 1;
+        if (mainPieceComplete && ringCount >= rings) return -1;
         int[] built = new int[1 + rings];
-        built[0] = survivalBuildPiece(
-            STRUCTURE_PIECE_MAIN,
-            stackSize,
-            Main_horizontalOffSet,
-            Main_verticalOffSet,
-            Main_depthOffSet,
-            elementBudget,
-            env,
-            false,
-            true);
-        for (int i = 0; i < rings; i++) {
+        Arrays.fill(built, -1);
+        if (!mainPieceComplete) {
+            built[0] = survivalBuildPiece(
+                STRUCTURE_PIECE_MAIN,
+                stackSize,
+                Main_horizontalOffSet,
+                Main_verticalOffSet,
+                Main_depthOffSet,
+                elementBudget,
+                env,
+                false,
+                true);
+        }
+        for (int i = ringCount; i < rings; i++) {
             built[i + 1] = survivalBuildPiece(
                 STRUCTURE_PIECE_RINGS,
                 stackSize,
@@ -287,19 +291,23 @@ public class TST_SkypiercerTower extends GTCM_MultiMachineBase<TST_SkypiercerTow
     public void checkMachine(IGregTechTileEntity aBaseMetaTileEntity, ItemStack aStack, List<StructureError> errors) {
         this.mParallel = 0;
         this.ringCount = 0;
-        this.mTileInfusionProvider.clear();
-        if (!checkPiece(STRUCTURE_PIECE_MAIN, Main_horizontalOffSet, Main_verticalOffSet, Main_depthOffSet, errors)) {
-            return;
-        }
+        mainPieceComplete = checkPiece(
+            STRUCTURE_PIECE_MAIN,
+            Main_horizontalOffSet,
+            Main_verticalOffSet,
+            Main_depthOffSet,
+            errors);
+        if (!mainPieceComplete) return;
+        checkHasAnyEnergy(errors);
+        // The first missing ring ends the stack without invalidating the main structure.
         while (checkPiece(
             STRUCTURE_PIECE_RINGS,
             Rings_horizontalOffSet,
             Main_verticalOffSet + Rings_verticalOffSet * ringCount + Rings_verticalOffSet,
             Rings_depthOffSet,
-            errors)) {
+            null)) {
             this.ringCount++;
         }
-        errors.clear();
         // Infusion providers do not notify GT when the ME network gains essentia.
         doPeriodicChecks |= !mTileInfusionProvider.isEmpty();
         this.mParallel = (int) Math.min((long) this.ringCount * Parallel_PerRing_SkypiercerTower, Integer.MAX_VALUE);
@@ -315,6 +323,7 @@ public class TST_SkypiercerTower extends GTCM_MultiMachineBase<TST_SkypiercerTow
     protected String[] mOutputAspectNames = null;
     protected Integer[] mOutputAspectAmounts = null;
     protected double mParallel = 0;
+    private boolean mainPieceComplete;
     private int ringCount = 0;
 
     /**
@@ -404,7 +413,10 @@ public class TST_SkypiercerTower extends GTCM_MultiMachineBase<TST_SkypiercerTow
     @Override
     public void clearHatches() {
         super.clearHatches();
+        mTileInfusionProvider.clear();
         mEssentiaOutputHatches.clear();
+        mTileNitors.clear();
+        mTileElectricCloud.clear();
     }
 
     public boolean addInfusionProvider(TileEntity aTileEntity) {
@@ -719,6 +731,8 @@ public class TST_SkypiercerTower extends GTCM_MultiMachineBase<TST_SkypiercerTow
     @Override
     public void onPostTick(IGregTechTileEntity aBaseMetaTileEntity, long aTick) {
         if (aBaseMetaTileEntity.isServerSide()) {
+            // Ring blocks and non-GT hatches can change without sending a machine update.
+            if (aTick % 200 == 0 && mUpdate <= 0 && mStartUpCheck < 0) mUpdate = 1;
             if (!aBaseMetaTileEntity.isAllowedToWork() && mMaxProgresstime > 0 && !mStopAfterCycle) {
                 mStopAfterCycle = true;
                 aBaseMetaTileEntity.enableWorking();

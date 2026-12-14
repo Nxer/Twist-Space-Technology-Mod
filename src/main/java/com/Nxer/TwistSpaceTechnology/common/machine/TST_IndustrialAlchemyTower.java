@@ -262,9 +262,17 @@ public class TST_IndustrialAlchemyTower extends GTCM_MultiMachineBase<TST_Indust
     @Override
     public void checkMachine(IGregTechTileEntity aBaseMetaTileEntity, ItemStack aStack, List<StructureError> errors) {
         essentiaCellTier = -1;
-        mNodeEnergized.clear();
         repairMachine();
-        checkPiece(STRUCTURE_PIECE_MAIN, horizontalOffSet, verticalOffSet, depthOffSet, errors);
+        if (!checkPiece(STRUCTURE_PIECE_MAIN, horizontalOffSet, verticalOffSet, depthOffSet, errors)) return;
+        checkHasAnyEnergy(errors);
+        doPeriodicChecks |= !mTileInfusionProvider.isEmpty();
+    }
+
+    @Override
+    public void clearHatches() {
+        super.clearHatches();
+        mTileInfusionProvider.clear();
+        mNodeEnergized.clear();
     }
     // endregion
 
@@ -515,6 +523,8 @@ public class TST_IndustrialAlchemyTower extends GTCM_MultiMachineBase<TST_Indust
         if (aTick % 100 == 0) {
             super.onPreTick(aBaseMetaTileEntity, aTick);
             if (aBaseMetaTileEntity.isServerSide()) {
+                // Infusion providers and energized nodes do not send GT machine updates.
+                if (aTick % 200 == 0 && mUpdate <= 0 && mStartUpCheck < 0) mUpdate = 1;
                 ArrayList<String> list = getResearchForPlayer(getUsername());
                 if ((this.Research == null && list != null)
                     || (list != null && !list.isEmpty() && this.Research.size() != list.size())) {
