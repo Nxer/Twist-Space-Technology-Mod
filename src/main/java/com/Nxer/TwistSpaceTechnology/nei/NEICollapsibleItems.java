@@ -85,6 +85,14 @@ final class NEICollapsibleItems {
                     GTCMItemList.LowSpeedPerfectOverclockController,
                     GTCMItemList.PerfectOverclockController,
                     GTCMItemList.SingularityPerfectOverclockController)));
+        groups.put(
+            "Execution Cores",
+            String.join(
+                " | ",
+                selectors(
+                    GTCMItemList.ExecutionCore,
+                    GTCMItemList.AdvancedExecutionCore,
+                    GTCMItemList.PerfectExecutionCore)));
 
         Map<String, List<String>> mergedGroups = new LinkedHashMap<>();
         List<String> energy = prefixSelectors("BufferedEnergyHatch");
