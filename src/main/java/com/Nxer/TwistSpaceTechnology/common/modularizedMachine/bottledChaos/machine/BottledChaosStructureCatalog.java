@@ -959,7 +959,7 @@ public final class BottledChaosStructureCatalog {
                     1,
                     1,
                     false,
-                    new ItemStack[] { goodgenerator.loader.Loaders.NeutronAccelerators[VoltageIndex.UMV] },
+                    goodgenerator.loader.Loaders.NeutronAccelerators,
                     new ItemStack(GregTechAPI.sBlockCasings4, 13, 1));
                 require(
                     requirements,

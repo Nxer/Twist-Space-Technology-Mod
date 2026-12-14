@@ -25,6 +25,7 @@ import com.Nxer.TwistSpaceTechnology.config.Config;
 import com.github.bsideup.jabel.Desugar;
 
 import bartworks.API.recipe.BartWorksRecipeMaps;
+import goodgenerator.blocks.tileEntity.GTMetaTileEntity.MTENeutronAccelerator;
 import goodgenerator.blocks.tileEntity.MTEPreciseAssembler;
 import goodgenerator.blocks.tileEntity.base.MTELargeFusionComputer;
 import goodgenerator.loader.Loaders;
@@ -754,7 +755,8 @@ public final class BottledChaosMachineParameters {
                 }
             }
             case NEUTRON -> {
-                if (shape < 4 || shape > 249) return Evaluation.INVALID;
+                if (shape < 4 || shape > 249 || u.neutronAcceleratorTier < 0) return Evaluation.INVALID;
+                value.maximumRecipeTier = u.neutronAcceleratorTier;
                 value.timeMultiplier = Math.pow(0.9, shape - 4);
                 value.minimumSourceDuration = 1;
                 value.timeDivisor = 1;
@@ -908,6 +910,7 @@ public final class BottledChaosMachineParameters {
         int fridgeTier = -1;
         int laserTier = -1;
         int laserParallel;
+        int neutronAcceleratorTier = -1;
         int quantumTier = -1;
         int focusingTier = -1;
         int draconicTier;
@@ -982,6 +985,7 @@ public final class BottledChaosMachineParameters {
                 if (GTCMItemList.GravitationalLens.equal(stack)) gravityLens = true;
                 IMetaTileEntity hatch = stack.getItem() instanceof ItemMachines ? ItemMachines.getMetaTileEntity(stack)
                     : null;
+                if (hatch instanceof MTENeutronAccelerator accelerator) neutronAcceleratorTier = accelerator.mTier;
                 if (hatch instanceof MTEHatchDynamoTunnel laser) {
                     laserTier = Math.max(laserTier, (int) laser.getOutputTier());
                     laserParallel = Math.max(laserParallel, (int) Math.cbrt(laser.maxAmperesOut()));
