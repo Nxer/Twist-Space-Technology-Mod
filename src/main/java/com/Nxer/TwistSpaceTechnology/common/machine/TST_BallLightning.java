@@ -56,6 +56,7 @@ import com.Nxer.TwistSpaceTechnology.common.GTCMItemList;
 import com.Nxer.TwistSpaceTechnology.common.init.TstBlocks;
 import com.Nxer.TwistSpaceTechnology.common.machine.MachineTexture.TSTControllerTextures;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_MultiMachineBase;
+import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_MultiMachineBase.ModeFilter;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.processingLogics.GTCM_ProcessingLogic;
 import com.Nxer.TwistSpaceTechnology.common.misc.OverclockType;
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.GTCMRecipe;
@@ -94,7 +95,7 @@ import mcp.mobius.waila.api.IWailaConfigHandler;
 import mcp.mobius.waila.api.IWailaDataAccessor;
 
 @SkipGenerateDescription
-public class TST_BallLightning extends GTCM_MultiMachineBase<TST_BallLightning> {
+public class TST_BallLightning extends GTCM_MultiMachineBase<TST_BallLightning> implements ModeFilter {
 
     // region Class Constructor
     public TST_BallLightning(int aID, String aName, String aNameRegional) {
@@ -407,6 +408,11 @@ public class TST_BallLightning extends GTCM_MultiMachineBase<TST_BallLightning> 
     }
 
     @Override
+    public boolean isMachineModeAvailable(int mode) {
+        return mode == 0 || (mStructureTier > 0 && mode > 0 && mode < mMachineTier);
+    }
+
+    @Override
     public int totalMachineMode() {
         /*
          * 0 - Arc Furnace
@@ -575,11 +581,11 @@ public class TST_BallLightning extends GTCM_MultiMachineBase<TST_BallLightning> 
     }
 
     @Override
-    public int nextMachineMode() {
-        if (machineMode + 1 >= mMachineTier) {
-            return 0;
-        }
-        return machineMode + 1;
+    public void onContentsChanged(int slot) {
+        super.onContentsChanged(slot);
+        if (slot != getControllerSlotIndex() || mStructureTier == 0) return;
+        IGregTechTileEntity base = getBaseMetaTileEntity();
+        if (base != null && base.isServerSide()) checkTier();
     }
 
     public static Integer getBlockFieldGeneratorTier(Block block, int meta) {
@@ -686,6 +692,7 @@ public class TST_BallLightning extends GTCM_MultiMachineBase<TST_BallLightning> 
                 mMachineTier = 1;
             }
         }
+        if (mMachineTier > 0) resetUnsupportedMode();
         checkWireless();
         checkBonus();
     }

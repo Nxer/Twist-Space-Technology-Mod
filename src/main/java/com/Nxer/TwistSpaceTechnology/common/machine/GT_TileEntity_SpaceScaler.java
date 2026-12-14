@@ -38,6 +38,7 @@ import org.jetbrains.annotations.NotNull;
 
 import com.Nxer.TwistSpaceTechnology.common.machine.MachineTexture.TSTControllerTextures;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_MultiMachineBase;
+import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_MultiMachineBase.ModeFilter;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.processingLogics.GTCM_ProcessingLogic;
 import com.Nxer.TwistSpaceTechnology.common.misc.OverclockType;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
@@ -72,7 +73,7 @@ import tectech.thing.block.BlockQuantumGlass;
 
 @SkipGenerateDescription
 public class GT_TileEntity_SpaceScaler extends GTCM_MultiMachineBase<GT_TileEntity_SpaceScaler>
-    implements IConstructable, ISurvivalConstructable {
+    implements IConstructable, ISurvivalConstructable, ModeFilter {
 
     // region Class Constructor
     public GT_TileEntity_SpaceScaler(int aID, String aName, String aNameRegional) {
@@ -206,7 +207,11 @@ public class GT_TileEntity_SpaceScaler extends GTCM_MultiMachineBase<GT_TileEnti
     public void checkMachine(IGregTechTileEntity aBaseMetaTileEntity, ItemStack aStack, List<StructureError> errors) {
         repairMachine();
         this.fieldGeneratorTier = -1;
-        if (!checkPiece(STRUCTURE_PIECE_MAIN, horizontalOffSet, verticalOffSet, depthOffSet, errors)) return;
+        if (!checkPiece(STRUCTURE_PIECE_MAIN, horizontalOffSet, verticalOffSet, depthOffSet, errors)) {
+            // A partial scan may have visited a generator before finding a missing or mismatched block.
+            fieldGeneratorTier = -1;
+            return;
+        }
         if (this.fieldGeneratorTier < 1) {
             errors.add(internal_structure_issue);
             return;
@@ -249,6 +254,16 @@ public class GT_TileEntity_SpaceScaler extends GTCM_MultiMachineBase<GT_TileEnti
             RecipeMaps.compressorRecipes,
             BartWorksRecipeMaps.electricImplosionCompressorRecipes,
             RecipeMaps.neutroniumCompressorRecipes);
+    }
+
+    @Override
+    public boolean isMachineModeAvailable(int mode) {
+        return switch (mode) {
+            case 0, 1 -> true;
+            case 2 -> fieldGeneratorTier >= 3;
+            case 3, 4 -> fieldGeneratorTier >= 11;
+            default -> false;
+        };
     }
 
     @Override
@@ -334,8 +349,9 @@ public class GT_TileEntity_SpaceScaler extends GTCM_MultiMachineBase<GT_TileEnti
     @NotNull
     @Override
     public CheckRecipeResult checkProcessing() {
-        if (fieldGeneratorTier < 3 && machineMode > 1) return CheckRecipeResultRegistry.INTERNAL_ERROR;
-        if (fieldGeneratorTier < 11 && machineMode > 2) return CheckRecipeResultRegistry.INTERNAL_ERROR;
+        if (!isMachineModeAvailable(machineMode)) {
+            return CheckRecipeResultRegistry.insufficientMachineTier(machineMode == 2 ? 3 : 11);
+        }
 
         CheckRecipeResult result = super.checkProcessing();
         if (!result.wasSuccessful()) return result;
@@ -345,17 +361,6 @@ public class GT_TileEntity_SpaceScaler extends GTCM_MultiMachineBase<GT_TileEnti
         }
 
         return result;
-    }
-
-    @Override
-    public int nextMachineMode() {
-        if (fieldGeneratorTier >= 11) {
-            return super.nextMachineMode();
-        } else if (fieldGeneratorTier >= 3) {
-            return super.nextMachineMode() % 3;
-        } else {
-            return super.nextMachineMode() % 2;
-        }
     }
 
     public static Integer getBlockFieldGeneratorTier(Block block, int meta) {
@@ -403,6 +408,8 @@ public class GT_TileEntity_SpaceScaler extends GTCM_MultiMachineBase<GT_TileEnti
 
         machineMode = aNBT.getByte("mode");
         fieldGeneratorTier = aNBT.getInteger("fieldGeneratorTier");
+        // Keep the saved mode until the structure can establish its tier.
+        if (fieldGeneratorTier > 0 || machineMode < 0 || machineMode >= totalMachineMode()) resetUnsupportedMode();
         multiplier = aNBT.getInteger("multiplier");
     }
 
