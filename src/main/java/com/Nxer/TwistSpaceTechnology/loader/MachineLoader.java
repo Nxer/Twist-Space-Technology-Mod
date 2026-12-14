@@ -1767,13 +1767,13 @@ public final class MachineLoader {
             // # Execution Core Module
             // #zh_CN 执行核心模块
             GTCMItemList.ExecutionCore
-                .set(new ExecutionCore(18843, "NameExecutionCore", TSTUtils.tr("tst.machine.ExecutionCore.name"), 12));
+                .set(new ExecutionCore(18843, "NameExecutionCore", TSTUtils.tr("tst.machine.ExecutionCore.name"), 8));
 
             // #tr tst.machine.AdvancedExecutionCore.name
             // # Advanced Execution Core Module
             // #zh_CN 高级执行核心模块
             GTCMItemList.AdvancedExecutionCore.set(
-                new AdvExecutionCore(18844, "NameAdvancedExecutionCore", TSTUtils.tr("tst.machine.AdvancedExecutionCore.name"), 13));
+                new AdvExecutionCore(18844, "NameAdvancedExecutionCore", TSTUtils.tr("tst.machine.AdvancedExecutionCore.name"), 10));
 
             // #tr tst.machine.PerfectExecutionCore.name
             // # Perfect Execution Core Module
@@ -1783,7 +1783,7 @@ public final class MachineLoader {
                     18845,
                     "NamePerfectExecutionCore",
                     TSTUtils.tr("tst.machine.PerfectExecutionCore.name"),
-                    14));
+                    12));
         }
 
         // endregion
