@@ -924,13 +924,16 @@ public class TST_LaserMeteorMiner extends MTEExtendedPowerMultiBlockBase<TST_Las
      * Position of Blood Magic's Master Ritual Stone of the ritual the multi is built around: in the same column as the
      * laser and the meteor center, below the Superconducting Coils (tier 1: below the 3x3 with 3 blocks of air in
      * between; tier 2: below the column with 5 blocks of air in between).
+     * Tier 3 leaves 10 blocks of air below the column so the upper ring of the Falling Tower ritual clears the casings.
      */
     private ChunkCoordinates getMasterRitualStonePosition(int tier) {
         final ChunkCoordinates center = getMeteorCenter(tier);
-        return new ChunkCoordinates(
-            center.posX,
-            getBaseMetaTileEntity().getYCoord() - (tier == 1 ? 5 : 4),
-            center.posZ);
+        final int ritualDepth = switch (tier) {
+            case 1 -> 5;
+            case 2 -> 4;
+            default -> 9;
+        };
+        return new ChunkCoordinates(center.posX, getBaseMetaTileEntity().getYCoord() - ritualDepth, center.posZ);
     }
 
     /**
