@@ -98,14 +98,10 @@ public class TST_Gui_SkypiercerTower extends TST_Gui<TST_SkypiercerTower> {
             syncManager.syncValue("aspectToggle_" + i, aspectSyncers[i]);
         }
 
-        BooleanSyncValue selectAllSyncer = new BooleanSyncValue(() -> {
-            long bits = multiblock.getAspectSelectionBits();
-            long mask = size < 63 ? (1L << size) - 1 : Long.MAX_VALUE;
-            return (bits & mask) == mask;
-        }, val -> {
-            long mask = size < 63 ? (1L << size) - 1 : Long.MAX_VALUE;
-            multiblock.setAspectSelectionBits(val ? mask : 0L);
-        }).allowC2S();
+        final long allMask = size < Long.SIZE ? (1L << size) - 1L : -1L;
+        BooleanSyncValue selectAllSyncer = new BooleanSyncValue(
+            () -> (multiblock.getAspectSelectionBits() & allMask) == allMask,
+            val -> multiblock.setAspectSelectionBits(val ? allMask : 0L)).allowC2S();
         syncManager.syncValue("selectAllSyncer", selectAllSyncer);
 
         List<IWidget> allCells = new ArrayList<>();
