@@ -25,6 +25,7 @@ import com.Nxer.TwistSpaceTechnology.config.Config;
 import com.github.bsideup.jabel.Desugar;
 
 import bartworks.API.recipe.BartWorksRecipeMaps;
+import goodgenerator.blocks.tileEntity.GTMetaTileEntity.MTENeutronAccelerator;
 import goodgenerator.blocks.tileEntity.MTEPreciseAssembler;
 import goodgenerator.blocks.tileEntity.base.MTELargeFusionComputer;
 import goodgenerator.loader.Loaders;
@@ -47,6 +48,7 @@ import gregtech.api.util.GTUtility;
 import gregtech.api.util.GlassTier;
 import gregtech.common.blocks.BlockCyclotronCoils;
 import gregtech.common.blocks.ItemMachines;
+import gregtech.common.tileentities.machines.multi.MTEElectricImplosionCompressor;
 import gregtech.common.tileentities.machines.multi.MTEFusionComputer;
 import gregtech.common.tileentities.machines.multi.MTEIndustrialElectromagneticSeparator;
 import gregtech.common.tileentities.machines.multi.MTENaquadahFuelRefinery;
@@ -150,6 +152,7 @@ public final class BottledChaosMachineParameters {
         MEGA_DISTILLATION,
         MAGNETIC_DOMAIN,
         EXTRACTOR,
+        ELECTRIC_IMPLOSION_COMPRESSOR,
         SPACE_SCALER,
         LARGE_FLUID_EXTRACTOR,
         HUMAN_POWER,
@@ -509,6 +512,10 @@ public final class BottledChaosMachineParameters {
                 if (u.itemPipe < 1) return Evaluation.INVALID;
                 value.set(8L * u.itemPipe, 0.85, 1d / 3);
             }
+            case ELECTRIC_IMPLOSION_COMPRESSOR -> {
+                if (u.pistonTier < 1) return Evaluation.INVALID;
+                value.parallel = MTEElectricImplosionCompressor.getMaxParallelRecipes(u.pistonTier);
+            }
             case SPACE_SCALER -> {
                 if (pool != RecipeMaps.compressorRecipes && pool != RecipeMaps.extractorRecipes
                     && pool != BartWorksRecipeMaps.electricImplosionCompressorRecipes) return Evaluation.INVALID;
@@ -743,7 +750,8 @@ public final class BottledChaosMachineParameters {
                 }
             }
             case NEUTRON -> {
-                if (shape < 4 || shape > 249) return Evaluation.INVALID;
+                if (shape < 4 || shape > 249 || u.neutronAcceleratorTier < 0) return Evaluation.INVALID;
+                value.maximumRecipeTier = u.neutronAcceleratorTier;
                 value.timeMultiplier = Math.pow(0.9, shape - 4);
                 value.minimumSourceDuration = 1;
                 value.timeDivisor = 1;
@@ -897,6 +905,8 @@ public final class BottledChaosMachineParameters {
         int fridgeTier = -1;
         int laserTier = -1;
         int laserParallel;
+        int neutronAcceleratorTier = -1;
+        int pistonTier = -1;
         int quantumTier = -1;
         int focusingTier = -1;
         int draconicTier;
@@ -946,6 +956,8 @@ public final class BottledChaosMachineParameters {
                 if (precisionTier != null) precision = Math.max(precision, precisionTier);
                 Integer blockTier = TST_MegaMacerator.getTierOfBlock(block, meta);
                 if (blockTier != null) maceratorTier = Math.max(maceratorTier, blockTier);
+                Integer piston = MTEElectricImplosionCompressor.getTierBlock(block, meta);
+                if (piston != null) pistonTier = piston;
                 if (block == TstBlocks.PhotonControllerUpgrade && meta >= 0
                     && meta < PhotonControllerUpgradeCasing.speedIncrement.length) {
                     photonSpeed += (long) PhotonControllerUpgradeCasing.speedIncrement[meta] * stack.stackSize;
@@ -971,6 +983,7 @@ public final class BottledChaosMachineParameters {
                 if (GTCMItemList.GravitationalLens.equal(stack)) gravityLens = true;
                 IMetaTileEntity hatch = stack.getItem() instanceof ItemMachines ? ItemMachines.getMetaTileEntity(stack)
                     : null;
+                if (hatch instanceof MTENeutronAccelerator accelerator) neutronAcceleratorTier = accelerator.mTier;
                 if (hatch instanceof MTEHatchDynamoTunnel laser) {
                     laserTier = Math.max(laserTier, (int) laser.getOutputTier());
                     laserParallel = Math.max(laserParallel, (int) Math.cbrt(laser.maxAmperesOut()));

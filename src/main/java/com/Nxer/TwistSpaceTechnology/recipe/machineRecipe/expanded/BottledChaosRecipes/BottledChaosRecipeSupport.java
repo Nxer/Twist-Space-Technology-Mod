@@ -164,7 +164,9 @@ public final class BottledChaosRecipeSupport {
                 : 0,
             map == TecTechRecipeMaps.godforgePlasmaRecipes
                 && recipe.getMetadataOrDefault(GTRecipeConstants.FOG_PLASMA_MULTISTEP, false),
-            map == RecipeMaps.fusionRecipes ? recipe.mEUt : 0,
+            map == RecipeMaps.fusionRecipes || map == BottledChaosRecipeResources.RecipePools.NeutronActivator
+                ? recipe.mEUt
+                : 0,
             map == RecipeMaps.fusionRecipes ? recipe.getMetadataOrDefault(GTRecipeConstants.FUSION_THRESHOLD, 0L) : 0);
     }
 
