@@ -47,12 +47,10 @@ import static gtPlusPlus.xmod.gregtech.api.enums.GregtechItemList.Laser_Lens_Spe
 import static gtnhlanth.common.beamline.Particle.GRAVITON;
 import static tectech.thing.CustomItemList.EOH_Infinite_Energy_Casing;
 import static tectech.thing.CustomItemList.eM_Coil;
-import static tectech.thing.CustomItemList.eM_Containment;
 import static tectech.thing.CustomItemList.eM_Hollow;
 import static tectech.thing.CustomItemList.eM_Power;
 import static tectech.thing.CustomItemList.eM_Spacetime;
 import static tectech.thing.CustomItemList.eM_Teleportation;
-import static tectech.thing.CustomItemList.eM_Ultimate_Containment;
 import static tectech.thing.CustomItemList.eM_Ultimate_Containment_Advanced;
 import static tectech.thing.CustomItemList.eM_Ultimate_Containment_Field;
 
@@ -180,44 +178,6 @@ public class DSPRecipePool {
             .eut(RECIPE_UIV)
             .duration(20 * 2400)
             .addTo(AssemblyLine);
-
-        // eM_Ultimate_Containment_Advanced casing 13
-        GTValues.RA.stdBuilder()
-            .itemInputs(
-                eM_Ultimate_Containment.get(64),
-                GTOreDictUnificator.get(OrePrefixes.plateDense, Materials.Eternity, 64),
-                GTOreDictUnificator.get(OrePrefixes.foil, Materials.SpaceTime, 64),
-
-                GTOreDictUnificator.get(OrePrefixes.foil, Materials.SpaceTime, 64),
-                ItemList.Tesseract.get(16),
-                ItemList.EnergisedTesseract.get(16),
-
-                ItemList.Field_Generator_UMV.get(8),
-                GGMaterial.metastableOganesson.get(OrePrefixes.plateSuperdense, 8))
-            .fluidInputs(Materials.BoundlessCosmicSolder.getFluid(16_000L))
-            .itemOutputs(eM_Ultimate_Containment_Advanced.get(8))
-            .eut(RECIPE_UXV)
-            .duration(20 * 300)
-            .addTo(Assembler);
-
-        // eM_Ultimate_Containment casing 12
-        GTValues.RA.stdBuilder()
-            .itemInputs(
-                eM_Containment.get(1),
-                StellarConstructionFrameMaterial.get(1),
-                GTOreDictUnificator.get(OrePrefixes.plateDense, Materials.TranscendentMetal, 16),
-
-                HYPOGEN.getFoil(64),
-                CELESTIAL_TUNGSTEN.getScrew(64),
-                CELESTIAL_TUNGSTEN.getRing(64),
-
-                ItemList.Field_Generator_UIV.get(1))
-            .fluidInputs(GGMaterial.preciousMetalAlloy.getMolten(144 * 64))
-            .itemOutputs(eM_Ultimate_Containment.get(1))
-
-            .eut(RECIPE_UMV)
-            .duration(20 * 300)
-            .addTo(Assembler);
 
         // ArtificialStar
         GTValues.RA.stdBuilder()
