@@ -119,7 +119,6 @@ public final class BottledChaosMachineConfiguration {
                 ItemStack controller = machineStructures[slot] == null ? null : machineStructures[slot].controller();
                 machineSources[slot] = controller == null ? null
                     : new BottledChaosMachineParameters.InstalledSource(controller, machineStructures[slot]);
-                if (machineSources[slot] != null) machineSpeeds[slot] /= machineSources[slot].poolSpeedDivisor();
                 refreshInstalledPools();
             }
         };

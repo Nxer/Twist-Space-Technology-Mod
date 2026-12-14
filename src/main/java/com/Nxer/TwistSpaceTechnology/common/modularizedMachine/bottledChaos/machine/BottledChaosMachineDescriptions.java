@@ -172,7 +172,7 @@ public final class BottledChaosMachineDescriptions {
             return lines;
         }
         double quantitySpeed = runtime != null && runtime.hasKey("speed") ? runtime.getDouble("speed")
-            : (double) Math.max(1L, quantityMultiplier) / source.poolSpeedDivisor();
+            : Math.max(1L, quantityMultiplier);
         String parallel = base == null ? "-" : number(base.parallel());
         String eu = base == null ? "-" : number(base.euMultiplier());
         String time = base == null ? "-" : number(base.timeMultiplier() / quantitySpeed);

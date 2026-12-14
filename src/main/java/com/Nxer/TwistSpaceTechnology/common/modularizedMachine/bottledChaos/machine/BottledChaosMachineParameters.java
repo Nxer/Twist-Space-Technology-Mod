@@ -247,17 +247,6 @@ public final class BottledChaosMachineParameters {
             foundry = machine == Machine.FOUNDRY ? BottledChaosComplexStructures.foundry(structure) : null;
             fourHeliocasts = foundry != null && BottledChaosComplexStructures.fourHeliocasts(structure);
         }
-
-        int poolSpeedDivisor() {
-            if (original instanceof com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.WirelessEnergyMultiMachineBase
-                || godforge != null
-                || BottledChaosComplexStructures.isSeparateGodforgeModule(structure)) return 1;
-            return Math.max(
-                1,
-                (int) pools.stream()
-                    .distinct()
-                    .count());
-        }
     }
 
     /** References are the caller-owned, unmodified input snapshot for one planning attempt. */
