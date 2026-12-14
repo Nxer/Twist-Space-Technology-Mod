@@ -1145,7 +1145,9 @@ public abstract class GTCM_MultiMachineBase<T extends GTCM_MultiMachineBase<T>>
         ItemStack tool) {
         if (getBaseMetaTileEntity().isServerSide()) {
             if (supportsMachineModeSwitch()) {
-                setMachineMode(nextMachineMode());
+                int next = nextMachineMode();
+                if (next == machineMode) return;
+                setMachineMode(next);
                 GTUtility.sendChatTrans(aPlayer, getMachineModeName());
             } else {
                 super.onScrewdriverRightClick(side, aPlayer, aX, aY, aZ, tool);
@@ -1354,16 +1356,58 @@ public abstract class GTCM_MultiMachineBase<T extends GTCM_MultiMachineBase<T>>
 
     public abstract UITexture[] getMachineModeIcons();
 
+    /** Restrict the GUI and screwdriver without changing the mode IDs saved in NBT. */
+    public interface ModeFilter {
+
+        int totalMachineMode();
+
+        boolean isMachineModeAvailable(int mode);
+
+        default List<Integer> getAvailableMachineModes() {
+            List<Integer> modes = new ArrayList<>(totalMachineMode());
+            for (int mode = 0; mode < totalMachineMode(); mode++) {
+                if (isMachineModeAvailable(mode)) modes.add(mode);
+            }
+            return modes;
+        }
+    }
+
     /**
      * Set total mode count for the machine.
      * Also indicate whether this machine has multiple modes.
      * Use {@link #machineMode} to get current machine mode index.
      * Override {@link #getMachineModeName()} to set name for each mode.
-     * Override {@link #setMachineModeIcons()} to set button icon.
-     * Override {@link #setMachineMode(int)} or {@link #nextMachineMode()} to restrict mode change.
+     * Override {@link #getMachineModeIcons()} to provide icons for all modes.
+     * Implement {@link ModeFilter} to restrict which modes can be selected.
      */
     public int totalMachineMode() {
         return 1;
+    }
+
+    @Override
+    public void setMachineMode(int index) {
+        if (this instanceof ModeFilter filter) {
+            if (index < 0 || index >= totalMachineMode()) return;
+            // The client may receive the selected mode before the list of unlocked modes.
+            IGregTechTileEntity base = getBaseMetaTileEntity();
+            if ((base == null || base.isServerSide()) && !filter.isMachineModeAvailable(index)) return;
+        }
+        super.setMachineMode(index);
+    }
+
+    @Override
+    protected void onStructureCheckFinished(IGregTechTileEntity base) {
+        super.onStructureCheckFinished(base);
+        if (mMachine) resetUnsupportedMode();
+    }
+
+    protected void resetUnsupportedMode() {
+        if (this instanceof ModeFilter filter
+            && (machineMode < 0 || machineMode >= totalMachineMode() || !filter.isMachineModeAvailable(machineMode))) {
+            // Keep the previous selection when switching is temporarily disabled.
+            int next = nextMachineMode();
+            if (next != machineMode) setMachineMode(next);
+        }
     }
 
     @Override
@@ -1373,6 +1417,11 @@ public abstract class GTCM_MultiMachineBase<T extends GTCM_MultiMachineBase<T>>
 
     @Override
     public int nextMachineMode() {
+        if (this instanceof ModeFilter filter) {
+            List<Integer> modes = filter.getAvailableMachineModes();
+            if (modes.isEmpty()) return machineMode;
+            return modes.get((modes.indexOf(machineMode) + 1) % modes.size());
+        }
         if ((machineMode + 1) >= totalMachineMode()) {
             return 0;
         }

@@ -12,16 +12,20 @@ import net.minecraftforge.fluids.FluidStack;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_MultiMachineBase;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_MultiMachineBase.FluidStackLong;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_MultiMachineBase.ItemStackLong;
+import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_MultiMachineBase.ModeFilter;
 import com.cleanroommc.modularui.api.drawable.IKey;
 import com.cleanroommc.modularui.api.widget.IWidget;
+import com.cleanroommc.modularui.drawable.DynamicDrawable;
 import com.cleanroommc.modularui.screen.ModularPanel;
 import com.cleanroommc.modularui.utils.Alignment;
+import com.cleanroommc.modularui.value.IntValue;
 import com.cleanroommc.modularui.value.sync.BooleanSyncValue;
 import com.cleanroommc.modularui.value.sync.DynamicSyncHandler;
 import com.cleanroommc.modularui.value.sync.GenericListSyncHandler;
 import com.cleanroommc.modularui.value.sync.IntSyncValue;
 import com.cleanroommc.modularui.value.sync.PanelSyncManager;
 import com.cleanroommc.modularui.widget.EmptyWidget;
+import com.cleanroommc.modularui.widgets.CycleButtonWidget;
 import com.cleanroommc.modularui.widgets.DynamicSyncedWidget;
 import com.cleanroommc.modularui.widgets.FluidDisplayWidget;
 import com.cleanroommc.modularui.widgets.ItemDisplayWidget;
@@ -41,6 +45,40 @@ public class TST_Gui<T extends GTCM_MultiMachineBase<T>> extends MTEMultiBlockBa
 
     public TST_Gui(T multiblock) {
         super(multiblock);
+    }
+
+    @Override
+    protected IWidget createModeSwitchButton(PanelSyncManager syncManager) {
+        if (!(multiblock instanceof ModeFilter filter)) return super.createModeSwitchButton(syncManager);
+
+        GenericListSyncHandler<Integer> modes = new GenericListSyncHandler<>(
+            filter::getAvailableMachineModes,
+            null,
+            PacketBuffer::readInt,
+            PacketBuffer::writeInt,
+            Integer::equals,
+            i -> i);
+        syncManager.syncValue("tstMachineModes", modes);
+
+        // Cycle through list positions, but keep GT's sync value and icons indexed by the original mode ID.
+        IntSyncValue mode = syncManager.findSyncHandler("machineMode", IntSyncValue.class);
+        List<Integer> unlocked = modes.getValue(); // Live view of the synced list.
+        IntValue.Dynamic position = new IntValue.Dynamic(
+            () -> Math.max(0, unlocked.indexOf(mode.getIntValue())),
+            index -> { if (!unlocked.isEmpty()) mode.setIntValue(unlocked.get(index)); });
+        CycleButtonWidget button = new CycleButtonWidget().value(position)
+            .overlay(new DynamicDrawable(() -> getMachineModeIcon(mode.getIntValue())));
+        // Shrinking a cycle button clears tooltips for the removed states.
+        button.tooltip()
+            .tooltipBuilder(this::createModeSwitchTooltip);
+        Runnable update = () -> {
+            button.length(Math.max(1, unlocked.size()));
+            button.setEnabled(unlocked.size() > 1 && unlocked.contains(mode.getIntValue()));
+        };
+        modes.setChangeListener(update);
+        mode.setChangeListener(update);
+        update.run();
+        return button;
     }
 
     @Override

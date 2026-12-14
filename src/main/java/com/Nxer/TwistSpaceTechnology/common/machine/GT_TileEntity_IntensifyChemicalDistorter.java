@@ -36,6 +36,7 @@ import org.jetbrains.annotations.NotNull;
 
 import com.Nxer.TwistSpaceTechnology.common.machine.MachineTexture.TSTControllerTextures;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_MultiMachineBase;
+import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_MultiMachineBase.ModeFilter;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.processingLogics.GTCM_ProcessingLogic;
 import com.Nxer.TwistSpaceTechnology.common.misc.OverclockType;
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.GTCMRecipe;
@@ -73,7 +74,7 @@ import gregtech.api.util.OverclockCalculator;
 // GT_TileEntity_IntensifyChemicalDistorter
 @SkipGenerateDescription
 public class GT_TileEntity_IntensifyChemicalDistorter
-    extends GTCM_MultiMachineBase<GT_TileEntity_IntensifyChemicalDistorter> {
+    extends GTCM_MultiMachineBase<GT_TileEntity_IntensifyChemicalDistorter> implements ModeFilter {
 
     // region Class Constructor
     public GT_TileEntity_IntensifyChemicalDistorter(int aID, String aName, String aNameRegional) {
@@ -220,7 +221,9 @@ public class GT_TileEntity_IntensifyChemicalDistorter
         repairMachine();
         coilLevel = HeatingCoilLevel.None;
         // this.casingAmountActual = 0; // re-init counter
-        checkPiece(STRUCTURE_PIECE_MAIN, horizontalOffSet, verticalOffSet, depthOffSet, errors);
+        if (!checkPiece(STRUCTURE_PIECE_MAIN, horizontalOffSet, verticalOffSet, depthOffSet, errors)) {
+            coilLevel = HeatingCoilLevel.None;
+        }
     }
     // endregion
 
@@ -247,6 +250,11 @@ public class GT_TileEntity_IntensifyChemicalDistorter
             GTCMRecipe.IntensifyChemicalDistorterRecipeMap,
             RecipeMaps.multiblockChemicalReactorRecipes,
             RecipeMaps.chemicalPlantRecipes);
+    }
+
+    @Override
+    public boolean isMachineModeAvailable(int mode) {
+        return mode != 2 || coilLevel.getTier() >= HeatingCoilLevel.UMV.getTier();
     }
 
     @Override
@@ -326,7 +334,7 @@ public class GT_TileEntity_IntensifyChemicalDistorter
                 if (machineMode == 2) {
                     // Chemical plant special values are casing tiers, not heat requirements.
                     // Native zero-size catalyst inputs remain required and do not wear at this coil tier.
-                    return coilLevel.getTier() >= HeatingCoilLevel.UMV.getTier() ? CheckRecipeResultRegistry.SUCCESSFUL
+                    return isMachineModeAvailable(machineMode) ? CheckRecipeResultRegistry.SUCCESSFUL
                         : CheckRecipeResultRegistry.insufficientHeat((int) HeatingCoilLevel.UMV.getHeat());
                 }
                 return recipe.mSpecialValue <= coilLevel.getHeat() ? CheckRecipeResultRegistry.SUCCESSFUL
