@@ -300,6 +300,8 @@ public class TST_SkypiercerTower extends GTCM_MultiMachineBase<TST_SkypiercerTow
             this.ringCount++;
         }
         errors.clear();
+        // Infusion providers do not notify GT when the ME network gains essentia.
+        doPeriodicChecks |= !mTileInfusionProvider.isEmpty();
         this.mParallel = (int) Math.min((long) this.ringCount * Parallel_PerRing_SkypiercerTower, Integer.MAX_VALUE);
     }
     // endregion
