@@ -71,6 +71,7 @@ public enum BottledChaosSupportedMachine {
     MTELARGE_FUSION_COMPUTER_5("goodgenerator.blocks.tileEntity.MTELargeFusionComputer5", "largeFusion", Machine.FUSION),
     MTEDISTILLATION_TOWER("gregtech.common.tileentities.machines.multi.MTEDistillationTower", "base", Machine.DISTILLATION_TOWER),
     MTEELECTRIC_BLAST_FURNACE("gregtech.common.tileentities.machines.multi.MTEElectricBlastFurnace", "main", Machine.BLAST_FURNACE),
+    MTEELECTRIC_IMPLOSION_COMPRESSOR("gregtech.common.tileentities.machines.multi.MTEElectricImplosionCompressor", "main", Machine.ELECTRIC_IMPLOSION_COMPRESSOR),
     MTEENDOTHERMIC_FRIDGE("gregtech.common.tileentities.machines.multi.MTEEndothermicFridge", "main", Machine.FRIDGE),
     MTEEXOTHERMIC_HEARTH("gregtech.common.tileentities.machines.multi.MTEExothermicHearth", "main", Machine.HEARTH),
     MTEFROTH_FLOTATION_CELL("gregtech.common.tileentities.machines.multi.MTEFrothFlotationCell", "main", Machine.FLOTATION),

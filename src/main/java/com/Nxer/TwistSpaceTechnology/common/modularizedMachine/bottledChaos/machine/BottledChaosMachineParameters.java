@@ -48,6 +48,7 @@ import gregtech.api.util.GTUtility;
 import gregtech.api.util.GlassTier;
 import gregtech.common.blocks.BlockCyclotronCoils;
 import gregtech.common.blocks.ItemMachines;
+import gregtech.common.tileentities.machines.multi.MTEElectricImplosionCompressor;
 import gregtech.common.tileentities.machines.multi.MTEFusionComputer;
 import gregtech.common.tileentities.machines.multi.MTEIndustrialElectromagneticSeparator;
 import gregtech.common.tileentities.machines.multi.MTENaquadahFuelRefinery;
@@ -151,6 +152,7 @@ public final class BottledChaosMachineParameters {
         MEGA_DISTILLATION,
         MAGNETIC_DOMAIN,
         EXTRACTOR,
+        ELECTRIC_IMPLOSION_COMPRESSOR,
         SPACE_SCALER,
         LARGE_FLUID_EXTRACTOR,
         HUMAN_POWER,
@@ -520,6 +522,10 @@ public final class BottledChaosMachineParameters {
             case EXTRACTOR -> {
                 if (u.itemPipe < 1) return Evaluation.INVALID;
                 value.set(8L * u.itemPipe, 0.85, 1d / 3);
+            }
+            case ELECTRIC_IMPLOSION_COMPRESSOR -> {
+                if (u.pistonTier < 1) return Evaluation.INVALID;
+                value.parallel = MTEElectricImplosionCompressor.getMaxParallelRecipes(u.pistonTier);
             }
             case SPACE_SCALER -> {
                 if (pool != RecipeMaps.compressorRecipes && pool != RecipeMaps.extractorRecipes
@@ -911,6 +917,7 @@ public final class BottledChaosMachineParameters {
         int laserTier = -1;
         int laserParallel;
         int neutronAcceleratorTier = -1;
+        int pistonTier = -1;
         int quantumTier = -1;
         int focusingTier = -1;
         int draconicTier;
@@ -960,6 +967,8 @@ public final class BottledChaosMachineParameters {
                 if (precisionTier != null) precision = Math.max(precision, precisionTier);
                 Integer blockTier = TST_MegaMacerator.getTierOfBlock(block, meta);
                 if (blockTier != null) maceratorTier = Math.max(maceratorTier, blockTier);
+                Integer piston = MTEElectricImplosionCompressor.getTierBlock(block, meta);
+                if (piston != null) pistonTier = piston;
                 if (block == TstBlocks.PhotonControllerUpgrade && meta >= 0
                     && meta < PhotonControllerUpgradeCasing.speedIncrement.length) {
                     photonSpeed += (long) PhotonControllerUpgradeCasing.speedIncrement[meta] * stack.stackSize;
