@@ -26,6 +26,7 @@ import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import com.Nxer.TwistSpaceTechnology.common.machine.MachineTexture.TSTControllerTextures;
+import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_MultiMachineBase.ModeFilter;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.WirelessEnergyMultiMachineBase;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
@@ -35,9 +36,6 @@ import com.cleanroommc.modularui.drawable.UITexture;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
-import com.gtnewhorizons.modularui.api.widget.IWidgetBuilder;
-import com.gtnewhorizons.modularui.common.widget.ButtonWidget;
-import com.gtnewhorizons.modularui.common.widget.FakeSyncWidget;
 
 import gregtech.api.GregTechAPI;
 import gregtech.api.enums.ItemList;
@@ -57,7 +55,8 @@ import gregtech.common.blocks.BlockCasings2;
 import gregtech.common.blocks.BlockCasings8;
 
 @SkipGenerateDescription
-public class TST_ThermalEnergyDevourer extends WirelessEnergyMultiMachineBase<TST_ThermalEnergyDevourer> {
+public class TST_ThermalEnergyDevourer extends WirelessEnergyMultiMachineBase<TST_ThermalEnergyDevourer>
+    implements ModeFilter {
 
     // region Class Constructor
     public TST_ThermalEnergyDevourer(int aID, String aName, String aNameRegional) {
@@ -256,12 +255,8 @@ public class TST_ThermalEnergyDevourer extends WirelessEnergyMultiMachineBase<TS
     }
 
     @Override
-    public ButtonWidget createModeSwitchButton(IWidgetBuilder<?> builder) {
-        ButtonWidget modeSwitchButton = super.createModeSwitchButton(builder);
-        modeSwitchButton
-            .attachSyncer(new FakeSyncWidget.BooleanSyncer(() -> wirelessMode, (w) -> wirelessMode = w), builder)
-            .setEnabled(widget -> !wirelessMode);
-        return modeSwitchButton;
+    public boolean isMachineModeAvailable(int mode) {
+        return !wirelessMode;
     }
 
     @Override
