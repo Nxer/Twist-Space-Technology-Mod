@@ -21,6 +21,7 @@ import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.bottledChaos.mach
 import com.Nxer.TwistSpaceTechnology.util.rewrites.TST_ItemID;
 import com.github.bsideup.jabel.Desugar;
 
+import gregtech.api.enums.GTValues;
 import gregtech.api.interfaces.IHeatingCoil;
 import gregtech.api.recipe.RecipeMetadataKey;
 import gregtech.api.recipe.metadata.SimpleRecipeMetadataKey;
@@ -147,6 +148,7 @@ public final class BottledChaosStructureDisplay {
     public record Selection(String key, String name, int count, int offset, String detail) {
 
         public String text(int index) {
+            if (key.equals("neutron_accelerator")) return name + ": " + GTValues.VN[index];
             return name + ": " + (index + offset);
         }
     }
@@ -222,6 +224,7 @@ public final class BottledChaosStructureDisplay {
         if (upgrades.itemPipe >= 0) return parameterName("item_pipe");
         if (upgrades.fluidPipe >= 0) return parameterName("fluid_pipe");
         if (upgrades.solenoid >= 0) return parameterName("solenoid");
+        if (upgrades.pistonTier >= 1) return parameterName("piston");
         if (upgrades.component >= 0) return parameterName("component_casing");
         if (upgrades.precision >= 0) return parameterName("precision_casing");
         if (upgrades.machineCasing >= 0) return parameterName("machine_casing");
@@ -262,6 +265,14 @@ public final class BottledChaosStructureDisplay {
         // #tr tst.bottledchaos.recipe.structure.parameter.solenoid
         // # Solenoid
         // #zh_CN 螺线管
+
+        // #tr tst.bottledchaos.recipe.structure.parameter.piston
+        // # Piston
+        // #zh_CN 活塞
+
+        // #tr tst.bottledchaos.recipe.structure.parameter.neutron_accelerator
+        // # Neutron accelerator
+        // #zh_CN 中子加速器
 
         // #tr tst.bottledchaos.recipe.structure.parameter.component_casing
         // # Component casing

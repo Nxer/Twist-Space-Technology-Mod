@@ -678,8 +678,8 @@ public final class BottledChaosMachineDescriptions {
     // #zh_CN 净化水机器堆叠组数不能超过主净化厂堆叠组数
 
     // #tr item.tst.bottledchaos.machine_module.info.neutron
-    // # Source duration is at least 1 tick before quantity speed is applied
-    // #zh_CN 数量增速前的原配方耗时最低为1 tick
+    // # Additional layers can reduce the time per recipe to a minimum of 1 tick.
+    // #zh_CN 层数加速最多将单次配方耗时缩短至1 tick.
 
     // #tr item.tst.bottledchaos.machine_module.info.neutron_layers
     // # Layers: %s
