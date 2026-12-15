@@ -23,13 +23,20 @@ import gregtech.api.util.VoidProtectionHelper;
 public class GTCM_ParallelHelper extends ParallelHelper {
 
     private boolean calculateOutputsAsLong;
+    private final int inputParallelLimit;
 
     private final List<ItemStackLong> longItemOutputs = new ArrayList<>();
 
     private final List<FluidStackLong> longFluidOutputs = new ArrayList<>();
 
     // endregion
-    public GTCM_ParallelHelper() {}
+    public GTCM_ParallelHelper() {
+        this(Integer.MAX_VALUE);
+    }
+
+    GTCM_ParallelHelper(int inputParallelLimit) {
+        this.inputParallelLimit = inputParallelLimit;
+    }
 
     public GTCM_ParallelHelper enableLongOutputCalculation() {
         calculateOutputsAsLong = true;
@@ -107,6 +114,8 @@ public class GTCM_ParallelHelper extends ParallelHelper {
         if (batchMode) {
             maxParallel = GTUtility.safeInt((long) maxParallel * batchModifier, 1);
         }
+        // Sub-tick and batch multipliers cannot create more of an externally supplied input.
+        maxParallel = Math.min(maxParallel, inputParallelLimit);
 
         final ItemStack[] truncatedItemOutputs = recipe.mOutputs != null
             ? Arrays.copyOfRange(recipe.mOutputs, 0, Math.min(machine.getItemOutputLimit(), recipe.mOutputs.length))

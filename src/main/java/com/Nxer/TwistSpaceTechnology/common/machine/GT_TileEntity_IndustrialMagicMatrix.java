@@ -28,7 +28,6 @@ import static thaumcraft.common.config.ConfigBlocks.blockStoneDevice;
 import static thaumcraft.common.lib.research.ResearchManager.getResearchForPlayer;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.ConcurrentModificationException;
 import java.util.HashMap;
 import java.util.List;
@@ -85,7 +84,6 @@ import gregtech.api.recipe.check.SimpleCheckRecipeResult;
 import gregtech.api.render.TextureFactory;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.util.GTRecipe;
-import gregtech.api.util.GTUtility;
 import gregtech.api.util.HatchElementBuilder;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import thaumcraft.api.aspects.Aspect;
@@ -479,12 +477,13 @@ public class GT_TileEntity_IndustrialMagicMatrix extends GTCM_MultiMachineBase<G
                     return Research_not_completed;
                 }
 
+                aspectProvider.clear();
+                inputParallelLimit = Integer.MAX_VALUE;
                 if (GTCMItemList.ProofOfHeroes.equal(getControllerSlot())
                     || EssentiaCell_Creative.equalItemStack(getControllerSlot())) {
                     return CheckRecipeResultRegistry.SUCCESSFUL;
                 }
 
-                aspectProvider.clear();
                 AspectList recipeAspects = tcRecipe.getInputAspects();
                 aspects = new AspectList();
                 try {
@@ -500,37 +499,29 @@ public class GT_TileEntity_IndustrialMagicMatrix extends GTCM_MultiMachineBase<G
                         recipe.mOutputs[0].getDisplayName());
                     return CheckRecipeResultRegistry.NO_RECIPE;
                 }
-                if (aspects.getAspects().length == 0) {
+                if (aspects.size() == 0) {
                     return CheckRecipeResultRegistry.SUCCESSFUL;
                 }
                 if (mTileInfusionProvider.isEmpty()) {
                     return Essentia_InsentiaL;
                 }
 
-                HashMap<Aspect, Integer> aspectMaxParallel = new HashMap<>();
                 for (Aspect aspect : aspects.getAspects()) {
                     int amount = aspects.getAmount(aspect);
-                    if (amount <= 0) {
-                        continue;
-                    }
-
+                    int bestParallel = 0;
                     for (TileInfusionProvider hatch : mTileInfusionProvider) {
-                        int possibleParallel = GTUtility.safeInt(hatch.getAspectAmountInNetwork(aspect) / amount, 1);
-                        if (possibleParallel <= 0) {
-                            continue;
-                        }
-
-                        if (possibleParallel > aspectMaxParallel.computeIfAbsent(aspect, k -> 0)) {
-                            aspectMaxParallel.put(aspect, possibleParallel);
+                        // The provider accepts an int amount for the entire batch.
+                        long available = Math.min(hatch.getAspectAmountInNetwork(aspect), Integer.MAX_VALUE);
+                        int possibleParallel = (int) (available / amount);
+                        if (possibleParallel > bestParallel) {
+                            bestParallel = possibleParallel;
                             aspectProvider.put(aspect, hatch);
                         }
                     }
 
-                    if (aspectMaxParallel.getOrDefault(aspect, 0) == 0) {
-                        return Essentia_InsentiaL;
-                    }
+                    if (bestParallel == 0) return Essentia_InsentiaL;
+                    inputParallelLimit = Math.min(inputParallelLimit, bestParallel);
                 }
-                maxParallel = Integer.min(Collections.min(aspectMaxParallel.values()), maxParallel);
 
                 return CheckRecipeResultRegistry.SUCCESSFUL;
             }
@@ -544,7 +535,7 @@ public class GT_TileEntity_IndustrialMagicMatrix extends GTCM_MultiMachineBase<G
                 }
                 return super.onRecipeStart(recipe);
             }
-        }.setMaxParallelSupplier(this::getMaxParallelRecipes);
+        }.setMaxParallelSupplier(this::getTrueParallel);
     }
 
     @Nonnull
