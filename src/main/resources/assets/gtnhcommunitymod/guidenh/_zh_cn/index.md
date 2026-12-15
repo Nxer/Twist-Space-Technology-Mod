@@ -51,3 +51,11 @@ navigation:
 用编程电路选择坩埚配方, 用充能节点调节炼金速度.
 
 - [首次炼金与并行](industrial_alchemy_tower/index.md) · [节点读数与无损超频](industrial_alchemy_tower/nodes.md)
+
+## [初源解离机](primordial_disjunctus/index.md)
+
+<ItemImage id="gregtech:gt.blockmachines:19070" scale="3" />
+
+用电力从灵气中分离出六种原始源质, 用混沌增产, 用秩序净化咒波.
+
+- [首次解离与产量](primordial_disjunctus/index.md) · [魔力供应与净化](primordial_disjunctus/vis.md)

@@ -1300,12 +1300,12 @@ public class TCResearches {
             // #zh_CN 初源解离机
 
             // #tr tc.research_text.PRIMORDIAL_DISJUNCTUS
-            // # Elementary essentia free!
-            // #zh_CN 初等源质自由!
+            // # The first step towards limitless essentia!
+            // #zh_CN 源质自由的第一步!
 
             // #tr tc.research_text.PRIMORDIAL_DISJUNCTUS.1
-            // # The first step in the freedom of source matter
-            // #zh_CN 源质自由的第一步!
+            // # You drew aura into a jar and spun it, hoping to separate its many aspects. The turbulence tore every compound aspect apart. You recovered all six primal essentia in equal measure.<BR><BR>On your seventh attempt, it occurred to you that this was a remarkably useful failure. All it took to fill those six jars was electricity.<BR><BR>A little Perditio vis coaxes out more essentia. As for the purple fumes... perhaps a touch of Ordo vis?
+            // #zh_CN 你将灵气引入罐中, 想借离心力分离其中的种种要素. 谁知罐内的扰动拆散了复合要素, 最后只剩下等量的六种原始源质.<BR><BR>直到第七次试验, 你才意识到这场失败有多妙. 只消接上电, 就能灌满整整六只罐子!<BR><BR>再引入些许混沌魔力, 便能解离出更多源质. 至于排气口冒出的紫烟... 或许该添点秩序?
             // spotless:on
             new ResearchItem(
                 "PRIMORDIAL_DISJUNCTUS",

@@ -51,3 +51,11 @@ Upgrade Essentia Diffusion Cells to run more infusions in parallel. Balance the 
 Select a crucible recipe with a programmed circuit and tune the tower's speed with energized nodes.
 
 - [First batch and parallels](industrial_alchemy_tower/index.md) · [Node readings and perfect overclocking](industrial_alchemy_tower/nodes.md)
+
+## [Primordial Disjunctus](primordial_disjunctus/index.md)
+
+<ItemImage id="gregtech:gt.blockmachines:19070" scale="3" />
+
+Extract all six primal essentia with EU. Add Perditio to boost yield and Ordo to suppress Flux Gas.
+
+- [First batch and yield](primordial_disjunctus/index.md) · [Vis supply and purification](primordial_disjunctus/vis.md)
