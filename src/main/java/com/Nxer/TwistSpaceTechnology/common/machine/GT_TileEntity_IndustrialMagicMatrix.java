@@ -28,8 +28,11 @@ import static thaumcraft.common.config.ConfigBlocks.blockStoneDevice;
 import static thaumcraft.common.lib.research.ResearchManager.getResearchForPlayer;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.ConcurrentModificationException;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 
@@ -41,7 +44,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
 import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.EnumChatFormatting;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import org.apache.commons.lang3.tuple.Pair;
@@ -63,6 +65,7 @@ import com.Nxer.TwistSpaceTechnology.util.rewrites.TST_ItemID;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
 import com.Nxer.TwistSpaceTechnology.util.text.Style;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
+import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
 import com.cleanroommc.modularui.drawable.UITexture;
 import com.google.common.collect.ImmutableList;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
@@ -378,8 +381,8 @@ public class GT_TileEntity_IndustrialMagicMatrix extends GTCM_MultiMachineBase<G
     protected int blockTier;
     protected int ExtraTime;
     protected double mSpeedBonus;
-    protected double Mean;
-    protected double Variance;
+    private int weakestNode;
+    private double relativeDeviation;
 
     protected final TST_ItemID EssentiaCell_Creative = TST_ItemID
         .create(EnumEssentiaStorageTypes.Type_Creative.getCell());
@@ -421,15 +424,17 @@ public class GT_TileEntity_IndustrialMagicMatrix extends GTCM_MultiMachineBase<G
 
     @Override
     protected float getSpeedBonus() {
-        mSpeedBonus = 0.0;
+        mSpeedBonus = 1;
         ExtraTime = 0;
+        weakestNode = 0;
+        relativeDeviation = 0;
         countSpeedBonus();
         return (float) mSpeedBonus;
     }
 
     @Override
     protected boolean isEnablePerfectOverclock() {
-        return mSpeedBonus == (double) 1 / 11.4514;
+        return weakestNode >= 5226 && relativeDeviation <= 0.05;
     }
 
     @Override
@@ -445,7 +450,6 @@ public class GT_TileEntity_IndustrialMagicMatrix extends GTCM_MultiMachineBase<G
                 setSpeedBonus(getSpeedBonus());
                 setOverclockType(
                     isEnablePerfectOverclock() ? OverclockType.PerfectOverclock : OverclockType.NormalOverclock);
-                // setOverclock(isEnablePerfectOverclock() ? 2 : 1, isEnablePerfectOverclock() ? 2 : 3);
                 return super.process();
             }
 
@@ -553,48 +557,36 @@ public class GT_TileEntity_IndustrialMagicMatrix extends GTCM_MultiMachineBase<G
     }
 
     protected void countSpeedBonus() {
-        int penalize = 0;
-        ArrayList<Double> MaxAmount = new ArrayList<>();
-        AspectList aspectList = new AspectList();
-        AspectList auraBase = (new AspectList()).add(Aspect.AIR, 20)
-            .add(Aspect.FIRE, 20)
-            .add(Aspect.EARTH, 20)
-            .add(Aspect.WATER, 20)
-            .add(Aspect.ORDER, 20)
-            .add(Aspect.ENTROPY, 20);
-        if (mNodeEnergized.isEmpty()) {
-            mSpeedBonus = 1;
-            return;
-        } else if (mNodeEnergized.size() < 6) {
-            mSpeedBonus = (6 - mNodeEnergized.size()) * 1.75;
+        if (mNodeEnergized.size() < 6) return;
+
+        HashSet<Aspect> missing = new HashSet<>(
+            Arrays.asList(Aspect.AIR, Aspect.FIRE, Aspect.EARTH, Aspect.WATER, Aspect.ORDER, Aspect.ENTROPY));
+        List<Double> amounts = new ArrayList<>(6);
+        for (TileNodeEnergized node : mNodeEnergized) {
+            AspectList aspects = node.getAspects();
+            Aspect dominant = getMaxAspect(aspects);
+            if (missing.remove(dominant)) amounts.add((double) aspects.getAmount(dominant));
+        }
+        if (!missing.isEmpty()) {
+            ExtraTime = missing.size() * 20;
             return;
         }
-        for (TileNodeEnergized tileNodeEnergized : mNodeEnergized) {
-            aspectList.add(
-                getMaxAspect(tileNodeEnergized.getAspects()),
-                tileNodeEnergized.getAspects()
-                    .getAmount(getMaxAspect(tileNodeEnergized.getAspects())));
-        }
-        for (Aspect aspect : auraBase.getAspects()) {
-            if (!(aspectList.aspects.containsKey(aspect))) {
-                penalize++;
-            }
-        }
-        if (penalize > 0) {
-            ExtraTime = penalize * 20;
-            mSpeedBonus = 1;
-            return;
-        }
-        for (Aspect aspect : aspectList.getAspects()) {
-            MaxAmount.add((double) aspectList.getAmount(aspect));
-        }
-        Mean = calculateMean(MaxAmount);
-        Variance = calculateVariance(MaxAmount);
-        double e = Math.E;
-        double ln1 = Math.log(1 + Math.pow(e, -Variance));
-        double ln2 = Math.log(2);
-        double SpeedBonus = 1 + ((0.4 + 0.45 * Math.pow(e, -0.05 * Variance) + 0.15 * (ln1 / ln2)) * Mean / 500);
-        mSpeedBonus = Math.max(1 / SpeedBonus, 1 / 11.4514);
+
+        weakestNode = Collections.min(amounts)
+            .intValue();
+        relativeDeviation = Math.sqrt(calculateVariance(amounts)) / calculateMean(amounts);
+        // Keep the original balance curve, allowing 5% relative standard deviation before it falls off.
+        double variance = Math.pow(Math.max(0, relativeDeviation / 0.05 - 1), 2);
+        double balance = 0.4 + 0.45 * Math.exp(-0.05 * variance) + 0.15 * Math.log1p(Math.exp(-variance)) / Math.log(2);
+        // The old formula reached full speed at ceil((11.4514 - 1) * 500) = 5226 points per balanced node.
+        // TC 4.2.3.5 TileNodeEnergized.setupNode() reduces base aspects to primals, applies the modifier,
+        // then floors MathHelper's float square root. Squaring the reading here reflects the original capacity.
+        // For a reading of 5226-5700 on each single-primal node, the inclusive base capacity ranges are
+        // Unmodified 27,311,074-32,501,398 Bright 22,759,227-27,084,498
+        // Pale 34,138,843-40,626,749 Fading 54,622,147-65,002,797
+        // The tooltip rounds inward. Higher readings also work if balanced. Unstable nodes add -2 to +2.
+        double strength = Math.pow(Math.min(1, weakestNode / 5226.0), 2);
+        mSpeedBonus = 1 / (1 + 10.4514 * strength * balance);
     }
 
     public static double calculateVariance(List<Double> data) {
@@ -635,12 +627,29 @@ public class GT_TileEntity_IndustrialMagicMatrix extends GTCM_MultiMachineBase<G
 
     @Override
     public String[] getInfoData() {
-        String[] origin = super.getInfoData();
-        String[] ret = new String[origin.length + 2];
-        System.arraycopy(origin, 0, ret, 0, origin.length);
-        ret[origin.length] = EnumChatFormatting.AQUA + "Mean: " + EnumChatFormatting.GOLD + this.Mean;
-        ret[origin.length + 1] = EnumChatFormatting.AQUA + "Variance: " + EnumChatFormatting.GOLD + this.Variance;
-        return ret;
+        return TSTUtils.buildInfoData(super.getInfoData(), info -> {
+            if (weakestNode > 0) {
+                // #tr tst.machine.IndustrialMagicMatrix.info.balance
+                // # §bWeakest node §6%s§b, relative standard deviation §6%s%%
+                // #zh_CN §b最弱节点 §6%s§b, 相对标准差 §6%s%%
+                info.add(
+                    TSTUtils.tr(
+                        "tst.machine.IndustrialMagicMatrix.info.balance",
+                        weakestNode,
+                        String.format("%.2f", relativeDeviation * 100)));
+            } else if (ExtraTime > 0) {
+                // #tr tst.machine.IndustrialMagicMatrix.info.missing
+                // # §bMissing primal aspects §6%s§b, extra time §6%s s
+                // #zh_CN §b缺少原始要素 §6%s§b 种, 额外耗时 §6%s 秒
+                info.add(TSTUtils.tr("tst.machine.IndustrialMagicMatrix.info.missing", ExtraTime / 20, ExtraTime / 20));
+            }
+            // #tr tst.machine.IndustrialMagicMatrix.info.speed
+            // # §bNode speed multiplier §6%sx
+            // #zh_CN §b节点加速倍率 §6%sx
+            info.add(
+                TSTUtils.tr("tst.machine.IndustrialMagicMatrix.info.speed", String.format("%.4f", 1 / mSpeedBonus)));
+            info.add(TSTSharedLocalization.MachineInfo.perfectOverclockSupport(isEnablePerfectOverclock()));
+        });
     }
 
     protected String getPlayName() {
