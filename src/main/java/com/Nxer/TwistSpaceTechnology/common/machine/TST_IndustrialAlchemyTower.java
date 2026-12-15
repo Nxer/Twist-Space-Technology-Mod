@@ -43,7 +43,6 @@ import static thaumcraft.common.config.ConfigBlocks.blockStoneDevice;
 import static thaumcraft.common.lib.research.ResearchManager.getResearchForPlayer;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -312,14 +311,24 @@ public class TST_IndustrialAlchemyTower extends GTCM_MultiMachineBase<TST_Indust
 
     @Override
     protected float getSpeedBonus() {
-        mSpeedBonus = 0.0;
-        countSpeedBonus();
-        return (float) mSpeedBonus;
-    }
+        if (mNodeEnergized.size() < 4) {
+            enablePerfectOverclock = false;
+            mSpeedBonus = 1 - mNodeEnergized.size() * 0.1;
+            return (float) mSpeedBonus;
+        }
 
-    @Override
-    protected boolean isEnablePerfectOverclock() {
-        return mSpeedBonus == (double) 1 / 11.4514;
+        int points = 0;
+        int maxReading = 10;
+        for (Aspect aspect : new Aspect[] { Aspect.AIR, Aspect.FIRE, Aspect.ENTROPY, Aspect.ORDER }) {
+            int reading = getMaxPurityNodeAmount(aspect);
+            points += Math.min(reading, 10);
+            maxReading = Math.max(maxReading, reading);
+        }
+
+        // Missing points only reduce their own contribution. Excess weakens the entire bonus.
+        enablePerfectOverclock = points == 40 && maxReading == 10;
+        mSpeedBonus = 0.7 - (0.7 - 1 / 11.4514) * (points / 40.0) * (10.0 / maxReading);
+        return (float) mSpeedBonus;
     }
 
     @Override
@@ -420,54 +429,25 @@ public class TST_IndustrialAlchemyTower extends GTCM_MultiMachineBase<TST_Indust
             .getOwnerName();
     }
 
-    private void countSpeedBonus() {
-        if (mNodeEnergized.isEmpty()) {
-            mSpeedBonus = 1.0;
-            return;
-        } else if (mNodeEnergized.size() < 4) {
-            mSpeedBonus = 1 - mNodeEnergized.size() * 0.1;
-            return;
-        } else {
-            int fire = getMaxPurityNodeAmount(mNodeEnergized, Aspect.FIRE);
-            int air = getMaxPurityNodeAmount(mNodeEnergized, Aspect.AIR);
-            int order = getMaxPurityNodeAmount(mNodeEnergized, Aspect.ORDER);
-            int entropy = getMaxPurityNodeAmount(mNodeEnergized, Aspect.ENTROPY);
-            List<Integer> data = Arrays.asList(fire, air, order, entropy, 10);
-            int min = Collections.min(data);
-            int max = Collections.max(data);
-            double baseSpeedBonus = 1 / 11.4514 + (0.7 - 1 / 11.4514) * (1 - Math.pow(Math.E, min - 10));
-            double punishSpeedBonus = (0.7 - baseSpeedBonus) * (max - min) / max;
-            mSpeedBonus = baseSpeedBonus + punishSpeedBonus;
-            return;
-        }
-    }
-
-    private int findMaxIndex(ArrayList<Double> arrayList) {
-        int index = 0;
-        for (int i = 1; i < arrayList.size(); i++) {
-            if (arrayList.get(i) > arrayList.get(index)) {
-                index = i;
-            }
-        }
-        return index;
-    }
-
-    private int getMaxPurityNodeAmount(ArrayList<TileNodeEnergized> mNodeEnergized, Aspect aspect) {
-        ArrayList<Double> Purity = new ArrayList<>();
+    private int getMaxPurityNodeAmount(Aspect aspect) {
+        int reading = 0;
+        double maxPurity = 0;
         for (TileNodeEnergized node : mNodeEnergized) {
             AspectList aspects = node.getAspects();
-            double sum = 0;
-            for (Aspect a : node.getAspects()
-                .getPrimalAspects()) {
-                sum += aspects.getAmount(a);
+            int amount = aspects.getAmount(aspect);
+            if (amount <= 0) continue;
+
+            double total = 0;
+            for (Aspect primal : aspects.getPrimalAspects()) {
+                total += aspects.getAmount(primal);
             }
-            double sAspect = node.getAspects()
-                .getAmount(aspect);
-            Purity.add(sAspect / sum);
+            double purity = amount / total;
+            if (purity > maxPurity) {
+                maxPurity = purity;
+                reading = amount;
+            }
         }
-        return mNodeEnergized.get(findMaxIndex(Purity))
-            .getAspects()
-            .getAmount(aspect);
+        return reading;
     }
 
     private int getmParallel() {
