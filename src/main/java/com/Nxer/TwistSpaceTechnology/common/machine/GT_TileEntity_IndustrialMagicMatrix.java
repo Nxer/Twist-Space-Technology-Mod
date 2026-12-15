@@ -243,13 +243,7 @@ public class GT_TileEntity_IndustrialMagicMatrix extends GTCM_MultiMachineBase<G
             STRUCTURE_DEFINITION = StructureDefinition.<GT_TileEntity_IndustrialMagicMatrix>builder()
                 .addShape(STRUCTURE_PIECE_MAIN, transpose(shape))
                 .addShape(STRUCTURE_PIECE_MAIN_ERR, transpose(shapeErr))
-                // .addElement(
-                // 'A',
-                // ofChain(
-                // onElementPass(x -> x.onEssentiaCellFound(1), ofBlock(Loaders.essentiaCell, 0)),
-                // onElementPass(x -> x.onEssentiaCellFound(2), ofBlock(Loaders.essentiaCell, 1)),
-                // onElementPass(x -> x.onEssentiaCellFound(3), ofBlock(Loaders.essentiaCell, 2)),
-                // onElementPass(x -> x.onEssentiaCellFound(4), ofBlock(Loaders.essentiaCell, 3))))
+                // All 240 Essentia Diffusion Units must be of the same tier.
                 .addElement(
                     'A',
                     withChannel(
@@ -345,9 +339,6 @@ public class GT_TileEntity_IndustrialMagicMatrix extends GTCM_MultiMachineBase<G
         return STRUCTURE_DEFINITION;
     }
 
-    // protected void onEssentiaCellFound(int tier) {
-    // this.mParallel = (int) (tier * 8L);
-    // }
     public void construct(ItemStack stackSize, boolean hintsOnly) {
         buildPiece(STRUCTURE_PIECE_MAIN, stackSize, hintsOnly, horizontalOffSet, verticalOffSet, depthOffSet);
     }
@@ -374,11 +365,11 @@ public class GT_TileEntity_IndustrialMagicMatrix extends GTCM_MultiMachineBase<G
         this.mNodeEnergized.clear();
         this.mTileInfusionProvider.clear();
         if (!checkPiece(STRUCTURE_PIECE_MAIN, horizontalOffSet, verticalOffSet, depthOffSet, errors)) return;
-        if (blockTier < 1) {
+        if (blockTier < 1 || blockTier > 4) {
             errors.add(internal_structure_issue);
             return;
         }
-        mParallel = blockTier << 3;
+        mParallel = 16 << blockTier;
     }
     // endregion
 
