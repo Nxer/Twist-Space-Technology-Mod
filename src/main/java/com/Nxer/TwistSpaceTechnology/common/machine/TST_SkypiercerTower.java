@@ -483,6 +483,7 @@ public class TST_SkypiercerTower extends GTCM_MultiMachineBase<TST_SkypiercerTow
             return SimpleCheckRecipeResult.ofFailure("Failed to consume aspects from Infusion Provider.");
         }
 
+        this.mOutputAspects.add(resultAspect, parallel);
         startSynthesis(resultAspect, parallel, SECOND_IN_TICKS * computeAspectSynthesisTime(resultAspect), true);
         return CheckRecipeResultRegistry.SUCCESSFUL;
     }
@@ -688,7 +689,6 @@ public class TST_SkypiercerTower extends GTCM_MultiMachineBase<TST_SkypiercerTow
     }
 
     private void startSynthesis(Aspect resultAspect, int parallel, int durationTicks, boolean perfectOC) {
-        this.mOutputAspects.add(resultAspect, parallel);
         this.mOutputAspectNames = new String[] { resultAspect.getName() };
         this.mOutputAspectAmounts = new Integer[] { parallel };
         this.mEfficiencyIncrease = 10000;
@@ -889,18 +889,21 @@ public class TST_SkypiercerTower extends GTCM_MultiMachineBase<TST_SkypiercerTow
 
     @Override
     public void loadNBTData(NBTTagCompound aNBT) {
+        super.loadNBTData(aNBT);
         this.mParallel = aNBT.getDouble("mParallel");
         this.ringCount = aNBT.getInteger("ringCount");
         this.mAspectSelectionBits = aNBT.getLong("aspectSelection");
         this.mStopAfterCycle = aNBT.getBoolean("stopAfterCycle");
         this.mOutputAspects.aspects.clear();
+        // Older saves queued both crystals and essentia for the same in-progress batch.
+        if (mOutputItems != null && mOutputItems.length > 0) return;
+
         NBTTagList tlist = aNBT.getTagList("Aspects", 10);
         for (int j = 0; j < tlist.tagCount(); ++j) {
             NBTTagCompound rs = tlist.getCompoundTagAt(j);
             if (rs.hasKey("key"))
                 this.mOutputAspects.add(Aspect.getAspect(rs.getString("key")), rs.getInteger("amount"));
         }
-        super.loadNBTData(aNBT);
     }
 
     // endregion
