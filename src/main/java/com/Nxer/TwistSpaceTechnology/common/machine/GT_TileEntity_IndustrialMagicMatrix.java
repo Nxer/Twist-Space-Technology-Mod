@@ -25,17 +25,14 @@ import static thaumcraft.common.config.ConfigBlocks.blockCosmeticOpaque;
 import static thaumcraft.common.config.ConfigBlocks.blockCosmeticSolid;
 import static thaumcraft.common.config.ConfigBlocks.blockMetalDevice;
 import static thaumcraft.common.config.ConfigBlocks.blockStoneDevice;
-import static thaumcraft.common.config.ConfigItems.itemEldritchObject;
 import static thaumcraft.common.lib.research.ResearchManager.getResearchForPlayer;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.ConcurrentModificationException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Objects;
-import java.util.stream.Collectors;
 
 import javax.annotation.Nonnull;
 
@@ -74,7 +71,6 @@ import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
 import com.gtnewhorizon.structurelib.structure.StructureUtility;
 
-import fox.spiteful.avaritia.items.LudicrousItems;
 import gregtech.api.GregTechAPI;
 import gregtech.api.enums.Materials;
 import gregtech.api.interfaces.ITexture;
@@ -92,10 +88,8 @@ import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.HatchElementBuilder;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import thaumcraft.api.ThaumcraftApi;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectList;
-import thaumcraft.api.crafting.InfusionRecipe;
 import thaumcraft.api.research.ResearchCategories;
 import thaumcraft.common.tiles.TileNodeEnergized;
 import thaumcraft.common.tiles.TileOwned;
@@ -563,28 +557,6 @@ public class GT_TileEntity_IndustrialMagicMatrix extends GTCM_MultiMachineBase<G
             mMaxProgresstime = 1;
         } else {
             mMaxProgresstime = processingLogic.getDuration() + ExtraTime;
-        }
-
-        ItemStack PrimordialPearl = new ItemStack(itemEldritchObject, 1, 3);
-        int size = 0;
-        List<ItemStack> outputItems = isMEOutputEnabled() ? getMEItemOutputInfo().stream()
-            .map(ItemStackLong::itemStack)
-            .collect(Collectors.toList()) : Arrays.asList(mOutputItems);
-        for (ItemStack itemStack : outputItems) {
-            if (!(itemStack.isItemEqual(new ItemStack(LudicrousItems.bigPearl)))) {
-                InfusionRecipe Recipe = ThaumcraftApi.getInfusionRecipe(itemStack);
-                for (ItemStack itemStack1 : Recipe.getComponents()) {
-                    if (itemStack1.isItemEqual(PrimordialPearl)) {
-                        size++;
-                    }
-                }
-            } else {
-                return result;
-            }
-        }
-        if (size != 0) {
-            PrimordialPearl.stackSize = size;
-            mergeOutputItems(PrimordialPearl);
         }
 
         return result;

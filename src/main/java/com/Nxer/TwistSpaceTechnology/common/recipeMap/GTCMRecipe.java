@@ -308,7 +308,7 @@ public class GTCMRecipe {
     // #zh_CN §0工业注魔矩阵配方
     public static final RecipeMap<RecipeMapBackend> IndustrialMagicMatrixRecipeMap = RecipeMapBuilder
         .of("tst.recipe.IndustrialMagicMatrixRecipeMap.name")
-        .maxIO(25, 1, 0, 0)
+        .maxIO(25, 2, 0, 0)
         .neiHandlerInfo(builder -> builder.setDisplayStack(GTCMItemList.IndustrialMagicMatrix.get(1)))
         .neiTransferRect(73, 10, 28, 30)
         .useSpecialSlot()

@@ -4,6 +4,7 @@ import static fox.spiteful.avaritia.items.LudicrousItems.bigPearl;
 import static gregtech.api.enums.TierEU.RECIPE_LV;
 import static gregtech.api.enums.TierEU.RECIPE_LuV;
 import static thaumcraft.common.config.ConfigBlocks.blockCosmeticSolid;
+import static thaumcraft.common.config.ConfigItems.itemEldritchObject;
 import static thaumcraft.common.config.ConfigItems.itemEssence;
 import static thaumcraft.common.config.ConfigItems.itemJarNode;
 import static thaumcraft.common.config.ConfigItems.itemShard;
@@ -138,7 +139,7 @@ public class IndustrialMagicMatrixRecipePool {
                 .special(Essence)
                 .metadata(IndustrialMagicMatrixRecipeIndexKey.INSTANCE, i)
                 .itemInputs(lateCheck(TST_ItemID.create(Recipe.getOutput()), checkInputSpecial(Recipe.getInputItem())))
-                .itemOutputs((Recipe.getOutput()))
+                .itemOutputs(getOutputs(Recipe))
                 .fluidInputs()
                 .fluidOutputs()
                 .duration(200 + Recipe.getInputItem().length * 20 + Math.min(Recipe.getAspectAmount(), 600))
@@ -154,6 +155,18 @@ public class IndustrialMagicMatrixRecipePool {
             .duration(20)
             .eut(RECIPE_LV)
             .addTo(RecipeMaps.assemblerRecipes);
+    }
+
+    private static ItemStack[] getOutputs(TCRecipeTools.InfusionCraftingRecipe recipe) {
+        ItemStack output = recipe.getOutput();
+        if (output.getItem() == bigPearl) return new ItemStack[] { output };
+
+        // Only pearls on the outer pedestals are returned. The central item is consumed.
+        ItemStack pearls = new ItemStack(itemEldritchObject, 0, 3);
+        for (ItemStack component : recipe.getComponents()) {
+            if (component != null && pearls.isItemEqual(component)) pearls.stackSize += component.stackSize;
+        }
+        return pearls.stackSize == 0 ? new ItemStack[] { output } : new ItemStack[] { output, pearls };
     }
 
     public ItemStack[] lateCheck(TST_ItemID output, ItemStack... inputs) {
