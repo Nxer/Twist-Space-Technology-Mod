@@ -15,6 +15,7 @@ import static com.Nxer.TwistSpaceTechnology.util.TSTStructureUtility.ofAccurateT
 import static com.Nxer.TwistSpaceTechnology.util.TSTStructureUtility.ofBlockStrict;
 import static com.Nxer.TwistSpaceTechnology.util.TSTStructureUtility.ofBlockStrictExt;
 import static com.Nxer.TwistSpaceTechnology.util.TSTStructureUtility.ofVariableBlock;
+import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.Structure.textSpace;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTTooltipCredit.Role.AUTHOR;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTTooltipCredit.Role.MAINTAINER;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
@@ -589,7 +590,7 @@ public class TST_IndustrialAlchemyTower extends GTCM_MultiMachineBase<TST_Indust
             // # Gurgling
             // #zh_CN 咕噜咕噜
             .addInfo(TSTUtils.tr("tst.machine.IndustrialAlchemyTower.tooltip.info.01"))
-            .addInfo("")
+            .addInfo(textSpace)
             // #tr tst.machine.IndustrialAlchemyTower.tooltip.info.02
             // # Supply essentia through Infusion Providers.
             // #zh_CN 通过注魔供应器供给源质.
@@ -642,11 +643,8 @@ public class TST_IndustrialAlchemyTower extends GTCM_MultiMachineBase<TST_Indust
             // # A Thaumometric Essentia Cell in the controller removes the essentia cost.
             // #zh_CN 将魔导源质存储元件放入控制器可免除源质消耗.
             .addInfo(TSTUtils.tr("tst.machine.IndustrialAlchemyTower.tooltip.info.15"))
-            .addSeparator()
-            // #tr tst.machine.IndustrialAlchemyTower.tooltip.info.16
-            // # Use {\BLUE}channel:{\YELLOW}chisel{\GRAY} to auto-convert Chisel blocks. Check NEI for valid variants.
-            // #zh_CN 搭建时可用 {\BLUE}信道:{\YELLOW}chisel{\GRAY} 自动转换凿子方块, 可在 NEI 预览可用方块.
-            .addInfo(TSTUtils.tr("tst.machine.IndustrialAlchemyTower.tooltip.info.16"))
+            .addInfo(textSpace)
+            .addChiselChannelInfo()
             .beginStructureBlock(shape)
             // #tr tst.machine.IndustrialAlchemyTower.tooltip.info.17
             // # Infusion Provider

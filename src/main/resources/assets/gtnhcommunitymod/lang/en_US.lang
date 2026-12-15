@@ -1707,7 +1707,6 @@ tst.machine.IndustrialAlchemyTower.tooltip.info.12=Let m and M be the minimum an
 tst.machine.IndustrialAlchemyTower.tooltip.info.13=T is the duration multiplier at maximum speed.
 tst.machine.IndustrialAlchemyTower.tooltip.info.14=Duration multiplier = 0.7 - (0.7 - T) x exp(m - 10) x m / M
 tst.machine.IndustrialAlchemyTower.tooltip.info.15=A Thaumometric Essentia Cell in the controller removes the essentia cost.
-tst.machine.IndustrialAlchemyTower.tooltip.info.16=Use §9channel:§echisel§7 to auto-convert Chisel blocks. Check NEI for valid variants.
 tst.machine.IndustrialAlchemyTower.tooltip.info.17=Infusion Provider
 tst.machine.IndustrialAlchemyTower.tooltip.info.18=Essentia Diffusion Cell
 tst.machine.IndustrialAlchemyTower.tooltip.info.19=§l§dArcane Empty Space
@@ -2655,6 +2654,7 @@ tst.shared.machine_info.parallels=Parallels
 tst.shared.machine_info.running_mode=Running Mode :
 tst.shared.machine_info.speed_multiplier=Speed multiplier
 tst.shared.machine_info.wireless_mode_enabled=Wireless mode enabled
+tst.shared.machine_tooltip.chisel_channel=Use §9channel:§echisel§7 to auto-convert Chisel blocks. Check NEI for valid variants.
 tst.shared.machine_tooltip.mark_tec_tech_elemental_matter=§9Tec§1Tech§9: Elemental Matter
 tst.shared.machine_tooltip.mark_twist_space_technology_tec_tech=§b§lTwist Space Technology : §rTech
 tst.shared.machine_tooltip.more_info_checking_in_scanner=§fUse scanner check controller block to get more information.

@@ -1,6 +1,7 @@
 package com.Nxer.TwistSpaceTechnology.common.machine;
 
 import static com.Nxer.TwistSpaceTechnology.common.misc.StructureErrorDefs.SimpleStructureErrors.internal_structure_issue;
+import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.Structure.textSpace;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTTooltipCredit.Role.AUTHOR;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTTooltipCredit.Role.MAINTAINER;
 import static com.dreammaster.block.BlockList.BloodyThaumium;
@@ -775,7 +776,7 @@ public class GT_TileEntity_IndustrialMagicMatrix extends GTCM_MultiMachineBase<G
             // # §c§nWhen you gaze into the void, the void gazes back.
             // #zh_CN §c§n当你凝视虚空时, 虚空也在凝视你.
             .addInfo(TSTUtils.tr("tst.machine.IndustrialMagicMatrix.tooltip.info.01"))
-            .addInfo("")
+            .addInfo(textSpace)
             // #tr tst.machine.IndustrialMagicMatrix.tooltip.info.02
             // # Infuses items in parallel using the owner's research.
             // #zh_CN 按机主已完成的研究批量注魔.
