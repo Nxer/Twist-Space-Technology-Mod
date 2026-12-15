@@ -41,6 +41,6 @@ For example, one cell of each tier gives 1 + 2 + 4 + 8 = 15 parallels and 240 of
 
 ## Overclocking and output
 
-Each overclock quadruples power use and halves the duration. The machine rounds the result down to whole ticks, with a minimum of 1 tick. Below 20 ticks, it delivers essentia once per second. Multiply each primal's batch yield by 20, divide by the duration in ticks and round down.
+When overclocking brings the duration below 20 ticks, the machine delivers essentia once per second. Multiply each primal's batch yield by 20, divide by the duration in ticks and round down.
 
 At 1 A of UMV total input power, the machine delivers 20 batches per second. More power gives no further increase. To raise the yield or stop Flux Gas emissions, [supply vis to the controller](vis.md).

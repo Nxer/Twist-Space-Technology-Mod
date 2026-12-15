@@ -58,4 +58,4 @@ Unstable nodes can gain or lose up to 2 points at random after energizing.
 
 Suppose five nodes read 5226 each and the sixth reads 5700. The relative standard deviation is about 3.33%. Raising only the sixth node to 6000 pushes it to 5.39%. Strength stays the same, but balance drops and infusions slow down.
 
-Both factors reach 1 when **all six primals are covered, the weakest node has at least 5226 points and the relative standard deviation is at most 5%**. The matrix reaches maximum speed (`Amax`) and switches from 4/2 to **perfect 4/4 overclocking**.
+Both factors reach 1 when **all six primals are covered, the weakest node has at least 5226 points and the relative standard deviation is at most 5%**. The matrix reaches maximum speed (`Amax`) and enables **perfect overclocking**.

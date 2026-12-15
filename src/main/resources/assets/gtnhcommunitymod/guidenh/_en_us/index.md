@@ -59,3 +59,12 @@ Select a crucible recipe with a programmed circuit and tune the tower's speed wi
 Extract all six primal essentia with EU. Add Perditio to boost yield and Ordo to suppress Flux Gas.
 
 - [First batch and yield](primordial_disjunctus/index.md) · [Vis supply and purification](primordial_disjunctus/vis.md)
+
+## [Skypiercer Tower](skypiercer_tower/index.md)
+
+<ItemImage id="gregtech:gt.blockmachines:19071" scale="3" />
+
+Produce selected aspects continuously from primals, or supply a pair of ingredients to make a compound aspect on demand.
+
+- [First batch and modes](skypiercer_tower/index.md) · [Inputs and automation](skypiercer_tower/automation.md)
+- [Rings, parallels and timing](skypiercer_tower/rings.md)

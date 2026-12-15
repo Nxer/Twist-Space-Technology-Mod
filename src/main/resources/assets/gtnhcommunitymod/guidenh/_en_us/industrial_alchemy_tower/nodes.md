@@ -65,4 +65,4 @@ Unstable nodes can gain or lose up to 2 points at random when energized.
 
 ## Perfect overclocking
 
-**With four nodes installed and all four readings at exactly 10**, the duration multiplier drops to `T` and the tower switches from 4/2 to **perfect overclocking**.
+**With four nodes installed and all four readings at exactly 10**, the duration multiplier drops to `T` and the tower enables **perfect overclocking**.

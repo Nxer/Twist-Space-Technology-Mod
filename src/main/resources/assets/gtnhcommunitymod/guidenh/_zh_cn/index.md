@@ -59,3 +59,12 @@ navigation:
 用电力从灵气中分离出六种原始源质, 用混沌增产, 用秩序净化咒波.
 
 - [首次解离与产量](primordial_disjunctus/index.md) · [魔力供应与净化](primordial_disjunctus/vis.md)
+
+## [穿云尖塔](skypiercer_tower/index.md)
+
+<ItemImage id="gregtech:gt.blockmachines:19071" scale="3" />
+
+从原始源质连续合成指定要素, 或按配方送入两种原料, 合成所需的复合要素.
+
+- [首次合成与模式选择](skypiercer_tower/index.md) · [供料与自动化](skypiercer_tower/automation.md)
+- [塔环、并行与耗时](skypiercer_tower/rings.md)
