@@ -30,13 +30,22 @@ Enable blocking mode on the ME Interface so the next pattern waits until the pre
 
 ## Essentia Mode
 
-Install **exactly one Infusion Provider**. The tower picks the first compatible pair from all essentia visible to the provider. Each unit of Praecantatio costs 1 Vacuos and 1 Potentia.
+Essentia Mode requires **exactly one Infusion Provider**. The tower picks the first compatible pair from all essentia visible to the provider. For 1 Praecantatio, give it access to just 1 Vacuos and 1 Potentia.
 
-Use a dedicated input subnet to keep the tower from pairing unrelated aspects in your main network.
+### Keeping recipes separate with a subnet
 
-1. Place an ME Essentia Storage Cell in an ME Drive on the subnet and connect the Infusion Provider. Supply only Vacuos and Potentia in equal amounts.
-2. If your item patterns deliver Crystallized Essence, add an Essentia Discretizer to the subnet. Keep space free in essentia storage. The provider cannot use crystals that end up in ordinary item storage.
-3. Connect the Essentia Output Hatch (ME) to your main network. Wait until both inputs on the subnet are gone before sending another recipe.
+The scene shows the wiring at the base of the tower. Blue cables lead to the main network, purple cables to a separately powered subnet. Place the two ME Interfaces side by side with the main interface pointing into the subnet interface.
+
+<GameScene width="400" height="240" interactive={true} allowLayerSlider={true} showGrid={false}>
+  <ImportStructure src="gtnhcommunitymod:guidenh/assets/structures/skypiercer_subnet.snbt" />
+  <ImportPonder src="gtnhcommunitymod:guidenh/assets/ponder/skypiercer_subnet_en_us.json" />
+</GameScene>
+
+1. **Send the ingredients.** Put the pattern in the main interface and enable both Blocking Mode and Smart Blocking Mode. The same pattern can run repeatedly.
+2. **Buffer the inputs.** Install an **Advanced Blocking Card** in the receiving interface and leave its configuration slots empty. Fit the ME Drive with an Essentia Storage Cell. The main interface waits for the subnet to empty before switching patterns.
+3. **Return the product.** Connect the Infusion Provider only to the subnet. Route the Essentia Output Hatch (ME) straight back to the main network to keep Praecantatio out of the next pairing.
+
+The **Essentia Discretizer** above the drive accepts Crystallized Essence from item patterns. Skip it when sending essentia directly. Keep space free in essentia storage. The provider cannot use crystals that end up in ordinary item storage.
 
 > [!WARNING]
 > Any essentia the output hatches cannot accept is lost. Each standard hatch holds 256 units across all aspects. After adding [rings](rings.md) or selecting more targets, check that the whole batch will fit.

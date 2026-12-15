@@ -1,0 +1,74 @@
+{
+  "totalTime": 650,
+  "keyframes": [
+    {
+      "time": 0,
+      "label": "Two networks",
+      "camera": {"rotX": 34, "rotY": -14, "rotZ": 0, "zoom": 2.7, "offX": 0, "offY": 10},
+      "cameraEaseTicks": 0,
+      "annotations": [
+        {"type": "box", "minX": 3, "minY": 0, "minZ": 4, "maxX": 4, "maxY": 1, "maxZ": 5, "color": "0xFF59D9FF", "lineWidth": 2, "alwaysOnTop": true},
+        {"type": "box", "minX": 4, "minY": 0, "minZ": 4, "maxX": 5, "maxY": 1, "maxZ": 5, "color": "0xFFCE93FF", "lineWidth": 2, "alwaysOnTop": true},
+        {"type": "line", "points": [[0.5, 0.53, 4.5], [2.9, 0.53, 4.5]], "color": "0xFF59D9FF", "arrow": "end", "lineWidth": 2, "alwaysOnTop": true},
+        {"type": "line", "points": [[5.1, 0.53, 4.5], [5.95, 0.53, 4.5]], "color": "0xFFCE93FF", "arrow": "end", "lineWidth": 2, "alwaysOnTop": true},
+        {"type": "text", "text": "Blue is the main network. Purple is the subnet. Ingredients cross at the two interfaces.", "independent": true, "yOffset": 78, "maxWidth": 282, "color": "0xFF59D9FF", "backgroundAlpha": 220}
+      ]
+    },
+    {
+      "time": 95,
+      "label": "Send the inputs",
+      "camera": {"rotX": 25, "rotY": -6, "rotZ": 0, "zoom": 3.15, "offX": 8, "offY": 16},
+      "cameraEaseTicks": 16,
+      "annotations": [
+        {"type": "box", "minX": 3, "minY": 0, "minZ": 4, "maxX": 4, "maxY": 1, "maxZ": 5, "color": "0xFF59D9FF", "lineWidth": 2, "alwaysOnTop": true},
+        {"type": "line", "points": [[3.35, 1.2, 4.5], [4.65, 1.2, 4.5]], "color": "0xFFFFCD58", "arrow": "end", "lineWidth": 2, "alwaysOnTop": true},
+        {"type": "text", "text": "Point the main interface into the subnet. Insert the pattern and enable both blocking modes.", "independent": true, "yOffset": 78, "maxWidth": 282, "color": "0xFF59D9FF", "backgroundAlpha": 220}
+      ]
+    },
+    {
+      "time": 205,
+      "label": "Block other patterns",
+      "camera": {"rotX": 25, "rotY": 7, "rotZ": 0, "zoom": 3.15, "offX": -8, "offY": 16},
+      "cameraEaseTicks": 16,
+      "annotations": [
+        {"type": "box", "minX": 4, "minY": 0, "minZ": 4, "maxX": 5, "maxY": 1, "maxZ": 5, "color": "0xFFCE93FF", "lineWidth": 2, "alwaysOnTop": true},
+        {"type": "input", "x": 4.5, "y": 2.1, "z": 4.5, "inputType": "rmb", "item": "appliedenergistics2:item.ItemMultiMaterial:63"},
+        {"type": "text", "text": "Put the Advanced Blocking Card in the receiving interface. The subnet must empty before the pattern changes.", "independent": true, "yOffset": 78, "maxWidth": 282, "color": "0xFFCE93FF", "backgroundAlpha": 220}
+      ]
+    },
+    {
+      "time": 320,
+      "label": "Store the inputs",
+      "camera": {"rotX": 30, "rotY": 14, "rotZ": 0, "zoom": 2.9, "offX": -14, "offY": 14},
+      "cameraEaseTicks": 16,
+      "annotations": [
+        {"type": "box", "minX": 6, "minY": 0, "minZ": 4, "maxX": 7, "maxY": 1, "maxZ": 5, "color": "0xFFCE93FF", "lineWidth": 2, "alwaysOnTop": true},
+        {"type": "box", "minX": 6, "minY": 1, "minZ": 4, "maxX": 7, "maxY": 2, "maxZ": 5, "color": "0xFFFFCD58", "lineWidth": 2, "alwaysOnTop": true},
+        {"type": "line", "points": [[4.5, 0.53, 4.5], [6.28, 0.53, 4.5]], "color": "0xFFCE93FF", "arrow": "end", "lineWidth": 2, "alwaysOnTop": true},
+        {"type": "text", "text": "Fit an Essentia Storage Cell in the drive. Add the Discretizer above it for crystal inputs.", "independent": true, "yOffset": 78, "maxWidth": 282, "color": "0xFFCE93FF", "backgroundAlpha": 220}
+      ]
+    },
+    {
+      "time": 435,
+      "label": "Feed the tower",
+      "camera": {"rotX": 44, "rotY": 10, "rotZ": 0, "zoom": 2.75, "offX": -10, "offY": 11},
+      "cameraEaseTicks": 16,
+      "annotations": [
+        {"type": "box", "minX": 7, "minY": 0, "minZ": 1, "maxX": 8, "maxY": 1, "maxZ": 2, "color": "0xFFCE93FF", "lineWidth": 2, "alwaysOnTop": true},
+        {"type": "line", "points": [[6.55, 0.53, 4.5], [7.5, 0.53, 4.5], [7.5, 0.53, 1.83]], "color": "0xFFCE93FF", "arrow": "end", "lineWidth": 2, "alwaysOnTop": true},
+        {"type": "text", "text": "Connect the Infusion Provider only to the subnet. This time it sees just Vacuos and Potentia.", "independent": true, "yOffset": 78, "maxWidth": 282, "color": "0xFFCE93FF", "backgroundAlpha": 220}
+      ]
+    },
+    {
+      "time": 540,
+      "label": "Return the product",
+      "camera": {"rotX": 38, "rotY": -12, "rotZ": 0, "zoom": 2.7, "offX": 4, "offY": 12},
+      "cameraEaseTicks": 16,
+      "annotations": [
+        {"type": "box", "minX": 1, "minY": 0, "minZ": 1, "maxX": 2, "maxY": 1, "maxZ": 2, "color": "0xFF59D9FF", "lineWidth": 2, "alwaysOnTop": true},
+        {"type": "line", "points": [[1.5, 0.53, 1.83], [1.5, 0.53, 4.5], [0.18, 0.53, 4.5]], "color": "0xFF59D9FF", "arrow": "end", "lineWidth": 2, "alwaysOnTop": true},
+        {"type": "text", "text": "The Essentia Output Hatch (ME) sends Praecantatio back to the main network, away from the inputs.", "independent": true, "yOffset": 78, "maxWidth": 282, "color": "0xFF59D9FF", "backgroundAlpha": 220}
+      ]
+    }
+  ]
+}
