@@ -35,3 +35,11 @@ Install a Laser Meteor Miner in the shaft to cut ore from a virtual star and del
 - [Structure preview and first run](star_that_never_was/index.md)
 - [Ores, radius and delivery](star_that_never_was/mining.md) · [Drone hub](star_that_never_was/drones.md)
 - [Operating formulas](star_that_never_was/formulas.md) · [Worked examples](star_that_never_was/examples.md)
+
+## [Industrial Magic Matrix](industrial_magic_matrix/index.md)
+
+<ItemImage id="gregtech:gt.blockmachines:19047" scale="3" />
+
+Upgrade Essentia Diffusion Cells to run more infusions in parallel. Balance the six primals to speed them up.
+
+- [First infusion and parallels](industrial_magic_matrix/index.md) · [Energized nodes and speed](industrial_magic_matrix/nodes.md)

@@ -467,7 +467,7 @@ public final class MachineLoader {
                     "IndustrialMagicMatrix",
                     // #tr tst.machine.IndustrialMagicMatrix.name
                     // # Industrial Magic Matrix
-                    // #zh_CN §0工业注魔矩阵
+                    // #zh_CN 工业注魔矩阵
                     TSTUtils.tr("tst.machine.IndustrialMagicMatrix.name")));
         }
 

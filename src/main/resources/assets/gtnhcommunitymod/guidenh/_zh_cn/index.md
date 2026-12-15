@@ -35,3 +35,11 @@ navigation:
 - [结构预览与首次开采](star_that_never_was/index.md)
 - [矿种、半径与交付](star_that_never_was/mining.md) · [无人机中枢](star_that_never_was/drones.md)
 - [运行公式](star_that_never_was/formulas.md) · [计算示例](star_that_never_was/examples.md)
+
+## [工业注魔矩阵](industrial_magic_matrix/index.md)
+
+<ItemImage id="gregtech:gt.blockmachines:19047" scale="3" />
+
+用源质扩散单元提高注魔并行, 让六种原始要素保持均衡以加快注魔.
+
+- [首次注魔与并行](industrial_magic_matrix/index.md) · [充能节点与加速](industrial_magic_matrix/nodes.md)
