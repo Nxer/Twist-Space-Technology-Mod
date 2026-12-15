@@ -43,3 +43,11 @@ Install a Laser Meteor Miner in the shaft to cut ore from a virtual star and del
 Upgrade Essentia Diffusion Cells to run more infusions in parallel. Balance the six primals to speed them up.
 
 - [First infusion and parallels](industrial_magic_matrix/index.md) · [Energized nodes and speed](industrial_magic_matrix/nodes.md)
+
+## [Industrial Alchemy Tower](industrial_alchemy_tower/index.md)
+
+<ItemImage id="gregtech:gt.blockmachines:19064" scale="3" />
+
+Select a crucible recipe with a programmed circuit and tune the tower's speed with energized nodes.
+
+- [First batch and parallels](industrial_alchemy_tower/index.md) · [Node readings and perfect overclocking](industrial_alchemy_tower/nodes.md)

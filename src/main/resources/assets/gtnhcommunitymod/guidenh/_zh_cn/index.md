@@ -43,3 +43,11 @@ navigation:
 用源质扩散单元提高注魔并行, 让六种原始要素保持均衡以加快注魔.
 
 - [首次注魔与并行](industrial_magic_matrix/index.md) · [充能节点与加速](industrial_magic_matrix/nodes.md)
+
+## [工业炼金塔](industrial_alchemy_tower/index.md)
+
+<ItemImage id="gregtech:gt.blockmachines:19064" scale="3" />
+
+用编程电路选择坩埚配方, 用充能节点调节炼金速度.
+
+- [首次炼金与并行](industrial_alchemy_tower/index.md) · [节点读数与无损超频](industrial_alchemy_tower/nodes.md)

@@ -587,63 +587,31 @@ public class TST_IndustrialAlchemyTower extends GTCM_MultiMachineBase<TST_Indust
             // #zh_CN 工业炼金塔的控制器方块
             .addInfo(TSTUtils.tr("tst.machine.IndustrialAlchemyTower.tooltip.controller"))
             // #tr tst.machine.IndustrialAlchemyTower.tooltip.info.01
-            // # Gurgling
-            // #zh_CN 咕噜咕噜
+            // # {\DARK_PURPLE}Gurgling
+            // #zh_CN {\DARK_PURPLE}咕噜咕噜
             .addInfo(TSTUtils.tr("tst.machine.IndustrialAlchemyTower.tooltip.info.01"))
             .addInfo(textSpace)
             // #tr tst.machine.IndustrialAlchemyTower.tooltip.info.02
-            // # Supply essentia through Infusion Providers.
-            // #zh_CN 通过注魔供应器供给源质.
+            // # Runs crucible recipes in parallel using the owner's research.
+            // #zh_CN 按机主已完成的研究批量处理坩埚配方.
             .addInfo(TSTUtils.tr("tst.machine.IndustrialAlchemyTower.tooltip.info.02"))
             // #tr tst.machine.IndustrialAlchemyTower.tooltip.info.03
-            // # Base parallels = (Essentia Diffusion Cell tier)^5 (§b1§7 / §b32§7 / §b243§7 / §b1024§7).
-            // #zh_CN 基础并行 = 源质扩散单元等级的五次方 (§b1§7 / §b32§7 / §b243§7 / §b1024§7).
+            // # Supply essentia through Infusion Providers.
+            // #zh_CN 通过注魔供应器供给源质.
             .addInfo(TSTUtils.tr("tst.machine.IndustrialAlchemyTower.tooltip.info.03"))
             // #tr tst.machine.IndustrialAlchemyTower.tooltip.info.04
-            // # Uses 4/2 overclocking by default and perfect 4/4 at maximum speed.
-            // #zh_CN 默认 4/2 超频, 达到最高速时启用 4/4 无损超频.
+            // # Upgrade Essentia Diffusion Cells for more parallels.
+            // #zh_CN 升级源质扩散单元可提升并行数.
             .addInfo(TSTUtils.tr("tst.machine.IndustrialAlchemyTower.tooltip.info.04"))
             // #tr tst.machine.IndustrialAlchemyTower.tooltip.info.05
-            // # §bEnergized Nodes speed up alchemy.§7 No bonus without nodes.
-            // #zh_CN §b安装充能节点可加速炼金.§7 无充能节点时不加速.
+            // # Energized Nodes speed up alchemy. The tower uses 4/2 overclocking by default.
+            // #zh_CN 充能节点可加速炼金. 默认使用 4/2 超频.
             .addInfo(TSTUtils.tr("tst.machine.IndustrialAlchemyTower.tooltip.info.05"))
-            // #tr tst.machine.IndustrialAlchemyTower.tooltip.info.07
-            // # With 1-3 nodes, each cuts 10% off the base processing time.
-            // #zh_CN 安装 1-3 个节点时, 每个节点缩短 10% 的基础耗时.
-            .addInfo(TSTUtils.tr("tst.machine.IndustrialAlchemyTower.tooltip.info.07"))
-            // #tr tst.machine.IndustrialAlchemyTower.tooltip.info.08
-            // # With 4 nodes, the tower checks Aer, Ignis, Perditio and Ordo.
-            // #zh_CN 装满 4 个节点后, 炼金塔分别检查风、火、混沌和秩序.
-            .addInfo(TSTUtils.tr("tst.machine.IndustrialAlchemyTower.tooltip.info.08"))
-            // #tr tst.machine.IndustrialAlchemyTower.tooltip.info.09
-            // # Each reading comes from the node with the highest share of that aspect.
-            // #zh_CN 每种要素取其占比最高的节点, 以该要素的点数作为读数.
-            .addInfo(TSTUtils.tr("tst.machine.IndustrialAlchemyTower.tooltip.info.09"))
-            // #tr tst.machine.IndustrialAlchemyTower.tooltip.info.10
-            // # The tower reaches maximum speed when all four readings are exactly 10.
-            // #zh_CN 这 4 个读数均为 10 点时, 炼金塔达到最高速.
-            .addInfo(TSTUtils.tr("tst.machine.IndustrialAlchemyTower.tooltip.info.10"))
-            // #tr tst.machine.IndustrialAlchemyTower.tooltip.info.11
-            // # Readings above or below 10 reduce the bonus.
-            // #zh_CN 读数高于或低于 10 点都会降低加速效果.
-            .addInfo(TSTUtils.tr("tst.machine.IndustrialAlchemyTower.tooltip.info.11"))
-            // #tr tst.machine.IndustrialAlchemyTower.tooltip.info.12
-            // # Let m and M be the minimum and maximum of the four readings and 10.
-            // #zh_CN 将 4 个读数与 10 一起比较, 最小值记为 m, 最大值记为 M.
-            .addInfo(TSTUtils.tr("tst.machine.IndustrialAlchemyTower.tooltip.info.12"))
-            // #tr tst.machine.IndustrialAlchemyTower.tooltip.info.13
-            // # T is the duration multiplier at maximum speed.
-            // #zh_CN T 为最高速时的耗时系数.
-            .addInfo(TSTUtils.tr("tst.machine.IndustrialAlchemyTower.tooltip.info.13"))
-            // #tr tst.machine.IndustrialAlchemyTower.tooltip.info.14
-            // # Duration multiplier = 0.7 - (0.7 - T) x exp(m - 10) x m / M
-            // #zh_CN 耗时系数 = 0.7 - (0.7 - T) x exp(m - 10) x m / M
-            .addInfo(TSTUtils.tr("tst.machine.IndustrialAlchemyTower.tooltip.info.14"))
-            // #tr tst.machine.IndustrialAlchemyTower.tooltip.info.15
-            // # A Thaumometric Essentia Cell in the controller removes the essentia cost.
-            // #zh_CN 将魔导源质存储元件放入控制器可免除源质消耗.
-            .addInfo(TSTUtils.tr("tst.machine.IndustrialAlchemyTower.tooltip.info.15"))
-            .addInfo(textSpace)
+            // #tr tst.machine.IndustrialAlchemyTower.tooltip.info.06
+            // # With 4 nodes, Aer, Ignis, Perditio and Ordo at exactly §b10§7 each enable perfect overclocking.
+            // #zh_CN 装满 4 个节点且风、火、混沌、秩序读数均为 §b10§7 点时, 启用无损超频.
+            .addInfo(TSTUtils.tr("tst.machine.IndustrialAlchemyTower.tooltip.info.06"))
+            .addSeparator()
             .addChiselChannelInfo()
             .beginStructureBlock(shape)
             // #tr tst.machine.IndustrialAlchemyTower.tooltip.info.17

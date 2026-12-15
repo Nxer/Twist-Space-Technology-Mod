@@ -1693,20 +1693,12 @@ tst.machine.IndistinctTentaclePrototypeMK2.tooltip.structure.01=    只可安装
 tst.machine.IndistinctTentaclePrototypeMK2.waila.execution_core=此执行核心
 tst.machine.IndustrialAlchemyTower.name=工业炼金塔
 tst.machine.IndustrialAlchemyTower.tooltip.controller=工业炼金塔的控制器方块
-tst.machine.IndustrialAlchemyTower.tooltip.info.01=咕噜咕噜
-tst.machine.IndustrialAlchemyTower.tooltip.info.02=通过注魔供应器供给源质.
-tst.machine.IndustrialAlchemyTower.tooltip.info.03=基础并行 = 源质扩散单元等级的五次方 (§b1§7 / §b32§7 / §b243§7 / §b1024§7).
-tst.machine.IndustrialAlchemyTower.tooltip.info.04=默认 4/2 超频, 达到最高速时启用 4/4 无损超频.
-tst.machine.IndustrialAlchemyTower.tooltip.info.05=§b安装充能节点可加速炼金.§7 无充能节点时不加速.
-tst.machine.IndustrialAlchemyTower.tooltip.info.07=安装 1-3 个节点时, 每个节点缩短 10% 的基础耗时.
-tst.machine.IndustrialAlchemyTower.tooltip.info.08=装满 4 个节点后, 炼金塔分别检查风、火、混沌和秩序.
-tst.machine.IndustrialAlchemyTower.tooltip.info.09=每种要素取其占比最高的节点, 以该要素的点数作为读数.
-tst.machine.IndustrialAlchemyTower.tooltip.info.10=这 4 个读数均为 10 点时, 炼金塔达到最高速.
-tst.machine.IndustrialAlchemyTower.tooltip.info.11=读数高于或低于 10 点都会降低加速效果.
-tst.machine.IndustrialAlchemyTower.tooltip.info.12=将 4 个读数与 10 一起比较, 最小值记为 m, 最大值记为 M.
-tst.machine.IndustrialAlchemyTower.tooltip.info.13=T 为最高速时的耗时系数.
-tst.machine.IndustrialAlchemyTower.tooltip.info.14=耗时系数 = 0.7 - (0.7 - T) x exp(m - 10) x m / M
-tst.machine.IndustrialAlchemyTower.tooltip.info.15=将魔导源质存储元件放入控制器可免除源质消耗.
+tst.machine.IndustrialAlchemyTower.tooltip.info.01=§5咕噜咕噜
+tst.machine.IndustrialAlchemyTower.tooltip.info.02=按机主已完成的研究批量处理坩埚配方.
+tst.machine.IndustrialAlchemyTower.tooltip.info.03=通过注魔供应器供给源质.
+tst.machine.IndustrialAlchemyTower.tooltip.info.04=升级源质扩散单元可提升并行数.
+tst.machine.IndustrialAlchemyTower.tooltip.info.05=充能节点可加速炼金. 默认使用 4/2 超频.
+tst.machine.IndustrialAlchemyTower.tooltip.info.06=装满 4 个节点且风、火、混沌、秩序读数均为 §b10§7 点时, 启用无损超频.
 tst.machine.IndustrialAlchemyTower.tooltip.info.17=注魔供应器
 tst.machine.IndustrialAlchemyTower.tooltip.info.18=源质扩散单元
 tst.machine.IndustrialAlchemyTower.tooltip.info.19=§l§d奥术裂隙
