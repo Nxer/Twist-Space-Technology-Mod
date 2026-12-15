@@ -546,6 +546,7 @@ public class TST_IndustrialAlchemyTower extends GTCM_MultiMachineBase<TST_Indust
             tag.setString("ResearchName", string);
             nbtTagList.appendTag(tag);
         }
+        aNBT.setTag("Research", nbtTagList);
         aNBT.setInteger("essentiaCellTier", this.essentiaCellTier);
         aNBT.setDouble("mSpeedBonus", this.mSpeedBonus);
         super.saveNBTData(aNBT);
