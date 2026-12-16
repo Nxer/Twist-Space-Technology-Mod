@@ -2,11 +2,13 @@ package com.Nxer.TwistSpaceTechnology.system.Thaumcraft;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.Map;
 
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 
 import com.Nxer.TwistSpaceTechnology.TwistSpaceTechnology;
+import com.google.common.collect.ImmutableMap;
 
 import gregtech.api.recipe.RecipeMetadataKey;
 import gregtech.api.recipe.metadata.SimpleRecipeMetadataKey;
@@ -43,19 +45,13 @@ public class TCRecipeTools {
                 continue;
             }
 
-            if ((recipe.getRecipeOutput() instanceof ItemStack
-                && ((ItemStack) recipe.getRecipeOutput()).getItem() != null
-                && recipe.getRecipeInput() != null)) {
-                InfusionCraftingRecipe y = new InfusionCraftingRecipe(
-                    recipe.getRecipeInput(), // getItemInput
-                    recipe.getRecipeOutput(), // getItemOutput
-                    recipe.getComponents(), // getRecipeItemInput
-                    recipe.getAspects(), // getAspects
-                    recipe.getResearch());// getResearch
-                ICR.add(y);
-            }
+            if (!(recipe.getRecipeOutput() instanceof ItemStack output) || output.getItem() == null) continue;
+            ItemStack input = recipe.getRecipeInput();
+            if (input == null) continue;
+            AspectList aspects = recipe.getAspects();
+            if (aspects == null) continue;
+            ICR.add(new InfusionCraftingRecipe(input, output, recipe.getComponents(), aspects, recipe.getResearch()));
         }
-
     }
 
     public static void getCrucibleCraftingRecipe() {
@@ -112,17 +108,25 @@ public class TCRecipeTools {
 
         private final ItemStack InputItem;
         private final ItemStack OutputItem;
-        private final AspectList InputAspects;
+        private final Map<Aspect, Integer> aspectCosts;
         private final String Research;
         private final ItemStack[] Components;
 
         public InfusionCraftingRecipe(ItemStack InputItem, Object OutputItem, ItemStack[] Components,
-            AspectList InputAspects, String research) {
+            AspectList inputAspects, String research) {
             this.InputItem = InputItem;
             this.OutputItem = (ItemStack) OutputItem;
-            this.InputAspects = InputAspects;
             this.Research = research;
             this.Components = Components;
+
+            // Thaumcraft shares its mutable aspect list. Snapshot positive costs once when importing the recipe.
+            ImmutableMap.Builder<Aspect, Integer> costs = ImmutableMap.builder();
+            for (Aspect aspect : inputAspects.getAspects()) {
+                if (aspect == null) continue;
+                int amount = inputAspects.getAmount(aspect);
+                if (amount > 0) costs.put(aspect, amount);
+            }
+            this.aspectCosts = costs.build();
         }
 
         public ItemStack[] getComponents() {
@@ -144,8 +148,14 @@ public class TCRecipeTools {
             return OutputItem;
         }
 
+        public Map<Aspect, Integer> getAspectCosts() {
+            return aspectCosts;
+        }
+
         public AspectList getInputAspects() {
-            return InputAspects;
+            AspectList aspects = new AspectList();
+            aspectCosts.forEach(aspects::add);
+            return aspects;
         }
 
         public String getResearch() {
@@ -153,15 +163,15 @@ public class TCRecipeTools {
         }
 
         public int getAspectAmount(Aspect aspect) {
-            return this.InputAspects.getAmount(aspect);
+            return aspectCosts.getOrDefault(aspect, 0);
         }
 
         public int getAspectAmount() {
-            int i = 0;
-            for (Aspect aspect : this.InputAspects.getAspects()) {
-                i += this.InputAspects.getAmount(aspect);
+            int total = 0;
+            for (int amount : aspectCosts.values()) {
+                total += amount;
             }
-            return i;
+            return total;
         }
 
     }

@@ -31,10 +31,10 @@ import static thaumcraft.common.lib.research.ResearchManager.getResearchForPlaye
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
-import java.util.ConcurrentModificationException;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 import javax.annotation.Nonnull;
@@ -50,7 +50,6 @@ import net.minecraftforge.common.util.ForgeDirection;
 import org.apache.commons.lang3.tuple.Pair;
 import org.jetbrains.annotations.NotNull;
 
-import com.Nxer.TwistSpaceTechnology.TwistSpaceTechnology;
 import com.Nxer.TwistSpaceTechnology.common.GTCMItemList;
 import com.Nxer.TwistSpaceTechnology.common.api.ModBlocksHandler;
 import com.Nxer.TwistSpaceTechnology.common.machine.MachineTexture.TSTControllerTextures;
@@ -443,7 +442,7 @@ public class GT_TileEntity_IndustrialMagicMatrix extends GTCM_MultiMachineBase<G
         return new GTCM_ProcessingLogic() {
 
             final HashMap<Aspect, TileInfusionProvider> aspectProvider = new HashMap<>();
-            AspectList aspects = null;
+            Map<Aspect, Integer> aspectCosts;
 
             @NotNull
             @Override
@@ -486,30 +485,17 @@ public class GT_TileEntity_IndustrialMagicMatrix extends GTCM_MultiMachineBase<G
                     return CheckRecipeResultRegistry.SUCCESSFUL;
                 }
 
-                AspectList recipeAspects = tcRecipe.getInputAspects();
-                aspects = new AspectList();
-                try {
-                    for (Aspect aspect : recipeAspects.getAspects()) {
-                        int amount = recipeAspects.getAmount(aspect);
-                        if (amount > 0) {
-                            aspects.add(aspect, amount);
-                        }
-                    }
-                } catch (ConcurrentModificationException ignored) {
-                    TwistSpaceTechnology.LOG.warn(
-                        "Industrial Magic Matrix logic catch a CME in recipe of {}",
-                        recipe.mOutputs[0].getDisplayName());
-                    return CheckRecipeResultRegistry.NO_RECIPE;
-                }
-                if (aspects.size() == 0) {
+                aspectCosts = tcRecipe.getAspectCosts();
+                if (aspectCosts.isEmpty()) {
                     return CheckRecipeResultRegistry.SUCCESSFUL;
                 }
                 if (mTileInfusionProvider.isEmpty()) {
                     return Essentia_InsentiaL;
                 }
 
-                for (Aspect aspect : aspects.getAspects()) {
-                    int amount = aspects.getAmount(aspect);
+                for (Map.Entry<Aspect, Integer> cost : aspectCosts.entrySet()) {
+                    Aspect aspect = cost.getKey();
+                    int amount = cost.getValue();
                     int bestParallel = 0;
                     for (TileInfusionProvider hatch : mTileInfusionProvider) {
                         // The provider accepts an int amount for the entire batch.
@@ -531,9 +517,10 @@ public class GT_TileEntity_IndustrialMagicMatrix extends GTCM_MultiMachineBase<G
             @NotNull
             @Override
             protected CheckRecipeResult onRecipeStart(@NotNull GTRecipe recipe) {
-                for (Aspect aspect : aspectProvider.keySet()) {
-                    aspectProvider.get(aspect)
-                        .takeFromContainer(aspect, aspects.getAmount(aspect) * getCurrentParallels());
+                for (Map.Entry<Aspect, TileInfusionProvider> entry : aspectProvider.entrySet()) {
+                    Aspect aspect = entry.getKey();
+                    entry.getValue()
+                        .takeFromContainer(aspect, aspectCosts.get(aspect) * getCurrentParallels());
                 }
                 return super.onRecipeStart(recipe);
             }
