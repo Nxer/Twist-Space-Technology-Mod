@@ -11,23 +11,18 @@ import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_LARGE_CHEMICA
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_LARGE_CHEMICAL_REACTOR_ACTIVE_GLOW;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_LARGE_CHEMICAL_REACTOR_GLOW;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
+import static gregtech.api.util.GTUtility.getFakePlayer;
 import static gregtech.api.util.GTUtility.validMTEList;
 
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.UUID;
 
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldServer;
 import net.minecraftforge.common.util.FakePlayer;
-import net.minecraftforge.common.util.FakePlayerFactory;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import org.jetbrains.annotations.NotNull;
@@ -42,7 +37,6 @@ import com.cleanroommc.modularui.drawable.UITexture;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
-import com.mojang.authlib.GameProfile;
 
 import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.ITexture;
@@ -51,18 +45,13 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity.SkipGenerateDescri
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.implementations.MTEHatchInputBus;
 import gregtech.api.recipe.check.CheckRecipeResult;
+import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.recipe.check.SimpleCheckRecipeResult;
 import gregtech.api.render.TextureFactory;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.OverclockCalculator;
 import gregtech.common.tileentities.machines.MTEHatchCraftingInputME;
-import thaumcraft.api.ThaumcraftApiHelper;
-import thaumcraft.api.research.ResearchCategories;
-import thaumcraft.api.research.ResearchCategoryList;
-import thaumcraft.api.research.ResearchItem;
-import thaumcraft.common.Thaumcraft;
-import thaumcraft.common.lib.research.ResearchManager;
 import thaumcraft.common.tiles.TileInfusionMatrix;
 import thaumcraft.common.tiles.TilePedestal;
 
@@ -152,14 +141,6 @@ public class TST_InfusionMaterialDispenser extends GTCM_MultiMachineBase<TST_Inf
     private TileInfusionMatrix targetMatrix;
     private TilePedestal mainPedestal;
     private ArrayList<TilePedestal> subPedestals = new ArrayList<>();
-    public FakePlayer fakePlayer = null;
-    public FakePlayer fakePlayer1 = null;
-    public String playerName = null;
-
-    // The names of the items inside the controller should be named after the real players' names.
-    private final Set<String> cachedResearches = new HashSet<>();
-
-    private String cachedPlayerName = null;
     public static final int STATE_IDLE = 0;
     public static final int STATE_INFUSING = 1;
     public int infusionState = STATE_IDLE;
@@ -212,28 +193,6 @@ public class TST_InfusionMaterialDispenser extends GTCM_MultiMachineBase<TST_Inf
             AddSubPedestals();
         }
 
-        if (this.fakePlayer == null) {
-            // This code is the core of Gadomancy's Infusion Claw. Thank you for the open source.
-            // Otherwise, I might get stuck by this thing for a very long time.
-            if (getControllerSlot() == null)
-                // #tr GT5U.gui.text.recipe_result.no_paper_in_controller
-                // # {\RED}The controller should contain a piece of paper with the player's name on it.
-                // #zh_CN {\RED}控制器内应当放置一张带有玩家名称的纸张
-                return SimpleCheckRecipeResult.ofFailure("no_paper_in_controller");
-            // use CachedResearches
-            playerName = getControllerSlot().getDisplayName();
-            String fakeName1 = "[TST_InfusionFakePlayer_1_" + playerName + "]";
-            this.fakePlayer = FakePlayerFactory.get((WorldServer) world, new GameProfile(UUID.randomUUID(), fakeName1));
-            updateCachedResearches(this.fakePlayer);
-            // use ture player data
-            String fakeName2 = "[TST_InfusionFakePlayer_2_" + playerName + "]";
-            this.fakePlayer1 = FakePlayerFactory
-                .get((WorldServer) world, new GameProfile(UUID.randomUUID(), fakeName2));
-            Map<String, ArrayList<String>> completedResearch = Thaumcraft.proxy.getCompletedResearch();
-            completedResearch.put(fakePlayer1.getCommandSenderName(), ResearchManager.getResearchForPlayer(playerName));
-
-        }
-
         // The two states can be mutually transferred.
         // Since the machine should immediately re-run this function once it successfully operates, I believe there is
         // no significant loss of time.
@@ -248,6 +207,13 @@ public class TST_InfusionMaterialDispenser extends GTCM_MultiMachineBase<TST_Inf
                 if (isPedestalSpaceSufficient(tItemsList, subPedestals) > 0) {
                     return new ResultInsufficientPedestals(isPedestalSpaceSufficient(tItemsList, subPedestals));
                 } else {
+                    // As with Gadomancy's Infusion Claw, the altar checks the acting player's research.
+                    FakePlayer fakePlayer = getFakePlayer(getBaseMetaTileEntity());
+                    if (fakePlayer == null) return CheckRecipeResultRegistry.NO_RECIPE;
+                    // Forge shares the owner's fake player across machines and dimensions.
+                    fakePlayer.setWorld(world);
+                    fakePlayer.setPosition(x, y, z);
+
                     insertItemsIntoPedestals(tItemsList, mainPedestal, subPedestals);
                     // Deletion maybe lazy deletion, so it is necessary to manually clear the input bus.
                     // If not, it will lead to multiple reads of the same item.
@@ -261,7 +227,6 @@ public class TST_InfusionMaterialDispenser extends GTCM_MultiMachineBase<TST_Inf
                     }
                     // This might not work because the research has not been finished.
                     targetMatrix.craftingStart(fakePlayer);
-                    targetMatrix.craftingStart(fakePlayer1);
 
                     infusionState = STATE_INFUSING;
                     // The immediate return here is to enable the machine to start this function immediately and then
@@ -299,31 +264,9 @@ public class TST_InfusionMaterialDispenser extends GTCM_MultiMachineBase<TST_Inf
             // spotless:on
     }
 
-    public void updateCachedResearches(EntityPlayer player) {
-        if (player == null) return;
-        String name = player.getCommandSenderName();
-        if (!name.equals(cachedPlayerName)) {
-            cachedResearches.clear();
-            cachedPlayerName = name;
-        }
-
-        for (ResearchCategoryList category : ResearchCategories.researchCategories.values()) {
-            for (ResearchItem research : category.research.values()) {
-                try {
-                    if (ThaumcraftApiHelper.isResearchComplete(player.getCommandSenderName(), research.key)) {
-                        cachedResearches.add(research.key);
-                    }
-                } catch (Throwable ignored) {}
-            }
-        }
-    }
-
-    // Make the fake player be null, so that it will indirectly affect the progress of the research during the
-    // inspection.
     @Override
     public final void onScrewdriverRightClick(ForgeDirection side, EntityPlayer aPlayer, float aX, float aY, float aZ,
         ItemStack tool) {
-        this.fakePlayer = null;
         this.subPedestals.clear();
     }
 
@@ -477,13 +420,6 @@ public class TST_InfusionMaterialDispenser extends GTCM_MultiMachineBase<TST_Inf
     public void saveNBTData(NBTTagCompound aNBT) {
         super.saveNBTData(aNBT);
         aNBT.setInteger("infusionState", this.infusionState);
-        aNBT.setString("cachedPlayerName", this.cachedPlayerName != null ? this.cachedPlayerName : "");
-        NBTTagCompound researchNBT = new NBTTagCompound();
-        int i = 0;
-        for (String key : cachedResearches) {
-            researchNBT.setString("research_" + i++, key);
-        }
-        aNBT.setTag("cachedResearches", researchNBT);
     }
 
     @Override
@@ -491,12 +427,6 @@ public class TST_InfusionMaterialDispenser extends GTCM_MultiMachineBase<TST_Inf
         super.loadNBTData(aNBT);
         this.infusionState = aNBT.getInteger("infusionState");
         this.subPedestals.clear();
-        this.cachedPlayerName = aNBT.getString("cachedPlayerName");
-        this.cachedResearches.clear();
-        NBTTagCompound researchNBT = aNBT.getCompoundTag("cachedResearches");
-        for (String key : researchNBT.func_150296_c()) {
-            cachedResearches.add(researchNBT.getString(key));
-        }
     }
 
     // endregion

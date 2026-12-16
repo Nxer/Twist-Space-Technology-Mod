@@ -16,7 +16,6 @@ GT5U.gui.text.recipe_result.meteor_waiting=§dWaiting for a Meteor...
 GT5U.gui.text.recipe_result.missing_schematic=§dMissing Schematic.
 GT5U.gui.text.recipe_result.no_infusion_matrix=§cCan't find infusion matrix
 GT5U.gui.text.recipe_result.no_machine=No machine!
-GT5U.gui.text.recipe_result.no_paper_in_controller=§cThe controller should contain a piece of paper with the player's name on it.
 GT5U.gui.text.recipe_result.out_of_fluid=Missing %s: %s L required
 GT5U.gui.text.recipe_result.out_of_item=Missing %s: %s required
 GT5U.gui.text.recipe_result.press_button_to_set_structure=Click the button to fill up the structure

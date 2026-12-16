@@ -16,7 +16,6 @@ GT5U.gui.text.recipe_result.meteor_waiting=§d等待陨星中...
 GT5U.gui.text.recipe_result.missing_schematic=§d缺少设计图.
 GT5U.gui.text.recipe_result.no_infusion_matrix=§c未找到注魔矩阵
 GT5U.gui.text.recipe_result.no_machine=没有机器
-GT5U.gui.text.recipe_result.no_paper_in_controller=§c控制器内应当放置一张带有玩家名称的纸张
 GT5U.gui.text.recipe_result.out_of_fluid=缺失%s：需要%s L
 GT5U.gui.text.recipe_result.out_of_item=缺失%s：需要%s个
 GT5U.gui.text.recipe_result.press_button_to_set_structure=点击按钮以填充结构
