@@ -1,5 +1,7 @@
 package com.Nxer.TwistSpaceTechnology.common.recipeMap.recipeMapFrontends;
 
+import static java.util.Collections.singletonList;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -34,18 +36,12 @@ public class TST_IndustrialMagicMatrixFrontend extends TST_EssentiaFrontend {
 
     @Override
     protected List<Pos2d> getOutputPositions(int itemOutputCount) {
-        List<Pos2d> positions = new ArrayList<>();
-        for (int i = 0; i < itemOutputCount; i++) {
-            positions.add(new Pos2d(CENTER_X - 8 + i * 28, 5));
-        }
-        return positions;
+        return singletonList(new Pos2d(CENTER_X - 8, 5));
     }
 
     @Override
     public void drawNEIBackground(GTRecipe recipe) {
-        for (int i = 0; i < recipe.mOutputs.length; i++) {
-            RESULT.draw(68.775f + i * 28, -1.05f, 28, 29.75f);
-        }
+        RESULT.draw(68.775f, -1.05f, 28, 29.75f);
         MATRIX.draw(46.375f, getCenterY(recipe) - 36, 73.5f, 73.5f);
     }
 

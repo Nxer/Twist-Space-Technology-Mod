@@ -11,7 +11,7 @@ import static thaumcraft.common.config.ConfigItems.itemShard;
 import static thaumcraft.common.config.ConfigItems.itemWandCasting;
 
 import java.util.ArrayList;
-import java.util.Collection;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -35,43 +35,34 @@ import gregtech.api.enums.Materials;
 import gregtech.api.enums.Mods;
 import gregtech.api.interfaces.IRecipeMap;
 import gregtech.api.recipe.RecipeMaps;
-import gregtech.api.util.GTOreDictUnificator;
+import gregtech.api.util.GTRecipeBuilder;
 import gregtech.api.util.GTUtility;
 import thaumcraft.api.aspects.AspectList;
 
 public class IndustrialMagicMatrixRecipePool {
 
-    protected Collection<TST_ItemID> itemsUnconsumed = new HashSet<>();
     protected Map<TST_ItemID, Integer> recipeSeparationMap = new HashMap<>();
 
     protected void prepare() {
-        itemsUnconsumed.add(TST_ItemID.create(new ItemStack(bigPearl)));
-
         recipeSeparationMap.put(TST_ItemID.create(blockCosmeticSolid), 11);
     }
 
-    /**
-     * Turn input item list to correct items for IMM recipe.
-     *
-     * @param origin Itemstacks from TC Infusion Matrix recipe.
-     * @return Items for IMM recipes.
-     */
-    protected ItemStack[] checkInputSpecial(ItemStack... origin) {
-        for (int i = 0; i < origin.length; i++) {
+    private static void applyCatalysts(GTRecipeBuilder builder, Item output) {
+        // The builder has already copied and unified the inputs, including any circuit added by lateCheck.
+        ItemStack[] inputs = builder.getItemInputsBasic();
+        int[] chances = new int[inputs.length];
+        Arrays.fill(chances, 10000);
+        for (int i = 0; i < inputs.length; i++) {
+            ItemStack input = inputs[i];
+            if (input == null) continue;
 
-            // check something should be set a unconsumed tag
-            if (itemsUnconsumed.contains(TST_ItemID.create(origin[i]))) {
-                origin[i].stackSize = 0;
+            // NC(P) requires one set per parallel. Small pearls are consumed in slot 0 and in the big pearl recipe.
+            boolean smallPearl = input.getItem() == itemEldritchObject && input.getItemDamage() == 3;
+            if (input.getItem() == bigPearl || (smallPearl && i > 0 && output != bigPearl)) {
+                chances[i] = 0;
             }
-
-            // check gt materials
-            ItemStack g = GTOreDictUnificator.get(origin[i]);
-            if (g != null) {
-                origin[i] = g;
-            }
-
         }
-        return origin;
+        builder.inputChances(chances);
     }
 
     protected Set<Item> skips;
@@ -120,10 +111,9 @@ public class IndustrialMagicMatrixRecipePool {
         ArrayList<TCRecipeTools.InfusionCraftingRecipe> icr = TCRecipeTools.ICR;
         for (int i = 0; i < icr.size(); i++) {
             TCRecipeTools.InfusionCraftingRecipe Recipe = icr.get(i);
-            if (shouldSkip(
-                Recipe.getOutput()
-                    .getItem()))
-                continue;
+            ItemStack output = Recipe.getOutput();
+            if (shouldSkip(output.getItem())) continue;
+            ItemStack[] inputs = Recipe.getInputItem();
 
             ItemStack Essence = new ItemStack(itemEssence);
             Essence.setItemDamage(1);
@@ -133,18 +123,19 @@ public class IndustrialMagicMatrixRecipePool {
             Essence.setStackDisplayName(TSTUtils.tr("tst.recipe.IndustrialMagicMatrixRecipeMap.input_aspects"));
             setAspects(Essence, Recipe.getInputAspects());
 
-            GTValues.RA.stdBuilder()
+            GTRecipeBuilder builder = GTValues.RA.stdBuilder()
                 .ignoreCollision()
                 .clearInvalid()
                 .special(Essence)
                 .metadata(IndustrialMagicMatrixRecipeIndexKey.INSTANCE, i)
-                .itemInputs(lateCheck(TST_ItemID.create(Recipe.getOutput()), checkInputSpecial(Recipe.getInputItem())))
-                .itemOutputs(getOutputs(Recipe))
+                .itemInputs(lateCheck(TST_ItemID.create(output), inputs))
+                .itemOutputs(output)
                 .fluidInputs()
                 .fluidOutputs()
-                .duration(200 + Recipe.getInputItem().length * 20 + Math.min(Recipe.getAspectAmount(), 600))
-                .eut(RECIPE_LuV)
-                .addTo(IIM);
+                .duration(200 + inputs.length * 20 + Math.min(Recipe.getAspectAmount(), 600))
+                .eut(RECIPE_LuV);
+            applyCatalysts(builder, output.getItem());
+            builder.addTo(IIM);
         }
 
         GTValues.RA.stdBuilder()
@@ -155,18 +146,6 @@ public class IndustrialMagicMatrixRecipePool {
             .duration(20)
             .eut(RECIPE_LV)
             .addTo(RecipeMaps.assemblerRecipes);
-    }
-
-    private static ItemStack[] getOutputs(TCRecipeTools.InfusionCraftingRecipe recipe) {
-        ItemStack output = recipe.getOutput();
-        if (output.getItem() == bigPearl) return new ItemStack[] { output };
-
-        // Only pearls on the outer pedestals are returned. The central item is consumed.
-        ItemStack pearls = new ItemStack(itemEldritchObject, 0, 3);
-        for (ItemStack component : recipe.getComponents()) {
-            if (component != null && pearls.isItemEqual(component)) pearls.stackSize += component.stackSize;
-        }
-        return pearls.stackSize == 0 ? new ItemStack[] { output } : new ItemStack[] { output, pearls };
     }
 
     public ItemStack[] lateCheck(TST_ItemID output, ItemStack... inputs) {

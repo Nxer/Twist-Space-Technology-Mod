@@ -475,6 +475,12 @@ public class GT_TileEntity_IndustrialMagicMatrix extends GTCM_MultiMachineBase<G
 
                 aspectProvider.clear();
                 inputParallelLimit = Integer.MAX_VALUE;
+                // Recipe locks only remember net consumption, and batch mode can count the same NC(P) inputs twice.
+                if (recipe.mInputChances != null && (isRecipeLocked || batchSize > 1)) {
+                    inputParallelLimit = (int) recipe
+                        .maxParallelCalculatedByInputs(Integer.MAX_VALUE, inputFluids, inputItems);
+                    if (inputParallelLimit == 0) return CheckRecipeResultRegistry.NO_RECIPE;
+                }
                 if (GTCMItemList.ProofOfHeroes.equal(getControllerSlot())
                     || EssentiaCell_Creative.equalItemStack(getControllerSlot())) {
                     return CheckRecipeResultRegistry.SUCCESSFUL;
