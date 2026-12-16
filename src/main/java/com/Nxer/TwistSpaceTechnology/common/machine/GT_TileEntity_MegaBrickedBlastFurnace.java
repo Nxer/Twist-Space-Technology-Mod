@@ -665,7 +665,8 @@ public class GT_TileEntity_MegaBrickedBlastFurnace extends GTCM_MultiMachineBase
             // #zh_CN 切换到原始高炉模式可处理原始高炉配方, 不再通过锻铁加速.
             .addInfo(TSTUtils.tr("tst.machine.MegaBrickedBlastFurnace.tooltip.info.10"))
             .addPollutionAmount(getPollutionPerSecond(null))
-            .addInfo(TSTUtils.tr("tst.machine.IndustrialAlchemyTower.tooltip.info.16"))
+            .addSeparator()
+            .addChiselChannelInfo()
             .beginStructureBlock(structure_string)
             // #tr tst.machine.MegaBrickedBlastFurnace.tooltip.structure.01
             // # {\YELLOW}Dirt must be Horizontal dirt in Chisel Mod!

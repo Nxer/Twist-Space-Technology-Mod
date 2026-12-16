@@ -1,6 +1,6 @@
 package com.Nxer.TwistSpaceTechnology.common.machine;
 
-import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.Structure.textFrontCenter;
+import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.Structure.textSpace;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofChain;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.transpose;
 import static goodgenerator.loader.Loaders.magicCasing;
@@ -11,23 +11,18 @@ import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_LARGE_CHEMICA
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_LARGE_CHEMICAL_REACTOR_ACTIVE_GLOW;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_LARGE_CHEMICAL_REACTOR_GLOW;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
+import static gregtech.api.util.GTUtility.getFakePlayer;
 import static gregtech.api.util.GTUtility.validMTEList;
 
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.UUID;
 
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldServer;
 import net.minecraftforge.common.util.FakePlayer;
-import net.minecraftforge.common.util.FakePlayerFactory;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import org.jetbrains.annotations.NotNull;
@@ -42,7 +37,6 @@ import com.cleanroommc.modularui.drawable.UITexture;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
-import com.mojang.authlib.GameProfile;
 
 import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.ITexture;
@@ -51,18 +45,13 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity.SkipGenerateDescri
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.implementations.MTEHatchInputBus;
 import gregtech.api.recipe.check.CheckRecipeResult;
+import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.recipe.check.SimpleCheckRecipeResult;
 import gregtech.api.render.TextureFactory;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.OverclockCalculator;
 import gregtech.common.tileentities.machines.MTEHatchCraftingInputME;
-import thaumcraft.api.ThaumcraftApiHelper;
-import thaumcraft.api.research.ResearchCategories;
-import thaumcraft.api.research.ResearchCategoryList;
-import thaumcraft.api.research.ResearchItem;
-import thaumcraft.common.Thaumcraft;
-import thaumcraft.common.lib.research.ResearchManager;
 import thaumcraft.common.tiles.TileInfusionMatrix;
 import thaumcraft.common.tiles.TilePedestal;
 
@@ -152,14 +141,6 @@ public class TST_InfusionMaterialDispenser extends GTCM_MultiMachineBase<TST_Inf
     private TileInfusionMatrix targetMatrix;
     private TilePedestal mainPedestal;
     private ArrayList<TilePedestal> subPedestals = new ArrayList<>();
-    public FakePlayer fakePlayer = null;
-    public FakePlayer fakePlayer1 = null;
-    public String playerName = null;
-
-    // The names of the items inside the controller should be named after the real players' names.
-    private final Set<String> cachedResearches = new HashSet<>();
-
-    private String cachedPlayerName = null;
     public static final int STATE_IDLE = 0;
     public static final int STATE_INFUSING = 1;
     public int infusionState = STATE_IDLE;
@@ -212,28 +193,6 @@ public class TST_InfusionMaterialDispenser extends GTCM_MultiMachineBase<TST_Inf
             AddSubPedestals();
         }
 
-        if (this.fakePlayer == null) {
-            // This code is the core of Gadomancy's Infusion Claw. Thank you for the open source.
-            // Otherwise, I might get stuck by this thing for a very long time.
-            if (getControllerSlot() == null)
-                // #tr GT5U.gui.text.recipe_result.no_paper_in_controller
-                // # {\RED}The controller should contain a piece of paper with the player's name on it.
-                // #zh_CN {\RED}控制器内应当放置一张带有玩家名称的纸张
-                return SimpleCheckRecipeResult.ofFailure("no_paper_in_controller");
-            // use CachedResearches
-            playerName = getControllerSlot().getDisplayName();
-            String fakeName1 = "[TST_InfusionFakePlayer_1_" + playerName + "]";
-            this.fakePlayer = FakePlayerFactory.get((WorldServer) world, new GameProfile(UUID.randomUUID(), fakeName1));
-            updateCachedResearches(this.fakePlayer);
-            // use ture player data
-            String fakeName2 = "[TST_InfusionFakePlayer_2_" + playerName + "]";
-            this.fakePlayer1 = FakePlayerFactory
-                .get((WorldServer) world, new GameProfile(UUID.randomUUID(), fakeName2));
-            Map<String, ArrayList<String>> completedResearch = Thaumcraft.proxy.getCompletedResearch();
-            completedResearch.put(fakePlayer1.getCommandSenderName(), ResearchManager.getResearchForPlayer(playerName));
-
-        }
-
         // The two states can be mutually transferred.
         // Since the machine should immediately re-run this function once it successfully operates, I believe there is
         // no significant loss of time.
@@ -248,6 +207,13 @@ public class TST_InfusionMaterialDispenser extends GTCM_MultiMachineBase<TST_Inf
                 if (isPedestalSpaceSufficient(tItemsList, subPedestals) > 0) {
                     return new ResultInsufficientPedestals(isPedestalSpaceSufficient(tItemsList, subPedestals));
                 } else {
+                    // As with Gadomancy's Infusion Claw, the altar checks the acting player's research.
+                    FakePlayer fakePlayer = getFakePlayer(getBaseMetaTileEntity());
+                    if (fakePlayer == null) return CheckRecipeResultRegistry.NO_RECIPE;
+                    // Forge shares the owner's fake player across machines and dimensions.
+                    fakePlayer.setWorld(world);
+                    fakePlayer.setPosition(x, y, z);
+
                     insertItemsIntoPedestals(tItemsList, mainPedestal, subPedestals);
                     // Deletion maybe lazy deletion, so it is necessary to manually clear the input bus.
                     // If not, it will lead to multiple reads of the same item.
@@ -261,7 +227,6 @@ public class TST_InfusionMaterialDispenser extends GTCM_MultiMachineBase<TST_Inf
                     }
                     // This might not work because the research has not been finished.
                     targetMatrix.craftingStart(fakePlayer);
-                    targetMatrix.craftingStart(fakePlayer1);
 
                     infusionState = STATE_INFUSING;
                     // The immediate return here is to enable the machine to start this function immediately and then
@@ -299,31 +264,9 @@ public class TST_InfusionMaterialDispenser extends GTCM_MultiMachineBase<TST_Inf
             // spotless:on
     }
 
-    public void updateCachedResearches(EntityPlayer player) {
-        if (player == null) return;
-        String name = player.getCommandSenderName();
-        if (!name.equals(cachedPlayerName)) {
-            cachedResearches.clear();
-            cachedPlayerName = name;
-        }
-
-        for (ResearchCategoryList category : ResearchCategories.researchCategories.values()) {
-            for (ResearchItem research : category.research.values()) {
-                try {
-                    if (ThaumcraftApiHelper.isResearchComplete(player.getCommandSenderName(), research.key)) {
-                        cachedResearches.add(research.key);
-                    }
-                } catch (Throwable ignored) {}
-            }
-        }
-    }
-
-    // Make the fake player be null, so that it will indirectly affect the progress of the research during the
-    // inspection.
     @Override
     public final void onScrewdriverRightClick(ForgeDirection side, EntityPlayer aPlayer, float aX, float aY, float aZ,
         ItemStack tool) {
-        this.fakePlayer = null;
         this.subPedestals.clear();
     }
 
@@ -477,13 +420,6 @@ public class TST_InfusionMaterialDispenser extends GTCM_MultiMachineBase<TST_Inf
     public void saveNBTData(NBTTagCompound aNBT) {
         super.saveNBTData(aNBT);
         aNBT.setInteger("infusionState", this.infusionState);
-        aNBT.setString("cachedPlayerName", this.cachedPlayerName != null ? this.cachedPlayerName : "");
-        NBTTagCompound researchNBT = new NBTTagCompound();
-        int i = 0;
-        for (String key : cachedResearches) {
-            researchNBT.setString("research_" + i++, key);
-        }
-        aNBT.setTag("cachedResearches", researchNBT);
     }
 
     @Override
@@ -491,12 +427,6 @@ public class TST_InfusionMaterialDispenser extends GTCM_MultiMachineBase<TST_Inf
         super.loadNBTData(aNBT);
         this.infusionState = aNBT.getInteger("infusionState");
         this.subPedestals.clear();
-        this.cachedPlayerName = aNBT.getString("cachedPlayerName");
-        this.cachedResearches.clear();
-        NBTTagCompound researchNBT = aNBT.getCompoundTag("cachedResearches");
-        for (String key : researchNBT.func_150296_c()) {
-            cachedResearches.add(researchNBT.getString(key));
-        }
     }
 
     // endregion
@@ -530,48 +460,48 @@ public class TST_InfusionMaterialDispenser extends GTCM_MultiMachineBase<TST_Inf
         final TSTMultiblockTooltipBuilder tt = new TSTMultiblockTooltipBuilder();
         // spotless:off
         // #tr tst.machine.InfusionMaterialDispenser.tooltip.machine_type
-        // # Infusion Material Dispenser
-        // #zh_CN 注魔原料分配器
+        // #en_US Infusion Altar Automation
+        // #zh_CN 注魔祭坛自动化
         tt.addMachineType(TSTUtils.tr("tst.machine.InfusionMaterialDispenser.tooltip.machine_type"))
             // #tr tst.machine.InfusionMaterialDispenser.tooltip.info.01
-            // # automatically dispense? What? This is impossible!
-            // #zh_CN 自动分配?什么?这不可能!
+            // #en_US Controller block for the Infusion Material Dispenser
+            // #zh_CN 注魔分配器的控制器方块
             .addInfo(TSTUtils.tr("tst.machine.InfusionMaterialDispenser.tooltip.info.01"))
             // #tr tst.machine.InfusionMaterialDispenser.tooltip.info.02
-            // # A paper with player's name should be in controller to enable the fakeplayer to obtain research. Otherwise, the machine will crash.
-            // #zh_CN 需要在控制器内放入一张写有玩家名称的纸,使得假人获取研究进度,否则机器会崩溃.
+            // #en_US §5Automatic distribution? What? That's impossible!
+            // #zh_CN §5自动分配? 什么? 这不可能!
             .addInfo(TSTUtils.tr("tst.machine.InfusionMaterialDispenser.tooltip.info.02"))
+            .addInfo(textSpace)
             // #tr tst.machine.InfusionMaterialDispenser.tooltip.info.03
-            // # By right-clicking controller with a screwdriver, refresh the research progress and check the number of pedestals again.
-            // #zh_CN 螺丝刀右键主机可以主动刷新研究进度并重新检查基座数量.
+            // #en_US Fills the pedestals, starts the infusion and collects the result.
+            // #zh_CN 自动在基座上摆放材料, 启动注魔并收取成品.
             .addInfo(TSTUtils.tr("tst.machine.InfusionMaterialDispenser.tooltip.info.03"))
             // #tr tst.machine.InfusionMaterialDispenser.tooltip.info.04
-            // # For research, no management. If materials are directly recycled, it indicates that the research has not been unlocked and the infusion cannot be activated.
-            // #zh_CN 对于研究不做管理,若材料被直接回收说明研究未解锁,无法开启注魔.
+            // #en_US Each infusion uses the machine owner's current research.
+            // #zh_CN 每次注魔时读取机主的研究进度.
             .addInfo(TSTUtils.tr("tst.machine.InfusionMaterialDispenser.tooltip.info.04"))
             // #tr tst.machine.InfusionMaterialDispenser.tooltip.info.05
-            // # For essence, no management. If essences are insufficient, and the world accelerator is used...
-            // #zh_CN 对于源质不做管理,若源质不足,并使用世界加速器的话...
+            // #en_US Use a screwdriver on the controller to rescan the pedestals.
+            // #zh_CN 用螺丝刀右键控制器可重新扫描基座.
             .addInfo(TSTUtils.tr("tst.machine.InfusionMaterialDispenser.tooltip.info.05"))
             // #tr tst.machine.InfusionMaterialDispenser.tooltip.info.06
-            // # The controller is located in the upper square of the infusion matrix. Also,remember to open InterfaceBlockingMode for the input bus.
-            // #zh_CN 控制器在注魔矩阵的上面,另外输入总线记得开阻挡模式.
+            // #en_US Supply essentia and stabilize the altar as usual.
+            // #zh_CN 仍需为祭坛供应源质并维持稳定.
             .addInfo(TSTUtils.tr("tst.machine.InfusionMaterialDispenser.tooltip.info.06"))
             // #tr tst.machine.InfusionMaterialDispenser.tooltip.info.07
-            // # You can use it together with the Essentia Terminal for more precise automation. The specific method is left to the reader as a challenge to their understanding of AE.
-            // #zh_CN 可以搭配源质终端进行更加精细的自动化,具体的方法作为对AE理解的一种挑战留给读者.
+            // #en_US §eSend one set of ingredients at a time, central item first.
+            // #zh_CN §e每次只送入一份材料, 中央物品放在首格.
             .addInfo(TSTUtils.tr("tst.machine.InfusionMaterialDispenser.tooltip.info.07"))
-            // #tr tst.machine.InfusionMaterialDispenser.tooltip.info.08
-            // # Of course, if you are unsure, you can refer to the manual, which contains some hints.However, there is no diagram this time..
-            // #zh_CN 当然如果实在不清楚可以翻看手册,里面留有一些提示.不过这次没有示意图.
-            .addInfo(TSTUtils.tr("tst.machine.InfusionMaterialDispenser.tooltip.info.08"))
             .beginStructureBlock(true, shape)
-            .addController(textFrontCenter)
-            // #tr tst.machine.InfusionMaterialDispenser.tooltip.info.09
-            // # Replace Magic mechanical blocks in any cabin
-            // #zh_CN 任何舱室替换魔法机械方块
-            .addInputBus(TSTUtils.tr("tst.machine.InfusionMaterialDispenser.tooltip.info.09"))
-            .addOutputBus(TSTUtils.tr("tst.machine.InfusionMaterialDispenser.tooltip.info.09"))
+            // #tr tst.machine.InfusionMaterialDispenser.tooltip.structure.01
+            // #en_US §bDirectly above the Runic Matrix
+            // #zh_CN §b紧贴符文矩阵正上方
+            .addController(TSTUtils.tr("tst.machine.InfusionMaterialDispenser.tooltip.structure.01"))
+            // #tr tst.machine.InfusionMaterialDispenser.tooltip.structure.02
+            // #en_US §bAny Magic Casing
+            // #zh_CN §b任意魔法机械方块
+            .addInputBus(TSTUtils.tr("tst.machine.InfusionMaterialDispenser.tooltip.structure.02"))
+            .addOutputBus(TSTUtils.tr("tst.machine.InfusionMaterialDispenser.tooltip.structure.02"))
             .toolTipFinisher();
         // spotless:on
         return tt;

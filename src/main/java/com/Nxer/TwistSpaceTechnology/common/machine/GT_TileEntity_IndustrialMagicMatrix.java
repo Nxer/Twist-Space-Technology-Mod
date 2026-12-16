@@ -1,6 +1,7 @@
 package com.Nxer.TwistSpaceTechnology.common.machine;
 
 import static com.Nxer.TwistSpaceTechnology.common.misc.StructureErrorDefs.SimpleStructureErrors.internal_structure_issue;
+import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.Structure.textSpace;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTTooltipCredit.Role.AUTHOR;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTTooltipCredit.Role.MAINTAINER;
 import static com.dreammaster.block.BlockList.BloodyThaumium;
@@ -25,17 +26,16 @@ import static thaumcraft.common.config.ConfigBlocks.blockCosmeticOpaque;
 import static thaumcraft.common.config.ConfigBlocks.blockCosmeticSolid;
 import static thaumcraft.common.config.ConfigBlocks.blockMetalDevice;
 import static thaumcraft.common.config.ConfigBlocks.blockStoneDevice;
-import static thaumcraft.common.config.ConfigItems.itemEldritchObject;
 import static thaumcraft.common.lib.research.ResearchManager.getResearchForPlayer;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
-import java.util.ConcurrentModificationException;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
-import java.util.stream.Collectors;
 
 import javax.annotation.Nonnull;
 
@@ -45,13 +45,11 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
 import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.EnumChatFormatting;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import org.apache.commons.lang3.tuple.Pair;
 import org.jetbrains.annotations.NotNull;
 
-import com.Nxer.TwistSpaceTechnology.TwistSpaceTechnology;
 import com.Nxer.TwistSpaceTechnology.common.GTCMItemList;
 import com.Nxer.TwistSpaceTechnology.common.api.ModBlocksHandler;
 import com.Nxer.TwistSpaceTechnology.common.machine.MachineTexture.TSTControllerTextures;
@@ -67,6 +65,7 @@ import com.Nxer.TwistSpaceTechnology.util.rewrites.TST_ItemID;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
 import com.Nxer.TwistSpaceTechnology.util.text.Style;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
+import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
 import com.cleanroommc.modularui.drawable.UITexture;
 import com.google.common.collect.ImmutableList;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
@@ -74,7 +73,6 @@ import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
 import com.gtnewhorizon.structurelib.structure.StructureUtility;
 
-import fox.spiteful.avaritia.items.LudicrousItems;
 import gregtech.api.GregTechAPI;
 import gregtech.api.enums.Materials;
 import gregtech.api.interfaces.ITexture;
@@ -89,13 +87,10 @@ import gregtech.api.recipe.check.SimpleCheckRecipeResult;
 import gregtech.api.render.TextureFactory;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.util.GTRecipe;
-import gregtech.api.util.GTUtility;
 import gregtech.api.util.HatchElementBuilder;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import thaumcraft.api.ThaumcraftApi;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectList;
-import thaumcraft.api.crafting.InfusionRecipe;
 import thaumcraft.api.research.ResearchCategories;
 import thaumcraft.common.tiles.TileNodeEnergized;
 import thaumcraft.common.tiles.TileOwned;
@@ -251,13 +246,7 @@ public class GT_TileEntity_IndustrialMagicMatrix extends GTCM_MultiMachineBase<G
             STRUCTURE_DEFINITION = StructureDefinition.<GT_TileEntity_IndustrialMagicMatrix>builder()
                 .addShape(STRUCTURE_PIECE_MAIN, transpose(shape))
                 .addShape(STRUCTURE_PIECE_MAIN_ERR, transpose(shapeErr))
-                // .addElement(
-                // 'A',
-                // ofChain(
-                // onElementPass(x -> x.onEssentiaCellFound(1), ofBlock(Loaders.essentiaCell, 0)),
-                // onElementPass(x -> x.onEssentiaCellFound(2), ofBlock(Loaders.essentiaCell, 1)),
-                // onElementPass(x -> x.onEssentiaCellFound(3), ofBlock(Loaders.essentiaCell, 2)),
-                // onElementPass(x -> x.onEssentiaCellFound(4), ofBlock(Loaders.essentiaCell, 3))))
+                // All 240 Essentia Diffusion Units must be of the same tier.
                 .addElement(
                     'A',
                     withChannel(
@@ -353,9 +342,6 @@ public class GT_TileEntity_IndustrialMagicMatrix extends GTCM_MultiMachineBase<G
         return STRUCTURE_DEFINITION;
     }
 
-    // protected void onEssentiaCellFound(int tier) {
-    // this.mParallel = (int) (tier * 8L);
-    // }
     public void construct(ItemStack stackSize, boolean hintsOnly) {
         buildPiece(STRUCTURE_PIECE_MAIN, stackSize, hintsOnly, horizontalOffSet, verticalOffSet, depthOffSet);
     }
@@ -382,11 +368,11 @@ public class GT_TileEntity_IndustrialMagicMatrix extends GTCM_MultiMachineBase<G
         this.mNodeEnergized.clear();
         this.mTileInfusionProvider.clear();
         if (!checkPiece(STRUCTURE_PIECE_MAIN, horizontalOffSet, verticalOffSet, depthOffSet, errors)) return;
-        if (blockTier < 1) {
+        if (blockTier < 1 || blockTier > 4) {
             errors.add(internal_structure_issue);
             return;
         }
-        mParallel = blockTier << 3;
+        mParallel = 16 << blockTier;
     }
     // endregion
 
@@ -395,8 +381,8 @@ public class GT_TileEntity_IndustrialMagicMatrix extends GTCM_MultiMachineBase<G
     protected int blockTier;
     protected int ExtraTime;
     protected double mSpeedBonus;
-    protected double Mean;
-    protected double Variance;
+    private int weakestNode;
+    private double relativeDeviation;
 
     protected final TST_ItemID EssentiaCell_Creative = TST_ItemID
         .create(EnumEssentiaStorageTypes.Type_Creative.getCell());
@@ -438,15 +424,17 @@ public class GT_TileEntity_IndustrialMagicMatrix extends GTCM_MultiMachineBase<G
 
     @Override
     protected float getSpeedBonus() {
-        mSpeedBonus = 0.0;
+        mSpeedBonus = 1;
         ExtraTime = 0;
+        weakestNode = 0;
+        relativeDeviation = 0;
         countSpeedBonus();
         return (float) mSpeedBonus;
     }
 
     @Override
     protected boolean isEnablePerfectOverclock() {
-        return mSpeedBonus == (double) 1 / 11.4514;
+        return weakestNode >= 5226 && relativeDeviation <= 0.05;
     }
 
     @Override
@@ -454,7 +442,7 @@ public class GT_TileEntity_IndustrialMagicMatrix extends GTCM_MultiMachineBase<G
         return new GTCM_ProcessingLogic() {
 
             final HashMap<Aspect, TileInfusionProvider> aspectProvider = new HashMap<>();
-            AspectList aspects = null;
+            Map<Aspect, Integer> aspectCosts;
 
             @NotNull
             @Override
@@ -462,7 +450,6 @@ public class GT_TileEntity_IndustrialMagicMatrix extends GTCM_MultiMachineBase<G
                 setSpeedBonus(getSpeedBonus());
                 setOverclockType(
                     isEnablePerfectOverclock() ? OverclockType.PerfectOverclock : OverclockType.NormalOverclock);
-                // setOverclock(isEnablePerfectOverclock() ? 2 : 1, isEnablePerfectOverclock() ? 2 : 3);
                 return super.process();
             }
 
@@ -485,58 +472,44 @@ public class GT_TileEntity_IndustrialMagicMatrix extends GTCM_MultiMachineBase<G
                     return Research_not_completed;
                 }
 
+                aspectProvider.clear();
+                inputParallelLimit = Integer.MAX_VALUE;
+                // Recipe locks only remember net consumption, and batch mode can count the same NC(P) inputs twice.
+                if (recipe.mInputChances != null && (isRecipeLocked || batchSize > 1)) {
+                    inputParallelLimit = (int) recipe
+                        .maxParallelCalculatedByInputs(Integer.MAX_VALUE, inputFluids, inputItems);
+                    if (inputParallelLimit == 0) return CheckRecipeResultRegistry.NO_RECIPE;
+                }
                 if (GTCMItemList.ProofOfHeroes.equal(getControllerSlot())
                     || EssentiaCell_Creative.equalItemStack(getControllerSlot())) {
                     return CheckRecipeResultRegistry.SUCCESSFUL;
                 }
 
-                aspectProvider.clear();
-                AspectList recipeAspects = tcRecipe.getInputAspects();
-                aspects = new AspectList();
-                try {
-                    for (Aspect aspect : recipeAspects.getAspects()) {
-                        int amount = recipeAspects.getAmount(aspect);
-                        if (amount > 0) {
-                            aspects.add(aspect, amount);
-                        }
-                    }
-                } catch (ConcurrentModificationException ignored) {
-                    TwistSpaceTechnology.LOG.warn(
-                        "Industrial Magic Matrix logic catch a CME in recipe of {}",
-                        recipe.mOutputs[0].getDisplayName());
-                    return CheckRecipeResultRegistry.NO_RECIPE;
-                }
-                if (aspects.getAspects().length == 0) {
+                aspectCosts = tcRecipe.getAspectCosts();
+                if (aspectCosts.isEmpty()) {
                     return CheckRecipeResultRegistry.SUCCESSFUL;
                 }
                 if (mTileInfusionProvider.isEmpty()) {
                     return Essentia_InsentiaL;
                 }
 
-                HashMap<Aspect, Integer> aspectMaxParallel = new HashMap<>();
-                for (Aspect aspect : aspects.getAspects()) {
-                    int amount = aspects.getAmount(aspect);
-                    if (amount <= 0) {
-                        continue;
-                    }
-
+                for (Map.Entry<Aspect, Integer> cost : aspectCosts.entrySet()) {
+                    Aspect aspect = cost.getKey();
+                    int amount = cost.getValue();
+                    int bestParallel = 0;
                     for (TileInfusionProvider hatch : mTileInfusionProvider) {
-                        int possibleParallel = GTUtility.safeInt(hatch.getAspectAmountInNetwork(aspect) / amount, 1);
-                        if (possibleParallel <= 0) {
-                            continue;
-                        }
-
-                        if (possibleParallel > aspectMaxParallel.computeIfAbsent(aspect, k -> 0)) {
-                            aspectMaxParallel.put(aspect, possibleParallel);
+                        // The provider accepts an int amount for the entire batch.
+                        long available = Math.min(hatch.getAspectAmountInNetwork(aspect), Integer.MAX_VALUE);
+                        int possibleParallel = (int) (available / amount);
+                        if (possibleParallel > bestParallel) {
+                            bestParallel = possibleParallel;
                             aspectProvider.put(aspect, hatch);
                         }
                     }
 
-                    if (aspectMaxParallel.getOrDefault(aspect, 0) == 0) {
-                        return Essentia_InsentiaL;
-                    }
+                    if (bestParallel == 0) return Essentia_InsentiaL;
+                    inputParallelLimit = Math.min(inputParallelLimit, bestParallel);
                 }
-                maxParallel = Integer.min(Collections.min(aspectMaxParallel.values()), maxParallel);
 
                 return CheckRecipeResultRegistry.SUCCESSFUL;
             }
@@ -544,13 +517,14 @@ public class GT_TileEntity_IndustrialMagicMatrix extends GTCM_MultiMachineBase<G
             @NotNull
             @Override
             protected CheckRecipeResult onRecipeStart(@NotNull GTRecipe recipe) {
-                for (Aspect aspect : aspectProvider.keySet()) {
-                    aspectProvider.get(aspect)
-                        .takeFromContainer(aspect, aspects.getAmount(aspect) * getCurrentParallels());
+                for (Map.Entry<Aspect, TileInfusionProvider> entry : aspectProvider.entrySet()) {
+                    Aspect aspect = entry.getKey();
+                    entry.getValue()
+                        .takeFromContainer(aspect, aspectCosts.get(aspect) * getCurrentParallels());
                 }
                 return super.onRecipeStart(recipe);
             }
-        }.setMaxParallelSupplier(this::getMaxParallelRecipes);
+        }.setMaxParallelSupplier(this::getTrueParallel);
     }
 
     @Nonnull
@@ -565,28 +539,6 @@ public class GT_TileEntity_IndustrialMagicMatrix extends GTCM_MultiMachineBase<G
             mMaxProgresstime = processingLogic.getDuration() + ExtraTime;
         }
 
-        ItemStack PrimordialPearl = new ItemStack(itemEldritchObject, 1, 3);
-        int size = 0;
-        List<ItemStack> outputItems = isMEOutputEnabled() ? getMEItemOutputInfo().stream()
-            .map(ItemStackLong::itemStack)
-            .collect(Collectors.toList()) : Arrays.asList(mOutputItems);
-        for (ItemStack itemStack : outputItems) {
-            if (!(itemStack.isItemEqual(new ItemStack(LudicrousItems.bigPearl)))) {
-                InfusionRecipe Recipe = ThaumcraftApi.getInfusionRecipe(itemStack);
-                for (ItemStack itemStack1 : Recipe.getComponents()) {
-                    if (itemStack1.isItemEqual(PrimordialPearl)) {
-                        size++;
-                    }
-                }
-            } else {
-                return result;
-            }
-        }
-        if (size != 0) {
-            PrimordialPearl.stackSize = size;
-            mergeOutputItems(PrimordialPearl);
-        }
-
         return result;
     }
 
@@ -599,48 +551,36 @@ public class GT_TileEntity_IndustrialMagicMatrix extends GTCM_MultiMachineBase<G
     }
 
     protected void countSpeedBonus() {
-        int penalize = 0;
-        ArrayList<Double> MaxAmount = new ArrayList<>();
-        AspectList aspectList = new AspectList();
-        AspectList auraBase = (new AspectList()).add(Aspect.AIR, 20)
-            .add(Aspect.FIRE, 20)
-            .add(Aspect.EARTH, 20)
-            .add(Aspect.WATER, 20)
-            .add(Aspect.ORDER, 20)
-            .add(Aspect.ENTROPY, 20);
-        if (mNodeEnergized.isEmpty()) {
-            mSpeedBonus = 1;
-            return;
-        } else if (mNodeEnergized.size() < 6) {
-            mSpeedBonus = (6 - mNodeEnergized.size()) * 1.75;
+        if (mNodeEnergized.size() < 6) return;
+
+        HashSet<Aspect> missing = new HashSet<>(
+            Arrays.asList(Aspect.AIR, Aspect.FIRE, Aspect.EARTH, Aspect.WATER, Aspect.ORDER, Aspect.ENTROPY));
+        List<Double> amounts = new ArrayList<>(6);
+        for (TileNodeEnergized node : mNodeEnergized) {
+            AspectList aspects = node.getAspects();
+            Aspect dominant = getMaxAspect(aspects);
+            if (missing.remove(dominant)) amounts.add((double) aspects.getAmount(dominant));
+        }
+        if (!missing.isEmpty()) {
+            ExtraTime = missing.size() * 20;
             return;
         }
-        for (TileNodeEnergized tileNodeEnergized : mNodeEnergized) {
-            aspectList.add(
-                getMaxAspect(tileNodeEnergized.getAspects()),
-                tileNodeEnergized.getAspects()
-                    .getAmount(getMaxAspect(tileNodeEnergized.getAspects())));
-        }
-        for (Aspect aspect : auraBase.getAspects()) {
-            if (!(aspectList.aspects.containsKey(aspect))) {
-                penalize++;
-            }
-        }
-        if (penalize > 0) {
-            ExtraTime = penalize * 20;
-            mSpeedBonus = 1;
-            return;
-        }
-        for (Aspect aspect : aspectList.getAspects()) {
-            MaxAmount.add((double) aspectList.getAmount(aspect));
-        }
-        Mean = calculateMean(MaxAmount);
-        Variance = calculateVariance(MaxAmount);
-        double e = Math.E;
-        double ln1 = Math.log(1 + Math.pow(e, -Variance));
-        double ln2 = Math.log(2);
-        double SpeedBonus = 1 + ((0.4 + 0.45 * Math.pow(e, -0.05 * Variance) + 0.15 * (ln1 / ln2)) * Mean / 500);
-        mSpeedBonus = Math.max(1 / SpeedBonus, 1 / 11.4514);
+
+        weakestNode = Collections.min(amounts)
+            .intValue();
+        relativeDeviation = Math.sqrt(calculateVariance(amounts)) / calculateMean(amounts);
+        // Keep the original balance curve, allowing 5% relative standard deviation before it falls off.
+        double variance = Math.pow(Math.max(0, relativeDeviation / 0.05 - 1), 2);
+        double balance = 0.4 + 0.45 * Math.exp(-0.05 * variance) + 0.15 * Math.log1p(Math.exp(-variance)) / Math.log(2);
+        // The old formula reached full speed at ceil((11.4514 - 1) * 500) = 5226 points per balanced node.
+        // TC 4.2.3.5 TileNodeEnergized.setupNode() reduces base aspects to primals, applies the modifier,
+        // then floors MathHelper's float square root. Squaring the reading here reflects the original capacity.
+        // For a reading of 5226-5700 on each single-primal node, the inclusive base capacity ranges are
+        // Unmodified 27,311,074-32,501,398 Bright 22,759,227-27,084,498
+        // Pale 34,138,843-40,626,749 Fading 54,622,147-65,002,797
+        // The tooltip rounds inward. Higher readings also work if balanced. Unstable nodes add -2 to +2.
+        double strength = Math.pow(Math.min(1, weakestNode / 5226.0), 2);
+        mSpeedBonus = 1 / (1 + 10.4514 * strength * balance);
     }
 
     public static double calculateVariance(List<Double> data) {
@@ -681,12 +621,29 @@ public class GT_TileEntity_IndustrialMagicMatrix extends GTCM_MultiMachineBase<G
 
     @Override
     public String[] getInfoData() {
-        String[] origin = super.getInfoData();
-        String[] ret = new String[origin.length + 2];
-        System.arraycopy(origin, 0, ret, 0, origin.length);
-        ret[origin.length] = EnumChatFormatting.AQUA + "Mean: " + EnumChatFormatting.GOLD + this.Mean;
-        ret[origin.length + 1] = EnumChatFormatting.AQUA + "Variance: " + EnumChatFormatting.GOLD + this.Variance;
-        return ret;
+        return TSTUtils.buildInfoData(super.getInfoData(), info -> {
+            if (weakestNode > 0) {
+                // #tr tst.machine.IndustrialMagicMatrix.info.balance
+                // # §bWeakest node §6%s§b, relative standard deviation §6%s%%
+                // #zh_CN §b最弱节点 §6%s§b, 相对标准差 §6%s%%
+                info.add(
+                    TSTUtils.tr(
+                        "tst.machine.IndustrialMagicMatrix.info.balance",
+                        weakestNode,
+                        String.format("%.2f", relativeDeviation * 100)));
+            } else if (ExtraTime > 0) {
+                // #tr tst.machine.IndustrialMagicMatrix.info.missing
+                // # §bMissing primal aspects §6%s§b, extra time §6%s s
+                // #zh_CN §b缺少原始要素 §6%s§b 种, 额外耗时 §6%s 秒
+                info.add(TSTUtils.tr("tst.machine.IndustrialMagicMatrix.info.missing", ExtraTime / 20, ExtraTime / 20));
+            }
+            // #tr tst.machine.IndustrialMagicMatrix.info.speed
+            // # §bNode speed multiplier §6%sx
+            // #zh_CN §b节点加速倍率 §6%sx
+            info.add(
+                TSTUtils.tr("tst.machine.IndustrialMagicMatrix.info.speed", String.format("%.4f", 1 / mSpeedBonus)));
+            info.add(TSTSharedLocalization.MachineInfo.perfectOverclockSupport(isEnablePerfectOverclock()));
+        });
     }
 
     protected String getPlayName() {
@@ -802,131 +759,67 @@ public class GT_TileEntity_IndustrialMagicMatrix extends GTCM_MultiMachineBase<G
         tt.addMachineType(
             // #tr tst.machine.IndustrialMagicMatrix.tooltip.machine_type
             // # Magic Matrix
-            // #zh_CN §0工业注魔矩阵
+            // #zh_CN 注魔矩阵
             TSTUtils.tr("tst.machine.IndustrialMagicMatrix.tooltip.machine_type"))
             // #tr tst.machine.IndustrialMagicMatrix.tooltip.controller
             // # Controller block for the Industrial Magic Matrix
             // #zh_CN 工业注魔矩阵的控制器方块
             .addInfo(TSTUtils.tr("tst.machine.IndustrialMagicMatrix.tooltip.controller"))
             // #tr tst.machine.IndustrialMagicMatrix.tooltip.info.01
-            // # Please use the Infusion Supplier to supply Essence!
-            // #zh_CN 请使用注魔供应器供给源质！
+            // # §c§nWhen you gaze into the void, the void gazes back.
+            // #zh_CN §c§n当你凝视虚空时, 虚空也在凝视你.
             .addInfo(TSTUtils.tr("tst.machine.IndustrialMagicMatrix.tooltip.info.01"))
+            .addInfo(textSpace)
             // #tr tst.machine.IndustrialMagicMatrix.tooltip.info.02
-            // # When you stare into the void, the void stares at you.
-            // #zh_CN §c§n当你凝视虚空时，虚空也在凝视你。
+            // # Infuses items in parallel using the owner's research.
+            // #zh_CN 按机主已完成的研究批量注魔.
             .addInfo(TSTUtils.tr("tst.machine.IndustrialMagicMatrix.tooltip.info.02"))
             // #tr tst.machine.IndustrialMagicMatrix.tooltip.info.03
-            // # Some say it's a miracle of a mystical envoy,
-            // #zh_CN 有人说这是神秘使的神迹，
+            // # Supply essentia through Infusion Providers.
+            // #zh_CN 通过注魔供应器供给源质.
             .addInfo(TSTUtils.tr("tst.machine.IndustrialMagicMatrix.tooltip.info.03"))
             // #tr tst.machine.IndustrialMagicMatrix.tooltip.info.04
-            // # Others say that it is a cult creature of a sorcerer.
-            // #zh_CN 也有人说这是邪术使的§c§0邪祟造物。
+            // # Each Essentia Diffusion Cell tier doubles parallels (§b32§7 to §b256§7).
+            // #zh_CN 基础并行 §b32§7, 源质扩散单元每升一级翻倍, 最高 §b256§7.
             .addInfo(TSTUtils.tr("tst.machine.IndustrialMagicMatrix.tooltip.info.04"))
             // #tr tst.machine.IndustrialMagicMatrix.tooltip.info.05
-            // # But who cares?!
-            // #zh_CN 不过谁在意呢？！
+            // # Energized Nodes speed up infusion. Maximum speed grants perfect overclocking.
+            // #zh_CN 充能节点可加速注魔, 达到最高速时启用无损超频.
             .addInfo(TSTUtils.tr("tst.machine.IndustrialMagicMatrix.tooltip.info.05"))
-            // #tr tst.machine.IndustrialMagicMatrix.tooltip.info.06
-            // # Needless to say, its incredible principle is fascinating...
-            // #zh_CN 毋庸置疑的是它那不可思议的原理令人十分入迷...
-            .addInfo(TSTUtils.tr("tst.machine.IndustrialMagicMatrix.tooltip.info.06"))
-            // #tr tst.machine.IndustrialMagicMatrix.tooltip.info.07
-            // # Because of the pollution of technology,
-            // #zh_CN 由于被科技所污染，
-            .addInfo(TSTUtils.tr("tst.machine.IndustrialMagicMatrix.tooltip.info.07"))
-            // #tr tst.machine.IndustrialMagicMatrix.tooltip.info.08
-            // # It is unable to perform active infusions.
-            // #zh_CN 它无法进行具有活性的注魔。
-            .addInfo(TSTUtils.tr("tst.machine.IndustrialMagicMatrix.tooltip.info.08"))
-            // #tr tst.machine.IndustrialMagicMatrix.tooltip.info.09
-            // # Parallelism depends on the level of the structure block.
-            // #zh_CN 并行取决于结构方块的等级。
-            .addInfo(TSTUtils.tr("tst.machine.IndustrialMagicMatrix.tooltip.info.09"))
-            // #tr tst.machine.IndustrialMagicMatrix.tooltip.info.10
-            // # Do an 4/2 overclock.Turn on lossless overclocking after reaching the maximum acceleration rate.
-            // #zh_CN 进行4/2超频。达到最高加速倍率后开启无损超频.
-            .addInfo(TSTUtils.tr("tst.machine.IndustrialMagicMatrix.tooltip.info.10"))
-            // #tr tst.machine.IndustrialMagicMatrix.tooltip.info.11
-            // # Use Charged Nodes to get acceleration rewards,
-            // #zh_CN §b使用充能节点以获得加速奖励§7，
-            .addInfo(TSTUtils.tr("tst.machine.IndustrialMagicMatrix.tooltip.info.11"))
-            // #tr tst.machine.IndustrialMagicMatrix.tooltip.info.12
-            // # However, when the number of nodes is less than six,
-            // #zh_CN 但节点数量不足六个时,
-            .addInfo(TSTUtils.tr("tst.machine.IndustrialMagicMatrix.tooltip.info.12"))
-            // #tr tst.machine.IndustrialMagicMatrix.tooltip.info.13
-            // # the processing time will be carried out (recipe time * number of missing nodes * 1.75).
-            // #zh_CN 将会额外计算(配方时间*节点缺失数量*1.75)的加工时长，
-            .addInfo(TSTUtils.tr("tst.machine.IndustrialMagicMatrix.tooltip.info.13"))
-            // #tr tst.machine.IndustrialMagicMatrix.tooltip.info.14
-            // # The matrix will take the largest element of each of the six nodes and calculate the average.
-            // #zh_CN 矩阵将会取这六个节点中每个最大的要素并计算平均值，
-            .addInfo(TSTUtils.tr("tst.machine.IndustrialMagicMatrix.tooltip.info.14"))
-            // #tr tst.machine.IndustrialMagicMatrix.tooltip.info.15
-            // # The closer the quantities between the six primitive elements are, the higher the multiplication factor will be.
-            // #zh_CN 六种原始要素之间的数量越接近倍率系数就会越高。
-            .addInfo(TSTUtils.tr("tst.machine.IndustrialMagicMatrix.tooltip.info.15"))
-            // #tr tst.machine.IndustrialMagicMatrix.tooltip.info.16
-            // # The actual acceleration magnification is (0.4+0.45exp(-0.05Variance)+
-            // #zh_CN 实际加速倍率为{\SPACE}{\AQUA}(0.4+0.45exp(-0.05Variance) +
-            .addInfo(TSTUtils.tr("tst.machine.IndustrialMagicMatrix.tooltip.info.16"))
-            // #tr tst.machine.IndustrialMagicMatrix.tooltip.info.17
-            // # 0.15(ln(1+exp(-Variance))/ln2)) * (Mean / 500).
-            // #zh_CN {\SPACE}{\SPACE}{\AQUA}0.15(ln(1+exp(-Variance))/ln2)) * (Mean / 500)
-            .addInfo(TSTUtils.tr("tst.machine.IndustrialMagicMatrix.tooltip.info.17"))
-            // #tr tst.machine.IndustrialMagicMatrix.tooltip.info.18
-            // # Variance is the variance of the largest element in the six nodes,
-            // #zh_CN Variance为六个节点里最大要素的方差，
-            .addInfo(TSTUtils.tr("tst.machine.IndustrialMagicMatrix.tooltip.info.18"))
-            // #tr tst.machine.IndustrialMagicMatrix.tooltip.info.19
-            // # Mean is the average.
-            // #zh_CN Mean则为平均数。
-            .addInfo(TSTUtils.tr("tst.machine.IndustrialMagicMatrix.tooltip.info.19"))
-            // #tr tst.machine.IndustrialMagicMatrix.tooltip.info.20
-            // # When the type of the six elements is not the six original elements,
-            // #zh_CN 当六个要素的种类不为六种原始要素时,
-            .addInfo(TSTUtils.tr("tst.machine.IndustrialMagicMatrix.tooltip.info.20"))
-            // #tr tst.machine.IndustrialMagicMatrix.tooltip.info.21
-            // # Each missing one adds a fixed 1 second to the time.
-            // #zh_CN 每缺少一种就固定增加1秒耗时。
-            .addInfo(TSTUtils.tr("tst.machine.IndustrialMagicMatrix.tooltip.info.21"))
-            // #tr tst.machine.IndustrialMagicMatrix.tooltip.info.22
-            // # Gain up to 1145.14% acceleration multiplier.
-            // #zh_CN 最高获得 1145.14% 的加速倍数。
-            .addInfo(TSTUtils.tr("tst.machine.IndustrialMagicMatrix.tooltip.info.22"))
-            // #tr tst.machine.IndustrialMagicMatrix.tooltip.info.23
-            // # Putting EssentiaCell_Creative in the controller GUI doesn't cost essentia, but if it's a hero's proof,maybe a little bit of an incredible change...
-            // #zh_CN 在控制器GUI放入魔导源质元件则无需消耗源质，但如果是某位英雄的证明或许会发生一点不可思议的变化...
-            .addInfo(TSTUtils.tr("tst.machine.IndustrialMagicMatrix.tooltip.info.23"))
             .beginStructureBlock(shape)
             // #tr tst.machine.IndustrialMagicMatrix.tooltip.info.24
             // # Infusion Provider
             // #zh_CN 注魔供应器
 
             // #tr tst.machine.IndustrialMagicMatrix.tooltip.structure.01
-            // # §bAny magic mechanical block
+            // # §bAny Magic Casing
             // #zh_CN §b任意魔法机械方块
             .addOtherStructurePart(
                 TSTUtils.tr("tst.machine.IndustrialMagicMatrix.tooltip.info.24"),
                 TSTUtils.tr("tst.machine.IndustrialMagicMatrix.tooltip.structure.01"))
-            // #tr tst.machine.IndustrialMagicMatrix.tooltip.info.25
-            // # §bAny magic mechanical block
-            // #zh_CN §b任意魔法机械方块
-            .addInputBus(TSTUtils.tr("tst.machine.IndustrialMagicMatrix.tooltip.info.25"))
-            .addOutputBus(TSTUtils.tr("tst.machine.IndustrialMagicMatrix.tooltip.info.25"))
-            .addEnergyHatch(TSTUtils.tr("tst.machine.IndustrialMagicMatrix.tooltip.info.25"))
+            .addInputBus(TSTUtils.tr("tst.machine.IndustrialMagicMatrix.tooltip.structure.01"))
+            .addOutputBus(TSTUtils.tr("tst.machine.IndustrialMagicMatrix.tooltip.structure.01"))
+            .addEnergyHatch(TSTUtils.tr("tst.machine.IndustrialMagicMatrix.tooltip.structure.01"))
             // #tr tst.machine.IndustrialMagicMatrix.tooltip.info.26
-            // # Essentia diffusion unit
+            // # Essentia Diffusion Cell
             // #zh_CN 源质扩散单元
 
             // #tr tst.machine.IndustrialMagicMatrix.tooltip.structure.02
-            // # Each level provides 4^tier parallel
-            // #zh_CN §b每级提供4^tier的并行
+            // # §bAlong the corners of the outer pillars
+            // #zh_CN §b外围立柱的棱角处
             .addOtherStructurePart(
                 TSTUtils.tr("tst.machine.IndustrialMagicMatrix.tooltip.info.26"),
                 TSTUtils.tr("tst.machine.IndustrialMagicMatrix.tooltip.structure.02"))
+            // #tr tst.machine.IndustrialMagicMatrix.tooltip.structure.03
+            // # Energized Node
+            // #zh_CN 充能节点
+
+            // #tr tst.machine.IndustrialMagicMatrix.tooltip.structure.04
+            // # §bBetween an Advanced Node Stabilizer and a Node Transducer
+            // #zh_CN §b高级节点稳定器与节点换能器之间
+            .addOtherStructurePart(
+                TSTUtils.tr("tst.machine.IndustrialMagicMatrix.tooltip.structure.03"),
+                TSTUtils.tr("tst.machine.IndustrialMagicMatrix.tooltip.structure.04"))
             .toolTipFinisher();
         // spotless:on
         return tt;

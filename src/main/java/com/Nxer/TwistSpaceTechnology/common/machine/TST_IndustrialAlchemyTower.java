@@ -15,6 +15,7 @@ import static com.Nxer.TwistSpaceTechnology.util.TSTStructureUtility.ofAccurateT
 import static com.Nxer.TwistSpaceTechnology.util.TSTStructureUtility.ofBlockStrict;
 import static com.Nxer.TwistSpaceTechnology.util.TSTStructureUtility.ofBlockStrictExt;
 import static com.Nxer.TwistSpaceTechnology.util.TSTStructureUtility.ofVariableBlock;
+import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.Structure.textSpace;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTTooltipCredit.Role.AUTHOR;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTTooltipCredit.Role.MAINTAINER;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
@@ -43,7 +44,6 @@ import static thaumcraft.common.config.ConfigBlocks.blockStoneDevice;
 import static thaumcraft.common.lib.research.ResearchManager.getResearchForPlayer;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -312,14 +312,24 @@ public class TST_IndustrialAlchemyTower extends GTCM_MultiMachineBase<TST_Indust
 
     @Override
     protected float getSpeedBonus() {
-        mSpeedBonus = 0.0;
-        countSpeedBonus();
-        return (float) mSpeedBonus;
-    }
+        if (mNodeEnergized.size() < 4) {
+            enablePerfectOverclock = false;
+            mSpeedBonus = 1 - mNodeEnergized.size() * 0.1;
+            return (float) mSpeedBonus;
+        }
 
-    @Override
-    protected boolean isEnablePerfectOverclock() {
-        return mSpeedBonus == (double) 1 / 11.4514;
+        int points = 0;
+        int maxReading = 10;
+        for (Aspect aspect : new Aspect[] { Aspect.AIR, Aspect.FIRE, Aspect.ENTROPY, Aspect.ORDER }) {
+            int reading = getMaxPurityNodeAmount(aspect);
+            points += Math.min(reading, 10);
+            maxReading = Math.max(maxReading, reading);
+        }
+
+        // Missing points only reduce their own contribution. Excess weakens the entire bonus.
+        enablePerfectOverclock = points == 40 && maxReading == 10;
+        mSpeedBonus = 0.7 - (0.7 - 1 / 11.4514) * (points / 40.0) * (10.0 / maxReading);
+        return (float) mSpeedBonus;
     }
 
     @Override
@@ -420,54 +430,25 @@ public class TST_IndustrialAlchemyTower extends GTCM_MultiMachineBase<TST_Indust
             .getOwnerName();
     }
 
-    private void countSpeedBonus() {
-        if (mNodeEnergized.isEmpty()) {
-            mSpeedBonus = 1.0;
-            return;
-        } else if (mNodeEnergized.size() < 4) {
-            mSpeedBonus = 1 - mNodeEnergized.size() * 0.1;
-            return;
-        } else {
-            int fire = getMaxPurityNodeAmount(mNodeEnergized, Aspect.FIRE);
-            int air = getMaxPurityNodeAmount(mNodeEnergized, Aspect.AIR);
-            int order = getMaxPurityNodeAmount(mNodeEnergized, Aspect.ORDER);
-            int entropy = getMaxPurityNodeAmount(mNodeEnergized, Aspect.ENTROPY);
-            List<Integer> data = Arrays.asList(fire, air, order, entropy, 10);
-            int min = Collections.min(data);
-            int max = Collections.max(data);
-            double baseSpeedBonus = 1 / 11.4514 + (0.7 - 1 / 11.4514) * (1 - Math.pow(Math.E, min - 10));
-            double punishSpeedBonus = (0.7 - baseSpeedBonus) * (max - min) / max;
-            mSpeedBonus = baseSpeedBonus + punishSpeedBonus;
-            return;
-        }
-    }
-
-    private int findMaxIndex(ArrayList<Double> arrayList) {
-        int index = 0;
-        for (int i = 1; i < arrayList.size(); i++) {
-            if (arrayList.get(i) > arrayList.get(index)) {
-                index = i;
-            }
-        }
-        return index;
-    }
-
-    private int getMaxPurityNodeAmount(ArrayList<TileNodeEnergized> mNodeEnergized, Aspect aspect) {
-        ArrayList<Double> Purity = new ArrayList<>();
+    private int getMaxPurityNodeAmount(Aspect aspect) {
+        int reading = 0;
+        double maxPurity = 0;
         for (TileNodeEnergized node : mNodeEnergized) {
             AspectList aspects = node.getAspects();
-            double sum = 0;
-            for (Aspect a : node.getAspects()
-                .getPrimalAspects()) {
-                sum += aspects.getAmount(a);
+            int amount = aspects.getAmount(aspect);
+            if (amount <= 0) continue;
+
+            double total = 0;
+            for (Aspect primal : aspects.getPrimalAspects()) {
+                total += aspects.getAmount(primal);
             }
-            double sAspect = node.getAspects()
-                .getAmount(aspect);
-            Purity.add(sAspect / sum);
+            double purity = amount / total;
+            if (purity > maxPurity) {
+                maxPurity = purity;
+                reading = amount;
+            }
         }
-        return mNodeEnergized.get(findMaxIndex(Purity))
-            .getAspects()
-            .getAmount(aspect);
+        return reading;
     }
 
     private int getmParallel() {
@@ -546,6 +527,7 @@ public class TST_IndustrialAlchemyTower extends GTCM_MultiMachineBase<TST_Indust
             tag.setString("ResearchName", string);
             nbtTagList.appendTag(tag);
         }
+        aNBT.setTag("Research", nbtTagList);
         aNBT.setInteger("essentiaCellTier", this.essentiaCellTier);
         aNBT.setDouble("mSpeedBonus", this.mSpeedBonus);
         super.saveNBTData(aNBT);
@@ -605,77 +587,39 @@ public class TST_IndustrialAlchemyTower extends GTCM_MultiMachineBase<TST_Indust
             // #zh_CN 工业炼金塔的控制器方块
             .addInfo(TSTUtils.tr("tst.machine.IndustrialAlchemyTower.tooltip.controller"))
             // #tr tst.machine.IndustrialAlchemyTower.tooltip.info.01
-            // # Gurgling
-            // #zh_CN 咕噜咕噜
+            // # {\DARK_PURPLE}Gurgling
+            // #zh_CN {\DARK_PURPLE}咕噜咕噜
             .addInfo(TSTUtils.tr("tst.machine.IndustrialAlchemyTower.tooltip.info.01"))
+            .addInfo(textSpace)
             // #tr tst.machine.IndustrialAlchemyTower.tooltip.info.02
-            // # Please use the Infusion Supplier to supply Essence!
-            // #zh_CN 请使用注魔供应器供给源质！
+            // # Runs crucible recipes in parallel using the owner's research.
+            // #zh_CN 按机主已完成的研究批量处理坩埚配方.
             .addInfo(TSTUtils.tr("tst.machine.IndustrialAlchemyTower.tooltip.info.02"))
             // #tr tst.machine.IndustrialAlchemyTower.tooltip.info.03
-            // # Parallelism depends on the level of the structure block.
-            // #zh_CN 并行取决于结构方块的等级。
+            // # Supply essentia through Infusion Providers.
+            // #zh_CN 通过注魔供应器供给源质.
             .addInfo(TSTUtils.tr("tst.machine.IndustrialAlchemyTower.tooltip.info.03"))
             // #tr tst.machine.IndustrialAlchemyTower.tooltip.info.04
-            // # Do an 4/2 overclock.Turn on lossless overclocking after reaching the maximum acceleration rate.
-            // #zh_CN 进行4/2超频。达到最高加速倍率后开启无损超频.
+            // # Upgrade Essentia Diffusion Cells for more parallels.
+            // #zh_CN 升级源质扩散单元可提升并行数.
             .addInfo(TSTUtils.tr("tst.machine.IndustrialAlchemyTower.tooltip.info.04"))
             // #tr tst.machine.IndustrialAlchemyTower.tooltip.info.05
-            // # Use Charged Nodes to get acceleration rewards,
-            // #zh_CN §b使用充能节点以获得加速奖励§7，
+            // # Energized Nodes speed up alchemy. The tower uses 4/2 overclocking by default.
+            // #zh_CN 充能节点可加速炼金. 默认使用 4/2 超频.
             .addInfo(TSTUtils.tr("tst.machine.IndustrialAlchemyTower.tooltip.info.05"))
             // #tr tst.machine.IndustrialAlchemyTower.tooltip.info.06
-            // # No acceleration when there are no charging nodes.
-            // #zh_CN 无充能节点时不加速。
+            // # With 4 nodes, Aer, Ignis, Perditio and Ordo at exactly §b10§7 each enable perfect overclocking.
+            // #zh_CN 装满 4 个节点且风、火、混沌、秩序读数均为 §b10§7 点时, 启用无损超频.
             .addInfo(TSTUtils.tr("tst.machine.IndustrialAlchemyTower.tooltip.info.06"))
-            // #tr tst.machine.IndustrialAlchemyTower.tooltip.info.07
-            // # When the number of nodes is less than 4, each charging node increases acceleration by 10%,
-            // #zh_CN 当节点数量小于4时每有一个充能节点就加速10%，
-            .addInfo(TSTUtils.tr("tst.machine.IndustrialAlchemyTower.tooltip.info.07"))
-            // #tr tst.machine.IndustrialAlchemyTower.tooltip.info.08
-            // # When the number of nodes is 4, calculate the nodes with the highest rates of air, fire, entropy, and order.
-            // #zh_CN 当节点数量为4时，计算含有风、火、混沌、秩序率最高的节点，
-            .addInfo(TSTUtils.tr("tst.machine.IndustrialAlchemyTower.tooltip.info.08"))
-            // #tr tst.machine.IndustrialAlchemyTower.tooltip.info.09
-            // # Use the essence quantity of the node with the highest rate of each essence for subsequent calculations.
-            // #zh_CN 将含该要素率最多的节点的该要素量参与后续的计算。
-            .addInfo(TSTUtils.tr("tst.machine.IndustrialAlchemyTower.tooltip.info.09"))
-            // #tr tst.machine.IndustrialAlchemyTower.tooltip.info.10
-            // # min=min(fire,air,entropy,order,10);max=max(fire,air,entropy,order,10);
-            // #zh_CN {\SPACE}{\AQUA}min=min(fire,air,entropy,order,10);max=max(fire,air,entropy,order,10);
-            .addInfo(TSTUtils.tr("tst.machine.IndustrialAlchemyTower.tooltip.info.10"))
-            // #tr tst.machine.IndustrialAlchemyTower.tooltip.info.11
-            // # Basic speed bonus equals 1/11.4514 + (0.7-1/11.4514)*(1-exp(min-10)).
-            // #zh_CN 基础加速倍率为{\SPACE}{\AQUA}baseSpeedBonus=1/11.4514 + (0.7-1/11.4514)*(1-exp(min-10))
-            .addInfo(TSTUtils.tr("tst.machine.IndustrialAlchemyTower.tooltip.info.11"))
-            // #tr tst.machine.IndustrialAlchemyTower.tooltip.info.12
-            // # If there is too much disparity in the quantity of the above essence, there will be a penalty mechanism.
-            // #zh_CN 如果上述的要素量差距过大会有惩罚机制。
-            .addInfo(TSTUtils.tr("tst.machine.IndustrialAlchemyTower.tooltip.info.12"))
-            // #tr tst.machine.IndustrialAlchemyTower.tooltip.info.13
-            // # Punishment speed bonus equals (0.7-baseSpeedBonus)*(max-min)/max
-            // #zh_CN 惩罚倍率为{\SPACE}{\AQUA}punishSpeedBonus=(0.7-baseSpeedBonus)*(max-min)/max;
-            .addInfo(TSTUtils.tr("tst.machine.IndustrialAlchemyTower.tooltip.info.13"))
-            // #tr tst.machine.IndustrialAlchemyTower.tooltip.info.14
-            // # Final speed bonus equals the sum of the two.
-            // #zh_CN 最终倍率为二者相加。
-            .addInfo(TSTUtils.tr("tst.machine.IndustrialAlchemyTower.tooltip.info.14"))
-            // #tr tst.machine.IndustrialAlchemyTower.tooltip.info.15
-            // # Putting EssentiaCell_Creative in the controller GUI doesn't cost essentia, but if it's a hero's proof,maybe a little bit of an incredible change...
-            // #zh_CN 在控制器GUI放入魔导源质元件则无需消耗源质，但如果是某位英雄的证明或许会发生一点不可思议的变化...
-            .addInfo(TSTUtils.tr("tst.machine.IndustrialAlchemyTower.tooltip.info.15"))
             .addSeparator()
-            // #tr tst.machine.IndustrialAlchemyTower.tooltip.info.16
-            // # You can use the {\BLUE} channel:{\YELLOW}chisel{\GRAY} to automatically convert chisel blocks when building, and you can see nei to preview the available blocks
-            // #zh_CN 可以使用{\BLUE}信道:{\YELLOW}chisel{\GRAY}进行搭建时自动转换凿子方块，可以查看nei进行预览可用方块
-            .addInfo(TSTUtils.tr("tst.machine.IndustrialAlchemyTower.tooltip.info.16"))
+            .addChiselChannelInfo()
             .beginStructureBlock(shape)
             // #tr tst.machine.IndustrialAlchemyTower.tooltip.info.17
             // # Infusion Provider
             // #zh_CN 注魔供应器
 
             // #tr tst.machine.IndustrialAlchemyTower.tooltip.structure.01
-            // # §bAny magic mechanical block
+            // # §bAny Magic Casing
             // #zh_CN §b任意魔法机械方块
             .addOtherStructurePart(
                 TSTUtils.tr("tst.machine.IndustrialAlchemyTower.tooltip.info.17"),
@@ -684,18 +628,18 @@ public class TST_IndustrialAlchemyTower extends GTCM_MultiMachineBase<TST_Indust
             .addOutputBus(TSTUtils.tr("tst.machine.IndustrialAlchemyTower.tooltip.structure.01"))
             .addEnergyHatch(TSTUtils.tr("tst.machine.IndustrialAlchemyTower.tooltip.structure.01"))
             // #tr tst.machine.IndustrialAlchemyTower.tooltip.structure.02
-            // # Travel anchor
+            // # Travel Anchor
             // #zh_CN 旅行锚
             .addOtherStructurePart(
                 TSTUtils.tr("tst.machine.IndustrialAlchemyTower.tooltip.structure.02"),
                 TSTUtils.tr("tst.machine.IndustrialAlchemyTower.tooltip.structure.01"))
             // #tr tst.machine.IndustrialAlchemyTower.tooltip.info.18
-            // # Essentia diffusion unit
+            // # Essentia Diffusion Cell
             // #zh_CN 源质扩散单元
 
             // #tr tst.machine.IndustrialAlchemyTower.tooltip.structure.03
-            // # Each level provides tier^5 parallel
-            // #zh_CN §b每级提供tier^5的并行
+            // # §bIn the platform above the controller
+            // #zh_CN §b控制器上方的平台内
             .addOtherStructurePart(
                 TSTUtils.tr("tst.machine.IndustrialAlchemyTower.tooltip.info.18"),
                 TSTUtils.tr("tst.machine.IndustrialAlchemyTower.tooltip.structure.03"))
@@ -704,11 +648,21 @@ public class TST_IndustrialAlchemyTower extends GTCM_MultiMachineBase<TST_Indust
             // #zh_CN §l§d奥术裂隙
 
             // #tr tst.machine.IndustrialAlchemyTower.tooltip.structure.04
-            // # Replaceable warded glass on both sides of the machine
-            // #zh_CN 可替换机器两侧守卫者玻璃
+            // # §bCan replace Warded Glass on both sides of the tower
+            // #zh_CN §b可替换机器两侧的守卫者玻璃
             .addOtherStructurePart(
                 TSTUtils.tr("tst.machine.IndustrialAlchemyTower.tooltip.info.19"),
                 TSTUtils.tr("tst.machine.IndustrialAlchemyTower.tooltip.structure.04"))
+            // #tr tst.machine.IndustrialAlchemyTower.tooltip.structure.05
+            // # Energized Node
+            // #zh_CN 充能节点
+
+            // #tr tst.machine.IndustrialAlchemyTower.tooltip.structure.06
+            // # §bBetween an Advanced Node Stabilizer and a Node Transducer
+            // #zh_CN §b高级节点稳定器与节点换能器之间
+            .addOtherStructurePart(
+                TSTUtils.tr("tst.machine.IndustrialAlchemyTower.tooltip.structure.05"),
+                TSTUtils.tr("tst.machine.IndustrialAlchemyTower.tooltip.structure.06"))
             .toolTipFinisher();
         // spotless:on
         return tt;

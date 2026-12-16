@@ -1,0 +1,98 @@
+{
+  "totalTime": 765,
+  "keyframes": [
+    {
+      "time": 0,
+      "label": "Altar and dispenser",
+      "camera": {"rotX": 27, "rotY": -15, "rotZ": 0, "zoom": 2.4, "offX": 0, "offY": 18},
+      "cameraEaseTicks": 0,
+      "annotations": [
+        {"type": "box", "minX": 4, "minY": 2, "minZ": 4, "maxX": 5, "maxY": 3, "maxZ": 5, "color": "0xFFCE93FF", "lineWidth": 2, "alwaysOnTop": true},
+        {"type": "box", "minX": 4, "minY": 3, "minZ": 4, "maxX": 5, "maxY": 4, "maxZ": 5, "color": "0xFFFFCD58", "lineWidth": 2, "alwaysOnTop": true},
+        {"type": "text", "text": "Place the controller directly on top of the active Runic Matrix.", "independent": true, "yOffset": 82, "maxWidth": 284, "color": "0xFFCE93FF", "backgroundAlpha": 220}
+      ]
+    },
+    {
+      "time": 110,
+      "label": "Owner's research",
+      "camera": {"rotX": 14, "rotY": 8, "rotZ": 0, "zoom": 2.69, "offX": 0, "offY": 14},
+      "cameraEaseTicks": 16,
+      "annotations": [
+        {"type": "box", "minX": 4, "minY": 3, "minZ": 4, "maxX": 5, "maxY": 4, "maxZ": 5, "color": "0xFFFFCD58", "lineWidth": 2, "alwaysOnTop": true},
+        {"type": "text", "text": "The dispenser uses the owner's research. Check that the owner has unlocked the Essentia Discretizer.", "independent": true, "yOffset": 82, "maxWidth": 284, "color": "0xFFFFCD58", "backgroundAlpha": 220}
+      ]
+    },
+    {
+      "time": 215,
+      "label": "One set of ingredients",
+      "camera": {"rotX": 38, "rotY": -12, "rotZ": 0, "zoom": 2.28, "offX": -10, "offY": 22},
+      "cameraEaseTicks": 16,
+      "annotations": [
+        {"type": "box", "minX": 8, "minY": 0, "minZ": 4, "maxX": 9, "maxY": 1, "maxZ": 5, "color": "0xFF59D9FF", "lineWidth": 2, "alwaysOnTop": true},
+        {"type": "input", "x": 8.5, "y": 2.05, "z": 4.5, "inputType": "rmb", "item": "ae2fc:fluid_interface"},
+        {"type": "text", "text": "Load one set into the Input Bus on the right. Put the ME Dual Interface in the first slot.", "independent": true, "yOffset": 82, "maxWidth": 284, "color": "0xFF59D9FF", "backgroundAlpha": 220}
+      ]
+    },
+    {
+      "time": 330,
+      "label": "Central item",
+      "camera": {"rotX": 10, "rotY": 0, "rotZ": 0, "zoom": 3.02, "offX": 0, "offY": 19},
+      "cameraEaseTicks": 16,
+      "mergeTileNBT": [
+        {"x": 4, "y": 0, "z": 4, "nbt": "{Items: [0: {Slot: 0b, id: \"ae2fc:fluid_interface\", Count: 1b, Damage: 0s}]}"}
+      ],
+      "annotations": [
+        {"type": "box", "minX": 4, "minY": 0, "minZ": 4, "maxX": 5, "maxY": 1, "maxZ": 5, "color": "0xFFFFCD58", "lineWidth": 2, "alwaysOnTop": true},
+        {"type": "line", "points": [[8.35, 1.38, 4.5], [5.05, 1.38, 4.5]], "color": "0xFFFFCD58", "arrow": "end", "lineWidth": 2, "alwaysOnTop": true},
+        {"type": "text", "text": "The interface in the first slot goes on the central pedestal beneath the matrix.", "independent": true, "yOffset": 82, "maxWidth": 284, "color": "0xFFFFCD58", "backgroundAlpha": 220}
+      ]
+    },
+    {
+      "time": 430,
+      "label": "Outer ingredients",
+      "camera": {"rotX": 53, "rotY": -15, "rotZ": 0, "zoom": 2.04, "offX": 0, "offY": 21},
+      "cameraEaseTicks": 16,
+      "mergeTileNBT": [
+        {"x": 2, "y": 0, "z": 1, "nbt": "{Items: [0: {Slot: 0b, id: \"Thaumcraft:ItemZombieBrain\", Count: 1b, Damage: 0s}]}"},
+        {"x": 2, "y": 0, "z": 7, "nbt": "{Items: [0: {Slot: 0b, id: \"Thaumcraft:blockMetalDevice\", Count: 1b, Damage: 9s}]}"},
+        {"x": 6, "y": 0, "z": 1, "nbt": "{Items: [0: {Slot: 0b, id: \"gregtech:gt.metaitem.01\", Count: 1b, Damage: 32705s}]}"}
+      ],
+      "annotations": [
+        {"type": "box", "minX": 2, "minY": 0, "minZ": 1, "maxX": 3, "maxY": 1, "maxZ": 2, "color": "0xFFCE93FF", "lineWidth": 2, "alwaysOnTop": true},
+        {"type": "box", "minX": 2, "minY": 0, "minZ": 7, "maxX": 3, "maxY": 1, "maxZ": 8, "color": "0xFFCE93FF", "lineWidth": 2, "alwaysOnTop": true},
+        {"type": "box", "minX": 6, "minY": 0, "minZ": 1, "maxX": 7, "maxY": 1, "maxZ": 2, "color": "0xFFCE93FF", "lineWidth": 2, "alwaysOnTop": true},
+        {"type": "text", "text": "The Zombie Brain, Alchemical Construct and IV circuit each take one pedestal. The fourth stays empty.", "independent": true, "yOffset": 82, "maxWidth": 284, "color": "0xFFCE93FF", "backgroundAlpha": 220}
+      ]
+    },
+    {
+      "time": 555,
+      "label": "Infusion complete",
+      "camera": {"rotX": 10, "rotY": 0, "rotZ": 0, "zoom": 3.08, "offX": 0, "offY": 19},
+      "cameraEaseTicks": 16,
+      "mergeTileNBT": [
+        {"x": 2, "y": 0, "z": 1, "nbt": "{Items: []}"},
+        {"x": 2, "y": 0, "z": 7, "nbt": "{Items: []}"},
+        {"x": 6, "y": 0, "z": 1, "nbt": "{Items: []}"},
+        {"x": 4, "y": 0, "z": 4, "nbt": "{Items: [0: {Slot: 0b, id: \"TwistSpaceTechnology:tst_essentia_discretizer\", Count: 1b, Damage: 0s}]}"}
+      ],
+      "annotations": [
+        {"type": "box", "minX": 4, "minY": 0, "minZ": 4, "maxX": 5, "maxY": 1, "maxZ": 5, "color": "0xFF86EAB9", "lineWidth": 2, "alwaysOnTop": true},
+        {"type": "text", "text": "The Runic Matrix draws essentia and turns the interface into an Essentia Discretizer.", "independent": true, "yOffset": 82, "maxWidth": 284, "color": "0xFF86EAB9", "backgroundAlpha": 220}
+      ]
+    },
+    {
+      "time": 665,
+      "label": "Collecting the result",
+      "camera": {"rotX": 27, "rotY": 14, "rotZ": 0, "zoom": 2.35, "offX": 7, "offY": 23},
+      "cameraEaseTicks": 16,
+      "mergeTileNBT": [
+        {"x": 4, "y": 0, "z": 4, "nbt": "{Items: []}"}
+      ],
+      "annotations": [
+        {"type": "box", "minX": 0, "minY": 0, "minZ": 4, "maxX": 1, "maxY": 1, "maxZ": 5, "color": "0xFF86EAB9", "lineWidth": 2, "alwaysOnTop": true},
+        {"type": "line", "points": [[4.45, 1.34, 4.5], [0.55, 1.34, 4.5], [0.55, 0.78, 4.5]], "color": "0xFF86EAB9", "arrow": "end", "lineWidth": 2, "alwaysOnTop": true},
+        {"type": "text", "text": "The dispenser moves the result to the Output Bus on the left. The pedestals are clear again.", "independent": true, "yOffset": 82, "maxWidth": 284, "color": "0xFF86EAB9", "backgroundAlpha": 220}
+      ]
+    }
+  ]
+}

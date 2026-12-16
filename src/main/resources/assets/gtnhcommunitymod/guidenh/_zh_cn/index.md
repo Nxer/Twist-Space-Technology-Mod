@@ -35,3 +35,44 @@ navigation:
 - [结构预览与首次开采](star_that_never_was/index.md)
 - [矿种、半径与交付](star_that_never_was/mining.md) · [无人机中枢](star_that_never_was/drones.md)
 - [运行公式](star_that_never_was/formulas.md) · [计算示例](star_that_never_was/examples.md)
+
+## [工业注魔矩阵](industrial_magic_matrix/index.md)
+
+<ItemImage id="gregtech:gt.blockmachines:19047" scale="3" />
+
+用源质扩散单元提高注魔并行, 让六种原始要素保持均衡以加快注魔.
+
+- [首次注魔与并行](industrial_magic_matrix/index.md) · [充能节点与加速](industrial_magic_matrix/nodes.md)
+
+## [工业炼金塔](industrial_alchemy_tower/index.md)
+
+<ItemImage id="gregtech:gt.blockmachines:19064" scale="3" />
+
+用编程电路选择坩埚配方, 用充能节点调节炼金速度.
+
+- [首次炼金与并行](industrial_alchemy_tower/index.md) · [节点读数与无损超频](industrial_alchemy_tower/nodes.md)
+
+## [初源解离机](primordial_disjunctus/index.md)
+
+<ItemImage id="gregtech:gt.blockmachines:19070" scale="3" />
+
+用电力从灵气中分离出六种原始源质, 用混沌增产, 用秩序净化咒波.
+
+- [首次解离与产量](primordial_disjunctus/index.md) · [魔力供应与净化](primordial_disjunctus/vis.md)
+
+## [穿云尖塔](skypiercer_tower/index.md)
+
+<ItemImage id="gregtech:gt.blockmachines:19071" scale="3" />
+
+从原始源质连续合成指定要素, 或按配方送入两种原料, 合成所需的复合要素.
+
+- [首次合成与模式选择](skypiercer_tower/index.md) · [供料与自动化](skypiercer_tower/automation.md)
+- [塔环、并行与耗时](skypiercer_tower/rings.md)
+
+## [注魔分配器](infusion_material_dispenser/index.md)
+
+<ItemImage id="gregtech:gt.blockmachines:19075" scale="3" />
+
+让分配器替你在祭坛上摆放材料, 启动注魔并收取成品.
+
+- [祭坛与基座](infusion_material_dispenser/index.md) · [自动化注魔](infusion_material_dispenser/automation.md)

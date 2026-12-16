@@ -1300,12 +1300,12 @@ public class TCResearches {
             // #zh_CN 初源解离机
 
             // #tr tc.research_text.PRIMORDIAL_DISJUNCTUS
-            // # Elementary essentia free!
-            // #zh_CN 初等源质自由!
+            // # The first step towards limitless essentia!
+            // #zh_CN 源质自由的第一步!
 
             // #tr tc.research_text.PRIMORDIAL_DISJUNCTUS.1
-            // # The first step in the freedom of source matter
-            // #zh_CN 源质自由的第一步!
+            // # You drew aura into a jar and spun it, hoping to separate its many aspects. The turbulence tore every compound aspect apart. You recovered all six primal essentia in equal measure.<BR><BR>On your seventh attempt, it occurred to you that this was a remarkably useful failure. All it took to fill those six jars was electricity.<BR><BR>A little Perditio vis coaxes out more essentia. As for the purple fumes... perhaps a touch of Ordo vis?
+            // #zh_CN 你将灵气引入罐中, 想借离心力分离其中的种种要素. 谁知罐内的扰动拆散了复合要素, 最后只剩下等量的六种原始源质.<BR><BR>直到第七次试验, 你才意识到这场失败有多妙. 只消接上电, 就能灌满整整六只罐子!<BR><BR>再引入些许混沌魔力, 便能解离出更多源质. 至于排气口冒出的紫烟... 或许该添点秩序?
             // spotless:on
             new ResearchItem(
                 "PRIMORDIAL_DISJUNCTUS",
@@ -1331,24 +1331,20 @@ public class TCResearches {
             // #zh_CN 穿云尖塔
 
             // #tr tc.research_text.SKYPIERCER_TOWER
-            // # Crafting Essentia On Demand!
+            // # Essentia on demand!
             // #zh_CN 源质自由!
 
             // #tr tc.research_text.SKYPIERCER_TOWER.1
-            // #en_US {\BOLD}Piercing the sky:{\RESET}<BR><BR>As an upgrade to this multi-block you can increase its processing speed for each layer (additively). If you want to produce a lot of aspects with this multi-block on demand or maintained up to a level you will need a lot of time, power or rings. So... better install more rings. Otherwise, are you truly worthy of the name "Skypiercer"?<BR>
-            // #zh_CN {\BOLD}穿云尖塔:{\RESET}<BR><BR>作为该多方块结构的附加升级,你可以通过每增加一层提升其处理速度(可叠加).如果你希望随时或维持地大量产出要素,你将需要大量的时间,电力或环装置.所以……还是多装些环吧.不然怎么称得上“穿云”？<BR>
+            // #en_US Essentia comes apart so readily. Why is it so reluctant to go back together?<BR><BR>You sent Aer and Ignis up the tower in separate streams. Where they met inside the ring, a point of light appeared. The jar at the foot of the tower began to fill with Lux.<BR><BR>By morning you had added three more rings. By noon you had run out of scaffolding. How else was the tower to earn its name?
+            // #zh_CN 源质分解起来如此容易, 怎么一到重组就百般不情愿?<BR><BR>你让风与火沿塔身分头上升. 两股源质在环内交汇时, 一点微光亮了起来. 塔脚的罐子里也积起了光明源质.<BR><BR>天亮时, 你又加了三道环. 到了正午, 连脚手架都用完了. 毕竟, 塔要是不够高, 怎么称得上"穿云"?
 
             // #tr tc.research_text.SKYPIERCER_TOWER.2
-            // #en_US {\BOLD}Automation Tips:{\RESET}<BR><BR>Without input and output buses, full automation becomes a bit more challenging. However, it is worth noting that the Essentia used in ThaumicEnergistics operates through {\ITALIC}fluid channels{\RESET}. This reveals a solution: place a fluid interface (for pattern distribution) directly adjacent to a subnet interface (which accepts Crystal Essentia). Inside the subnet, install an Essentia Discretizer — as Crystal Essentia enters, it is automatically converted into a fluid form.<BR><BR>Then, by attaching Fluid Storage Buses to two super tanks as buffers for essentia fluids, and taking advantage of the smart blocking mode of the interface, you can create a natural blocking mechanism. This setup works perfectly — even though the exported items become fluids upon entry, everything functions seamlessly.Finally, connecting infusion provider as a component of SkypiercerTower, and the essentia ExportBus is connected to the main network.
-            // #zh_CN {\BOLD}自动化提示:{\RESET}<BR><BR>没有输入输出总线,自动化显然变得困难了一些,然而不得不提及的是神秘能源的源质使用的通道是{\ITALIC}流体{\RESET}.这揭示了一种方案,具体来说:将主网的接口(用于样板发配)紧贴子网的二合一接口(接受晶化源质).子网内需放置一个源质离散器,使晶化源质在进入时自动转化为流体.<BR><BR>随后在两个超级缸上贴上流体存储总线作为缓存源质的容器,并借助二合一接口的智能阻挡模式,可以自然地产生阻挡效果.这种设计恰到好处——即使发配是物品在进入后成为流体,整个系统依旧能正确运作,最后连接提供器做为穿云尖塔的组成部分,而源质输出仓连接主网即可.
+            // #en_US {\BOLD}An everlasting light{\RESET}<BR><BR>To keep the lamps lit, select Lux in Passive Mode and let an Infusion Provider draw Aer and Ignis from your stores.<BR><BR>Even for the most intricate aspects, the tower can trace every step back to the primals. Give it several tasks and it will work through them all before delivering the whole batch at once.
+            // #zh_CN {\BOLD}长明灯{\RESET}<BR><BR>想让灯火长明, 只消在被动模式下选定光明, 再让注魔供应器从库中取来风与火.<BR><BR>再复杂的要素, 尖塔也能追溯到它的原始要素. 若你一口气选了好几种, 就得等到最后一种也合成完毕, 才能一并收取.
 
             // #tr tc.research_text.SKYPIERCER_TOWER.3
-            // #en_US The schematic diagram can be found on the next page. Due to the limitations of code implementation, it is slightly out of style.Because the image insertion of 128*128 is just right, but in that case it would be difficult to identify the content. Therefore, the size of 256*256 was still adopted.I'm not quite sure how to position this picture in the middle. Maybe it would be better this way.
-            // #zh_CN 示意图见下一页,碍于代码实现,稍微有点不合风格,因为图片插入128*128刚刚好,但是那样就完全看不清了,因此仍然采用了256*256大小.我不是很清楚怎么把这个图片放中间,这样的话也许会好点.
-
-            // #tr tc.research_text.SKYPIERCER_TOWER.4
-            // #en_US Automation diagram for the Skypiercer Tower.<IMG>gtnhcommunitymod:textures/icons/Thaumonomicon/Automation_Diagram_of_the_Skypiercer_Tower.png:0:0:256:256:1</IMG>
-            // #zh_CN 穿云尖塔自动化示意图.<IMG>gtnhcommunitymod:textures/icons/Thaumonomicon/Automation_Diagram_of_the_Skypiercer_Tower.png:0:0:256:256:1</IMG>
+            // #en_US {\BOLD}An unexpected guest{\RESET}<BR><BR>On your first trial in Essentia Mode, a little Ordo slipped into the supply. The next jar held Motus. The tower had paired Aer with Ordo before Ignis arrived.<BR><BR>Give the Infusion Provider its own subnet and send it just the pair you need. Return the product to your main network before it finds a partner of its own.
+            // #zh_CN {\BOLD}不速之客{\RESET}<BR><BR>头一次试用源质模式时, 给尖塔送去的风里混入了一点秩序. 还没等火送到, 罐子里就多出了移动源质.<BR><BR>看来, 若要让尖塔自行配对, 最好给注魔供应器单独接一个子网, 每次只送去所需的两种源质. 成品也得径直送回主网, 免得它又在塔里找到了伴儿.
             // spotless:on
             new ResearchItem(
                 "SKYPIERCER_TOWER",
@@ -1365,8 +1361,7 @@ public class TCResearches {
                         new ResearchPage(TSTUtils.tr("tc.research_text.SKYPIERCER_TOWER.1")),
                         new ResearchPage(infusionRecipeSkypiercerTower),
                         new ResearchPage(TSTUtils.tr("tc.research_text.SKYPIERCER_TOWER.2")),
-                        new ResearchPage(TSTUtils.tr("tc.research_text.SKYPIERCER_TOWER.3")),
-                        new ResearchPage(TSTUtils.tr("tc.research_text.SKYPIERCER_TOWER.4")))
+                        new ResearchPage(TSTUtils.tr("tc.research_text.SKYPIERCER_TOWER.3")))
                     // 插入图需要如下格式,且大小最好为128*128
                     // <IMG>gtnhcommunitymod:textures/icons/Thaumonomicon/Automation_Diagram_of_the_Skypiercer_Tower.png:0:0:256:256:1</IMG>
                     .setParents("ESSENTIA_DISCRETIZER")
@@ -1376,19 +1371,19 @@ public class TCResearches {
             // spotless:off
             // #tr tc.research_name.INFUSION_MATERIAL_DISPENSER
             // # Infusion Material Dispenser
-            // #zh_CN 注魔原料分配器
+            // #zh_CN 注魔分配器
 
             // #tr tc.research_text.INFUSION_MATERIAL_DISPENSER
-            // # automatically dispense!
+            // # Automatically dispense!
             // #zh_CN 自动分配!
 
             // #tr tc.research_text.INFUSION_MATERIAL_DISPENSER.1
-            // # Many have been confounded by such mechanisms. To those who delight in the art of automation, they are challenges to be mastered, not removed. Yet some, restrained by their craft, can no longer tread the path of Thaumic automation, their mystical experience thus diminished. This device was forged to aid those who struggle with the intricacies of automated infusion.
-            // #zh_CN 常常有人被这些东西难住,对于享受自动化的玩家来说这是一种挑战,不应当剥夺他们的乐趣,然而也不乏玩家受限于水平因而对神秘自动化再也无法踏足,进一步导致对神秘体验的下降,此机器旨在帮助自动化较为困难的玩家进行辅助注魔.
+            // #en_US On your first lap around the altar, you placed an ingredient on each pedestal. On your hundredth, you wondered whether the pedestals might come to you.<BR><BR>Best leave those where they are. A dispenser above the Runic Matrix can make the rounds for you. Before each infusion, it consults its owner's research notes.
+            // #zh_CN 第一回绕着祭坛转圈时, 你小心地在每个基座上摆好材料. 转到第一百回, 你开始琢磨, 能不能让基座自己走过来?<BR><BR>还是让它们留在原地吧. 在符文矩阵上方装一台分配器, 往后便由它替你跑这趟腿. 每回注魔前, 它还会先翻一翻主人的研究笔记.
 
             // #tr tc.research_text.INFUSION_MATERIAL_DISPENSER.2
-            // # {\BOLD}Automation Tips:{\RESET}<BR><BR>Similar to the Skypiercer Tower, but this time the pattern itself contains items that will be consumed during infusion. Because of this, the subnet must include a Storage Bus attached to the Infusion Dispenser’s input bus. After the crystallized Essentia is converted back into Essentia by the Essentia Discretizer, the remaining items will naturally be stored into the input bus — exactly the behavior we want.<BR><BR>Furthermore, since the types of Essentia required for infusion are no longer limited to only two, Essentia Cells should be used within the subnet. Accordingly, an CardAdvancedBlocking must be inserted into the subnet’s fluid_interface and configured to {\BOLD}AdvancedBlockingModeAll{\RESET}.
-            // #zh_CN {\BOLD}自动化提示:{\RESET}<BR><BR>与穿云尖塔的情形类似.不过这次由于样板里含有被用于注魔的物品,所以需要子网配有一个存储总线贴到注魔分配器的输入总线.这样在晶化源质被注魔离散器转为真正源质后剩余物品自然被存储到了输入总线——这正是我们所需要的。<BR><BR>此外，注魔所需的源质种类不再只局限于两种，因此这次应当使用源质元件,对应的需要在子网的二合一接口额外插入一张阻挡卡并设置为{\BOLD}严格阻挡模式{\RESET}。
+            // #en_US {\BOLD}A puzzle for the enterprising thaumaturge{\RESET}<BR><BR>A single pattern delivers both items and essentia. The pedestals need the items, but the matrix must draw the essentia. How will you part them at the altar?<BR><BR>One more puzzle. The instant the pedestals fill, the Input Bus is empty. Is it time to send the next set?
+            // #zh_CN {\BOLD}留给自动化爱好者的谜题{\RESET}<BR><BR>一张样板把注魔材料和源质一道送了过来. 材料该上基座, 源质却要让符文矩阵来吸. 你能让它们同路而来, 到了祭坛再各奔东西吗?<BR><BR>还有一问. 材料刚摆上基座, 输入总线就空了. 这时候, 该送下一份了吗?
             // spotless:on
             new ResearchItem(
                 "INFUSION_MATERIAL_DISPENSER",

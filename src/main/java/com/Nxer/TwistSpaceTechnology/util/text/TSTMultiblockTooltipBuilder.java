@@ -37,6 +37,13 @@ public class TSTMultiblockTooltipBuilder extends MultiblockTooltipBuilder {
         return this;
     }
 
+    public TSTMultiblockTooltipBuilder addChiselChannelInfo() {
+        // #tr tst.shared.machine_tooltip.chisel_channel
+        // # Use {\BLUE}channel:{\YELLOW}chisel{\GRAY} to auto-convert Chisel blocks. Check NEI for valid variants.
+        // #zh_CN 搭建时可用 {\BLUE}信道:{\YELLOW}chisel{\GRAY} 自动转换凿子方块, 可在 NEI 预览可用方块.
+        return addInfo(StatCollector.translateToLocal("tst.shared.machine_tooltip.chisel_channel"));
+    }
+
     @Override
     public TSTMultiblockTooltipBuilder addSeparator() {
         super.addSeparator();

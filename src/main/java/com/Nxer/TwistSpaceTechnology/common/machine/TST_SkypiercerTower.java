@@ -12,7 +12,7 @@ import static com.Nxer.TwistSpaceTechnology.util.TSTStructureUtility.ofAccurateT
 import static com.Nxer.TwistSpaceTechnology.util.TSTStructureUtility.ofAccurateTileAdder;
 import static com.Nxer.TwistSpaceTechnology.util.TSTStructureUtility.ofAccurateTileExt;
 import static com.Nxer.TwistSpaceTechnology.util.TSTStructureUtility.ofVariableBlock;
-import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.Structure.textFrontCenter;
+import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.Structure.textSpace;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTTooltipCredit.Role.AUTHOR;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTTooltipCredit.Role.MAINTAINER;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
@@ -483,6 +483,7 @@ public class TST_SkypiercerTower extends GTCM_MultiMachineBase<TST_SkypiercerTow
             return SimpleCheckRecipeResult.ofFailure("Failed to consume aspects from Infusion Provider.");
         }
 
+        this.mOutputAspects.add(resultAspect, parallel);
         startSynthesis(resultAspect, parallel, SECOND_IN_TICKS * computeAspectSynthesisTime(resultAspect), true);
         return CheckRecipeResultRegistry.SUCCESSFUL;
     }
@@ -688,7 +689,6 @@ public class TST_SkypiercerTower extends GTCM_MultiMachineBase<TST_SkypiercerTow
     }
 
     private void startSynthesis(Aspect resultAspect, int parallel, int durationTicks, boolean perfectOC) {
-        this.mOutputAspects.add(resultAspect, parallel);
         this.mOutputAspectNames = new String[] { resultAspect.getName() };
         this.mOutputAspectAmounts = new Integer[] { parallel };
         this.mEfficiencyIncrease = 10000;
@@ -889,18 +889,21 @@ public class TST_SkypiercerTower extends GTCM_MultiMachineBase<TST_SkypiercerTow
 
     @Override
     public void loadNBTData(NBTTagCompound aNBT) {
+        super.loadNBTData(aNBT);
         this.mParallel = aNBT.getDouble("mParallel");
         this.ringCount = aNBT.getInteger("ringCount");
         this.mAspectSelectionBits = aNBT.getLong("aspectSelection");
         this.mStopAfterCycle = aNBT.getBoolean("stopAfterCycle");
         this.mOutputAspects.aspects.clear();
+        // Older saves queued both crystals and essentia for the same in-progress batch.
+        if (mOutputItems != null && mOutputItems.length > 0) return;
+
         NBTTagList tlist = aNBT.getTagList("Aspects", 10);
         for (int j = 0; j < tlist.tagCount(); ++j) {
             NBTTagCompound rs = tlist.getCompoundTagAt(j);
             if (rs.hasKey("key"))
                 this.mOutputAspects.add(Aspect.getAspect(rs.getString("key")), rs.getInteger("amount"));
         }
-        super.loadNBTData(aNBT);
     }
 
     // endregion
@@ -931,72 +934,76 @@ public class TST_SkypiercerTower extends GTCM_MultiMachineBase<TST_SkypiercerTow
         // spotless:off
         // #tr tst.machine.SkypiercerTower.tooltip.machine_type
         // #en_US Essentia Synthesizer
-        // #zh_CN 源质合成者
+        // #zh_CN 源质合成机
         tt.addMachineType(TSTUtils.tr("tst.machine.SkypiercerTower.tooltip.machine_type"))
             // #tr tst.machine.SkypiercerTower.tooltip.info.01
-            // #en_US Controller block for the SkypiercerTower
+            // #en_US Controller block for the Skypiercer Tower
             // #zh_CN 穿云尖塔的控制器方块
             .addInfo(TSTUtils.tr("tst.machine.SkypiercerTower.tooltip.info.01"))
             // #tr tst.machine.SkypiercerTower.tooltip.info.02
             // #en_US §9Wir müssen wissen. Wir werden wissen.
-            // #zh_CN §9我们必须知道，我们必将知道.
+            // #zh_CN §9我们必须知道, 我们必将知道.
             .addInfo(TSTUtils.tr("tst.machine.SkypiercerTower.tooltip.info.02"))
+            .addInfo(textSpace)
             // #tr tst.machine.SkypiercerTower.tooltip.info.03
-            // # Thaumaturgical research confirms: Essentia degradation occurs spontaneously. while recombination demands human intervention to overcome inherent resistance.
-            // #zh_CN 神秘学研究表明:源质天然倾向于分解,而重组需要人为干预以克服内阻.
+            // #en_US Synthesizes compound aspects at a base cost of §b1920 EU/t§7 (EV).
+            // #zh_CN 合成复合要素, 整机基础耗电 §b1920 EU/t§7 (EV).
             .addInfo(TSTUtils.tr("tst.machine.SkypiercerTower.tooltip.info.03"))
             // #tr tst.machine.SkypiercerTower.tooltip.info.04
-            // #en_US Synthesizes compound aspects. Requires at least 1A EV. Processing time depends on aspect tier: primal aspects are tier 0; a compound aspect's tier is the max tier of its components plus 1.
-            // #zh_CN 合成复合要素,至少1A EV ,其时间取决于要素的等级有关,初等要素为0级,父要素等级为子要素等级较大者+1
+            // #en_US Passive Mode uses primals to keep making selected aspects.
+            // #zh_CN 被动模式消耗原始源质, 持续合成选定的要素.
             .addInfo(TSTUtils.tr("tst.machine.SkypiercerTower.tooltip.info.04"))
             // #tr tst.machine.SkypiercerTower.tooltip.info.05
-            // #en_US A tier 1 aspect takes 2 seconds. Each additional tier multiplies the time by 3/2, rounded down.
-            // #zh_CN 初等要素合成的要素需要2s,每增加一级时间变为原先的3/2倍,向下取整.
+            // #en_US Crystal Essence Mode uses Input and Output Buses for crystals.
+            // #zh_CN 晶化源质模式通过输入和输出总线收发晶化源质.
             .addInfo(TSTUtils.tr("tst.machine.SkypiercerTower.tooltip.info.05"))
             // #tr tst.machine.SkypiercerTower.tooltip.info.06
-            // #en_US Essentia Mode: Supply essentia via Infusion Provider. Automatically matches two combinable aspects from the network, outputs through Essentia Output Hatch. Each ring adds 16 parallels and enables perfect overclocking.
-            // #zh_CN 源质模式:由注魔供应器提供源质,自动匹配可合成的两种源质,源质输出仓输出,每个环部将增加16并行,并开启无损超频.
+            // #en_US Essentia Mode uses one Infusion Provider and perfect overclocking.
+            // #zh_CN 源质模式只允许一个注魔供应器, 采用无损超频.
             .addInfo(TSTUtils.tr("tst.machine.SkypiercerTower.tooltip.info.06"))
             // #tr tst.machine.SkypiercerTower.tooltip.info.07
-            // #en_US Passive Mode: Select aspects manually for continuous synthesis. Each ring adds 6 parallels and divides time by 1.2^rings (≈1/10 time at 13 rings).
-            // #zh_CN 被动模式:自行选择要素,将一直合成,每个环部增加6并行,且时间÷环数^1.2(约13环即可将时间降为原先的1/10).
+            // #en_US Rings increase parallels in all modes and speed up the first two.
+            // #zh_CN 加装塔环可提升并行数, 还可加快前两种模式的合成.
             .addInfo(TSTUtils.tr("tst.machine.SkypiercerTower.tooltip.info.07"))
             // #tr tst.machine.SkypiercerTower.tooltip.info.08
-            // #en_US Crystal Essence Mode: Input crystals via Input Bus, output through Output Bus. Bonuses same as Passive Mode.
-            // #zh_CN 晶化源质模式:由输入总线输入,输出总线输出,各加成等与被动模式一致,此模式已不太推荐使用.
+            // #en_US §eOutside Passive Mode, feed only one recipe at a time.
+            // #zh_CN §e非被动模式下, 一次只送入同一配方的原料.
             .addInfo(TSTUtils.tr("tst.machine.SkypiercerTower.tooltip.info.08"))
-            // #tr tst.machine.SkypiercerTower.tooltip.info.09
-            // #en_US Note: Non‑passive modes require blocking to ensure only one type of aspect is synthesized at a time; otherwise it may interfere or even jam (also does not support color input).
-            // #zh_CN 注意,非被动模式下均需要阻挡,保证一次只合成一种要素,否则会相互干扰,甚至会卡住(另外不支持染色仓).
-            .addInfo(TSTUtils.tr("tst.machine.SkypiercerTower.tooltip.info.09"))
+            .addSeparator()
+            .addChiselChannelInfo()
             .beginStructureBlock("15x15x(19+5xn)", true)
-            .addController(textFrontCenter)
-
+            // #tr tst.machine.SkypiercerTower.tooltip.structure.03
+            // #en_US §bFront center, just above the base
+            // #zh_CN §b正面中央, 底座上方
+            .addController(TSTUtils.tr("tst.machine.SkypiercerTower.tooltip.structure.03"))
             // #tr tst.machine.SkypiercerTower.tooltip.info.10
-            // #en_US Replace any chemically inert machine casing
-            // #zh_CN 任何舱室替换化学惰性方块
+            // #en_US §bAny Chemically Inert Machine Casing
+            // #zh_CN §b任意化学惰性机械方块
+            .addEnergyHatch(TSTUtils.tr("tst.machine.SkypiercerTower.tooltip.info.10"))
             .addInputBus(TSTUtils.tr("tst.machine.SkypiercerTower.tooltip.info.10"))
             .addOutputBus(TSTUtils.tr("tst.machine.SkypiercerTower.tooltip.info.10"))
-            // #tr tst.machine.SkypiercerTower.tooltip.info.11
-            // #en_US Replace any chemically inert machine casing
-            // #zh_CN 任何舱室替换化学惰性方块
-            .addEnergyHatch(TSTUtils.tr("tst.machine.SkypiercerTower.tooltip.info.11"))
-            // #tr tst.machine.SkypiercerTower.tooltip.info.12
-            // #en_US Replace any chemically inert machine casing.Only one is allowed.
-            // #zh_CN 任何舱室替换化学惰性方块,只允许有一个.
-
             // #tr tst.machine.SkypiercerTower.tooltip.structure.01
             // # Infusion Provider
             // #zh_CN 注魔供应器
-            .addOtherStructurePart(TSTUtils.tr("tst.machine.SkypiercerTower.tooltip.structure.01"), TSTUtils.tr("tst.machine.SkypiercerTower.tooltip.info.12"))
-            // #tr tst.machine.SkypiercerTower.tooltip.info.13
-            // #en_US Replace any chemically inert machine casing
-            // #zh_CN 任何舱室替换化学惰性方块
-
+            .addOtherStructurePart(
+                TSTUtils.tr("tst.machine.SkypiercerTower.tooltip.structure.01"),
+                TSTUtils.tr("tst.machine.SkypiercerTower.tooltip.info.10"))
             // #tr tst.machine.SkypiercerTower.tooltip.structure.02
             // # Essentia Output Hatch
             // #zh_CN 源质输出仓
-            .addOtherStructurePart(TSTUtils.tr("tst.machine.SkypiercerTower.tooltip.structure.02"), TSTUtils.tr("tst.machine.SkypiercerTower.tooltip.info.13"))
+            .addOtherStructurePart(
+                TSTUtils.tr("tst.machine.SkypiercerTower.tooltip.structure.02"),
+                TSTUtils.tr("tst.machine.SkypiercerTower.tooltip.info.10"))
+            // #tr tst.machine.SkypiercerTower.tooltip.structure.04
+            // #en_US Tower Rings
+            // #zh_CN 塔环
+
+            // #tr tst.machine.SkypiercerTower.tooltip.structure.05
+            // #en_US §bStack above the tower without gaps
+            // #zh_CN §b从塔顶向上连续加装
+            .addOtherStructurePart(
+                TSTUtils.tr("tst.machine.SkypiercerTower.tooltip.structure.04"),
+                TSTUtils.tr("tst.machine.SkypiercerTower.tooltip.structure.05"))
             .toolTipFinisher();
         // spotless:on
         return tt;

@@ -1,0 +1,87 @@
+{
+  "totalTime": 810,
+  "keyframes": [
+    {
+      "time": 0,
+      "label": "One pattern",
+      "camera": {"rotX": 33, "rotY": -9, "rotZ": 0, "zoom": 1.72, "offX": 0, "offY": 28},
+      "cameraEaseTicks": 0,
+      "annotations": [
+        {"type": "box", "minX": 3, "minY": 0, "minZ": 10, "maxX": 4, "maxY": 1, "maxZ": 11, "color": "0xFF59D9FF", "lineWidth": 2, "alwaysOnTop": true},
+        {"type": "box", "minX": 4, "minY": 0, "minZ": 10, "maxX": 5, "maxY": 1, "maxZ": 11, "color": "0xFFCE93FF", "lineWidth": 2, "alwaysOnTop": true},
+        {"type": "line", "points": [[0.5, 0.55, 10.5], [2.95, 0.55, 10.5]], "color": "0xFF59D9FF", "arrow": "end", "lineWidth": 2, "alwaysOnTop": true},
+        {"type": "line", "points": [[3.25, 1.24, 10.5], [4.75, 1.24, 10.5]], "color": "0xFFFFCD58", "arrow": "end", "lineWidth": 2, "alwaysOnTop": true},
+        {"type": "text", "text": "Blue is the main network, purple is the subnet. Point the main interface at the receiving interface.", "independent": true, "yOffset": 82, "maxWidth": 284, "color": "0xFF59D9FF", "backgroundAlpha": 220}
+      ]
+    },
+    {
+      "time": 110,
+      "label": "Wait for the result",
+      "camera": {"rotX": 23, "rotY": -8, "rotZ": 0, "zoom": 2.27, "offX": 34, "offY": 36},
+      "cameraEaseTicks": 16,
+      "annotations": [
+        {"type": "box", "minX": 3, "minY": 0, "minZ": 10, "maxX": 4, "maxY": 1, "maxZ": 11, "color": "0xFF59D9FF", "lineWidth": 2, "alwaysOnTop": true},
+        {"type": "input", "x": 3.5, "y": 2.25, "z": 10.5, "inputType": "rmb", "item": "appliedenergistics2:item.ItemMultiMaterial:65"},
+        {"type": "text", "text": "Enable Blocking, disable Smart Blocking. Set the Locking Card to wait for the result.", "independent": true, "yOffset": 82, "maxWidth": 284, "color": "0xFF59D9FF", "backgroundAlpha": 220}
+      ]
+    },
+    {
+      "time": 230,
+      "label": "Check the subnet",
+      "camera": {"rotX": 24, "rotY": 6, "rotZ": 0, "zoom": 2.27, "offX": 0, "offY": 36},
+      "cameraEaseTicks": 16,
+      "annotations": [
+        {"type": "box", "minX": 4, "minY": 0, "minZ": 10, "maxX": 5, "maxY": 1, "maxZ": 11, "color": "0xFFCE93FF", "lineWidth": 2, "alwaysOnTop": true},
+        {"type": "input", "x": 4.5, "y": 2.25, "z": 10.5, "inputType": "rmb", "item": "appliedenergistics2:item.ItemMultiMaterial:63"},
+        {"type": "text", "text": "Leave the receiving interface unconfigured. Set its Advanced Blocking Card to block on any item.", "independent": true, "yOffset": 82, "maxWidth": 284, "color": "0xFFCE93FF", "backgroundAlpha": 220}
+      ]
+    },
+    {
+      "time": 345,
+      "label": "Storing essentia",
+      "camera": {"rotX": 32, "rotY": 10, "rotZ": 0, "zoom": 2.0, "offX": -31, "offY": 38},
+      "cameraEaseTicks": 16,
+      "annotations": [
+        {"type": "box", "minX": 6, "minY": 0, "minZ": 10, "maxX": 7, "maxY": 1, "maxZ": 11, "color": "0xFFCE93FF", "lineWidth": 2, "alwaysOnTop": true},
+        {"type": "line", "points": [[4.55, 0.55, 10.5], [6.15, 0.55, 10.5]], "color": "0xFFFFCD58", "arrow": "end", "lineWidth": 2, "alwaysOnTop": true},
+        {"type": "text", "text": "Essentia from the pattern goes directly into the ME Essentia Storage Cell in the drive.", "independent": true, "yOffset": 82, "maxWidth": 284, "color": "0xFFFFCD58", "backgroundAlpha": 220}
+      ]
+    },
+    {
+      "time": 460,
+      "label": "Items to the bus",
+      "camera": {"rotX": 42, "rotY": 12, "rotZ": 0, "zoom": 1.66, "offX": -36, "offY": 33},
+      "cameraEaseTicks": 16,
+      "annotations": [
+        {"type": "box", "minX": 8, "minY": 0, "minZ": 5, "maxX": 9, "maxY": 1, "maxZ": 6, "color": "0xFFCE93FF", "lineWidth": 2, "alwaysOnTop": true},
+        {"type": "box", "minX": 8, "minY": 0, "minZ": 4, "maxX": 9, "maxY": 1, "maxZ": 5, "color": "0xFF59D9FF", "lineWidth": 2, "alwaysOnTop": true},
+        {"type": "line", "points": [[7.1, 0.55, 10.5], [8.5, 0.55, 10.5], [8.5, 0.55, 4.7]], "color": "0xFF59D9FF", "arrow": "end", "lineWidth": 2, "alwaysOnTop": true},
+        {"type": "text", "text": "The ME Storage Bus feeds items into the front of the ordinary Input Bus.", "independent": true, "yOffset": 82, "maxWidth": 284, "color": "0xFF59D9FF", "backgroundAlpha": 220}
+      ]
+    },
+    {
+      "time": 580,
+      "label": "Essentia to the altar",
+      "camera": {"rotX": 30, "rotY": -10, "rotZ": 0, "zoom": 1.87, "offX": -19, "offY": 33},
+      "cameraEaseTicks": 16,
+      "annotations": [
+        {"type": "box", "minX": 7, "minY": 0, "minZ": 6, "maxX": 8, "maxY": 1, "maxZ": 7, "color": "0xFFCE93FF", "lineWidth": 2, "alwaysOnTop": true},
+        {"type": "box", "minX": 4, "minY": 2, "minZ": 4, "maxX": 5, "maxY": 3, "maxZ": 5, "color": "0xFFCE93FF", "lineWidth": 2, "alwaysOnTop": true},
+        {"type": "line", "points": [[7.45, 1.15, 6.5], [5.05, 2.45, 4.75]], "color": "0xFFCE93FF", "arrow": "end", "lineWidth": 2, "alwaysOnTop": true},
+        {"type": "text", "text": "Connect the Infusion Provider only to the subnet. The Runic Matrix draws essentia from it.", "independent": true, "yOffset": 82, "maxWidth": 284, "color": "0xFFCE93FF", "backgroundAlpha": 220}
+      ]
+    },
+    {
+      "time": 695,
+      "label": "Back to the main network",
+      "camera": {"rotX": 33, "rotY": 9, "rotZ": 0, "zoom": 1.72, "offX": 0, "offY": 28},
+      "cameraEaseTicks": 16,
+      "annotations": [
+        {"type": "box", "minX": 0, "minY": 0, "minZ": 4, "maxX": 1, "maxY": 1, "maxZ": 5, "color": "0xFF86EAB9", "lineWidth": 2, "alwaysOnTop": true},
+        {"type": "box", "minX": 3, "minY": 0, "minZ": 10, "maxX": 4, "maxY": 1, "maxZ": 11, "color": "0xFF59D9FF", "lineWidth": 2, "alwaysOnTop": true},
+        {"type": "line", "points": [[0.5, 0.57, 4.6], [0.5, 0.57, 10.5], [2.95, 0.57, 10.5]], "color": "0xFF86EAB9", "arrow": "end", "lineWidth": 2, "alwaysOnTop": true},
+        {"type": "text", "text": "Connect the Output Bus (ME) directly to the main network. The returning result releases the lock.", "independent": true, "yOffset": 82, "maxWidth": 284, "color": "0xFF86EAB9", "backgroundAlpha": 220}
+      ]
+    }
+  ]
+}

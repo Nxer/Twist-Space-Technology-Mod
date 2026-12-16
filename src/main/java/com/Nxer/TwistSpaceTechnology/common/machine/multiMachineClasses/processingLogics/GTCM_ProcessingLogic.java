@@ -18,6 +18,8 @@ import gregtech.api.util.ParallelHelper;
 
 public class GTCM_ProcessingLogic extends ProcessingLogic {
 
+    protected int inputParallelLimit = Integer.MAX_VALUE;
+
     private GTCM_ParallelHelper longOutputHelper;
     private List<ItemStackLong> longItemOutputs;
     private List<FluidStackLong> longFluidOutputs;
@@ -28,14 +30,14 @@ public class GTCM_ProcessingLogic extends ProcessingLogic {
     @Nonnull
     @Override
     protected ParallelHelper createParallelHelper(@Nonnull GTRecipe recipe) {
-        GTCM_ParallelHelper helper = new GTCM_ParallelHelper();
+        GTCM_ParallelHelper helper = new GTCM_ParallelHelper(inputParallelLimit);
         helper.setRecipe(recipe)
             .setItemInputs(inputItems)
             .setFluidInputs(inputFluids)
             .setAvailableEUt(availableVoltage * availableAmperage)
             .setMachine(machine, protectItems, protectFluids)
             .setRecipeLocked(recipeLockableMachine, isRecipeLocked)
-            .setMaxParallel(maxParallel)
+            .setMaxParallel(Math.min(maxParallel, inputParallelLimit))
             .setEUtModifier(euModifier)
             .enableBatchMode(batchSize)
             .setConsumption(true)

@@ -1,0 +1,87 @@
+{
+  "totalTime": 810,
+  "keyframes": [
+    {
+      "time": 0,
+      "label": "一张样板",
+      "camera": {"rotX": 33, "rotY": -9, "rotZ": 0, "zoom": 1.72, "offX": 0, "offY": 28},
+      "cameraEaseTicks": 0,
+      "annotations": [
+        {"type": "box", "minX": 3, "minY": 0, "minZ": 10, "maxX": 4, "maxY": 1, "maxZ": 11, "color": "0xFF59D9FF", "lineWidth": 2, "alwaysOnTop": true},
+        {"type": "box", "minX": 4, "minY": 0, "minZ": 10, "maxX": 5, "maxY": 1, "maxZ": 11, "color": "0xFFCE93FF", "lineWidth": 2, "alwaysOnTop": true},
+        {"type": "line", "points": [[0.5, 0.55, 10.5], [2.95, 0.55, 10.5]], "color": "0xFF59D9FF", "arrow": "end", "lineWidth": 2, "alwaysOnTop": true},
+        {"type": "line", "points": [[3.25, 1.24, 10.5], [4.75, 1.24, 10.5]], "color": "0xFFFFCD58", "arrow": "end", "lineWidth": 2, "alwaysOnTop": true},
+        {"type": "text", "text": "蓝线接主网, 紫线接子网. 两个接口紧贴, 由主网向子网发配.", "independent": true, "yOffset": 82, "maxWidth": 284, "color": "0xFF59D9FF", "backgroundAlpha": 220}
+      ]
+    },
+    {
+      "time": 110,
+      "label": "等成品回网",
+      "camera": {"rotX": 23, "rotY": -8, "rotZ": 0, "zoom": 2.27, "offX": 34, "offY": 36},
+      "cameraEaseTicks": 16,
+      "annotations": [
+        {"type": "box", "minX": 3, "minY": 0, "minZ": 10, "maxX": 4, "maxY": 1, "maxZ": 11, "color": "0xFF59D9FF", "lineWidth": 2, "alwaysOnTop": true},
+        {"type": "input", "x": 3.5, "y": 2.25, "z": 10.5, "inputType": "rmb", "item": "appliedenergistics2:item.ItemMultiMaterial:65"},
+        {"type": "text", "text": "主网接口开启阻挡, 关闭智能阻挡. 装锁定卡, 等成品回网.", "independent": true, "yOffset": 82, "maxWidth": 284, "color": "0xFF59D9FF", "backgroundAlpha": 220}
+      ]
+    },
+    {
+      "time": 230,
+      "label": "检查子网余料",
+      "camera": {"rotX": 24, "rotY": 6, "rotZ": 0, "zoom": 2.27, "offX": 0, "offY": 36},
+      "cameraEaseTicks": 16,
+      "annotations": [
+        {"type": "box", "minX": 4, "minY": 0, "minZ": 10, "maxX": 5, "maxY": 1, "maxZ": 11, "color": "0xFFCE93FF", "lineWidth": 2, "alwaysOnTop": true},
+        {"type": "input", "x": 4.5, "y": 2.25, "z": 10.5, "inputType": "rmb", "item": "appliedenergistics2:item.ItemMultiMaterial:63"},
+        {"type": "text", "text": "接收端配置栏留空. 高级阻挡卡选严格模式, 检查整个子网.", "independent": true, "yOffset": 82, "maxWidth": 284, "color": "0xFFCE93FF", "backgroundAlpha": 220}
+      ]
+    },
+    {
+      "time": 345,
+      "label": "源质入网",
+      "camera": {"rotX": 32, "rotY": 10, "rotZ": 0, "zoom": 2.0, "offX": -31, "offY": 38},
+      "cameraEaseTicks": 16,
+      "annotations": [
+        {"type": "box", "minX": 6, "minY": 0, "minZ": 10, "maxX": 7, "maxY": 1, "maxZ": 11, "color": "0xFFCE93FF", "lineWidth": 2, "alwaysOnTop": true},
+        {"type": "line", "points": [[4.55, 0.55, 10.5], [6.15, 0.55, 10.5]], "color": "0xFFFFCD58", "arrow": "end", "lineWidth": 2, "alwaysOnTop": true},
+        {"type": "text", "text": "样板中的源质直接存入驱动器内的源质存储元件.", "independent": true, "yOffset": 82, "maxWidth": 284, "color": "0xFFFFCD58", "backgroundAlpha": 220}
+      ]
+    },
+    {
+      "time": 460,
+      "label": "物品送往总线",
+      "camera": {"rotX": 42, "rotY": 12, "rotZ": 0, "zoom": 1.66, "offX": -36, "offY": 33},
+      "cameraEaseTicks": 16,
+      "annotations": [
+        {"type": "box", "minX": 8, "minY": 0, "minZ": 5, "maxX": 9, "maxY": 1, "maxZ": 6, "color": "0xFFCE93FF", "lineWidth": 2, "alwaysOnTop": true},
+        {"type": "box", "minX": 8, "minY": 0, "minZ": 4, "maxX": 9, "maxY": 1, "maxZ": 5, "color": "0xFF59D9FF", "lineWidth": 2, "alwaysOnTop": true},
+        {"type": "line", "points": [[7.1, 0.55, 10.5], [8.5, 0.55, 10.5], [8.5, 0.55, 4.7]], "color": "0xFF59D9FF", "arrow": "end", "lineWidth": 2, "alwaysOnTop": true},
+        {"type": "text", "text": "ME 存储总线贴在普通输入总线正面, 把物品送给分配器.", "independent": true, "yOffset": 82, "maxWidth": 284, "color": "0xFF59D9FF", "backgroundAlpha": 220}
+      ]
+    },
+    {
+      "time": 580,
+      "label": "祭坛取用源质",
+      "camera": {"rotX": 30, "rotY": -10, "rotZ": 0, "zoom": 1.87, "offX": -19, "offY": 33},
+      "cameraEaseTicks": 16,
+      "annotations": [
+        {"type": "box", "minX": 7, "minY": 0, "minZ": 6, "maxX": 8, "maxY": 1, "maxZ": 7, "color": "0xFFCE93FF", "lineWidth": 2, "alwaysOnTop": true},
+        {"type": "box", "minX": 4, "minY": 2, "minZ": 4, "maxX": 5, "maxY": 3, "maxZ": 5, "color": "0xFFCE93FF", "lineWidth": 2, "alwaysOnTop": true},
+        {"type": "line", "points": [[7.45, 1.15, 6.5], [5.05, 2.45, 4.75]], "color": "0xFFCE93FF", "arrow": "end", "lineWidth": 2, "alwaysOnTop": true},
+        {"type": "text", "text": "注魔供应器只接子网. 符文矩阵从这里吸取源质.", "independent": true, "yOffset": 82, "maxWidth": 284, "color": "0xFFCE93FF", "backgroundAlpha": 220}
+      ]
+    },
+    {
+      "time": 695,
+      "label": "成品回到主网",
+      "camera": {"rotX": 33, "rotY": 9, "rotZ": 0, "zoom": 1.72, "offX": 0, "offY": 28},
+      "cameraEaseTicks": 16,
+      "annotations": [
+        {"type": "box", "minX": 0, "minY": 0, "minZ": 4, "maxX": 1, "maxY": 1, "maxZ": 5, "color": "0xFF86EAB9", "lineWidth": 2, "alwaysOnTop": true},
+        {"type": "box", "minX": 3, "minY": 0, "minZ": 10, "maxX": 4, "maxY": 1, "maxZ": 11, "color": "0xFF59D9FF", "lineWidth": 2, "alwaysOnTop": true},
+        {"type": "line", "points": [[0.5, 0.57, 4.6], [0.5, 0.57, 10.5], [2.95, 0.57, 10.5]], "color": "0xFF86EAB9", "arrow": "end", "lineWidth": 2, "alwaysOnTop": true},
+        {"type": "text", "text": "输出总线 (ME) 直接接回主网. 成品返回后, 接口才会解锁.", "independent": true, "yOffset": 82, "maxWidth": 284, "color": "0xFF86EAB9", "backgroundAlpha": 220}
+      ]
+    }
+  ]
+}
