@@ -85,7 +85,7 @@ public final class StarContainmentRenderer extends TileEntitySpecialRenderer {
             if (opaque && star.meteorRenderEnabled && star.hasMeteor()) {
                 GL11.glPushMatrix();
                 GL11.glTranslated(0, 68, 0);
-                GL11.glRotated(clock * 0.06, 0, 1, 0);
+                GL11.glRotated((clock * 0.06) % 360, 0, 1, 0);
                 GL11.glEnable(GL11.GL_TEXTURE_2D);
                 GL11.glDisable(GL11.GL_BLEND);
                 GL11.glDepthMask(true);
