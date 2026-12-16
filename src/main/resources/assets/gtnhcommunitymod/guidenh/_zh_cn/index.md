@@ -68,3 +68,11 @@ navigation:
 
 - [首次合成与模式选择](skypiercer_tower/index.md) · [供料与自动化](skypiercer_tower/automation.md)
 - [塔环、并行与耗时](skypiercer_tower/rings.md)
+
+## [注魔分配器](infusion_material_dispenser/index.md)
+
+<ItemImage id="gregtech:gt.blockmachines:19075" scale="3" />
+
+让分配器替你在祭坛上摆放材料, 启动注魔并收取成品.
+
+- [祭坛与基座](infusion_material_dispenser/index.md) · [自动化注魔](infusion_material_dispenser/automation.md)

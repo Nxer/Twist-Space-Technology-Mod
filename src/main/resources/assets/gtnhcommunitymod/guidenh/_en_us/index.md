@@ -68,3 +68,11 @@ Produce selected aspects continuously from primals, or supply a pair of ingredie
 
 - [First batch and modes](skypiercer_tower/index.md) · [Inputs and automation](skypiercer_tower/automation.md)
 - [Rings, parallels and timing](skypiercer_tower/rings.md)
+
+## [Infusion Material Dispenser](infusion_material_dispenser/index.md)
+
+<ItemImage id="gregtech:gt.blockmachines:19075" scale="3" />
+
+Let the dispenser fill the pedestals, start the infusion and collect the result.
+
+- [Altar and pedestals](infusion_material_dispenser/index.md) · [Automating infusion](infusion_material_dispenser/automation.md)

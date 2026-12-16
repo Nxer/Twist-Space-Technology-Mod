@@ -1,6 +1,6 @@
 package com.Nxer.TwistSpaceTechnology.common.machine;
 
-import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.Structure.textFrontCenter;
+import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.Structure.textSpace;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofChain;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.transpose;
 import static goodgenerator.loader.Loaders.magicCasing;
@@ -460,48 +460,48 @@ public class TST_InfusionMaterialDispenser extends GTCM_MultiMachineBase<TST_Inf
         final TSTMultiblockTooltipBuilder tt = new TSTMultiblockTooltipBuilder();
         // spotless:off
         // #tr tst.machine.InfusionMaterialDispenser.tooltip.machine_type
-        // # Infusion Material Dispenser
-        // #zh_CN 注魔原料分配器
+        // #en_US Infusion Altar Automation
+        // #zh_CN 注魔祭坛自动化
         tt.addMachineType(TSTUtils.tr("tst.machine.InfusionMaterialDispenser.tooltip.machine_type"))
             // #tr tst.machine.InfusionMaterialDispenser.tooltip.info.01
-            // # automatically dispense? What? This is impossible!
-            // #zh_CN 自动分配?什么?这不可能!
+            // #en_US Controller block for the Infusion Material Dispenser
+            // #zh_CN 注魔分配器的控制器方块
             .addInfo(TSTUtils.tr("tst.machine.InfusionMaterialDispenser.tooltip.info.01"))
             // #tr tst.machine.InfusionMaterialDispenser.tooltip.info.02
-            // # A paper with player's name should be in controller to enable the fakeplayer to obtain research. Otherwise, the machine will crash.
-            // #zh_CN 需要在控制器内放入一张写有玩家名称的纸,使得假人获取研究进度,否则机器会崩溃.
+            // #en_US §5Automatic distribution? What? That's impossible!
+            // #zh_CN §5自动分配? 什么? 这不可能!
             .addInfo(TSTUtils.tr("tst.machine.InfusionMaterialDispenser.tooltip.info.02"))
+            .addInfo(textSpace)
             // #tr tst.machine.InfusionMaterialDispenser.tooltip.info.03
-            // # By right-clicking controller with a screwdriver, refresh the research progress and check the number of pedestals again.
-            // #zh_CN 螺丝刀右键主机可以主动刷新研究进度并重新检查基座数量.
+            // #en_US Fills the pedestals, starts the infusion and collects the result.
+            // #zh_CN 自动在基座上摆放材料, 启动注魔并收取成品.
             .addInfo(TSTUtils.tr("tst.machine.InfusionMaterialDispenser.tooltip.info.03"))
             // #tr tst.machine.InfusionMaterialDispenser.tooltip.info.04
-            // # For research, no management. If materials are directly recycled, it indicates that the research has not been unlocked and the infusion cannot be activated.
-            // #zh_CN 对于研究不做管理,若材料被直接回收说明研究未解锁,无法开启注魔.
+            // #en_US Each infusion uses the machine owner's current research.
+            // #zh_CN 每次注魔时读取机主的研究进度.
             .addInfo(TSTUtils.tr("tst.machine.InfusionMaterialDispenser.tooltip.info.04"))
             // #tr tst.machine.InfusionMaterialDispenser.tooltip.info.05
-            // # For essence, no management. If essences are insufficient, and the world accelerator is used...
-            // #zh_CN 对于源质不做管理,若源质不足,并使用世界加速器的话...
+            // #en_US Use a screwdriver on the controller to rescan the pedestals.
+            // #zh_CN 用螺丝刀右键控制器可重新扫描基座.
             .addInfo(TSTUtils.tr("tst.machine.InfusionMaterialDispenser.tooltip.info.05"))
             // #tr tst.machine.InfusionMaterialDispenser.tooltip.info.06
-            // # The controller is located in the upper square of the infusion matrix. Also,remember to open InterfaceBlockingMode for the input bus.
-            // #zh_CN 控制器在注魔矩阵的上面,另外输入总线记得开阻挡模式.
+            // #en_US Supply essentia and stabilize the altar as usual.
+            // #zh_CN 仍需为祭坛供应源质并维持稳定.
             .addInfo(TSTUtils.tr("tst.machine.InfusionMaterialDispenser.tooltip.info.06"))
             // #tr tst.machine.InfusionMaterialDispenser.tooltip.info.07
-            // # You can use it together with the Essentia Terminal for more precise automation. The specific method is left to the reader as a challenge to their understanding of AE.
-            // #zh_CN 可以搭配源质终端进行更加精细的自动化,具体的方法作为对AE理解的一种挑战留给读者.
+            // #en_US §eSend one set of ingredients at a time, central item first.
+            // #zh_CN §e每次只送入一份材料, 中央物品放在首格.
             .addInfo(TSTUtils.tr("tst.machine.InfusionMaterialDispenser.tooltip.info.07"))
-            // #tr tst.machine.InfusionMaterialDispenser.tooltip.info.08
-            // # Of course, if you are unsure, you can refer to the manual, which contains some hints.However, there is no diagram this time..
-            // #zh_CN 当然如果实在不清楚可以翻看手册,里面留有一些提示.不过这次没有示意图.
-            .addInfo(TSTUtils.tr("tst.machine.InfusionMaterialDispenser.tooltip.info.08"))
             .beginStructureBlock(true, shape)
-            .addController(textFrontCenter)
-            // #tr tst.machine.InfusionMaterialDispenser.tooltip.info.09
-            // # Replace Magic mechanical blocks in any cabin
-            // #zh_CN 任何舱室替换魔法机械方块
-            .addInputBus(TSTUtils.tr("tst.machine.InfusionMaterialDispenser.tooltip.info.09"))
-            .addOutputBus(TSTUtils.tr("tst.machine.InfusionMaterialDispenser.tooltip.info.09"))
+            // #tr tst.machine.InfusionMaterialDispenser.tooltip.structure.01
+            // #en_US §bDirectly above the Runic Matrix
+            // #zh_CN §b紧贴符文矩阵正上方
+            .addController(TSTUtils.tr("tst.machine.InfusionMaterialDispenser.tooltip.structure.01"))
+            // #tr tst.machine.InfusionMaterialDispenser.tooltip.structure.02
+            // #en_US §bAny Magic Casing
+            // #zh_CN §b任意魔法机械方块
+            .addInputBus(TSTUtils.tr("tst.machine.InfusionMaterialDispenser.tooltip.structure.02"))
+            .addOutputBus(TSTUtils.tr("tst.machine.InfusionMaterialDispenser.tooltip.structure.02"))
             .toolTipFinisher();
         // spotless:on
         return tt;
