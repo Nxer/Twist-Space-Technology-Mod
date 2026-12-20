@@ -36,6 +36,7 @@ import com.Nxer.TwistSpaceTechnology.common.machine.GeneratorMultis.TST_Universa
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_AdvCircuitAssemblyLine;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_AdvancedMegaOilCracker;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_BallLightning;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_BallLightningReactor;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_BeeEngineer;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_BigBroArray;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_BiosphereIII;
@@ -456,8 +457,21 @@ public final class MachineLoader {
             // #tr tst.machine.BallLightning.name
             // # BallLightning
             // #zh_CN 球状闪电
-            GTCMItemList.BallLightning
-                .set(new TST_BallLightning(19046, "NameBallLightning", TSTUtils.tr("tst.machine.BallLightning.name")));
+            GTCMItemList.BallLightning.set(
+                new TST_BallLightningReactor(
+                    19046,
+                    "NameBallLightning",
+                    TSTUtils.tr("tst.machine.BallLightning.name")));
+
+            // Keep the complete old machine available for worlds still using the original structure.
+            // #tr tst.machine.BallLightning.legacy.name
+            // # Ball Lightning (Legacy)
+            // #zh_CN 球状闪电 (旧版)
+            GTCMItemList.BallLightningLegacy.set(
+                new TST_BallLightning(
+                    19085,
+                    "NameBallLightningLegacy",
+                    TSTUtils.tr("tst.machine.BallLightning.legacy.name")));
         }
 
         if (Config.Enable_IndustrialMagicMatrix) {

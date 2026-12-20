@@ -1,0 +1,123 @@
+package com.Nxer.TwistSpaceTechnology.common.machine.balllightning;
+
+import static java.math.BigInteger.ZERO;
+import static java.math.BigInteger.valueOf;
+
+import java.math.BigInteger;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+import net.minecraft.nbt.NBTTagCompound;
+
+import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.metatileentity.implementations.MTEHatch;
+import gregtech.common.misc.WirelessNetworkManager;
+import tectech.thing.metaTileEntity.hatch.MTEHatchEnergyTunnel;
+
+public final class BallBattery {
+
+    private static final BigInteger MAX_LONG = valueOf(Long.MAX_VALUE);
+    private final List<MTEHatch> ordinary = new ArrayList<>();
+    private final List<MTEHatch> lasers = new ArrayList<>();
+    private BigInteger stored = ZERO;
+    private BigInteger capacity = ZERO;
+    private long buffered;
+    private long room;
+    private int ticks;
+
+    public void connect(List<? extends MTEHatch> regular, List<MTEHatch> exotic, BigInteger limit) {
+        ordinary.clear();
+        lasers.clear();
+        ordinary.addAll(regular);
+        for (MTEHatch hatch : exotic) {
+            (hatch instanceof MTEHatchEnergyTunnel ? lasers : ordinary).add(hatch);
+        }
+        capacity = limit;
+        stored = stored.min(capacity);
+        updateRoom();
+    }
+
+    public int voltageTier() {
+        int best = -1;
+        for (MTEHatch hatch : ordinary) if (hatch.isValid()) best = Math.max(best, hatch.mTier);
+        for (MTEHatch hatch : lasers) if (hatch.isValid()) best = Math.max(best, hatch.mTier);
+        return best;
+    }
+
+    private void updateRoom() {
+        room = capacity.subtract(stored)
+            .min(MAX_LONG)
+            .longValue();
+        buffered = Math.min(buffered, room);
+    }
+
+    public boolean tick(boolean wireless) {
+        ++ticks;
+        if (ticks % 4 == 0 && !wireless && buffered < room) {
+            for (MTEHatch hatch : ordinary) buffered += draw(hatch, room - buffered, 4);
+        }
+        if (ticks < BallPower.ROUND) return false;
+        ticks = 0;
+        if (buffered != 0) {
+            stored = stored.add(valueOf(buffered));
+            buffered = 0;
+        }
+        if (!wireless) {
+            for (MTEHatch hatch : lasers) {
+                long free = capacity.subtract(stored)
+                    .min(MAX_LONG)
+                    .longValue();
+                if (free == 0) break;
+                stored = stored.add(valueOf(draw(hatch, free, BallPower.ROUND)));
+            }
+        }
+        updateRoom();
+        return true;
+    }
+
+    private static long draw(MTEHatch hatch, long free, int interval) {
+        if (free <= 0 || !hatch.isValid()) return 0;
+        IGregTechTileEntity tile = hatch.getBaseMetaTileEntity();
+        long limit = Math.min(free, tile.getStoredEU());
+        long volts = hatch.maxEUInput();
+        long amps = hatch.maxWorkingAmperesIn();
+        if (limit <= 0 || volts <= 0 || amps <= 0) return 0;
+        if (volts <= limit / amps / interval) limit = volts * amps * interval;
+        return tile.decreaseStoredEnergyUnits(limit, false) ? limit : 0;
+    }
+
+    public BigInteger stored() {
+        return stored;
+    }
+
+    public BigInteger balance(UUID network) {
+        return network == null ? stored : WirelessNetworkManager.getUserEU(network);
+    }
+
+    public boolean change(UUID network, BigInteger delta) {
+        if (network != null) return WirelessNetworkManager.addEUToGlobalEnergyMap(network, delta);
+        BigInteger next = stored.add(delta);
+        if (next.signum() < 0 || next.compareTo(capacity) > 0) return false;
+        stored = next;
+        updateRoom();
+        return true;
+    }
+
+    public void save(NBTTagCompound tag) {
+        tag.setByteArray("storedEU", stored.toByteArray());
+        tag.setLong("bufferedEU", buffered);
+        tag.setInteger("chargeTicks", ticks);
+    }
+
+    public void load(NBTTagCompound tag) {
+        stored = number(tag, "storedEU");
+        buffered = Math.max(0L, tag.getLong("bufferedEU"));
+        ticks = Math.floorMod(tag.getInteger("chargeTicks"), BallPower.ROUND);
+    }
+
+    static BigInteger number(NBTTagCompound tag, String name) {
+        byte[] bytes = tag.getByteArray(name);
+        return bytes.length == 0 ? ZERO : new BigInteger(bytes).max(ZERO);
+    }
+}

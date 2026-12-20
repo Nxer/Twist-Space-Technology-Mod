@@ -84,7 +84,7 @@ public class TST_Gui<T extends GTCM_MultiMachineBase<T>> extends MTEMultiBlockBa
     @Override
     protected void registerSyncValues(PanelSyncManager syncManager) {
         super.registerSyncValues(syncManager);
-        syncManager.syncValue("tstMEOutputEnabled", new BooleanSyncValue(multiblock::isMEOutputEnabled));
+        syncManager.syncValue("tstMEOutputEnabled", new BooleanSyncValue(this::showLongOutputs));
 
         syncManager.syncValue(
             "tstMEItemOutput",
@@ -139,6 +139,10 @@ public class TST_Gui<T extends GTCM_MultiMachineBase<T>> extends MTEMultiBlockBa
 
     /** Machine-specific operating details share the terminal, immediately above its ME outputs. */
     protected void addMachineStatus(ListWidget<IWidget, ?> terminal, PanelSyncManager syncManager) {}
+
+    protected boolean showLongOutputs() {
+        return multiblock.isMEOutputEnabled();
+    }
 
     private void notifyMERecipeHandler(DynamicSyncHandler recipeHandler,
         GenericListSyncHandler<ItemStackLong> itemOutputSyncer,
@@ -219,7 +223,7 @@ public class TST_Gui<T extends GTCM_MultiMachineBase<T>> extends MTEMultiBlockBa
             .child(createOutputText(stack.getLocalizedName(), output.amount(), true, syncManager));
     }
 
-    private IWidget createOutputText(String name, long amount, boolean fluid, PanelSyncManager syncManager) {
+    protected IWidget createOutputText(String name, long amount, boolean fluid, PanelSyncManager syncManager) {
         IntSyncValue maxProgressSyncer = (IntSyncValue) syncManager.getSyncHandlerFromMapKey("maxProgressTime:0");
         String coloredName = EnumChatFormatting.AQUA + name + EnumChatFormatting.RESET;
         return new TextWidget<>(IKey.dynamic(() -> {
