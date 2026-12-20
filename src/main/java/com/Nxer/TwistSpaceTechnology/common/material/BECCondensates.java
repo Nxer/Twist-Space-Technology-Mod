@@ -30,7 +30,10 @@ public final class BECCondensates {
         800,
         TierEU.RECIPE_UMV);
 
-    /** Declare types before GT initializes controller parameters; resolve source fluids later in postInit. */
+    /**
+     * Declare each conversion here before GT allocates filter slots. The generator, filters, rendering and
+     * pattern transfer share the same mapping once the fluids are resolved in postInit.
+     */
     public static Condensate register(Supplier<Materials> material, Supplier<FluidStack> source, int duration,
         long eut) {
         if (registrationClosed)
@@ -60,8 +63,21 @@ public final class BECCondensates {
     }
 
     public static boolean isCondensate(Fluid fluid) {
+        return findEntangled(fluid) != null;
+    }
+
+    private static Condensate findEntangled(Fluid fluid) {
         Condensate type = find(fluid);
-        return type != null && type.fluid == fluid;
+        return type != null && type.fluid == fluid ? type : null;
+    }
+
+    /** Return a fresh source stack for an entangled input, leaving ordinary fluids to the native handler. */
+    public static FluidStack getSourceForCondensate(FluidStack input) {
+        Condensate type = findEntangled(input.getFluid());
+        if (type == null) return null;
+        FluidStack source = type.getSourceFluid();
+        source.amount = input.amount;
+        return source;
     }
 
     public static void initializeFluids() {
