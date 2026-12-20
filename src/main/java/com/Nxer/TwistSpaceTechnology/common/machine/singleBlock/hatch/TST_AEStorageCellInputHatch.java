@@ -418,6 +418,19 @@ public class TST_AEStorageCellInputHatch extends MTEHatchInputME
                 true);
         }
 
+        /** Export just this hatch, without exposing its int-sized segments a second time. */
+        public static void appendSources(TST_AEStorageCellInputHatch hatch, List<InputSource> inputs) {
+            if (!hatch.processingRecipe) throw new IllegalStateException("Recipe processing has not started");
+            hatch.setLongInputMode();
+            Set<GTUtility.FluidId> seen = new HashSet<>();
+            for (Slot slot : hatch.slots) {
+                if (slot == null || slot.config == null
+                    || slot.config.getFluid() == null
+                    || !seen.add(GTUtility.FluidId.create(slot.config))) continue;
+                inputs.add(cellSource(hatch, GTUtility.copyAmount(1, slot.config)));
+            }
+        }
+
         /** A configured fluid from one dedicated hatch, without enrolling that hatch as a general recipe input. */
         public static InputSource fromHatch(MTEHatchInput hatch, FluidStack config) {
             if (hatch instanceof TST_AEStorageCellInputHatch cell && cell.hasStorageCell())
