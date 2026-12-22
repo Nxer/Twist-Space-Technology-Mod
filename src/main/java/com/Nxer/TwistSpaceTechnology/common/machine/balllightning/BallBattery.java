@@ -70,11 +70,28 @@ public final class BallBattery {
 
     public boolean tick(boolean wireless) {
         ++ticks;
-        if (ticks % 4 == 0 && !wireless && buffered < room) {
-            for (MTEHatch hatch : ordinary) buffered += draw(hatch, room - buffered, 4);
-        }
+        if (!wireless && ticks % 4 == 0) drawOrdinary(4);
         if (ticks < BallPower.ROUND) return false;
-        ticks = 0;
+        deposit(wireless);
+        return true;
+    }
+
+    /** Close a partial idle interval only when work starts, or when resuming an old off-phase save. */
+    public void startWiredRound() {
+        if (ticks == 0) return;
+        if (ticks % 4 != 0) drawOrdinary(ticks % 4);
+        deposit(false);
+        sampleStart = null;
+    }
+
+    private void drawOrdinary(int interval) {
+        for (MTEHatch hatch : ordinary) {
+            if (buffered == room) break;
+            buffered += draw(hatch, room - buffered, interval);
+        }
+    }
+
+    private void deposit(boolean wireless) {
         if (buffered != 0) {
             stored = stored.add(valueOf(buffered));
             buffered = 0;
@@ -85,11 +102,11 @@ public final class BallBattery {
                     .min(MAX_LONG)
                     .longValue();
                 if (free == 0) break;
-                stored = stored.add(valueOf(draw(hatch, free, BallPower.ROUND)));
+                stored = stored.add(valueOf(draw(hatch, free, ticks)));
             }
         }
+        ticks = 0;
         updateRoom();
-        return true;
     }
 
     private static long draw(MTEHatch hatch, long free, int interval) {
@@ -107,7 +124,7 @@ public final class BallBattery {
         return stored;
     }
 
-    /** Sample after both charging and recipe payment. Ignore a partial second after a mode change or reload. */
+    /** Difference between complete rounds. A partial interval has no per-second rate. */
     public BigInteger sampleChange(boolean reset) {
         BigInteger previous = sampleStart;
         sampleStart = ticks == 0 ? stored : null;

@@ -213,7 +213,11 @@ public final class TST_BallLightningReactor extends GTCM_MultiMachineBase<TST_Ba
         if (power == null) return;
         boolean enabled = base.isAllowedToWork();
         boolean charged = battery.tick(wireless);
-        if (charged) chargeWireless(base);
+        if (charged) {
+            // A wired round ends after its fifth draw, before the next order reserves any EU.
+            if (wireless) chargeWireless(base);
+            else updateCharge(false);
+        }
         boolean idle = clock.phase() < 0;
         boolean scan = idle && (enabled && (shouldCheckRecipeThisTick(tick) || wake
             || base.hasWorkJustBeenEnabled()
@@ -225,14 +229,14 @@ public final class TST_BallLightningReactor extends GTCM_MultiMachineBase<TST_Ba
             clock.settle(jobs.settle(this, power, battery, enabled) && base.isAllowedToWork());
             recipeCheckCooldownUntil = clock.processing() ? 0 : mTotalRunTime + BallPower.ROUND;
             if (clock.processing()) {
+                if (!wireless) battery.startWiredRound();
                 checkRecipeResult = CheckRecipeResultRegistry.SUCCESSFUL;
                 mEfficiency = 10000;
                 mLastWorkingTick = mTotalRunTime;
             }
             updateInfo();
         }
-        // The two 20-tick clocks can be out of phase. Publish only one closing balance per charge interval.
-        if (charged) updateCharge(false);
+        if (charged && wireless) updateCharge(false);
         if (charged || settled) base.markDirty();
         mMaxProgresstime = clock.processing() ? BallPower.ROUND : 0;
         mProgresstime = clock.progress();

@@ -89,6 +89,36 @@ class BallBatteryTest {
     }
 
     @Test
+    void firstOrderAlignsTheNextDepositWithoutLosingBufferedEnergy() {
+        for (int offset = 1; offset < BallPower.ROUND; offset++) {
+            NBTTagCompound tag = new NBTTagCompound();
+            tag.setByteArray("storedEU", valueOf(8).toByteArray());
+            tag.setLong("bufferedEU", 2);
+            tag.setInteger("chargeTicks", offset);
+            battery.load(tag);
+            battery.connect(Collections.emptyList(), Collections.emptyList(), valueOf(10));
+
+            assertEquals(valueOf(8), battery.balance(null));
+            assertTrue(battery.pay(null, valueOf(3), () -> true));
+            battery.startWiredRound();
+            assertEquals(valueOf(7), battery.stored());
+            for (int tick = 1; tick <= BallPower.ROUND; tick++) {
+                assertEquals(tick == BallPower.ROUND, battery.tick(false));
+            }
+            assertEquals(valueOf(7), battery.stored());
+            assertEquals(ZERO, battery.sampleChange(false));
+
+            assertTrue(battery.pay(null, valueOf(3), () -> true));
+            battery.startWiredRound();
+            for (int tick = 1; tick <= BallPower.ROUND; tick++) {
+                assertEquals(tick == BallPower.ROUND, battery.tick(false));
+            }
+            assertEquals(valueOf(4), battery.stored());
+            assertEquals(valueOf(-3), battery.sampleChange(false));
+        }
+    }
+
+    @Test
     void wiredDisplayNetsDepositsAndPaymentsRegardlessOfTheirOrder() {
         for (int paymentTick = 1; paymentTick <= BallPower.ROUND; paymentTick++) {
             NBTTagCompound tag = new NBTTagCompound();
