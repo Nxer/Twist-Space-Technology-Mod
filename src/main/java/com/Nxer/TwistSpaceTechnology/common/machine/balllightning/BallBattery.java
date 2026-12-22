@@ -7,6 +7,7 @@ import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.function.BooleanSupplier;
 
 import net.minecraft.nbt.NBTTagCompound;
 
@@ -52,6 +53,20 @@ public final class BallBattery {
         buffered = Math.min(buffered, room);
     }
 
+    public boolean chargeWireless(UUID owner) {
+        if (owner == null || room == 0) return false;
+        // Ordinary hatches have already paid for the buffered EU awaiting the next 20-tick deposit.
+        BigInteger missing = capacity.subtract(stored)
+            .subtract(valueOf(buffered));
+        if (missing.signum() <= 0) return false;
+        BigInteger amount = missing.min(WirelessNetworkManager.getUserEU(owner));
+        if (amount.signum() <= 0 || !WirelessNetworkManager.addEUToGlobalEnergyMap(owner, amount.negate()))
+            return false;
+        stored = stored.add(amount);
+        updateRoom();
+        return true;
+    }
+
     public boolean tick(boolean wireless) {
         ++ticks;
         if (ticks % 4 == 0 && !wireless && buffered < room) {
@@ -91,17 +106,29 @@ public final class BallBattery {
         return stored;
     }
 
-    public BigInteger balance(UUID network) {
-        return network == null ? stored : WirelessNetworkManager.getUserEU(network);
+    BigInteger balance(UUID network) {
+        return network == null ? stored : stored.add(WirelessNetworkManager.getUserEU(network));
     }
 
-    public boolean change(UUID network, BigInteger delta) {
-        if (network != null) return WirelessNetworkManager.addEUToGlobalEnergyMap(network, delta);
-        BigInteger next = stored.add(delta);
-        if (next.signum() < 0 || next.compareTo(capacity) > 0) return false;
-        stored = next;
-        updateRoom();
-        return true;
+    /** Charge the grid first. Only the order payment is reversible, never the preceding top-up. */
+    boolean pay(UUID network, BigInteger cost, BooleanSupplier takeInputs) {
+        if (cost.signum() < 0) return false;
+        BigInteger grid = network == null ? ZERO : cost.min(WirelessNetworkManager.getUserEU(network));
+        BigInteger local = cost.subtract(grid);
+        if (local.compareTo(stored) > 0) return false;
+        if (grid.signum() > 0 && !WirelessNetworkManager.addEUToGlobalEnergyMap(network, grid.negate())) return false;
+        stored = stored.subtract(local);
+        boolean committed = false;
+        try {
+            committed = takeInputs.getAsBoolean();
+            return committed;
+        } finally {
+            if (!committed) {
+                stored = stored.add(local);
+                if (grid.signum() > 0) WirelessNetworkManager.addEUToGlobalEnergyMap(network, grid);
+            }
+            if (local.signum() > 0) updateRoom();
+        }
     }
 
     public void save(NBTTagCompound tag) {

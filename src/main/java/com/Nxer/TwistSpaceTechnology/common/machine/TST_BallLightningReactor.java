@@ -177,7 +177,12 @@ public final class TST_BallLightningReactor extends GTCM_MultiMachineBase<TST_Ba
         if (!canUseWireless()) wireless = false;
         refreshPower();
         battery.connect(mEnergyHatches, mExoticEnergyHatches, power.storage);
+        chargeWireless(base);
         updateInfo();
+    }
+
+    private void chargeWireless(IGregTechTileEntity base) {
+        if (wireless && base.isServerSide() && battery.chargeWireless(base.getOwnerUuid())) base.markDirty();
     }
 
     private void refreshPower() {
@@ -192,6 +197,7 @@ public final class TST_BallLightningReactor extends GTCM_MultiMachineBase<TST_Ba
         if (power == null) return;
         boolean enabled = base.isAllowedToWork();
         boolean charged = battery.tick(wireless);
+        if (charged) chargeWireless(base);
         boolean idle = clock.phase() < 0;
         boolean scan = idle && (enabled && (shouldCheckRecipeThisTick(tick) || wake
             || base.hasWorkJustBeenEnabled()

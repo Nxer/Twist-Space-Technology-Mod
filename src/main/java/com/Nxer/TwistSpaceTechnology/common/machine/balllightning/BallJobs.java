@@ -141,7 +141,7 @@ public final class BallJobs {
         plan.allocate(offers, cursor++);
         if (plan.planned.signum() == 0) return;
         BigInteger cost = plan.cost();
-        if (!commit(inputs, battery, network, cost)) return;
+        if (!battery.pay(network, cost, inputs::commit)) return;
         slots = plan.slots;
         bill = cost;
         work = work.add(plan.planned);
@@ -164,17 +164,6 @@ public final class BallJobs {
         boolean fresh = due.isEmpty();
         inputs.collectProducts(due);
         showRate = fresh && plan.order == null && !due.isEmpty();
-    }
-
-    private static boolean commit(BallInventory inputs, BallBattery battery, UUID owner, BigInteger amount) {
-        if (!battery.change(owner, amount.negate())) return false;
-        boolean committed = false;
-        try {
-            committed = inputs.commit();
-            return committed;
-        } finally {
-            if (!committed) battery.change(owner, amount);
-        }
     }
 
     private static Admission admit(TST_BallLightningReactor machine, Recipe key, BallPower power, int tier,
