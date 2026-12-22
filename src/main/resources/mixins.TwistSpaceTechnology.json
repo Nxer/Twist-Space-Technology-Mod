@@ -15,6 +15,7 @@
   ],
   "client": [
     "FluidDisplayStackRendererMixin",
+    "GregTech5RecipeProcessorMixin",
     "NEIFluidRendererAccessor"
   ],
   "server": []
