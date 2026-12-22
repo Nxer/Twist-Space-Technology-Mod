@@ -68,6 +68,11 @@ public final class TST_Gui_BallLightning extends TST_Gui<TST_BallLightningReacto
     }
 
     @Override
+    protected boolean sortOutputsByAmount() {
+        return false;
+    }
+
+    @Override
     protected ListWidget<IWidget, ?> createTerminalTextWidget(PanelSyncManager manager, ModularPanel parent) {
         ListWidget<IWidget, ?> terminal = super.createTerminalTextWidget(manager, parent);
         IntSyncValue hidden = manager.findSyncHandler("ballHiddenProducts", IntSyncValue.class);

@@ -144,6 +144,10 @@ public class TST_Gui<T extends GTCM_MultiMachineBase<T>> extends MTEMultiBlockBa
         return multiblock.isMEOutputEnabled();
     }
 
+    protected boolean sortOutputsByAmount() {
+        return true;
+    }
+
     private void notifyMERecipeHandler(DynamicSyncHandler recipeHandler,
         GenericListSyncHandler<ItemStackLong> itemOutputSyncer,
         GenericListSyncHandler<FluidStackLong> fluidOutputSyncer) {
@@ -169,7 +173,7 @@ public class TST_Gui<T extends GTCM_MultiMachineBase<T>> extends MTEMultiBlockBa
             ItemStackLong output = readItemOutput(packet);
             if (output.itemStack() != null) itemOutputs.add(output);
         }
-        itemOutputs.sort(
+        if (sortOutputsByAmount()) itemOutputs.sort(
             Comparator.comparingLong(ItemStackLong::stackSize)
                 .reversed());
         for (ItemStackLong output : itemOutputs) column.child(createItemOutputRow(output, syncManager));
@@ -180,7 +184,7 @@ public class TST_Gui<T extends GTCM_MultiMachineBase<T>> extends MTEMultiBlockBa
             FluidStackLong output = readFluidOutput(packet);
             if (output.fluidStack() != null) fluidOutputs.add(output);
         }
-        fluidOutputs.sort(
+        if (sortOutputsByAmount()) fluidOutputs.sort(
             Comparator.comparingLong(FluidStackLong::amount)
                 .reversed());
         for (FluidStackLong output : fluidOutputs) column.child(createFluidOutputRow(output, syncManager));

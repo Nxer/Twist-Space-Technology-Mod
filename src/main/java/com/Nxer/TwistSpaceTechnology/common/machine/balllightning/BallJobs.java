@@ -145,13 +145,13 @@ public final class BallJobs {
         slots = plan.slots;
         bill = cost;
         work = work.add(plan.planned);
-        Products products = inputs.products();
         if (plan.order != null) {
             held = slots;
             slice = plan.order.slice();
             remaining = plan.remaining;
             if (remaining.signum() > 0) {
-                later = products;
+                later = new Products();
+                inputs.collectProducts(later);
                 running = SingleRecipeCheck.builder(plan.longRecipe.map())
                     .setRecipe(plan.longRecipe.value())
                     .setBefore(new ItemStack[0], new FluidStack[0])
@@ -161,8 +161,9 @@ public final class BallJobs {
             }
         }
         // A 20-tick rate would overstate a prepaid order that spans multiple rounds.
-        showRate = due.isEmpty() && plan.order == null && !products.isEmpty();
-        due.add(products);
+        boolean fresh = due.isEmpty();
+        inputs.collectProducts(due);
+        showRate = fresh && plan.order == null && !due.isEmpty();
     }
 
     private static boolean commit(BallInventory inputs, BallBattery battery, UUID owner, BigInteger amount) {

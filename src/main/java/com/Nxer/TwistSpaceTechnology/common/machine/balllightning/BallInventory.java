@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -483,10 +484,28 @@ public final class BallInventory implements AutoCloseable {
         reservedOutputs = null;
     }
 
-    Products products() {
-        Products products = new Products();
-        reservedCopies.forEach((recipe, copies) -> products.add(recipeProducts(recipe, copies, false)));
-        return products;
+    void collectProducts(Products target) {
+        if (reservedCopies.size() <= 1) {
+            reservedCopies.forEach((recipe, copies) -> target.add(recipeProducts(recipe, copies, false)));
+            return;
+        }
+
+        // Roll and deliver in scheduling order. Only the display follows input discovery order.
+        Products display = new Products();
+        display.add(target);
+        Map<GTRecipe, Products> batches = new HashMap<>();
+        reservedCopies.forEach((recipe, copies) -> {
+            Products batch = recipeProducts(recipe, copies, false);
+            target.add(batch);
+            batches.put(recipe, batch);
+        });
+        for (Request request : candidates.keySet()) {
+            Products batch = batches.remove(
+                request.recipe()
+                    .value());
+            if (batch != null) display.add(batch);
+        }
+        target.preview = display.preview();
     }
 
     public void deliver(Products products) {
