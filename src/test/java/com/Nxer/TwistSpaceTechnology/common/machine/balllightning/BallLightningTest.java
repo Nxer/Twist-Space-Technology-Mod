@@ -31,6 +31,16 @@ class BallLightningTest {
     private static final long G = BallPower.G;
 
     @Test
+    void installedEnergyHatchesTakePriorityOverWirelessPower() {
+        for (int field = 1; field <= 4; field++) {
+            for (int matrix = 1; matrix <= 4; matrix++) {
+                assertFalse(BallPower.useWireless(field, matrix, true));
+                assertEquals(field == 4 || matrix == 4, BallPower.useWireless(field, matrix, false));
+            }
+        }
+    }
+
+    @Test
     void storageAndDischargeUseSeparateUnits() {
         for (int field = 1; field <= 4; field++) {
             for (int matrix = 1; matrix <= 4; matrix++) {
@@ -85,6 +95,27 @@ class BallLightningTest {
             p.rated.multiply(valueOf(64))
                 .divide(valueOf(10)),
             p.fee(G, ZERO, p.rated.shiftLeft(2)));
+    }
+
+    @Test
+    void chamberReadoutKeepsTheUncappedDemandSeparateFromPhysicalOccupancy() {
+        BallPower p = new BallPower(4, 4, true, true, 100, 0);
+        long base = 16 * G;
+        assertEquals(valueOf(base), p.fieldDemand(base, p.rated));
+        assertEquals(valueOf(64 * G), p.fieldDemand(base, p.rated.multiply(valueOf(7))));
+        BigInteger over = p.rated.multiply(valueOf(9));
+        assertEquals(valueOf(96 * G), p.fieldDemand(base, over));
+        assertEquals(80 * G, p.occupied(base, over));
+        assertEquals(80 * G, p.slotLimit);
+        assertEquals(
+            over.multiply(valueOf(6))
+                .divide(valueOf(5)),
+            p.fee(base, ZERO, over));
+        BigInteger huge = p.rated.shiftLeft(40);
+        assertTrue(
+            p.fieldDemand(base, huge)
+                .compareTo(valueOf(Long.MAX_VALUE)) > 0);
+        assertEquals(p.field, p.occupied(base, huge));
     }
 
     @Test

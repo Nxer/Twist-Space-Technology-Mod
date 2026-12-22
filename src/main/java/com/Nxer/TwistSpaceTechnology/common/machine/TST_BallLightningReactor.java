@@ -47,6 +47,7 @@ import com.gtnewhorizon.structurelib.alignment.IAlignmentLimits;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 
+import gregtech.api.enums.VoltageIndex;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
@@ -83,12 +84,14 @@ public final class TST_BallLightningReactor extends GTCM_MultiMachineBase<TST_Ba
     private boolean anchor;
     private boolean wake = true;
     private BallPower power;
+    private int wiredDisplayTier = -1;
     private String powerText = "0";
     private String chargeText = "0";
+    private String chargeChange = "0";
     private int chargeRatio;
     private BigInteger lastStored;
     private BigInteger lastCapacity;
-    private String slotsText = "0";
+    private String fieldDemandText = "0";
     private String billText = "0";
     private String rateText = "0";
 
@@ -172,12 +175,25 @@ public final class TST_BallLightningReactor extends GTCM_MultiMachineBase<TST_Ba
         super.onStructureCheckFinished(base);
         if (!base.isServerSide()) return;
         if (!mMachine || rings.storedTier() > structureTier) resetRender(base, false);
-        if (!mMachine) return;
+        if (!mMachine) {
+            lastCapacity = null;
+            chargeChange = "0";
+            return;
+        }
         refreshInputFilters();
-        if (!canUseWireless()) wireless = false;
+        boolean hasEnergyHatch = !mEnergyHatches.isEmpty() || !mExoticEnergyHatches.isEmpty();
+        boolean nextWireless = BallPower.useWireless(fieldTier, matrixTier, hasEnergyHatch);
+        boolean supplyChanged = nextWireless != wireless;
+        if (supplyChanged) {
+            wireless = nextWireless;
+            settings().excited = false;
+            base.markDirty();
+        }
         refreshPower();
         battery.connect(mEnergyHatches, mExoticEnergyHatches, power.storage);
+        wiredDisplayTier = battery.voltageTier();
         chargeWireless(base);
+        if (supplyChanged || !power.storage.equals(lastCapacity)) updateCharge(true);
         updateInfo();
     }
 
@@ -202,7 +218,8 @@ public final class TST_BallLightningReactor extends GTCM_MultiMachineBase<TST_Ba
         boolean scan = idle && (enabled && (shouldCheckRecipeThisTick(tick) || wake
             || base.hasWorkJustBeenEnabled()
             || charged && jobs.needsRetry()) || !enabled && charged && jobs.hasPending());
-        if (clock.tick(scan)) {
+        boolean settled = clock.tick(scan);
+        if (settled) {
             wake = false;
             // An input hatch can shut us down even while a prepaid order still has work.
             clock.settle(jobs.settle(this, power, battery, enabled) && base.isAllowedToWork());
@@ -213,11 +230,10 @@ public final class TST_BallLightningReactor extends GTCM_MultiMachineBase<TST_Ba
                 mLastWorkingTick = mTotalRunTime;
             }
             updateInfo();
-            base.markDirty();
-        } else if (charged) {
-            updateCharge();
-            base.markDirty();
         }
+        // The two 20-tick clocks can be out of phase. Publish only one closing balance per charge interval.
+        if (charged) updateCharge(false);
+        if (charged || settled) base.markDirty();
         mMaxProgresstime = clock.processing() ? BallPower.ROUND : 0;
         mProgresstime = clock.progress();
         updateRender(base, tick);
@@ -419,17 +435,6 @@ public final class TST_BallLightningReactor extends GTCM_MultiMachineBase<TST_Ba
         return wireless;
     }
 
-    public boolean canUseWireless() {
-        return mMachine && (fieldTier == 4 || matrixTier == 4);
-    }
-
-    public void setWireless(boolean value) {
-        if (value && !canUseWireless() || wireless == value) return;
-        wireless = value;
-        settings().excited = false;
-        changed();
-    }
-
     private Settings settings() {
         return wireless ? network : wired;
     }
@@ -603,12 +608,14 @@ public final class TST_BallLightningReactor extends GTCM_MultiMachineBase<TST_Ba
         if (!data.getBoolean("configurableVoiding")) voidingMode = getDefaultVoidingMode();
         wired.load(data.getCompoundTag("wired"));
         network.load(data.getCompoundTag("network"));
+        // Remember the previous supply only to distinguish a reload from a real hatch change.
         wireless = data.getBoolean("wireless");
         chip = data.getBoolean("chip");
         rendering = data.getBoolean("rendering");
         disabledLayers = data.getInteger("disabledLayers");
         clock.restore(data.getInteger("phase"), data.getBoolean("processing"));
         battery.load(data);
+        lastCapacity = null;
         routing.load(data.getCompoundTag("routing"));
         jobs.load(data);
         rings.read(data);
@@ -639,16 +646,32 @@ public final class TST_BallLightningReactor extends GTCM_MultiMachineBase<TST_Ba
         return powerText;
     }
 
+    public int getBallVoltageTier() {
+        return wireless ? VoltageIndex.MAX : wiredDisplayTier;
+    }
+
     public String getBallChargeText() {
         return chargeText;
+    }
+
+    public String getBallChargeChange() {
+        return chargeChange;
     }
 
     public int getChargeRatio() {
         return chargeRatio;
     }
 
-    public String getBallSlotsText() {
-        return slotsText;
+    public long getRecipeField() {
+        return jobs.slots;
+    }
+
+    public String getFieldDemandText() {
+        return fieldDemandText;
+    }
+
+    public long getFieldCapacity() {
+        return power == null ? 0 : power.field;
     }
 
     public String getBallBillText() {
@@ -660,14 +683,13 @@ public final class TST_BallLightningReactor extends GTCM_MultiMachineBase<TST_Ba
     }
 
     private void updateInfo() {
-        updateCharge();
-        powerText = jobs.work.divide(BigInteger.valueOf(BallPower.ROUND))
-            .toString();
+        powerText = jobs.work.signum() == 0 ? "0"
+            : jobs.work.add(BigInteger.valueOf(BallPower.ROUND - 1))
+                .divide(BigInteger.valueOf(BallPower.ROUND))
+                .toString();
         billText = jobs.bill.toString();
-        slotsText = BigDecimal.valueOf(power.occupied(jobs.slots, jobs.work), 9)
-            .stripTrailingZeros()
-            .toPlainString() + " / "
-            + power.field / BallPower.G;
+        fieldDemandText = power.fieldDemand(jobs.slots, jobs.work)
+            .toString();
         if (jobs.work.signum() == 0) rateText = "0";
         else if (isExcited() && getRate() > 0 && getRate() < BallPower.NORMAL) {
             rateText = BigDecimal.valueOf(getRate(), 3)
@@ -681,15 +703,24 @@ public final class TST_BallLightningReactor extends GTCM_MultiMachineBase<TST_Ba
         }
     }
 
-    private void updateCharge() {
+    private void updateCharge(boolean reset) {
+        BigInteger delta = battery.sampleChange(reset);
+        chargeChange = delta.signum() == 0 ? "0" : (delta.signum() > 0 ? "+" : "") + chargeAmount(delta);
         if (battery.stored()
             .equals(lastStored) && power.storage.equals(lastCapacity)) return;
         lastStored = battery.stored();
         lastCapacity = power.storage;
-        chargeText = lastStored + " / " + lastCapacity;
+        chargeText = chargeAmount(lastStored) + " / " + chargeAmount(lastCapacity);
         chargeRatio = lastStored.multiply(BigInteger.valueOf(10000))
             .divide(lastCapacity)
             .intValue();
+        if (chargeRatio == 0 && lastStored.signum() > 0) chargeRatio = 1;
+    }
+
+    private static String chargeAmount(BigInteger amount) {
+        return new BigDecimal(amount, new MathContext(3)).stripTrailingZeros()
+            .toString()
+            .replace("E+", "e");
     }
 
     @Override
@@ -722,8 +753,8 @@ public final class TST_BallLightningReactor extends GTCM_MultiMachineBase<TST_Ba
             // #zh_CN 接单时预扣整笔电费. 有线配方电压取最高能源仓等级.
             .addInfo(TSTUtils.tr("tst.ball.charge"))
             // #tr tst.ball.network
-            // # A UXV field generator or matrix unlocks wireless power.
-            // #zh_CN 稳定力场发生器或能量维持矩阵达到 UXV 即可开启无线.
+            // # A UXV field generator or matrix powers the machine wirelessly when no energy hatches are installed.
+            // #zh_CN 稳定力场发生器或能量维持矩阵达到 UXV 后, 不装能源仓即自动使用无线电网.
             .addInfo(TSTUtils.tr("tst.ball.network"))
             // #tr tst.ball.chip
             // # Right-click to install one upgrade chip for excitation. Use wire cutters to remove it.

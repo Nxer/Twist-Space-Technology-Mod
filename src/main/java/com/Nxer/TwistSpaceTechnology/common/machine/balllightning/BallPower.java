@@ -31,6 +31,10 @@ public final class BallPower {
     private final BigInteger denominator;
     private final BigInteger ratedSquare;
 
+    public static boolean useWireless(int fieldTier, int matrixTier, boolean hasEnergyHatch) {
+        return !hasEnergyHatch && (fieldTier == 4 || matrixTier == 4);
+    }
+
     /** rate is in thousandths, zero means unlimited. */
     public BallPower(int fieldTier, int matrixTier, boolean wireless, boolean enabled, int percent, int rate) {
         field = 10 * G << (fieldTier - 1);
@@ -86,8 +90,14 @@ public final class BallPower {
     }
 
     public long occupied(long slots, BigInteger work) {
-        if (downclock() || work.compareTo(rated) <= 0) return slots;
-        return ceil(theoretical(slots, work).min(denominator), ratedSquare).longValueExact();
+        return fieldDemand(slots, work).min(BigInteger.valueOf(field))
+            .longValueExact();
+    }
+
+    /** Uncapped display value in field units, using the same squared multiplier as the fee. */
+    public BigInteger fieldDemand(long slots, BigInteger work) {
+        if (downclock() || work.compareTo(rated) <= 0) return BigInteger.valueOf(slots);
+        return ceil(theoretical(slots, work), ratedSquare);
     }
 
     private BigInteger theoretical(long slots, BigInteger work) {

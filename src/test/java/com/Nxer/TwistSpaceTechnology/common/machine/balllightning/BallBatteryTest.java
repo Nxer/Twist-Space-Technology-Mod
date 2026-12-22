@@ -89,6 +89,42 @@ class BallBatteryTest {
     }
 
     @Test
+    void wiredDisplayNetsDepositsAndPaymentsRegardlessOfTheirOrder() {
+        for (int paymentTick = 1; paymentTick <= BallPower.ROUND; paymentTick++) {
+            NBTTagCompound tag = new NBTTagCompound();
+            tag.setByteArray("storedEU", valueOf(6).toByteArray());
+            tag.setLong("bufferedEU", 4);
+            battery.load(tag);
+            battery.connect(Collections.emptyList(), Collections.emptyList(), valueOf(10));
+            assertEquals(ZERO, battery.sampleChange(true));
+            for (int tick = 1; tick <= BallPower.ROUND; tick++) {
+                assertEquals(tick == BallPower.ROUND, battery.tick(false));
+                if (tick == paymentTick) assertTrue(battery.pay(null, valueOf(5), () -> true));
+            }
+            assertEquals(valueOf(5), battery.stored());
+            assertEquals(ONE.negate(), battery.sampleChange(false));
+            for (int tick = 0; tick < BallPower.ROUND; tick++) battery.tick(false);
+            assertEquals(ZERO, battery.sampleChange(false));
+        }
+    }
+
+    @Test
+    void skipPartialMeterIntervalsAndIgnoreGridPayments() {
+        for (int tick = 0; tick < 7; tick++) battery.tick(false);
+        assertTrue(battery.chargeWireless(owner));
+        assertEquals(ZERO, battery.sampleChange(true));
+        assertTrue(battery.pay(owner, valueOf(5), () -> true));
+        for (int tick = 7; tick < BallPower.ROUND; tick++) battery.tick(true);
+        assertEquals(ZERO, battery.sampleChange(false));
+        WirelessNetworkManager.setUserEU(owner, valueOf(10));
+        for (int tick = 0; tick < BallPower.ROUND; tick++) battery.tick(true);
+        assertTrue(battery.chargeWireless(owner));
+        assertTrue(battery.pay(owner, valueOf(4), () -> true));
+        assertEquals(valueOf(3), battery.sampleChange(false));
+        assertEquals(valueOf(10), battery.stored());
+    }
+
+    @Test
     void pendingHatchDepositIsNeitherToppedUpNorSpendable() {
         NBTTagCompound tag = new NBTTagCompound();
         tag.setLong("bufferedEU", 4);

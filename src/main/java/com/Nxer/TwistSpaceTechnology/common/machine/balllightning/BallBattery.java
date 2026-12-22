@@ -23,6 +23,7 @@ public final class BallBattery {
     private final List<MTEHatch> lasers = new ArrayList<>();
     private BigInteger stored = ZERO;
     private BigInteger capacity = ZERO;
+    private BigInteger sampleStart;
     private long buffered;
     private long room;
     private int ticks;
@@ -106,6 +107,13 @@ public final class BallBattery {
         return stored;
     }
 
+    /** Sample after both charging and recipe payment. Ignore a partial second after a mode change or reload. */
+    public BigInteger sampleChange(boolean reset) {
+        BigInteger previous = sampleStart;
+        sampleStart = ticks == 0 ? stored : null;
+        return reset || previous == null ? ZERO : stored.subtract(previous);
+    }
+
     BigInteger balance(UUID network) {
         return network == null ? stored : stored.add(WirelessNetworkManager.getUserEU(network));
     }
@@ -138,6 +146,7 @@ public final class BallBattery {
     }
 
     public void load(NBTTagCompound tag) {
+        sampleStart = null;
         stored = number(tag, "storedEU");
         buffered = Math.max(0L, tag.getLong("bufferedEU"));
         ticks = Math.floorMod(tag.getInteger("chargeTicks"), BallPower.ROUND);
