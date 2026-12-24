@@ -1,6 +1,5 @@
 package com.Nxer.TwistSpaceTechnology.config.machine;
 
-import java.math.BigDecimal;
 import java.util.Locale;
 
 import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
@@ -23,6 +22,14 @@ public abstract class MachineSettings extends MachineConfig.NamedMachine {
         return key;
     }
 
+    protected final float speed(float fallback) {
+        return positiveMultiplier("speedMultiplier", fallback, ConfigText.SPEED.text);
+    }
+
+    protected final boolean perfectOverclock(boolean fallback) {
+        return bool("perfectOverclock", fallback, ConfigText.PERFECT_OVERCLOCK.text);
+    }
+
     protected final Mode mode(ConfigText label, int maxParallel, float speedMultiplier) {
         String prefix = label.name()
             .toLowerCase(Locale.ROOT);
@@ -43,9 +50,7 @@ public abstract class MachineSettings extends MachineConfig.NamedMachine {
         }
 
         public String speedPercent() {
-            return new BigDecimal(Float.toString(speedMultiplier)).movePointRight(2)
-                .stripTrailingZeros()
-                .toPlainString() + "%";
+            return MachineText.percent(speedMultiplier);
         }
     }
 }

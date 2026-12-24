@@ -36,13 +36,10 @@ public class Config {
     public static final String MoleculeDeconstructor = "MoleculeDeconstructor";
     public static final String CrystallineInfinitier = "CrystallineInfinitier";
     public static final String Scavenger = "Scavenger";
-    public static final String AdvancedMegaOilCracker = "AdvancedMegaOilCracker";
     public static final String IndistinctTentacle = "IndistinctTentacle";
     public static final String ThermalEnergyDevourer = "ThermalEnergyDevourer";
-    public static final String VacuumFilterExtractor = "VacuumFilterExtractor";
     public static final String MEG = "TowerOFAbstraction";
     public static final String BeeEngineer = "BeeEngineer";
-    public static final String MegaMacerator = "HouseholdCellFragmentizer";
     public static final String MegaNqReactor = "MegaNqReactor";
     public static final String HephaestusAtelier = "HephaestusAtelier";
     public static final String DeployedNanoCore = "DeployedNanoCore";
@@ -210,12 +207,6 @@ public class Config {
     public static double SpeedBonus_MultiplyPerTier_Scavenger = 0.8D;
     // endregion
 
-    // region AdvancedMegaOilCracker
-    public static boolean EnablePerfectOverclock_AdvancedMegaOilCracker = false;
-    public static float SpeedBonus_AdvancedMegaOilCracker = 0.5F;
-    public static int Parallel_AdvancedMegaOilCracker = 256;
-    // endregion
-
     // region IndistinctTentacle
     public static boolean EnableRecipeRegistry_IndistinctTentacle = true;
     public static int SpeedMultiplier_AssemblyLine_IndistinctTentacle = 1;
@@ -254,23 +245,12 @@ public class Config {
     public static int TickPerProgressing_WirelessMode_ThermalEnergyDevourer = 128;
     // endregion
 
-    // region VacuumFilterExtractor
-    public static float EuModifier_VacuumFilterExtractor = 0.5F;
-    // endregion
-
     // region BeeEngineer
     public static double BE_pChance = 0.4;
     public static double BE_pChanceEnhanced = 0.8;
     public static int BE_pHoneyCost = 128000;
     public static int BE_pUUMCost = 32000;
     public static int BE_pEachProcessTime = 20 * 10;
-    // endregion
-
-    // region Mega Macerator
-    public static int BlockTier1Parallel_MegaMacerator = 128;
-    public static int BlockTier2Parallel_MegaMacerator = 32768;
-    public static float SpeedBonus_MegaMacerator = 0.125F;
-    public static boolean EnablePerfectOverclock_MegaMacerator = false;
     // endregion
 
     // region HephaestusAtelier
@@ -570,10 +550,6 @@ public class Config {
         MaxRecipeBatches_Wireless_HephaestusAtelier = configuration.getInt("MaxRecipeBatches_Wireless_HephaestusAtelier", HephaestusAtelier, MaxRecipeBatches_Wireless_HephaestusAtelier, 1, Integer.MAX_VALUE, "Maximum recipe batches per processing cycle in wireless alloy smelter mode. This does not limit parallel recipes within a batch. High values can cause long server stalls with debug or inexhaustible inputs. Type: int");
         // endregion
 
-        // region VacuumFilterExtractor
-        EuModifier_VacuumFilterExtractor = Float.parseFloat(configuration.getString("EuModifier_VacuumFilterExtractor", VacuumFilterExtractor, String.valueOf(EuModifier_VacuumFilterExtractor), "Eu Modifier of Vacuum Filter Extractor. Type: float"));
-        // endregion
-
         // region ThermalEnergyDevourer
         Parallel_HighSpeedMode_ThermalEnergyDevourer = configuration.getInt("Parallel_HighSpeedMode_ThermalEnergyDevourer", ThermalEnergyDevourer, Parallel_HighSpeedMode_ThermalEnergyDevourer, 1, Integer.MAX_VALUE, "Max Parallel of Thermal Energy Devourer high speed mode. Type: int");
         Parallel_HighParallelMode_ThermalEnergyDevourer = configuration.getInt("Parallel_HighParallelMode_ThermalEnergyDevourer", ThermalEnergyDevourer, Parallel_HighParallelMode_ThermalEnergyDevourer, 1, Integer.MAX_VALUE, "Max Parallel of Thermal Energy Devourer high parallel mode. Type: int");
@@ -601,12 +577,6 @@ public class Config {
         ComponentCasingTierLimit_WirelessMode_IndistinctTentacle = (byte) configuration.getInt("ComponentCasingTierLimit_WirelessMode_IndistinctTentacle", IndistinctTentacle, ComponentCasingTierLimit_WirelessMode_IndistinctTentacle, 0, 14, "Component Casing Tier Limit of Indistinct Tentacle Wireless Mode. LV=1; MAX=14; UMV=12. Type: byte");
         GlassTierLimit_WirelessMode_IndistinctTentacle = (byte) configuration.getInt("GlassTierLimit_WirelessMode_IndistinctTentacle", IndistinctTentacle, GlassTierLimit_WirelessMode_IndistinctTentacle, 0, 12, "Glass Tier Limit of Indistinct Tentacle Wireless Mode. Type: byte");
         GlassTierLimit_LaserHatch_IndistinctTentacle = (byte) configuration.getInt("GlassTierLimit_LaserHatch_IndistinctTentacle", IndistinctTentacle, GlassTierLimit_LaserHatch_IndistinctTentacle, 0, 12, "Glass Tier Limit of Indistinct Tentacle Laser Hatch permission. Type: byte");
-        // endregion
-
-        // region AdvancedMegaOilCracker
-        EnablePerfectOverclock_AdvancedMegaOilCracker = configuration.getBoolean("EnablePerfectOverclock_AdvancedMegaOilCracker", AdvancedMegaOilCracker, EnablePerfectOverclock_AdvancedMegaOilCracker, "Enable Advanced Mega Oil Cracker Perfect Overclock. Type: boolean");
-        SpeedBonus_AdvancedMegaOilCracker = Float.parseFloat(configuration.getString("SpeedBonus_AdvancedMegaOilCracker", AdvancedMegaOilCracker, String.valueOf(SpeedBonus_AdvancedMegaOilCracker), "Speed Bonus of Advanced Mega Oil Cracker. Type: float"));
-        Parallel_AdvancedMegaOilCracker = configuration.getInt("Parallel_AdvancedMegaOilCracker", AdvancedMegaOilCracker, Parallel_AdvancedMegaOilCracker, 1, 65536, "Parallel of Advanced Mega Oil Cracker. Type: int");
         // endregion
 
         // region Scavenger
@@ -723,13 +693,6 @@ public class Config {
         BE_pUUMCost = configuration.getInt("BE_pUUMCost", BeeEngineer, BE_pUUMCost, 0, Integer.MAX_VALUE, "UUM needed for each try to enhance.");
         BE_pEachProcessTime = configuration.getInt("BE_pEachProcessTime", BeeEngineer, BE_pEachProcessTime, 1, 65536 * 20, "Time needed for each try to transform drone, in ticks.");
         // endregion
-
-        // region Mega Macerator
-        BlockTier1Parallel_MegaMacerator = configuration.getInt("BlockTier1Parallel_MegaMacerator", MegaMacerator, BlockTier1Parallel_MegaMacerator, 1, 2147483646, "Parallel of Tier 1. Type: int");
-        BlockTier2Parallel_MegaMacerator = configuration.getInt("BlockTier2Parallel_MegaMacerator", MegaMacerator, BlockTier2Parallel_MegaMacerator, 1, 2147483646, "Parallel of Tier 2. Type: int");
-        SpeedBonus_MegaMacerator = Float.parseFloat(configuration.getString("SpeedBonus_MegaMacerator", MegaMacerator, String.valueOf(SpeedBonus_MegaMacerator), "Speed Bonus of Mega Macerator. Type: float"));
-        EnablePerfectOverclock_MegaMacerator = configuration.getBoolean("EnablePerfectOverclock_MegaMacerator", MegaMacerator, EnablePerfectOverclock_MegaMacerator, "Enable perfect overclock of Mega Macerator. Type: boolean");
-        // end region
 
         // region Ball Lightning
         Enable_BallLightning = configuration.getBoolean("Enable_BallLightning", BallLightning, Enable_BallLightning, "Enable Ball Lightning.");

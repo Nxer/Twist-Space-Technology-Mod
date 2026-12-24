@@ -1,5 +1,6 @@
 package com.Nxer.TwistSpaceTechnology.util.text;
 
+import java.math.BigDecimal;
 import java.util.StringJoiner;
 import java.util.regex.Pattern;
 
@@ -50,6 +51,12 @@ public final class MachineText {
 
     public TSTMultiblockTooltipBuilder tooltip() {
         return new TSTMultiblockTooltipBuilder(this);
+    }
+
+    public static String percent(float multiplier) {
+        return new BigDecimal(Float.toString(multiplier)).movePointRight(2)
+            .stripTrailingZeros()
+            .toPlainString() + "%";
     }
 
     /** Modes are supplied in the same order as mode.0, mode.1, etc. */

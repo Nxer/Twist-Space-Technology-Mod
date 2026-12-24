@@ -119,13 +119,6 @@ public final class ValueEnum {
     public static final double SpeedBonus_MultiplyPerTier_Scavenger = Config.SpeedBonus_MultiplyPerTier_Scavenger;
     // endregion
 
-    // region Advanced Mega Oil Cracker
-    public static final boolean EnablePerfectOverclock_AdvancedMegaOilCracker = Config.EnablePerfectOverclock_AdvancedMegaOilCracker;
-    public static final float SpeedBonus_AdvancedMegaOilCracker = Config.SpeedBonus_AdvancedMegaOilCracker;
-    public static final int Parallel_AdvancedMegaOilCracker = Config.Parallel_AdvancedMegaOilCracker;
-
-    // endregion
-
     // region Indistinct Tentacle
     public static final int SpeedMultiplier_AssemblyLine_IndistinctTentacle = Config.SpeedMultiplier_AssemblyLine_IndistinctTentacle;
     public static final int SpeedMultiplier_ComponentAssemblyLine_IndistinctTentacle = Config.SpeedMultiplier_ComponentAssemblyLine_IndistinctTentacle;
@@ -162,24 +155,12 @@ public final class ValueEnum {
 
     // endregion
 
-    // region Vacuum Filter Extractor
-    public static final float EuModifier_VacuumFilterExtractor = Config.EuModifier_VacuumFilterExtractor;
-    // endregion
-
     // region Bee Engineer
     public static final double BE_pChance = Config.BE_pChance;
     public static final double BE_pChanceEnhanced = Config.BE_pChanceEnhanced;
     public static final int BE_pHoneyCost = Config.BE_pHoneyCost;
     public static final int BE_pUUMCost = Config.BE_pUUMCost;
     public static final int BE_pEachProcessTime = Config.BE_pEachProcessTime;
-    // endregion
-
-    // region Mega Macerator
-
-    public static final int BlockTier1Parallel_MegaMacerator = Config.BlockTier1Parallel_MegaMacerator;
-    public static final int BlockTier2Parallel_MegaMacerator = Config.BlockTier2Parallel_MegaMacerator;
-    public static final float SpeedBonus_MegaMacerator = Config.SpeedBonus_MegaMacerator;
-    public static final boolean EnablePerfectOverclock_MegaMacerator = Config.EnablePerfectOverclock_MegaMacerator;
     // endregion
 
     // region Infinite Air Hatch

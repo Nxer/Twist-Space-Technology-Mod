@@ -329,14 +329,12 @@ public final class MachineLoader {
         GTCMItemList.MegaEggGenerator.set(
             new GT_TileEntity_MegaEggGenerator(19026, "NameMegaEggGenerator", TSTUtils.tr("tst.machine.MegaEggGenerator.name")));
 
-        // #tr tst.machine.AdvancedMegaOilCracker.name
-        // # Advanced Mega Oil Cracker
-        // #zh_CN 进阶巨型石油裂化机
+        var advancedMegaOilCracker = TstConfig.machine(TST_AdvancedMegaOilCracker.Settings.class);
         GTCMItemList.AdvancedMegaOilCracker.set(
             new TST_AdvancedMegaOilCracker(
                 19027,
-                "NameAdvancedMegaOilCracker",
-                TSTUtils.tr("tst.machine.AdvancedMegaOilCracker.name")));
+                "Name" + TST_AdvancedMegaOilCracker.MACHINE_ID,
+                TSTUtils.tr(advancedMegaOilCracker.nameKey)));
 
         // #tr tst.machine.IndistinctTentacle.name
         // # {\BOLD}{\DARK_GRAY}Indistinct Tentacle
@@ -359,14 +357,12 @@ public final class MachineLoader {
                 "NameThermalEnergyDevourer",
                 TSTUtils.tr("tst.machine.ThermalEnergyDevourer.name")));
 
-        // #tr tst.machine.VacuumFilterExtractor.name
-        // # Vacuum Filter Extractor
-        // #zh_CN 真空抽滤器
+        var vacuumFilterExtractor = TstConfig.machine(TST_VacuumFilterExtractor.Settings.class);
         GTCMItemList.VacuumFilterExtractor.set(
             new TST_VacuumFilterExtractor(
                 19031,
-                "NameVacuumFilterExtractor",
-                TSTUtils.tr("tst.machine.VacuumFilterExtractor.name")));
+                "Name" + TST_VacuumFilterExtractor.MACHINE_ID,
+                TSTUtils.tr(vacuumFilterExtractor.nameKey)));
 
         // #tr tst.machine.LargeSteamForgeHammer.name
         // # Large Steam Forge Hammer
@@ -396,11 +392,12 @@ public final class MachineLoader {
         // #zh_CN 蜜蜂操纵者 (Prototype)
         GTCMItemList.BeeEngineer.set(new TST_BeeEngineer(19035, "NameBeeEngineer", TSTUtils.tr("tst.machine.BeeEngineer.name")));
 
-        // #tr tst.machine.MegaMacerator.name
-        // # "Mini" Household Cell Fragmentizer
-        // #zh_CN "小型"家用破壁机
-        GTCMItemList.MegaMacerator
-            .set(new TST_MegaMacerator(19036, "NameMegaMacerator", TSTUtils.tr("tst.machine.MegaMacerator.name")));
+        var megaMacerator = TstConfig.machine(TST_MegaMacerator.Settings.class);
+        GTCMItemList.MegaMacerator.set(
+            new TST_MegaMacerator(
+                19036,
+                "Name" + TST_MegaMacerator.MACHINE_ID,
+                TSTUtils.tr(megaMacerator.nameKey)));
 
         // #tr tst.machine.HephaestusAtelier.name
         // # Hephaestus' Atelier

@@ -7,6 +7,7 @@ public enum ConfigText {
     MAX_PARALLEL("Maximum parallel recipes", "最大并行数"),
     SPEED("Speed multiplier", "速度倍率"),
     POWER("Power multiplier", "功耗倍率"),
+    PERFECT_OVERCLOCK("Enable perfect overclocking", "启用无损超频"),
     NORMAL("Normal mode", "普通模式"),
     PASSIVE("Passive mode", "被动模式"),
     GENERAL("General", "通用");

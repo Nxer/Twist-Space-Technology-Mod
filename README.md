@@ -39,7 +39,7 @@ When updating TST, reset `GregTech.lang` and the configuration files under `conf
 
 | File under `config/TwistSpaceTechnology/` | Settings |
 | --- | --- |
-| `Machines.cfg` | Shared defaults, modular controllers, Magnetic Drive Pressure Former, Space Apiary and Swelegfyr Blast Furnace |
+| `Machines.cfg` | Shared defaults, modular controllers and settings grouped by machine |
 | `Thaumcraft.cfg` | Thaumcraft machines, research and recipes |
 | `legacy/Machines.cfg` | Remaining machine settings |
 | `Systems.cfg` | Bottled Chaos, combat stats and space station |

@@ -40,7 +40,7 @@
 
 | `config/TwistSpaceTechnology/` 下的文件 | 用途 |
 | --- | --- |
-| `Machines.cfg` | 机器共用设置、模块化控制器、磁驱压力成型机、太空蜂箱和熯焱高炉 |
+| `Machines.cfg` | 机器共用设置、模块化控制器和按机器分组的参数 |
 | `Thaumcraft.cfg` | 神秘时代机器、研究与配方 |
 | `legacy/Machines.cfg` | 其余机器的参数 |
 | `Systems.cfg` | 瓶中混沌、战斗系统、空间站 |

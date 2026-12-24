@@ -21,10 +21,13 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import com.Nxer.TwistSpaceTechnology.common.machine.GT_TileEntity_MagneticDrivePressureFormer;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_AdvancedMegaOilCracker;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_MegaMacerator;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_SpaceApiary;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_SwelegfyrBlastFurnace;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_SwelegfyrBlastFurnace.Message;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_SwelegfyrBlastFurnace.Settings;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_VacuumFilterExtractor;
 import com.Nxer.TwistSpaceTechnology.config.ConfigFiles.Part;
 import com.Nxer.TwistSpaceTechnology.util.text.MachineMessage;
 import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
@@ -161,6 +164,55 @@ class MachineConfigTest {
         }
     }
 
+    @Test
+    void customMachineSettingsAppearInBothLanguages() throws IOException {
+        ConfigFiles files = new ConfigFiles();
+        var cfg = files.get(Part.MACHINES);
+        cfg.get("advancedmegaoilcracker", "parallel", 65536);
+        cfg.get("advancedmegaoilcracker", "speedMultiplier", 2.75);
+        cfg.get("advancedmegaoilcracker", "perfectOverclock", true);
+        cfg.get("megamacerator", "tier1Parallel", 32);
+        cfg.get("megamacerator", "tier2Parallel", 8192);
+        cfg.get("megamacerator", "speedMultiplier", 4.5);
+        cfg.get("megamacerator", "perfectOverclock", true);
+        cfg.get("vacuumfilterextractor", "euMultiplier", 0.625);
+        var machines = TstConfig.read(files, "1.0").machines;
+        var cracker = machines.get(TST_AdvancedMegaOilCracker.Settings.class);
+        var macerator = machines.get(TST_MegaMacerator.Settings.class);
+        var extractor = machines.get(TST_VacuumFilterExtractor.Settings.class);
+        assertEquals(65536, cracker.parallel);
+        assertTrue(cracker.perfectOverclock);
+        assertTrue(macerator.perfectOverclock);
+        var oil = new MachineText(TST_AdvancedMegaOilCracker.MACHINE_ID);
+        var mill = new MachineText(TST_MegaMacerator.MACHINE_ID);
+        var vacuum = new MachineText(TST_VacuumFilterExtractor.MACHINE_ID);
+        for (String locale : new String[] { "en_US", "zh_CN" }) {
+            Properties lang = translations(locale);
+            assertScannerReading(lang, TST_AdvancedMegaOilCracker.Message.GLASS_TIER, "10");
+            assertScannerReading(lang, TST_MegaMacerator.Message.GLASS_TIER, "12");
+            assertScannerReading(lang, TST_MegaMacerator.Message.BLOCK_LEVEL, "2");
+            assertTrue(lang.containsKey(vacuum.key("mode.0")));
+            assertTrue(lang.containsKey(vacuum.key("mode.1")));
+            assertTrue(lang.containsKey(oil.key("info.06")));
+            assertTrue(lang.containsKey(oil.key("info.07")));
+            assertTrue(
+                String.format(lang.getProperty(oil.key("info.04")), MachineText.percent(cracker.speedMultiplier))
+                    .contains("275%"));
+            assertTrue(
+                String.format(lang.getProperty(mill.key("info.06")), MachineText.percent(macerator.speedMultiplier))
+                    .contains("450%"));
+            assertTrue(
+                String.format(lang.getProperty(vacuum.key("info.04")), MachineText.percent(extractor.euMultiplier))
+                    .contains("62.5%"));
+            String limits = String.format(
+                lang.getProperty(mill.key("info.03")),
+                macerator.tier1Parallel,
+                macerator.tier2Parallel,
+                Integer.MAX_VALUE);
+            assertTrue(limits.contains("32 / 8192 / 2147483647"));
+        }
+    }
+
     private static Properties translations(String locale) throws IOException {
         String path = "/assets/gtnhcommunitymod/lang/" + locale + ".lang";
         Properties lang = new Properties();
@@ -238,6 +290,9 @@ class MachineConfigTest {
         assertTrue(text.contains("Magnetic Drive Pressure Former | 磁驱压力成型机"));
         assertTrue(text.contains("Swelegfyr Blast Furnace | 熯焱高炉"));
         assertTrue(text.contains("Space Apiary | 太空蜂箱"));
+        assertTrue(text.contains("Advanced Mega Oil Cracker | 进阶巨型石油裂化机"));
+        assertTrue(text.contains("\"Mini\" Household Cell Fragmentizer | \"小型\"家用破壁机"));
+        assertTrue(text.contains("Vacuum Filter Extractor | 真空抽滤器"));
         assertTrue(text.contains("太空蜂箱模块 MK-IV"));
         int last = -1;
         for (String fragment : new String[] { "general {", "modularizedmachinestuffs {",
@@ -251,20 +306,28 @@ class MachineConfigTest {
             last = index;
         }
         assertEquals(Integer.MAX_VALUE - 1, settings.machines.get(TST_SpaceApiary.Settings.class).mk4.parallel);
-        assertFalse(
-            files.get(Part.LEGACY)
-                .hasCategory("spaceapiary"));
-        assertFalse(
-            files.get(Part.LEGACY)
-                .hasCategory("magneticdrivepressureformer"));
-        assertFalse(
-            files.get(Part.LEGACY)
-                .hasCategory("swelegfyrblastfurnace"));
+        var legacy = files.get(Part.LEGACY);
+        assertFalse(legacy.hasCategory("advancedmegaoilcracker"));
+        assertFalse(legacy.hasCategory("householdcellfragmentizer"));
+        assertFalse(legacy.hasCategory("vacuumfilterextractor"));
+        assertFalse(legacy.hasCategory("spaceapiary"));
+        assertFalse(legacy.hasCategory("magneticdrivepressureformer"));
+        assertFalse(legacy.hasCategory("swelegfyrblastfurnace"));
     }
 
     @Test
     void defaultSpeedsPreserveProcessingTimes() {
         var machines = TstConfig.read(new ConfigFiles(), "1.0").machines;
+        var cracker = machines.get(TST_AdvancedMegaOilCracker.Settings.class);
+        var macerator = machines.get(TST_MegaMacerator.Settings.class);
+        assertEquals(0.5f, machines.get(TST_VacuumFilterExtractor.Settings.class).euMultiplier);
+        assertEquals(256, cracker.parallel);
+        assertEquals(0.5f, 1f / cracker.speedMultiplier);
+        assertFalse(cracker.perfectOverclock);
+        assertEquals(128, macerator.tier1Parallel);
+        assertEquals(32768, macerator.tier2Parallel);
+        assertEquals(0.125f, 1f / macerator.speedMultiplier);
+        assertFalse(macerator.perfectOverclock);
         assertEquals(0.25641024f, 1f / machines.get(Settings.class).normal.speedMultiplier);
         assertEquals(3.9f, machines.get(Settings.class).passive.speedMultiplier);
         var former = machines.get(GT_TileEntity_MagneticDrivePressureFormer.Settings.class);
@@ -404,7 +467,14 @@ class MachineConfigTest {
             .get("magneticdrivepressureformer", "otherSpeedMultiplier", 256.1);
         files.get(Part.MACHINES)
             .get("magneticdrivepressureformer", "laserGlassTier", 13);
+        var cfg = files.get(Part.MACHINES);
+        cfg.get("advancedmegaoilcracker", "parallel", 65537);
+        cfg.get("megamacerator", "tier2Parallel", Integer.MAX_VALUE);
+        cfg.get("megamacerator", "speedMultiplier", 0.0);
         String message = assertThrows(IllegalArgumentException.class, () -> TstConfig.read(files, "1")).getMessage();
+        assertTrue(message.contains("advancedmegaoilcracker.parallel"));
+        assertTrue(message.contains("megamacerator.tier2Parallel"));
+        assertTrue(message.contains("megamacerator.speedMultiplier"));
         assertTrue(message.contains("spaceapiary.tier1Dna"));
         assertTrue(message.contains("swelegfyrblastfurnace.normalSpeedMultiplier"));
         assertTrue(message.contains("swelegfyrblastfurnace.passiveSpeedMultiplier"));
