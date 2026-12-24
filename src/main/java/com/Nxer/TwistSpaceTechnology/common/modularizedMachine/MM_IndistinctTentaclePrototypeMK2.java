@@ -408,7 +408,7 @@ public class MM_IndistinctTentaclePrototypeMK2
                 // #zh_CN 此执行核心
                 currentTip.add(
                     EnumChatFormatting.AQUA + TSTUtils.tr("tst.machine.IndistinctTentaclePrototypeMK2.waila.execution_core")
-                        + TSTUtils.tr("tst.shared.waila.current_eu_consumption")
+                        + TSTSharedLocalization.Waila.Waila_CurrentEuCost
                         + EnumChatFormatting.RESET
                         + ": "
                         + EnumChatFormatting.GOLD

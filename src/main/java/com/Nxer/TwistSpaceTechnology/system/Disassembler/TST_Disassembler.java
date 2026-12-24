@@ -1,6 +1,5 @@
 package com.Nxer.TwistSpaceTechnology.system.Disassembler;
 
-import static com.Nxer.TwistSpaceTechnology.config.Config.CostTicksPerItemDisassembling_Disassembler;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlocksTiered;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.transpose;
@@ -25,7 +24,6 @@ import java.util.stream.IntStream;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.util.EnumChatFormatting;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.FluidStack;
 
@@ -35,10 +33,14 @@ import org.jetbrains.annotations.NotNull;
 import com.Nxer.TwistSpaceTechnology.common.machine.MachineTexture.TSTControllerTextures;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_MultiMachineBase;
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.GTCMRecipe;
+import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.rewrites.TST_ItemID;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
-import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineMessage;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
 import com.cleanroommc.modularui.drawable.UITexture;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
@@ -65,6 +67,34 @@ import gregtech.api.util.MultiblockTooltipBuilder;
 
 @SkipGenerateDescription
 public class TST_Disassembler extends GTCM_MultiMachineBase<TST_Disassembler> {
+
+    // #tr name
+    // # TST Large Disassembler
+    // #zh_CN TST大型拆解机
+    public static final String MACHINE_ID = "TSTDisassembler";
+    private static final MachineText TEXT = new MachineText(MACHINE_ID);
+
+    public static final class Settings extends MachineSettings {
+
+        public Settings(ConfigReader reader) {
+            super(reader, MACHINE_ID);
+        }
+
+        public final boolean enabled = enable(true);
+        public final int ticksPerItem = ticks("ticksPerItem", 100, 1, 72000, "Disassembly time per item | 每个物品拆解耗时");
+    }
+
+    public enum Message implements MachineMessage {
+
+        // #tr
+        // # Component Assembly Line Casing Tier
+        // #zh_CN 部件结构方块等级
+        COMPONENT_BLOCK_TIER
+    }
+
+    private static Settings settings() {
+        return TstConfig.machine(Settings.class);
+    }
 
     // region Class Constructor
     public TST_Disassembler(int aID, String aName, String aNameRegional) {
@@ -277,7 +307,7 @@ public class TST_Disassembler extends GTCM_MultiMachineBase<TST_Disassembler> {
 
         if (processed == 0) return CheckRecipeResultRegistry.NO_RECIPE;
 
-        long tempProgressTime = Math.max(1, processed / (4L * tier)) * CostTicksPerItemDisassembling_Disassembler;
+        long tempProgressTime = Math.max(1, processed / (4L * tier)) * settings().ticksPerItem;
         mMaxProgresstime = tempProgressTime > Integer.MAX_VALUE ? Integer.MAX_VALUE : (int) tempProgressTime;
 
         if (!outputItems.isEmpty()) {
@@ -309,19 +339,9 @@ public class TST_Disassembler extends GTCM_MultiMachineBase<TST_Disassembler> {
     }
 
     public String[] getInfoData() {
-        String[] origin = super.getInfoData();
-        String[] ret = new String[origin.length + 1];
-        System.arraycopy(origin, 0, ret, 0, origin.length);
-        // #tr tst.machine.TSTDisassembler.info.component_block_tier
-        // # Component Assembly Line Casing Tier
-        // #zh_CN 部件结构方块等级
-        ret[origin.length] = EnumChatFormatting.AQUA
-            + TSTUtils.tr("tst.machine.TSTDisassembler.info.component_block_tier")
-            + ": "
-            + EnumChatFormatting.GOLD
-            + getRealTierComponentCasing();
-
-        return ret;
+        return TSTUtils.buildInfoData(
+            super.getInfoData(),
+            info -> { info.add(Message.COMPONENT_BLOCK_TIER.scan(Byte.toString(getRealTierComponentCasing()))); });
     }
 
     @Override
@@ -421,7 +441,7 @@ public class TST_Disassembler extends GTCM_MultiMachineBase<TST_Disassembler> {
 
         if (processed == 0) return CheckRecipeResultRegistry.NO_RECIPE;
 
-        long tempProgressTime = Math.max(1, processed / (4L * tier)) * CostTicksPerItemDisassembling_Disassembler;
+        long tempProgressTime = Math.max(1, processed / (4L * tier)) * settings().ticksPerItem;
         mMaxProgresstime = tempProgressTime > Integer.MAX_VALUE ? Integer.MAX_VALUE : (int) tempProgressTime;
 
         if (!outputItems.isEmpty()) {
@@ -474,75 +494,71 @@ public class TST_Disassembler extends GTCM_MultiMachineBase<TST_Disassembler> {
     // endregion
 
     // region Tooltip
-    private static TSTMultiblockTooltipBuilder tooltip;
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        if (tooltip == null) {
-            tooltip = new TSTMultiblockTooltipBuilder();
+        return TEXT.tooltip()
             // spotless:off
-            // #tr tst.machine.TSTDisassembler.tooltip.machine_type
+            // #tr
             // # Disassembler
             // #zh_CN 拆解机
-            tooltip.addMachineType(TSTUtils.tr("tst.machine.TSTDisassembler.tooltip.machine_type"))
-                // #tr tst.machine.TSTDisassembler.tooltip.controller
+            .addMachineType()
+                // #tr
                 // # Controller block for the TST Disassembler
                 // #zh_CN TST大型拆解机的控制器方块
-                .addInfo(TSTUtils.tr("tst.machine.TSTDisassembler.tooltip.controller"))
-                // #tr tst.machine.TSTDisassembler.tooltip.info.01
+                .addControllerInfo()
+                // #tr
                 // # {\BLUE}The incomplete becomes complete; the crooked becomes straight; the empty becomes full; the worn out becomes new.
                 // #zh_CN {\BLUE}曲则全，枉则直，洼则盈，敝则新。
-                .addInfo(TSTUtils.tr("tst.machine.TSTDisassembler.tooltip.info.01"))
-                // #tr tst.machine.TSTDisassembler.tooltip.info.02
+                .addInfo(1)
+                // #tr
                 // # How your other machine assembles the item, this one disassembles it back.
                 // #zh_CN 你的其他机器怎样组装物品, 这个机器就怎样把它拆回去.
-                .addInfo(TSTUtils.tr("tst.machine.TSTDisassembler.tooltip.info.02"))
-                // #tr tst.machine.TSTDisassembler.tooltip.info.03
+                .addInfo(2)
+                // #tr
                 // # Note: The component assembly line casing level limit recipe the machine can perform.
                 // #zh_CN 注意: 结构中的部件装配线外壳等级限制可拆卸的配方等级.
-                .addInfo(TSTUtils.tr("tst.machine.TSTDisassembler.tooltip.info.03"))
-                // #tr tst.machine.TSTDisassembler.tooltip.info.04
+                .addInfo(3)
+                // #tr
                 // # No energy consumption.
                 // #zh_CN 不消耗能源.
-                .addInfo(TSTUtils.tr("tst.machine.TSTDisassembler.tooltip.info.04"))
+                .addInfo(4)
                 .beginStructureBlock(SHAPE_MAIN)
                 .addStructureInfo(TSTSharedLocalization.MachineTooltip.Tooltip_Details)
-                // #tr tst.machine.TSTDisassembler.tooltip.structure.01
+                // #tr
                 // # Supported:
                 // #zh_CN 支持:
-                .addStructureInfo(TSTUtils.tr("tst.machine.TSTDisassembler.tooltip.structure.01"))
-                // #tr tst.machine.TSTDisassembler.tooltip.structure.02
+                .addStructureInfo(1)
+                // #tr
                 // # {\SPACE}- {\AQUA}Component Assembly Line Recipes
                 // #zh_CN {\SPACE}- {\AQUA}部件装配线配方
-                .addStructureInfo(TSTUtils.tr("tst.machine.TSTDisassembler.tooltip.structure.02"))
-                // #tr tst.machine.TSTDisassembler.tooltip.structure.03
+                .addStructureInfo(2)
+                // #tr
                 // # {\SPACE}- {\AQUA}Miracle Top Recipes
                 // #zh_CN {\SPACE}- {\AQUA}奇迹顶点配方
-                .addStructureInfo(TSTUtils.tr("tst.machine.TSTDisassembler.tooltip.structure.03"))
-                // #tr tst.machine.TSTDisassembler.tooltip.structure.04
+                .addStructureInfo(3)
+                // #tr
                 // # {\SPACE}- {\AQUA}Assembly Line Recipes
                 // #zh_CN {\SPACE}- {\AQUA}装配线配方
-                .addStructureInfo(TSTUtils.tr("tst.machine.TSTDisassembler.tooltip.structure.04"))
-                // #tr tst.machine.TSTDisassembler.tooltip.structure.05
+                .addStructureInfo(4)
+                // #tr
                 // # {\SPACE}- {\AQUA}Assembler Recipes
                 // #zh_CN {\SPACE}- {\AQUA}组装机配方
-                .addStructureInfo(TSTUtils.tr("tst.machine.TSTDisassembler.tooltip.structure.05"))
-                // #tr tst.machine.TSTDisassembler.tooltip.structure.06
+                .addStructureInfo(5)
+                // #tr
                 // # {\SPACE}- {\AQUA}Photon Controller Recipes
                 // #zh_CN {\SPACE}- {\AQUA}光子掌控者配方
-                .addStructureInfo(TSTUtils.tr("tst.machine.TSTDisassembler.tooltip.structure.06"))
-                // #tr tst.machine.TSTDisassembler.tooltip.structure.07
+                .addStructureInfo(6)
+                // #tr
                 // # {\RED}NOT SUPPORTED CRAFTING TABLE RECIPES !
                 // #zh_CN {\RED}不兼容工作台配方!
-                .addStructureInfo(TSTUtils.tr("tst.machine.TSTDisassembler.tooltip.structure.07"))
+                .addStructureInfo(7)
 
                 .addInputBus(TSTSharedLocalization.Structure.textUseBlueprint, 1)
                 .addOutputBus(TSTSharedLocalization.Structure.textUseBlueprint, 1)
                 .addOutputHatch(TSTSharedLocalization.Structure.textUseBlueprint, 1)
                 .toolTipFinisher();
-            // spotless:on
-        }
-        return tooltip;
+        // spotless:on
     }
 
     // endregion

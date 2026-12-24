@@ -14,6 +14,7 @@ import com.Nxer.TwistSpaceTechnology.common.entity.EntityMountableBlock;
 import com.Nxer.TwistSpaceTechnology.common.ic2Crop.CropInfo;
 import com.Nxer.TwistSpaceTechnology.common.machine.EcoSphere.Mode.Handler.DirectedMobClonerRecipeCache;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_BigBroArray;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_ProcessingArray;
 import com.Nxer.TwistSpaceTechnology.common.machine.singleBlock.hatch.GT_Hatch_RackComputationMonitor;
 import com.Nxer.TwistSpaceTechnology.common.material.BECCondensates;
 import com.Nxer.TwistSpaceTechnology.common.material.MaterialFix;
@@ -133,7 +134,7 @@ public class CommonProxy {
         TST_BigBroArray.addRecipes();
         DimensionSystemInit.init();
 
-        if (Config.Enable_ProcessingArray) {
+        if (TstConfig.machine(TST_ProcessingArray.Settings.class).enabled) {
             PAHelper.initStatics();
         }
 

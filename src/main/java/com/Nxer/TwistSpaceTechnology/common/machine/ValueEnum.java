@@ -16,21 +16,6 @@ public final class ValueEnum {
 
     // endregion
 
-    // region Indistinct Tentacle
-    public static final int SpeedMultiplier_AssemblyLine_IndistinctTentacle = Config.SpeedMultiplier_AssemblyLine_IndistinctTentacle;
-    public static final int SpeedMultiplier_ComponentAssemblyLine_IndistinctTentacle = Config.SpeedMultiplier_ComponentAssemblyLine_IndistinctTentacle;
-    public static final int SpeedMultiplier_Assembler_IndistinctTentacle = Config.SpeedMultiplier_Assembler_IndistinctTentacle;
-    public static final int SpeedMultiplier_PreciseAssembler_IndistinctTentacle = Config.SpeedMultiplier_PreciseAssembler_IndistinctTentacle;
-    public static final int Parallel_Default_IndistinctTentacle = Config.Parallel_Default_IndistinctTentacle;
-    public static final int TickEveryProcess_WirelessMode_IndistinctTentacle = Config.TickEveryProcess_WirelessMode_IndistinctTentacle;
-    public static final int AstralArrayOverclockedTickEveryProcess_WirelessMode_IndistinctTentacle = Config.AstralArrayOverclockedTickEveryProcess_WirelessMode_IndistinctTentacle;
-    public static final int ExtraEuCostMultiplierAstralArrayOverclocked_WirelessMode_IndistinctTentacle = Config.ExtraEuCostMultiplierAstralArrayOverclocked_WirelessMode_IndistinctTentacle;
-    public static final byte ComponentCasingTierLimit_WirelessMode_IndistinctTentacle = Config.ComponentCasingTierLimit_WirelessMode_IndistinctTentacle;
-    public static final byte GlassTierLimit_WirelessMode_IndistinctTentacle = Config.GlassTierLimit_WirelessMode_IndistinctTentacle;
-    public static final byte GlassTierLimit_LaserHatch_IndistinctTentacle = Config.GlassTierLimit_LaserHatch_IndistinctTentacle;
-
-    // endregion
-
     // region Mega Egg Generator
 
     public static final int MEG_Laser_Pieces = Config.MEG_Laser_Pieces;
@@ -45,13 +30,6 @@ public final class ValueEnum {
     public static final boolean MEG_AllowRotation = Config.MEG_Rotation;
     // endregion
 
-    // region Thermal Energy Devourer
-    public static final int Parallel_HighSpeedMode_ThermalEnergyDevourer = Config.Parallel_HighSpeedMode_ThermalEnergyDevourer;
-    public static final int Parallel_HighParallelMode_ThermalEnergyDevourer = Config.Parallel_HighParallelMode_ThermalEnergyDevourer;
-    public static final int TickPerProgressing_WirelessMode_ThermalEnergyDevourer = Config.TickPerProgressing_WirelessMode_ThermalEnergyDevourer;
-
-    // endregion
-
     // region Bee Engineer
     public static final double BE_pChance = Config.BE_pChance;
     public static final double BE_pChanceEnhanced = Config.BE_pChanceEnhanced;
@@ -62,18 +40,6 @@ public final class ValueEnum {
 
     // region Infinite Air Hatch
     public static final int ticksOfInfiniteAirHatchFillFull = (int) (20 * Config.secondsOfInfiniteAirHatchFillFull);
-    // endregion
-
-    // region Hephaestus' Atelier
-    public static final int ConsumeEutPerParallel_HephaestusAtelier = Config.ConsumeEutPerParallel_HephaestusAtelier;
-    public static final int ConsumeDuration_HephaestusAtelier = Config.ConsumeDuration_HephaestusAtelier;
-    public static final int ConsumeEuPerSmelting_HephaestusAtelier = Config.ConsumeEuPerSmelting_HephaestusAtelier;
-    public static final int DurationPerProcessing_T2Coil_Wireless_HephaestusAtelier = Config.DurationPerProcessing_T2Coil_Wireless_HephaestusAtelier;
-    public static final int DurationPerProcessing_T3Coil_Wireless_HephaestusAtelier = Config.DurationPerProcessing_T3Coil_Wireless_HephaestusAtelier;
-    // endregion
-
-    // region Deployed Nano Core
-    public static final int TickPerProgressing_WirelessMode_DeployedNanoCore = Config.TickPerProgressing_WirelessMode_DeployedNanoCore;
     // endregion
 
     // region Starcore Miner

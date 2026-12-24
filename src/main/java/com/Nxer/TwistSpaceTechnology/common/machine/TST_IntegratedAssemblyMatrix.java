@@ -3,7 +3,6 @@ package com.Nxer.TwistSpaceTechnology.common.machine;
 import static com.Nxer.TwistSpaceTechnology.common.machine.TST_IntegratedAssemblyMatrix.SpecialHatchElement.DataAccess;
 import static com.Nxer.TwistSpaceTechnology.common.machine.TST_IntegratedAssemblyMatrix.SpecialHatchElement.NaniteBus;
 import static com.Nxer.TwistSpaceTechnology.common.misc.StructureErrorDefs.SimpleStructureErrors.special_hatch_amount_wrong;
-import static com.Nxer.TwistSpaceTechnology.util.TSTUtils.tr;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.transpose;
 import static gregtech.api.enums.HatchElement.Energy;
@@ -35,10 +34,12 @@ import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_Mul
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.processingLogics.GTCM_ProcessingLogic;
 import com.Nxer.TwistSpaceTechnology.common.misc.OverclockType;
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.GTCMRecipe;
-import com.Nxer.TwistSpaceTechnology.config.Config;
+import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.rewrites.TST_ItemID;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
-import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
 import com.cleanroommc.modularui.drawable.UITexture;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
@@ -74,6 +75,40 @@ import tectech.thing.block.BlockQuantumGlass;
 
 @SkipGenerateDescription
 public class TST_IntegratedAssemblyMatrix extends GTCM_MultiMachineBase<TST_IntegratedAssemblyMatrix> {
+
+    // #tr name
+    // # Integrated Assembly Matrix
+    // #zh_CN 集成装配矩阵
+    public static final String MACHINE_ID = "IntegratedAssemblyMatrix";
+    private static final MachineText TEXT = new MachineText(MACHINE_ID);
+
+    public static final class Settings extends MachineSettings {
+
+        public Settings(ConfigReader reader) {
+            super(reader, MACHINE_ID);
+        }
+
+        public final double baseSpeed = decimal("baseSpeed", 1d / 1.5d, 0.1d, 1d, "Base speed multiplier | 基础速度倍率");
+        public final int parallel = parallel("parallel", 128, Integer.MAX_VALUE);
+        public final int silverNanites = integer(
+            "silverNanites",
+            256,
+            1,
+            Integer.MAX_VALUE,
+            "Maximum silver nanites | 银纳米蜂群上限");
+        public final int goldNanites = integer(
+            "goldNanites",
+            1024,
+            1,
+            Integer.MAX_VALUE,
+            "Maximum gold nanites | 金纳米蜂群上限");
+        public final int silverSpeed = integer("silverSpeed", 1, 1, 1024, "Maximum silver speed | 银纳米蜂群最高速度倍率");
+        public final int goldSpeed = integer("goldSpeed", 2, 1, 1024, "Maximum gold speed | 金纳米蜂群最高速度倍率");
+    }
+
+    private static Settings settings() {
+        return TstConfig.machine(Settings.class);
+    }
 
     // region Class Constructor
     public TST_IntegratedAssemblyMatrix(int aID, String aName, String aNameRegional) {
@@ -279,10 +314,12 @@ public class TST_IntegratedAssemblyMatrix extends GTCM_MultiMachineBase<TST_Inte
     }
 
     protected void prepareProcessing() {
+        var cfg = settings();
+        double baseDuration = 1d / cfg.baseSpeed;
         silverNanite = 0;
         goldNanite = 0;
-        speedBonus = (float) Config.TimeCostMultiplier_IntegratedAssemblyMatrix;
-        maxParallel = Config.Parallel_IntegratedAssemblyMatrix;
+        speedBonus = (float) baseDuration;
+        maxParallel = cfg.parallel;
         if (naniteBuses.isEmpty()) return;
 
         for (MTEHatchNanite naniteBus : naniteBuses) {
@@ -300,24 +337,22 @@ public class TST_IntegratedAssemblyMatrix extends GTCM_MultiMachineBase<TST_Inte
         double fastest;
         if (silverNanite > 0) {
             // silver nanites boost
-            fastest = 1d / Config.FastestSilverNanitesSpeed_IntegratedAssemblyMatrix;
-            if (silverNanite >= Config.MaxSilverNanites_IntegratedAssemblyMatrix) {
+            fastest = 1d / cfg.silverSpeed;
+            if (silverNanite >= cfg.silverNanites) {
                 speedBonus = (float) fastest;
                 return;
             }
-            speedBonus = (float) (fastest + (Config.TimeCostMultiplier_IntegratedAssemblyMatrix - fastest)
-                * (Config.MaxSilverNanites_IntegratedAssemblyMatrix - silverNanite)
-                / Config.MaxSilverNanites_IntegratedAssemblyMatrix);
+            speedBonus = (float) (fastest
+                + (baseDuration - fastest) * (cfg.silverNanites - silverNanite) / cfg.silverNanites);
         } else {
-            fastest = 1d / Config.FastestGoldNanitesSpeed_IntegratedAssemblyMatrix;
+            fastest = 1d / cfg.goldSpeed;
             maxParallel *= 2;
-            if (goldNanite >= Config.MaxGoldNanites_IntegratedAssemblyMatrix) {
+            if (goldNanite >= cfg.goldNanites) {
                 speedBonus = (float) fastest;
                 return;
             }
-            speedBonus = (float) (fastest + (Config.TimeCostMultiplier_IntegratedAssemblyMatrix - fastest)
-                * (Config.MaxGoldNanites_IntegratedAssemblyMatrix - goldNanite)
-                / Config.MaxGoldNanites_IntegratedAssemblyMatrix);
+            speedBonus = (float) (fastest
+                + (baseDuration - fastest) * (cfg.goldNanites - goldNanite) / cfg.goldNanites);
         }
 
     }
@@ -367,53 +402,62 @@ public class TST_IntegratedAssemblyMatrix extends GTCM_MultiMachineBase<TST_Inte
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        final TSTMultiblockTooltipBuilder tttt = new TSTMultiblockTooltipBuilder();
-        // spotless:off
-        // #tr tst.machine.IntegratedAssemblyMatrix.tooltip.machine_type
-        // # Assembly Line
-        // #zh_CN 装配线
-        tttt.addMachineType(tr("tst.machine.IntegratedAssemblyMatrix.tooltip.machine_type"))
-            // #tr tst.machine.IntegratedAssemblyMatrix.tooltip.info.01
+        var cfg = settings();
+        return TEXT.tooltip()
+            // spotless:off
+            // #tr
+            // # Assembly Line
+            // #zh_CN 装配线
+            .addMachineType()
+            // #tr
+            // # Controller block for the Integrated Assembly Matrix
+            // #zh_CN 集成装配矩阵的控制器方块
+            .addControllerInfo()
+            // #tr
             // # {\GOLD}{\BOLD}Imagination can take you anywhere
             // #zh_CN {\GOLD}{\BOLD}想象力能带你去任何地方
-            .addInfo(tr("tst.machine.IntegratedAssemblyMatrix.tooltip.info.01"))
-            // #tr tst.machine.IntegratedAssemblyMatrix.tooltip.info.02
+            .addInfo(1)
+            // #tr
             // # The built-in integrated logistics system allows you to no longer worry about external logistics design.
             // #zh_CN 内置集成物流系统允许你不再为外部物流设计发愁.
-            .addInfo(tr("tst.machine.IntegratedAssemblyMatrix.tooltip.info.02"))
-            // #tr tst.machine.IntegratedAssemblyMatrix.tooltip.info.03
+            .addInfo(2)
+            // #tr
             // # Spatial isolation technology brings higher batch production capabilities.
             // #zh_CN 空间隔离技术则带来更高的批量生产能力.
-            .addInfo(tr("tst.machine.IntegratedAssemblyMatrix.tooltip.info.03"))
-            // #tr tst.machine.IntegratedAssemblyMatrix.tooltip.info.04
-            // # The cost is {\RED}{\BOLD}1.5{\RESET}{\GRAY} times the base time.
-            // #zh_CN 代价是{\RED}{\BOLD}1.5{\RESET}{\GRAY}倍基础耗时.
-            .addInfo(tr("tst.machine.IntegratedAssemblyMatrix.tooltip.info.04"))
-            // #tr tst.machine.IntegratedAssemblyMatrix.tooltip.info.05
+            .addInfo(3)
+            // #tr
+            // # The cost is {\RED}{\BOLD}%s{\RESET}{\GRAY} times the base time.
+            // #zh_CN 代价是{\RED}{\BOLD}%s{\RESET}{\GRAY}倍基础耗时.
+            .addInfo(4, 1d / cfg.baseSpeed)
+            // #tr
             // # Still need to use the data access hatch to provide data stick.
             // #zh_CN 仍然需要使用数据访问仓提供闪存.
-            .addInfo(tr("tst.machine.IntegratedAssemblyMatrix.tooltip.info.05"))
-            // #tr tst.machine.IntegratedAssemblyMatrix.tooltip.info.06
+            .addInfo(5)
+            // #tr
             // # The energy hatch tier limits the voltage tier at which recipes can be executed.
             // #zh_CN 能源仓等级限制了可执行配方电压等级.
-            .addInfo(tr("tst.machine.IntegratedAssemblyMatrix.tooltip.info.06"))
-            // #tr tst.machine.IntegratedAssemblyMatrix.tooltip.info.07
+            .addInfo(6)
+            // #tr
             // # Nanite Containment Bus can be installed and provided with silver nanites or gold nanites to increase the running speed.
             // #zh_CN 可以安装纳米蜂群收容总线并提供银纳米蜂群或金纳米蜂群提高运行速度.
-            .addInfo(tr("tst.machine.IntegratedAssemblyMatrix.tooltip.info.07"))
-            // #tr tst.machine.IntegratedAssemblyMatrix.tooltip.info.08
-            // # Up to {\WHITE}256 Silver Nanites{\GRAY} will increase the running speed to 100% of normal speed.
-            // #zh_CN 最多{\WHITE}256银纳米蜂群{\GRAY}将运行速度提高到正常{\WHITE}100%{\GRAY}速度.
-            .addInfo(tr("tst.machine.IntegratedAssemblyMatrix.tooltip.info.08"))
-            // #tr tst.machine.IntegratedAssemblyMatrix.tooltip.info.09
-            // # Or up to {\YELLOW}1024 Gold Nanites{\GRAY} will increase the running speed to 200% of normal speed,
-            // #zh_CN 或最多{\YELLOW}1024金纳米蜂群{\GRAY}将运行速度提高到正常的{\YELLOW}200%{\GRAY}速度,
-            .addInfo(tr("tst.machine.IntegratedAssemblyMatrix.tooltip.info.09"))
-            // #tr tst.machine.IntegratedAssemblyMatrix.tooltip.info.10
+            .addInfo(7)
+            // #tr
+            // # Up to {\WHITE}%s Silver Nanites{\GRAY} will increase the running speed to %s of normal speed.
+            // #zh_CN 最多{\WHITE}%s银纳米蜂群{\GRAY}将运行速度提高到正常{\WHITE}%s{\GRAY}速度.
+            .addInfo(8, cfg.silverNanites, MachineText.percent(cfg.silverSpeed))
+            // #tr
+            // # Or up to {\YELLOW}%s Gold Nanites{\GRAY} will increase the running speed to %s of normal speed,
+            // #zh_CN 或最多{\YELLOW}%s金纳米蜂群{\GRAY}将运行速度提高到正常的{\YELLOW}%s{\GRAY}速度,
+            .addInfo(9, cfg.goldNanites, MachineText.percent(cfg.goldSpeed))
+            // #tr
             // # And {\YELLOW}double{\GRAY} the parallelism.
             // #zh_CN 并{\YELLOW}翻倍{\GRAY}并行数量.
-            .addInfo(tr("tst.machine.IntegratedAssemblyMatrix.tooltip.info.10"))
+            .addInfo(10)
             .beginStructureBlock(shape)
+            // #tr
+            // # Only allow and must place {\GOLD}1{\GRAY} Data Access Hatch and {\GOLD}1{\GRAY} Nanites Bus
+            // #zh_CN 只允许且必须安装{\GOLD}1{\GRAY}个数据访问仓和{\GOLD}1{\GRAY}个纳米蜂群仓
+            .addStructureInfo(1)
             .addInputHatch(TSTSharedLocalization.Structure.textUseBlueprint, 1)
             .addOutputHatch(TSTSharedLocalization.Structure.textUseBlueprint, 1)
             .addInputBus(TSTSharedLocalization.Structure.textUseBlueprint, 1)
@@ -423,13 +467,8 @@ public class TST_IntegratedAssemblyMatrix extends GTCM_MultiMachineBase<TST_Inte
                 StatCollector.translateToLocal("GT5U.tooltip.structure.data_access_hatch"),
                 TSTSharedLocalization.Structure.textUseBlueprint,
                 1)
-            // #tr tst.machine.IntegratedAssemblyMatrix.tooltip.structure.01
-            // # Only allow and must place {\GOLD}1{\GRAY} Data Access Hatch and {\GOLD}1{\GRAY} Nanites Bus
-            // #zh_CN 只允许且必须安装{\GOLD}1{\GRAY}个数据访问仓和{\GOLD}1{\GRAY}个纳米蜂群仓
-            .addStructureInfo(tr("tst.machine.IntegratedAssemblyMatrix.tooltip.structure.01"))
             .toolTipFinisher();
         // spotless:on
-        return tttt;
     }
 
     // endregion

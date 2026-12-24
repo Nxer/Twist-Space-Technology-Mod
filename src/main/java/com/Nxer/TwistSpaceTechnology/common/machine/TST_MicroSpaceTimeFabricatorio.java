@@ -2,8 +2,6 @@ package com.Nxer.TwistSpaceTechnology.common.machine;
 
 import static com.Nxer.TwistSpaceTechnology.common.misc.StructureErrorDefs.SimpleStructureErrors.internal_structure_issue;
 import static com.Nxer.TwistSpaceTechnology.common.misc.StructureErrorDefs.SimpleStructureErrors.tiered_structure_issue;
-import static com.Nxer.TwistSpaceTechnology.config.Config.Parallel_MicroSpaceTimeFabricatorio;
-import static com.Nxer.TwistSpaceTechnology.config.Config.Safe_Calamity_MicroSpaceTimeFabricatorio;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlocksTiered;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.transpose;
 import static gregtech.api.GregTechAPI.sBlockCasings1;
@@ -32,10 +30,12 @@ import com.Nxer.TwistSpaceTechnology.common.GTCMItemList;
 import com.Nxer.TwistSpaceTechnology.common.machine.MachineTexture.TSTControllerTextures;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_MultiMachineBase;
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.GTCMRecipe;
-import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
+import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.rewrites.TST_ItemID;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
-import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
 import com.cleanroommc.modularui.drawable.UITexture;
 import com.google.common.collect.ImmutableList;
@@ -64,6 +64,29 @@ import tectech.thing.casing.TTCasingsContainer;
 
 @SkipGenerateDescription
 public class TST_MicroSpaceTimeFabricatorio extends GTCM_MultiMachineBase<TST_MicroSpaceTimeFabricatorio> {
+
+    // #tr name
+    // # Micro SpaceTime Fabricatorio
+    // #zh_CN 微型时空发生器
+    public static final String MACHINE_ID = "MicroSpaceTimeFabricatorio";
+    private static final MachineText TEXT = new MachineText(MACHINE_ID);
+
+    public static final class Settings extends MachineSettings {
+
+        public Settings(ConfigReader reader) {
+            super(reader, MACHINE_ID);
+        }
+
+        public final int parallel = parallel("parallel", 16, 2000000000);
+        public final boolean safeCalamity = bool(
+            "safeCalamity",
+            false,
+            "Fail structure check instead of exploding | 结构校验失败代替爆炸");
+    }
+
+    private static Settings settings() {
+        return TstConfig.machine(Settings.class);
+    }
 
     // region Class Constructor
     public TST_MicroSpaceTimeFabricatorio(int aID, String aName, String aNameRegional) {
@@ -226,7 +249,7 @@ public class TST_MicroSpaceTimeFabricatorio extends GTCM_MultiMachineBase<TST_Mi
         }
         if (fieldTier > 1) {
             // using homo field block need use homo structure block at same time
-            if (Safe_Calamity_MicroSpaceTimeFabricatorio) {
+            if (settings().safeCalamity) {
                 if (transcendentCasingTier < 2 || injectionCasingTier < 2 || bridgeCasingTier < 2) {
                     errors.add(tiered_structure_issue);
                     return;
@@ -265,14 +288,14 @@ public class TST_MicroSpaceTimeFabricatorio extends GTCM_MultiMachineBase<TST_Mi
 
     @Override
     public int getMaxParallelRecipes() {
-        return Parallel_MicroSpaceTimeFabricatorio;
+        return settings().parallel;
     }
 
     @NotNull
     @Override
     public CheckRecipeResult checkProcessing() {
         // check structure whether cause calamity
-        if (!Safe_Calamity_MicroSpaceTimeFabricatorio && fieldTier > 1) {
+        if (!settings().safeCalamity && fieldTier > 1) {
             if (transcendentCasingTier < 2 || injectionCasingTier < 2 || bridgeCasingTier < 2) {
                 explodeMultiblock();
                 return CheckRecipeResultRegistry.NO_RECIPE;
@@ -423,51 +446,52 @@ public class TST_MicroSpaceTimeFabricatorio extends GTCM_MultiMachineBase<TST_Mi
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        TSTMultiblockTooltipBuilder tooltip = new TSTMultiblockTooltipBuilder();
-
-        tooltip
+        return TEXT.tooltip()
             // spotless:off
-            // #tr tst.machine.MicroSpaceTimeFabricatorio.tooltip.machine_type
+            // #tr
             // # Artificial SpaceTime Fabricator
             // #zh_CN 人造时空发生器
-            .addMachineType(TSTUtils.tr("tst.machine.MicroSpaceTimeFabricatorio.tooltip.machine_type"))
-            // #tr tst.machine.MicroSpaceTimeFabricatorio.tooltip.info.01
+            .addMachineType()
+            // #tr
+            // # Controller block for the Micro SpaceTime Fabricatorio
+            // #zh_CN 微型时空发生器的控制器方块
+            .addControllerInfo()
+            // #tr
             // # {\DARK_PURPLE}{\BOLD}A little start of Genesis.
             // #zh_CN {\DARK_PURPLE}{\BOLD}创生之始
-            .addInfo(TSTUtils.tr("tst.machine.MicroSpaceTimeFabricatorio.tooltip.info.01"))
-            // #tr tst.machine.MicroSpaceTimeFabricatorio.tooltip.info.02
+            .addInfo(1)
+            // #tr
             // # Activate the primordial singularity to begin the creation process of the universe, of course, within controllable limits.
             // #zh_CN 激活原始奇点以开始宇宙的创建过程, 当然, 在可控范围内.
-            .addInfo(TSTUtils.tr("tst.machine.MicroSpaceTimeFabricatorio.tooltip.info.02"))
-            // #tr tst.machine.MicroSpaceTimeFabricatorio.tooltip.info.03
+            .addInfo(2)
+            // #tr
             // # Upgrading the T2 Field blocks enables perfect overclock, and further upgrades can significantly increase the running speed.
             // #zh_CN 升级2级力场方块启用无损超频, 继续升级可大幅提升运行速度.
-            .addInfo(TSTUtils.tr("tst.machine.MicroSpaceTimeFabricatorio.tooltip.info.03"))
-            // #tr tst.machine.MicroSpaceTimeFabricatorio.tooltip.info.04
+            .addInfo(3)
+            // #tr
             // # But the use of advanced Field blocks requires the use of advanced structure casing block at the same time. Otherwise, it will cause {\RED}{\BOLD}calamity{\RESET}{\GRAY}.
             // #zh_CN 但使用高级力场方块的需要同时使用高级结构外壳. 否则将引起{\RED}{\BOLD}灾难{\RESET}{\GRAY}.
-            .addInfo(TSTUtils.tr("tst.machine.MicroSpaceTimeFabricatorio.tooltip.info.04"))
-            // #tr tst.machine.MicroSpaceTimeFabricatorio.tooltip.info.05
+            .addInfo(4)
+            // #tr
             // # Can provide space-time seeds in dedicated input bus, consuming 1 space-time seed per run and doubling the output.
             // #zh_CN 可以在专用输入总线内提供时空之种, 每次运行消耗1个时空之种, 并将产物翻倍.
-            .addInfo(TSTUtils.tr("tst.machine.MicroSpaceTimeFabricatorio.tooltip.info.05"))
+            .addInfo(5)
             .beginStructureBlock(SHAPE_MAIN)
-            // #tr tst.machine.MicroSpaceTimeFabricatorio.tooltip.structure.01
+            // #tr
             // # Input Bus of The Seed of Space and Time
             // #zh_CN 时空之种输入总线
-
-            // #tr tst.machine.MicroSpaceTimeFabricatorio.tooltip.structure.02
-            // # Replace the casing at the front of controller block
-            // #zh_CN 替换主方块正前方结构方块
-            .addOtherStructurePart(TSTUtils.tr("tst.machine.MicroSpaceTimeFabricatorio.tooltip.structure.01"), TSTUtils.tr("tst.machine.MicroSpaceTimeFabricatorio.tooltip.structure.02"), 2)
+            .addOtherStructurePart(TEXT.structure(1),
+                // #tr
+                // # Replace the casing at the front of controller block
+                // #zh_CN 替换主方块正前方结构方块
+                TEXT.structure(2), 2)
             .addInputHatch(TSTSharedLocalization.Structure.textUseBlueprint, 1)
             .addOutputHatch(TSTSharedLocalization.Structure.textUseBlueprint, 1)
             .addInputBus(TSTSharedLocalization.Structure.textUseBlueprint, 1)
             .addOutputBus(TSTSharedLocalization.Structure.textUseBlueprint, 1)
             .addEnergyHatch(TSTSharedLocalization.Structure.textUseBlueprint, 1)
             .toolTipFinisher();
-            // spotless:on
-        return tooltip;
+        // spotless:on
     }
 
     // endregion

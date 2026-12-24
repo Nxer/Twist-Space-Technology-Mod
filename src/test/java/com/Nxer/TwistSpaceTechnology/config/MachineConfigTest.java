@@ -33,19 +33,33 @@ import com.Nxer.TwistSpaceTechnology.common.machine.GT_TileEntity_PhysicalFormSw
 import com.Nxer.TwistSpaceTechnology.common.machine.GT_TileEntity_PreciseHighEnergyPhotonicQuantumMaster;
 import com.Nxer.TwistSpaceTechnology.common.machine.GT_TileEntity_Silksong;
 import com.Nxer.TwistSpaceTechnology.common.machine.GT_TileEntity_SpaceScaler;
+import com.Nxer.TwistSpaceTechnology.common.machine.GeneratorMultis.GTCM_LightningSpire;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_AdvancedMegaOilCracker;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_BallLightning;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_CoreDeviceOfHumanPowerGenerationFacility;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_DeployedNanoCore;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_HephaestusAtelier;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_IndistinctTentacle;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_IndustrialMagnetarSeparator;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_IntegratedAssemblyMatrix;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_ManufacturingCenter;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_MegaCraftingCenter;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_MegaDigester;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_MegaMacerator;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_MicroSpaceTimeFabricatorio;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_MiracleDoor;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_ProcessingArray;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_Scavenger;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_SpaceApiary;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_SwelegfyrBlastFurnace;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_SwelegfyrBlastFurnace.Message;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_SwelegfyrBlastFurnace.Settings;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_ThermalEnergyDevourer;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_VacuumFilterExtractor;
+import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.MM_DimensionallyTranscendentMatterPlasmaForgePrototypeMK2;
+import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.MM_LargeNeutronOscillator;
 import com.Nxer.TwistSpaceTechnology.config.ConfigFiles.Part;
+import com.Nxer.TwistSpaceTechnology.system.Disassembler.TST_Disassembler;
 import com.Nxer.TwistSpaceTechnology.util.text.MachineMessage;
 import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
@@ -61,7 +75,13 @@ class MachineConfigTest {
         GT_TileEntity_SpaceScaler.MACHINE_ID, TST_ManufacturingCenter.MACHINE_ID,
         GT_TileEntity_PreciseHighEnergyPhotonicQuantumMaster.MACHINE_ID,
         GT_TileEntity_IntensifyChemicalDistorter.MACHINE_ID, GTCM_CrystallineInfinitier.MACHINE_ID,
-        TST_MiracleDoor.MACHINE_ID, TST_MegaDigester.MACHINE_ID, TST_IndustrialMagnetarSeparator.MACHINE_ID };
+        TST_MiracleDoor.MACHINE_ID, TST_MegaDigester.MACHINE_ID, TST_IndustrialMagnetarSeparator.MACHINE_ID,
+        MM_LargeNeutronOscillator.MACHINE_ID, TST_CoreDeviceOfHumanPowerGenerationFacility.MACHINE_ID,
+        TST_ProcessingArray.MACHINE_ID, TST_Disassembler.MACHINE_ID, GTCM_LightningSpire.MACHINE_ID,
+        MM_DimensionallyTranscendentMatterPlasmaForgePrototypeMK2.MACHINE_ID, TST_MicroSpaceTimeFabricatorio.MACHINE_ID,
+        TST_DeployedNanoCore.MACHINE_ID, TST_ThermalEnergyDevourer.MACHINE_ID, TST_BallLightning.MACHINE_ID,
+        TST_HephaestusAtelier.MACHINE_ID, TST_IntegratedAssemblyMatrix.MACHINE_ID, TST_IndistinctTentacle.MACHINE_ID,
+        TST_MegaCraftingCenter.MACHINE_ID };
 
     @Test
     void registrationUsesTheOriginalCaseSensitiveNameKeys() {
@@ -322,6 +342,48 @@ class MachineConfigTest {
     }
 
     @Test
+    void independentRegistrationAndRecipeSwitchesUseTheirOwnSettings() {
+        var files = new ConfigFiles();
+        var cfg = files.get(Part.MACHINES);
+        cfg.get("processingarray", "enabled", false);
+        cfg.get("indistincttentacle", "enablePrototype", false);
+        cfg.get("extremecraftcenter", "enableRecipes", false);
+        cfg.get("extremecraftcenter", "maxMagnification", 8192);
+        cfg.get("tstdisassembler", "ticksPerItem", 25);
+        cfg.get("lightningspire", "safePowerGeneration", true);
+        var machines = TstConfig.read(files, "1.0").machines;
+        assertFalse(machines.get(TST_ProcessingArray.Settings.class).enabled);
+        assertFalse(machines.get(TST_IndistinctTentacle.Settings.class).enablePrototype);
+        var crafting = machines.get(TST_MegaCraftingCenter.Settings.class);
+        assertFalse(crafting.enableRecipes);
+        assertEquals(8192, crafting.maxMagnification);
+        assertEquals(25, machines.get(TST_Disassembler.Settings.class).ticksPerItem);
+        assertTrue(machines.get(GTCM_LightningSpire.Settings.class).safePowerGeneration);
+        assertTrue(machines.get(MM_LargeNeutronOscillator.Settings.class).enabled);
+        assertTrue(machines.get(TST_CoreDeviceOfHumanPowerGenerationFacility.Settings.class).enabled);
+    }
+
+    @Test
+    void defaultsPreserveFuelLimitsWirelessCyclesAndNaniteSpeeds() {
+        var machines = TstConfig.read(new ConfigFiles(), "1.0").machines;
+        assertEquals(
+            0.25d,
+            machines.get(MM_DimensionallyTranscendentMatterPlasmaForgePrototypeMK2.Settings.class).minFuelMultiplier);
+        assertEquals(16, machines.get(TST_MicroSpaceTimeFabricatorio.Settings.class).parallel);
+        assertEquals(128, machines.get(TST_DeployedNanoCore.Settings.class).wirelessTicks);
+        assertEquals(128, machines.get(TST_ThermalEnergyDevourer.Settings.class).wirelessTicks);
+        assertEquals(64, machines.get(TST_BallLightning.Settings.class).wirelessTicks);
+        var atelier = machines.get(TST_HephaestusAtelier.Settings.class);
+        assertEquals(256, atelier.tier2WirelessTicks);
+        assertEquals(20, atelier.tier3WirelessTicks);
+        var matrix = machines.get(TST_IntegratedAssemblyMatrix.Settings.class);
+        assertEquals(1.5d, 1d / matrix.baseSpeed);
+        assertEquals(1, matrix.silverSpeed);
+        assertEquals(2, matrix.goldSpeed);
+        assertEquals(512, machines.get(TST_IndistinctTentacle.Settings.class).wirelessTicks);
+    }
+
+    @Test
     void generatedStructureScannerAndWailaLinesUseBothLocales() throws IOException {
         for (String locale : new String[] { "en_US", "zh_CN" }) {
             var lang = translations(locale);
@@ -330,6 +392,11 @@ class MachineConfigTest {
                 assertTrue(lang.containsKey(text.key("tooltip.controller")), id);
                 assertTrue(lang.containsKey(text.key("info.01")), id);
             }
+            assertTrue(lang.containsKey("tst.shared.waila.current_eu_cost"));
+            assertScannerReading(lang, TST_HephaestusAtelier.Message.COIL_TIER, "2");
+            assertScannerReading(lang, TST_IndistinctTentacle.Message.COMPONENT_TIER, "12");
+            assertScannerReading(lang, TST_MegaCraftingCenter.Message.PATTERN_AMOUNT, "5");
+            assertScannerReading(lang, TST_BallLightning.Message.MACHINE_TIER, "3");
             assertScannerReading(lang, GT_TileEntity_HolySeparator.Message.DURATION_MULTIPLIER, "0.9");
             assertScannerReading(
                 lang,
@@ -455,6 +522,10 @@ class MachineConfigTest {
         assertTrue(text.contains("Parallel recipes per ring | 每环并行数"));
         assertTrue(text.contains("D:baseSpeedBonus=0.2\n"));
         assertTrue(text.contains("D:absSeconds=25.6\n"));
+        for (String oldName : new String[] { "large neutron oscillator", "disassembler", "lightning spire",
+            "micro spacetime fabricatorio", "ball lightning", "megacraftingcenter" }) {
+            assertFalse(legacy.hasCategory(oldName), oldName);
+        }
         assertFalse(legacy.hasCategory("advancedmegaoilcracker"));
         assertFalse(legacy.hasCategory("householdcellfragmentizer"));
         assertFalse(legacy.hasCategory("vacuumfilterextractor"));

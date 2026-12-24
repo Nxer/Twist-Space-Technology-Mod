@@ -9,7 +9,8 @@ import net.minecraft.item.ItemStack;
 
 import com.Nxer.TwistSpaceTechnology.common.GTCMItemList;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_IndustrialMagnetarSeparator;
-import com.Nxer.TwistSpaceTechnology.config.Config;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_MegaCraftingCenter;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_ProcessingArray;
 import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 
 import appeng.api.AEApi;
@@ -72,7 +73,7 @@ public class ShapedCraftRecipePool {
         // but the machine hull is changed from EV to IV, to prevent recipe dupe, just in case,
         // since it's just used for MegaArray, so it should not matter at all.
 
-        if (Config.Enable_ProcessingArray) {
+        if (TstConfig.machine(TST_ProcessingArray.Settings.class).enabled) {
             addCraftingRecipe(
                 GTCMItemList.ProcessingArray.get(1),
                 new Object[] { "CTC", "FMF", "CBC", 'M', ItemList.Hull_IV, 'B',
@@ -90,7 +91,7 @@ public class ShapedCraftRecipePool {
                     'F', ItemList.Robot_Arm_EV, 'T', ItemList.Energy_LapotronicOrb });
         }
 
-        if (Config.Enable_MegaCraftingCenter) {
+        if (TstConfig.machine(TST_MegaCraftingCenter.Settings.class).enableRecipes) {
             addCraftingRecipe(
                 GTCMItemList.ExtremeCraftCenter.get(1),
                 new Object[] { "ABA", "BCB", "ABA", 'A', new ItemStack(BlockExtremeAutoCrafter.instance), 'B',

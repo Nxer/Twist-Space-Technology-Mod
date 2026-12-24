@@ -20,15 +20,17 @@ import static gregtech.api.util.GTStructureUtility.ofFrame;
 import java.util.List;
 
 import net.minecraft.item.ItemStack;
-import net.minecraft.util.EnumChatFormatting;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import com.Nxer.TwistSpaceTechnology.common.machine.MachineTexture.TSTControllerTextures;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_MultiMachineBase;
+import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
+import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.enums.TierName;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
-import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineMessage;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
 import com.cleanroommc.modularui.drawable.UITexture;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
@@ -54,6 +56,29 @@ import gregtech.api.util.MultiblockTooltipBuilder;
 @SkipGenerateDescription
 public class TST_CoreDeviceOfHumanPowerGenerationFacility
     extends GTCM_MultiMachineBase<TST_CoreDeviceOfHumanPowerGenerationFacility> {
+
+    // #tr name
+    // # Core Device of Human Power Generation Facility
+    // #zh_CN 人类能源设施的核心装置
+    public static final String MACHINE_ID = "CoreDeviceOfHumanPowerGenerationFacility";
+    private static final MachineText TEXT = new MachineText(MACHINE_ID);
+
+    public static final class Settings extends MachineSettings {
+
+        public Settings(ConfigReader reader) {
+            super(reader, MACHINE_ID);
+        }
+
+        public final boolean enabled = enable(true);
+    }
+
+    public enum Message implements MachineMessage {
+
+        // #tr
+        // # Glass Tier
+        // #zh_CN 玻璃等级
+        GLASS_TIER
+    }
 
     // region Class Constructor
     public TST_CoreDeviceOfHumanPowerGenerationFacility(int aID, String aName, String aNameRegional) {
@@ -224,18 +249,9 @@ public class TST_CoreDeviceOfHumanPowerGenerationFacility
 
     @Override
     public String[] getInfoData() {
-        String[] origin = super.getInfoData();
-        String[] ret = new String[origin.length + 1];
-        System.arraycopy(origin, 0, ret, 0, origin.length);
-        ret[origin.length] = EnumChatFormatting.AQUA + TSTSharedLocalization.MachineInfo.GlassTier
-            + ": "
-            + EnumChatFormatting.GOLD
-            + this.glassTier
-            + EnumChatFormatting.RESET
-            + " --> "
-            + EnumChatFormatting.GOLD
-            + this.glassTierName;
-        return ret;
+        return TSTUtils.buildInfoData(
+            super.getInfoData(),
+            info -> { info.add(Message.GLASS_TIER.scan(glassTier + " --> " + glassTierName)); });
     }
 
     public int getCoilTier() {
@@ -274,24 +290,24 @@ public class TST_CoreDeviceOfHumanPowerGenerationFacility
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        final TSTMultiblockTooltipBuilder tt = new TSTMultiblockTooltipBuilder();
-        // spotless:off
-        // #tr tst.machine.CoreDeviceOfHumanPowerGenerationFacility.tooltip.machine_type
-        // # Fluid Heater
-        // #zh_CN 流体加热器
-        tt.addMachineType(TSTUtils.tr("tst.machine.CoreDeviceOfHumanPowerGenerationFacility.tooltip.machine_type"))
-            // #tr tst.machine.CoreDeviceOfHumanPowerGenerationFacility.tooltip.controller
+        return TEXT.tooltip()
+            // spotless:off
+            // #tr
+            // # Fluid Heater
+            // #zh_CN 流体加热器
+            .addMachineType()
+            // #tr
             // # Controller block for the Core Device of Human Power Generation Facility
             // #zh_CN 人类能源设施的核心装置的控制器方块
-            .addInfo(TSTUtils.tr("tst.machine.CoreDeviceOfHumanPowerGenerationFacility.tooltip.controller"))
-            // #tr tst.machine.CoreDeviceOfHumanPowerGenerationFacility.tooltip.info.01
+            .addControllerInfo()
+            // #tr
             // # {\RED}The use of "The Fast-Heater" is prohibited in the dormitories.
             // #zh_CN {\RED}禁止在宿舍使用 "热得快"。
-            .addInfo(TSTUtils.tr("tst.machine.CoreDeviceOfHumanPowerGenerationFacility.tooltip.info.01"))
-            // #tr tst.machine.CoreDeviceOfHumanPowerGenerationFacility.tooltip.info.02
+            .addInfo(1)
+            // #tr
             // # Upgrade coils for faster speeds.
             // #zh_CN 升级线圈以获得更快的速度.
-            .addInfo(TSTUtils.tr("tst.machine.CoreDeviceOfHumanPowerGenerationFacility.tooltip.info.02"))
+            .addInfo(2)
             .addInfo(TSTSharedLocalization.MachineTooltip.Tooltip_GlassTierLimitEnergyHatchTier)
             .beginStructureBlock(SHAPE_MAIN)
             .addInputHatch(TSTSharedLocalization.Structure.textUseBlueprint, 1)
@@ -301,7 +317,6 @@ public class TST_CoreDeviceOfHumanPowerGenerationFacility
             .addEnergyHatch(TSTSharedLocalization.Structure.textUseBlueprint, 3)
             .toolTipFinisher();
         // spotless:on
-        return tt;
     }
 
     // endregion

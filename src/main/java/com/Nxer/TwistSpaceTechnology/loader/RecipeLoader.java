@@ -5,6 +5,7 @@ import static com.Nxer.TwistSpaceTechnology.loader.FeatureRegistration.PLAN;
 import com.Nxer.TwistSpaceTechnology.TwistSpaceTechnology;
 import com.Nxer.TwistSpaceTechnology.common.machine.EcoSphere.Mode.Handler.DirectedMobClonerRecipeCache;
 import com.Nxer.TwistSpaceTechnology.common.machine.GT_TileEntity_MegaBrickedBlastFurnace;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_MegaCraftingCenter;
 import com.Nxer.TwistSpaceTechnology.common.material.BECCondensates;
 import com.Nxer.TwistSpaceTechnology.config.Config;
 import com.Nxer.TwistSpaceTechnology.config.TstConfig;
@@ -179,7 +180,7 @@ public class RecipeLoader {
 
         OP_Logic.initialize();
 
-        if (Config.Enable_MegaCraftingCenter) {
+        if (TstConfig.machine(TST_MegaCraftingCenter.Settings.class).enableRecipes) {
             new ExtremeCraftRecipeHandler().initECRecipe();
         }
 

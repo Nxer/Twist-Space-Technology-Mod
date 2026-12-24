@@ -172,16 +172,24 @@ import com.Nxer.TwistSpaceTechnology.TwistSpaceTechnology;
 import com.Nxer.TwistSpaceTechnology.common.GTCMItemList;
 import com.Nxer.TwistSpaceTechnology.common.api.ModItemHandler;
 import com.Nxer.TwistSpaceTechnology.common.block.meta.multiuse.BlockMultiUseCore;
+import com.Nxer.TwistSpaceTechnology.common.machine.GeneratorMultis.GTCM_LightningSpire;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_BallLightning;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_CoreDeviceOfHumanPowerGenerationFacility;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_DeployedNanoCore;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_IndistinctTentacle;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_IndustrialMagnetarSeparator;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_MegaDigester;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_SpaceApiary;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_SwelegfyrBlastFurnace;
 import com.Nxer.TwistSpaceTechnology.common.material.MaterialPool;
 import com.Nxer.TwistSpaceTechnology.common.material.MaterialsTST;
+import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.MM_DimensionallyTranscendentMatterPlasmaForgePrototypeMK2;
+import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.MM_LargeNeutronOscillator;
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.GTCMRecipe;
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.metadata.BloodyHellTierKey;
 import com.Nxer.TwistSpaceTechnology.config.Config;
 import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.system.Disassembler.TST_Disassembler;
 import com.Nxer.TwistSpaceTechnology.util.BloodMagicHelper;
 import com.Nxer.TwistSpaceTechnology.util.recipes.TST_RecipeBuilder;
 import com.dreammaster.item.NHItemList;
@@ -1989,7 +1997,7 @@ public class GTCMMachineRecipes {
         // endregion
 
         // region Deployed Nano Core
-        if (Config.Enable_DeployedNanoCore) {
+        if (TstConfig.machine(TST_DeployedNanoCore.Settings.class).enabled) {
             TST_RecipeBuilder
                 .builder()
                 .itemInputs(
@@ -2170,7 +2178,7 @@ public class GTCMMachineRecipes {
         // endregion
 
         // region CoreDeviceOfHumanPowerGenerationFacility
-        if (Config.Enable_CoreDeviceOfHumanPowerGenerationFacility) {
+        if (TstConfig.machine(TST_CoreDeviceOfHumanPowerGenerationFacility.Settings.class).enabled) {
             GTValues.RA
                 .stdBuilder()
                 .itemInputs(
@@ -2229,7 +2237,7 @@ public class GTCMMachineRecipes {
         // endregion
 
         // region TST Disassembler
-        if (Config.Enable_Disassembler) {
+        if (TstConfig.machine(TST_Disassembler.Settings.class).enabled) {
             GTValues.RA
                 .stdBuilder()
                 .metadata(RESEARCH_ITEM, ItemList.Machine_LV_Assembler.get(1))
@@ -2262,7 +2270,7 @@ public class GTCMMachineRecipes {
         // endregion
 
         // region Ball Lightning
-        if (Config.Enable_BallLightning) {
+        if (TstConfig.machine(TST_BallLightning.Settings.class).enabled) {
             GTValues.RA
                 .stdBuilder()
                 .metadata(RESEARCH_ITEM, ItemList.IndustrialArcFurnace.get(1))
@@ -2760,7 +2768,7 @@ public class GTCMMachineRecipes {
 
 
         //region Lightning Spire
-        if (Config.Enable_LightningSpire){
+        if (TstConfig.machine(GTCM_LightningSpire.Settings.class).enabled){
             GTValues.RA.stdBuilder()
                 .itemInputs(
                     GregtechItemList.GTPP_Casing_IV.get(1),
@@ -3081,7 +3089,7 @@ public class GTCMMachineRecipes {
 
         if (TstConfig.machines().controllers.enabled) {
 
-            if (Config.EnableDimensionallyTranscendentMatterPlasmaForgePrototypeMK2) {
+            if (TstConfig.machine(MM_DimensionallyTranscendentMatterPlasmaForgePrototypeMK2.Settings.class).enabled) {
                 GTValues.RA
                     .stdBuilder()
                     .metadata(RESEARCH_ITEM, MiracleDoor.get(1))
@@ -3119,7 +3127,7 @@ public class GTCMMachineRecipes {
                     .addTo(assemblyLine);
             }
 
-            if (Config.EnableLargeNeutronOscillator) {
+            if (TstConfig.machine(MM_LargeNeutronOscillator.Settings.class).enabled) {
                 GTValues.RA
                     .stdBuilder()
                     .itemInputs(
@@ -3140,7 +3148,7 @@ public class GTCMMachineRecipes {
                     .addTo(GoodGeneratorRecipeMaps.preciseAssemblerRecipes);
             }
 
-            if (Config.EnableRecipeRegistry_IndistinctTentacle) {
+            if (TstConfig.machine(TST_IndistinctTentacle.Settings.class).enablePrototype) {
                 TST_RecipeBuilder
                     .builder()
                     .itemInputs(

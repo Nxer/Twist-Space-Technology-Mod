@@ -6,6 +6,8 @@ import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.StatCollector;
 
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_MegaCraftingCenter;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_MegaCraftingCenter.Message;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 import com.cleanroommc.modularui.api.IPanelHandler;
 import com.cleanroommc.modularui.api.drawable.IKey;
 import com.cleanroommc.modularui.api.widget.IWidget;
@@ -48,11 +50,8 @@ public class TST_Gui_MegaCraftingCenter extends TST_Gui<TST_MegaCraftingCenter> 
                 }
                 return true;
             })
-            .tooltipBuilder(t -> t.addLine(IKey.lang("tst.machine.ExtremeCraftCenter.gui.magnification.title")))
+            .tooltipBuilder(t -> t.addLine(IKey.dynamic(Message.MAGNIFICATION_TITLE::tr)))
             .tooltipShowUpTimer(TOOLTIP_DELAY);
-        // #tr tst.machine.ExtremeCraftCenter.gui.magnification.title
-        // # Pattern Magnification Configuration Menu
-        // #zh_CN 样板倍率配置菜单
     }
 
     public ModularPanel openMagnificationPanel(PanelSyncManager syncManager, ModularPanel parent) {
@@ -66,20 +65,13 @@ public class TST_Gui_MegaCraftingCenter extends TST_Gui<TST_MegaCraftingCenter> 
                     .full()
                     .padding(3)
                     .child(
-                        new TextWidget<>(
-                            EnumChatFormatting.UNDERLINE + StatCollector
-                                .translateToLocal("tst.machine.ExtremeCraftCenter.gui.magnification.title"))
-                                    .textAlign(Alignment.Center)
-                                    .size(120, 18)
-                                    .marginBottom(4))
+                        new TextWidget<>(EnumChatFormatting.UNDERLINE + Message.MAGNIFICATION_TITLE.tr())
+                            .textAlign(Alignment.Center)
+                            .size(120, 18)
+                            .marginBottom(4))
                     .childIf(
-                        // spotless:off
-                        // #tr tst.machine.ExtremeCraftCenter.gui.magnification.description
-                        // # Set actual pattern magnification, actual input/output numbers of patterns will be multiplied by this number.
-                        // #zh_CN 设置样板实际运行倍率, 实际合成输入输出等于样板数值乘以此参数.
-                        // spotless:on
                         showMaxParallelRow(),
-                        () -> IKey.lang("tst.machine.ExtremeCraftCenter.gui.magnification.description")
+                        () -> IKey.dynamic(Message.MAGNIFICATION_DESCRIPTION::tr)
                             .asWidget()
                             .marginBottom(4))
                     .child(makeParallelSetter(syncManager)));
@@ -111,14 +103,14 @@ public class TST_Gui_MegaCraftingCenter extends TST_Gui<TST_MegaCraftingCenter> 
     protected IWidget makeParallelConfiguratorTextFieldWidget(IntSyncValue magnificationPanelSyncer) {
         return new TextFieldWidget().value(magnificationPanelSyncer)
             .setTextAlignment(Alignment.Center)
-            .numbersInt(1, Integer.MAX_VALUE)
+            .numbersInt(1, TstConfig.machine(TST_MegaCraftingCenter.Settings.class).maxMagnification)
             .tooltipBuilder(
                 t -> t.addLine(
                     IKey.dynamic(
                         () -> StatCollector.translateToLocalFormatted(
                             "GT5U.gui.text.recipe_result.rangedvalue",
                             1,
-                            Integer.MAX_VALUE))))
+                            TstConfig.machine(TST_MegaCraftingCenter.Settings.class).maxMagnification))))
             .tooltipShowUpTimer(TOOLTIP_DELAY)
             .size(70, 14)
             .marginBottom(4)

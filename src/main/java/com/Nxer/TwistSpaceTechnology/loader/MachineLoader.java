@@ -333,11 +333,12 @@ public final class MachineLoader {
                 "Name" + TST_AdvancedMegaOilCracker.MACHINE_ID,
                 TSTUtils.tr(advancedMegaOilCracker.nameKey)));
 
-        // #tr tst.machine.IndistinctTentacle.name
-        // # {\BOLD}{\DARK_GRAY}Indistinct Tentacle
-        // #zh_CN {\DARK_GRAY}{\BOLD}不可视之触{\RESET}
-        GTCMItemList.IndistinctTentacle
-            .set(new TST_IndistinctTentacle(19028, "NameIndistinctTentacle", TSTUtils.tr("tst.machine.IndistinctTentacle.name")));
+        var indistinctTentacle = TstConfig.machine(TST_IndistinctTentacle.Settings.class);
+        GTCMItemList.IndistinctTentacle.set(
+            new TST_IndistinctTentacle(
+                19028,
+                "Name" + TST_IndistinctTentacle.MACHINE_ID,
+                TSTUtils.tr(indistinctTentacle.nameKey)));
 
         // #tr tst.machine.AstralComputingArray.name
         // # Astral Computing Array
@@ -345,14 +346,12 @@ public final class MachineLoader {
         GTCMItemList.AstralComputingArray
             .set(new TST_Computer(19029, "NameAstralComputingArray", TSTUtils.tr("tst.machine.AstralComputingArray.name")));
 
-        // #tr tst.machine.ThermalEnergyDevourer.name
-        // # Thermal Energy Devourer
-        // #zh_CN 热能饕餮
+        var thermalDevourer = TstConfig.machine(TST_ThermalEnergyDevourer.Settings.class);
         GTCMItemList.ThermalEnergyDevourer.set(
             new TST_ThermalEnergyDevourer(
                 19030,
-                "NameThermalEnergyDevourer",
-                TSTUtils.tr("tst.machine.ThermalEnergyDevourer.name")));
+                "Name" + TST_ThermalEnergyDevourer.MACHINE_ID,
+                TSTUtils.tr(thermalDevourer.nameKey)));
 
         var vacuumFilterExtractor = TstConfig.machine(TST_VacuumFilterExtractor.Settings.class);
         GTCMItemList.VacuumFilterExtractor.set(
@@ -396,29 +395,29 @@ public final class MachineLoader {
                 "Name" + TST_MegaMacerator.MACHINE_ID,
                 TSTUtils.tr(megaMacerator.nameKey)));
 
-        // #tr tst.machine.HephaestusAtelier.name
-        // # Hephaestus' Atelier
-        // #zh_CN 赫菲斯托斯的工坊
-        GTCMItemList.HephaestusAtelier
-            .set(new TST_HephaestusAtelier(19037, "NameHephaestusAtelier", TSTUtils.tr("tst.machine.HephaestusAtelier.name")));
+        var hephaestusAtelier = TstConfig.machine(TST_HephaestusAtelier.Settings.class);
+        GTCMItemList.HephaestusAtelier.set(
+            new TST_HephaestusAtelier(
+                19037,
+                "Name" + TST_HephaestusAtelier.MACHINE_ID,
+                TSTUtils.tr(hephaestusAtelier.nameKey)));
 
-        if (Config.Enable_DeployedNanoCore) {
-            // #tr tst.machine.DeployedNanoCore.name
-            // # Deployed Nano Core
-            // #zh_CN 展开的纳米核心
-            GTCMItemList.DeployedNanoCore
-                .set(new TST_DeployedNanoCore(19038, "NameDeployedNanoCore", TSTUtils.tr("tst.machine.DeployedNanoCore.name")));
+        var nanoCore = TstConfig.machine(TST_DeployedNanoCore.Settings.class);
+        if (nanoCore.enabled) {
+            GTCMItemList.DeployedNanoCore.set(
+                new TST_DeployedNanoCore(
+                    19038,
+                    "Name" + TST_DeployedNanoCore.MACHINE_ID,
+                    TSTUtils.tr(nanoCore.nameKey)));
         }
 
-        if (Config.Enable_CoreDeviceOfHumanPowerGenerationFacility) {
-            // #tr tst.machine.CoreDeviceOfHumanPowerGenerationFacility.name
-            // # Core Device of Human Power Generation Facility
-            // #zh_CN 人类能源设施的核心装置
+        var humanPowerCore = TstConfig.machine(TST_CoreDeviceOfHumanPowerGenerationFacility.Settings.class);
+        if (humanPowerCore.enabled) {
             GTCMItemList.CoreDeviceOfHumanPowerGenerationFacility.set(
                 new TST_CoreDeviceOfHumanPowerGenerationFacility(
                     19039,
-                    "NameCoreDeviceOfHumanPowerGenerationFacility",
-                    TSTUtils.tr("tst.machine.CoreDeviceOfHumanPowerGenerationFacility.name")));
+                    "Name" + TST_CoreDeviceOfHumanPowerGenerationFacility.MACHINE_ID,
+                    TSTUtils.tr(humanPowerCore.nameKey)));
         }
 
         if (Config.Enable_StarcoreMiner) {
@@ -432,23 +431,22 @@ public final class MachineLoader {
                     TSTUtils.tr("tst.machine.StarcoreMiner.name")));
         }
 
-        if (Config.Enable_Disassembler) {
+        var disassembler = TstConfig.machine(TST_Disassembler.Settings.class);
+        if (disassembler.enabled) {
             GTCMItemList.Disassembler.set(
                 new TST_Disassembler(
                     19041,
-                    // #tr tst.machine.TSTDisassembler.name
-                    // # TST Large Disassembler
-                    // #zh_CN TST大型拆解机
-                    "NameTSTDisassembler",
-                    TSTUtils.tr("tst.machine.TSTDisassembler.name")));
+                    "Name" + TST_Disassembler.MACHINE_ID,
+                    TSTUtils.tr(disassembler.nameKey)));
         }
 
-        if (Config.Enable_BallLightning) {
-            // #tr tst.machine.BallLightning.name
-            // # BallLightning
-            // #zh_CN 球状闪电
-            GTCMItemList.BallLightning
-                .set(new TST_BallLightning(19046, "NameBallLightning", TSTUtils.tr("tst.machine.BallLightning.name")));
+        var ballLightning = TstConfig.machine(TST_BallLightning.Settings.class);
+        if (ballLightning.enabled) {
+            GTCMItemList.BallLightning.set(
+                new TST_BallLightning(
+                    19046,
+                    "Name" + TST_BallLightning.MACHINE_ID,
+                    TSTUtils.tr(ballLightning.nameKey)));
         }
 
         if (tc.industrialMagicMatrix.enabled) {
@@ -518,11 +516,12 @@ public final class MachineLoader {
                     10));
         }
 
-        // #tr tst.machine.ExtremeCraftCenter.name
-        // # Extreme Crafting Center
-        // #zh_CN 梦魇工业合成中心
-        GTCMItemList.ExtremeCraftCenter
-            .set(new TST_MegaCraftingCenter(19052, "NameExtremeCraftCenter", TSTUtils.tr("tst.machine.ExtremeCraftCenter.name")));
+        var extremeCraftCenter = TstConfig.machine(TST_MegaCraftingCenter.Settings.class);
+        GTCMItemList.ExtremeCraftCenter.set(
+            new TST_MegaCraftingCenter(
+                19052,
+                "Name" + TST_MegaCraftingCenter.MACHINE_ID,
+                TSTUtils.tr(extremeCraftCenter.nameKey)));
 
         // #tr tst.machine.PatternAccessHatch.name
         // # Pattern Access Hatch
@@ -530,41 +529,35 @@ public final class MachineLoader {
         GTCMItemList.PatternAccessHatch
             .set(new TST_PatternAccessHatch(18847, "NamePatternAccessHatch", TSTUtils.tr("tst.machine.PatternAccessHatch.name"), 9));
 
-        if (Config.Enable_LightningSpire) {
+        var lightningSpire = TstConfig.machine(GTCM_LightningSpire.Settings.class);
+        if (lightningSpire.enabled) {
             GTCMItemList.LightningSpire.set(
                 new GTCM_LightningSpire(
                     19053,
-                    "NameLightningSpire",
-                    // #tr tst.machine.LightningSpire.name
-                    // # Lightning Spire
-                    // #zh_CN 闪电尖塔
-                    TSTUtils.tr("tst.machine.LightningSpire.name")));
+                    "Name" + GTCM_LightningSpire.MACHINE_ID,
+                    TSTUtils.tr(lightningSpire.nameKey)));
         }
 
         if (controllers.enabled) {
-            if (Config.EnableDimensionallyTranscendentMatterPlasmaForgePrototypeMK2) {
-                // #tr tst.machine.DimensionallyTranscendentMatterPlasmaForgePrototypeMK2.name
-                // # Dimensionally Transcendent Matter Plasma Forge Prototype MK-II
-                // #zh_CN 超维度物质等离子锻炉原型机MK-II
+            var plasmaForgeMk2 = TstConfig.machine(MM_DimensionallyTranscendentMatterPlasmaForgePrototypeMK2.Settings.class);
+            if (plasmaForgeMk2.enabled) {
                 GTCMItemList.DimensionallyTranscendentMatterPlasmaForgePrototypeMK2.set(
                     new MM_DimensionallyTranscendentMatterPlasmaForgePrototypeMK2(
                         19054,
-                        "NameDimensionallyTranscendentMatterPlasmaForgePrototypeMK2",
-                        TSTUtils.tr("tst.machine.DimensionallyTranscendentMatterPlasmaForgePrototypeMK2.name")));
+                        "Name" + MM_DimensionallyTranscendentMatterPlasmaForgePrototypeMK2.MACHINE_ID,
+                        TSTUtils.tr(plasmaForgeMk2.nameKey)));
             }
 
-            if (Config.EnableLargeNeutronOscillator) {
-                // #tr tst.machine.LargeNeutronOscillator.name
-                // # Large Neutron Oscillator
-                // #zh_CN 大型中子振荡器
+            var neutronOscillator = TstConfig.machine(MM_LargeNeutronOscillator.Settings.class);
+            if (neutronOscillator.enabled) {
                 GTCMItemList.LargeNeutronOscillator.set(
                     new MM_LargeNeutronOscillator(
                         19055,
-                        "NameLargeNeutronOscillator",
-                        TSTUtils.tr("tst.machine.LargeNeutronOscillator.name")));
+                        "Name" + MM_LargeNeutronOscillator.MACHINE_ID,
+                        TSTUtils.tr(neutronOscillator.nameKey)));
             }
 
-            if (Config.EnableRecipeRegistry_IndistinctTentacle) {
+            if (indistinctTentacle.enablePrototype) {
                 // #tr tst.machine.IndistinctTentaclePrototypeMK2.name
                 // # {\DARK_GRAY}{\BOLD}Indistinct Tentacle {\RESET}Prototype MK-II
                 // #zh_CN {\DARK_GRAY}{\BOLD}不可视之触{\RESET}原型机MK-II
@@ -606,14 +599,12 @@ public final class MachineLoader {
 
         }
 
-        // #tr tst.machine.MicroSpaceTimeFabricatorio.name
-        // # Micro SpaceTime Fabricatorio
-        // #zh_CN 微型时空发生器
+        var microSpaceTime = TstConfig.machine(TST_MicroSpaceTimeFabricatorio.Settings.class);
         GTCMItemList.MicroSpaceTimeFabricatorio.set(
             new TST_MicroSpaceTimeFabricatorio(
                 19060,
-                "NameMicroSpaceTimeFabricatorio",
-                TSTUtils.tr("tst.machine.MicroSpaceTimeFabricatorio.name")));
+                "Name" + TST_MicroSpaceTimeFabricatorio.MACHINE_ID,
+                TSTUtils.tr(microSpaceTime.nameKey)));
 
         if (Config.Enable_BloodHell) {
             // #tr tst.machine.BloodyHell.name
@@ -668,12 +659,13 @@ public final class MachineLoader {
                     TSTUtils.tr("tst.machine.GiantVacuumDryingFurnace.name")));
         }
 
-        if (Config.Enable_ProcessingArray) {
-            // #tr tst.machine.ProcessingArray.name
-            // # TST Processing Array
-            // #zh_CN TST处理阵列
-            GTCMItemList.ProcessingArray
-                .set(new TST_ProcessingArray(19066, "NameProcessingArray", TSTUtils.tr("tst.machine.ProcessingArray.name")));
+        var processingArray = TstConfig.machine(TST_ProcessingArray.Settings.class);
+        if (processingArray.enabled) {
+            GTCMItemList.ProcessingArray.set(
+                new TST_ProcessingArray(
+                    19066,
+                    "Name" + TST_ProcessingArray.MACHINE_ID,
+                    TSTUtils.tr(processingArray.nameKey)));
         }
 
         if (Config.Enable_AdvCircuitAssemblyLine) {
@@ -794,14 +786,12 @@ public final class MachineLoader {
         GTCMItemList.SuperWaterPurifier
             .set(new TST_SuperWaterPurifier(19078, "NameSuperWaterPurifier", TSTUtils.tr("tst.machine.SuperWaterPurifier.name")));
 
-        // #tr tst.machine.IntegratedAssemblyMatrix.name
-        // # Integrated Assembly Matrix
-        // #zh_CN 集成装配矩阵
+        var assemblyMatrix = TstConfig.machine(TST_IntegratedAssemblyMatrix.Settings.class);
         GTCMItemList.IntegratedAssemblyMatrix.set(
             new TST_IntegratedAssemblyMatrix(
                 19079,
-                "NameIntegratedAssemblyMatrix",
-                TSTUtils.tr("tst.machine.IntegratedAssemblyMatrix.name")));
+                "Name" + TST_IntegratedAssemblyMatrix.MACHINE_ID,
+                TSTUtils.tr(assemblyMatrix.nameKey)));
 
         // #tr tst.machine.MegaSolarPanelFactory.name
         // # Mega Solar Panel Factory

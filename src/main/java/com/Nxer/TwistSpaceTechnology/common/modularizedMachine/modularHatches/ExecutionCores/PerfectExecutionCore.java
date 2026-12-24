@@ -18,6 +18,7 @@ import net.minecraft.world.World;
 import com.Nxer.TwistSpaceTechnology.TwistSpaceTechnology;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
+import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
@@ -112,7 +113,7 @@ public class PerfectExecutionCore extends ExecutionCoreBase {
                 String costEU = tag.getString("costEU");
                 if (costEU != null && !costEU.isEmpty()) {
                     currentTip.add(
-                        EnumChatFormatting.AQUA + TSTUtils.tr("tst.shared.waila.current_eu_consumption")
+                        EnumChatFormatting.AQUA + TSTSharedLocalization.Waila.Waila_CurrentEuCost
                             + EnumChatFormatting.RESET
                             + ": "
                             + EnumChatFormatting.GOLD

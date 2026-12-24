@@ -37,13 +37,11 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
 import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import org.joml.Math;
 
 import com.Nxer.TwistSpaceTechnology.common.GTCMItemList;
 import com.Nxer.TwistSpaceTechnology.common.api.IAlternativeItem;
@@ -52,12 +50,15 @@ import com.Nxer.TwistSpaceTechnology.common.machine.MachineTexture.TSTController
 import com.Nxer.TwistSpaceTechnology.common.machine.UI.MUI2.TST_Gui_MegaCraftingCenter;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_MultiMachineBase;
 import com.Nxer.TwistSpaceTechnology.common.machine.singleBlock.hatch.TST_PatternAccessHatch;
-import com.Nxer.TwistSpaceTechnology.config.Config;
+import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.system.ExtremeCrafting.ExtremeCraftRecipe;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.rewrites.TST_ItemID;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
-import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineMessage;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
 import com.google.common.collect.ImmutableList;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
@@ -114,6 +115,70 @@ import tectech.thing.casing.TTCasingsContainer;
 @SkipGenerateDescription
 public class TST_MegaCraftingCenter extends GTCM_MultiMachineBase<TST_MegaCraftingCenter>
     implements ICraftingProvider, IActionHost, IGridProxyable, ISurvivalConstructable {
+
+    // #tr name
+    // # Extreme Crafting Center
+    // #zh_CN 梦魇工业合成中心
+    public static final String MACHINE_ID = "ExtremeCraftCenter";
+    private static final MachineText TEXT = new MachineText(MACHINE_ID);
+
+    public static final class Settings extends MachineSettings {
+
+        public Settings(ConfigReader reader) {
+            super(reader, MACHINE_ID);
+        }
+
+        public final boolean enableRecipes = bool(
+            "enableRecipes",
+            true,
+            "Enable crafting center recipes | 启用梦魇工业合成中心配方");
+        public final int cycleTicks = ticks("cycleTicks", 20, 1, 8192, "Processing cycle | 处理周期");
+        public final int maxMagnification = integer(
+            "maxMagnification",
+            8388608,
+            1,
+            Integer.MAX_VALUE,
+            "Maximum pattern magnification | 样板倍率上限");
+    }
+
+    public enum Message implements MachineMessage {
+
+        // #tr
+        // # Force running magnification
+        // #zh_CN 强制运行倍率
+        FORCE_RUNNING_MAGNIFICATION,
+
+        // #tr
+        // # Internal Pattern Amount
+        // #zh_CN 已载入样板数量
+        PATTERN_AMOUNT,
+
+        // #tr
+        // # The encoded patterns can only be returned when there is no recipe running.
+        // #zh_CN 仅可在未运行配方状态下退回样板.
+        RETURN_PATTERNS_FAILED,
+
+        // #tr
+        // # Preparing to returning encoded patterns.
+        // #zh_CN 正在准备退回样板.
+        RETURN_PATTERNS_SUCCESS,
+
+        // #tr
+        // # Pattern Magnification Configuration Menu
+        // #zh_CN 样板倍率配置菜单
+        MAGNIFICATION_TITLE,
+
+        // spotless:off
+        // #tr
+        // # Set actual pattern magnification, actual input/output numbers of patterns will be multiplied by this number.
+        // #zh_CN 设置样板实际运行倍率, 实际合成输入输出等于样板数值乘以此参数.
+        MAGNIFICATION_DESCRIPTION
+        // spotless:on
+    }
+
+    private static Settings settings() {
+        return TstConfig.machine(Settings.class);
+    }
 
     // region Class Constructor
     public TST_MegaCraftingCenter(int aID, String aName, String aNameRegional) {
@@ -296,7 +361,7 @@ public class TST_MegaCraftingCenter extends GTCM_MultiMachineBase<TST_MegaCrafti
             internalPatterns.clear();
             patternDetails.clear();
             flush();
-            mMaxProgresstime = Config.TickEveryProcess_MegaCraftingCenter;
+            mMaxProgresstime = settings().cycleTicks;
 
             return CheckRecipeResultRegistry.SUCCESSFUL;
         }
@@ -327,7 +392,7 @@ public class TST_MegaCraftingCenter extends GTCM_MultiMachineBase<TST_MegaCrafti
         }
         if (additionalOutput.isEmpty()) return CheckRecipeResultRegistry.NO_RECIPE;
         mOutputItems = additionalOutput.toArray(new ItemStack[0]);
-        mMaxProgresstime = Config.TickEveryProcess_MegaCraftingCenter;
+        mMaxProgresstime = settings().cycleTicks;
         mProgresstime = 0;
         cachedOutput.clear();
         return CheckRecipeResultRegistry.SUCCESSFUL;
@@ -559,19 +624,9 @@ public class TST_MegaCraftingCenter extends GTCM_MultiMachineBase<TST_MegaCrafti
         IWailaConfigHandler config) {
         super.getWailaBody(itemStack, currentTip, accessor, config);
         final NBTTagCompound tag = accessor.getNBTData();
-        // #tr tst.machine.ExtremeCraftCenter.waila.force_running_magnification
-        // # Force running magnification
-        // #zh_CN 强制运行倍率
-        currentTip.add(
-            TSTUtils.tr("tst.machine.ExtremeCraftCenter.waila.force_running_magnification") + " : "
-                + tag.getInteger("magnification"));
+        currentTip.add(Message.FORCE_RUNNING_MAGNIFICATION.waila(Integer.toString(tag.getInteger("magnification"))));
 
-        // #tr tst.machine.ExtremeCraftCenter.waila.pattern_amount
-        // # Internal Pattern Amount
-        // #zh_CN 已载入样板数量
-        currentTip.add(
-            TSTUtils.tr("tst.machine.ExtremeCraftCenter.waila.pattern_amount") + " : "
-                + tag.getInteger("patternAmount"));
+        currentTip.add(Message.PATTERN_AMOUNT.waila(Integer.toString(tag.getInteger("patternAmount"))));
     }
 
     @Override
@@ -580,43 +635,22 @@ public class TST_MegaCraftingCenter extends GTCM_MultiMachineBase<TST_MegaCrafti
             return super.getInfoData();
         }
 
-        ArrayList<String> items = new ArrayList<>();
-        for (ICraftingPatternDetails d : patternDetails) {
-            items.add(
-                d.getOutputs()[0].getItemStack()
-                    .getDisplayName());
-        }
-
-        // every 4 item in a row
-        int rows = (int) Math.ceil((double) items.size() / 4);
-
-        String[] origin = super.getInfoData();
-        String[] ret = new String[origin.length + rows + 1];
-        System.arraycopy(origin, 0, ret, 0, origin.length);
-
-        // #tr tst.machine.ExtremeCraftCenter.info.internal_patterns
-        // # Internal patterns
-        // #zh_CN 已载入样板
-        ret[origin.length] = TSTUtils.tr("tst.machine.ExtremeCraftCenter.info.internal_patterns");
-        StringBuilder t = new StringBuilder();
-        int signal = 0;
-        int row = origin.length + 1;
-        for (String s : items) {
-            t.append(s)
-                .append("; ");
-            signal++;
-            if (signal == 4) {
-                signal = 0;
-                ret[row] = t.toString();
-                t = new StringBuilder();
-                row++;
+        return TSTUtils.buildInfoData(super.getInfoData(), info -> {
+            info.add(Message.PATTERN_AMOUNT.scan(Integer.toString(patternDetails.size())));
+            StringBuilder row = new StringBuilder();
+            int count = 0;
+            for (ICraftingPatternDetails pattern : patternDetails) {
+                row.append(
+                    pattern.getOutputs()[0].getItemStack()
+                        .getDisplayName())
+                    .append("; ");
+                if (++count % 4 == 0) {
+                    info.add(row.toString());
+                    row.setLength(0);
+                }
             }
-        }
-        if (signal != 0) {
-            ret[row] = t.toString();
-        }
-
-        return ret;
+            if (row.length() > 0) info.add(row.toString());
+        });
     }
 
     /**
@@ -682,24 +716,14 @@ public class TST_MegaCraftingCenter extends GTCM_MultiMachineBase<TST_MegaCrafti
         ItemStack tool) {
         if (getBaseMetaTileEntity().isServerSide()) {
             if (mMaxProgresstime > 0) {
-                // #tr tst.machine.ExtremeCraftCenter.message.return_patterns.failed
-                // # The encoded patterns can only be returned when there is no recipe running.
-                // #zh_CN 仅可在未运行配方状态下退回样板.
-                GTUtility.sendChatTrans(
-                    aPlayer,
-                    StatCollector.translateToLocal("tst.machine.ExtremeCraftCenter.message.return_patterns.failed"));
+                GTUtility.sendChatTrans(aPlayer, Message.RETURN_PATTERNS_FAILED.key());
                 return;
             }
 
             // return encoded patterns
             toReturnPatterns = true;
 
-            // #tr tst.machine.ExtremeCraftCenter.message.return_patterns.success
-            // # Preparing to returning encoded patterns.
-            // #zh_CN 正在准备退回样板.
-            GTUtility.sendChatTrans(
-                aPlayer,
-                StatCollector.translateToLocal("tst.machine.ExtremeCraftCenter.message.return_patterns.success"));
+            GTUtility.sendChatTrans(aPlayer, Message.RETURN_PATTERNS_SUCCESS.key());
 
         }
     }
@@ -842,7 +866,7 @@ public class TST_MegaCraftingCenter extends GTCM_MultiMachineBase<TST_MegaCrafti
                     return ret.toArray(new IDrawable[0]);
                 })
 
-                .addTooltip(TSTUtils.tr("tst.machine.ExtremeCraftCenter.gui.magnification.title"))
+                .addTooltip(Message.MAGNIFICATION_TITLE.tr())
                 .setPos(174, 97));
     }
 
@@ -853,7 +877,7 @@ public class TST_MegaCraftingCenter extends GTCM_MultiMachineBase<TST_MegaCrafti
 
         builder.widget(
 
-            TextWidget.localised("tst.machine.ExtremeCraftCenter.gui.magnification.description")
+            TextWidget.localised(Message.MAGNIFICATION_DESCRIPTION.key())
                 .setPos(20, 10)
                 .setSize(200, 14))
             .widget(new TextFieldWidget().setSetterInt(val -> {
@@ -861,7 +885,7 @@ public class TST_MegaCraftingCenter extends GTCM_MultiMachineBase<TST_MegaCrafti
                 flush();
             })
                 .setGetterInt(() -> magnification)
-                .setNumbers(1, Config.MaxMagnification_MegaCraftingCenter)
+                .setNumbers(1, settings().maxMagnification)
                 .setOnScrollNumbers(1, 64, 2048)
                 .setTextAlignment(Alignment.Center)
                 .setTextColor(Color.WHITE.normal)
@@ -952,58 +976,62 @@ public class TST_MegaCraftingCenter extends GTCM_MultiMachineBase<TST_MegaCrafti
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        final TSTMultiblockTooltipBuilder tt = new TSTMultiblockTooltipBuilder();
-        // spotless:off
-        // #tr tst.machine.ExtremeCraftCenter.tooltip.info.01
-        // # molecularAssembler | extremeCraftTable
-        // #zh_CN 工作台 | 梦魇合成台
-        tt.addMachineType(TSTUtils.tr("tst.machine.ExtremeCraftCenter.tooltip.info.01"))
-            // #tr tst.machine.ExtremeCraftCenter.tooltip.info.02
+        var cfg = settings();
+        return TEXT.tooltip()
+            // spotless:off
+            // #tr
+            // # molecularAssembler | extremeCraftTable
+            // #zh_CN 工作台 | 梦魇合成台
+            .addMachineType()
+            // #tr
+            // # Controller block for the Extreme Crafting Center
+            // #zh_CN 梦魇工业合成中心的控制方块
+            .addControllerInfo()
+            // #tr
             // # {\AQUA}{\ITALIC}{\BOLD}Goodbye, all crafting lags.{\RESET}{\GRAY}
             // #zh_CN {\AQUA}{\ITALIC}{\BOLD}再见了, 所有的合成卡顿.{\RESET}{\GRAY}
-            .addInfo(TSTUtils.tr("tst.machine.ExtremeCraftCenter.tooltip.info.02"))
-            // #tr tst.machine.ExtremeCraftCenter.tooltip.info.03
+            .addInfo(1)
+            // #tr
             // # Do not use power. Need to connect the controller to ME net.
             // #zh_CN 不需要耗电. 需要将主机连接至ME网络.
-            .addInfo(TSTUtils.tr("tst.machine.ExtremeCraftCenter.tooltip.info.03"))
-            // #tr tst.machine.ExtremeCraftCenter.tooltip.info.04
-            // # Time consumption is fixed at 1 second, output items in output buses.
-            // #zh_CN 固定耗时 1 秒, 在输出总线产出产物.
-            .addInfo(TSTUtils.tr("tst.machine.ExtremeCraftCenter.tooltip.info.04"))
-            // #tr tst.machine.ExtremeCraftCenter.tooltip.info.05
+            .addInfo(2)
+            // #tr
+            // # Time consumption is fixed at %s ticks, output items in output buses.
+            // #zh_CN 固定耗时 %s 刻, 在输出总线产出产物.
+            .addInfo(3, cfg.cycleTicks)
+            // #tr
             // # Input encoded patterns into input bus, the valid will be moved to internal, the invalid will be moved to output bus.
             // #zh_CN 在输入总线内放入编码样板, 正确的样板将被转移到内部, 错误的样板将被转移到输出总线.
-            .addInfo(TSTUtils.tr("tst.machine.ExtremeCraftCenter.tooltip.info.05"))
-            // #tr tst.machine.ExtremeCraftCenter.tooltip.info.06
+            .addInfo(4)
+            // #tr
             // # Support crafting table pattern and Dire Crafting process pattern.
             // #zh_CN 支持工作台样板和梦魇工作台处理样板.
-            .addInfo(TSTUtils.tr("tst.machine.ExtremeCraftCenter.tooltip.info.06"))
-            // #tr tst.machine.ExtremeCraftCenter.tooltip.info.07
-            // # Allow to double the pattern.
-            // #zh_CN 允许倍增样板.
-            .addInfo(TSTUtils.tr("tst.machine.ExtremeCraftCenter.tooltip.info.07"))
-            // #tr tst.machine.ExtremeCraftCenter.tooltip.info.08
+            .addInfo(5)
+            // #tr
+            // # Allow pattern magnification up to %s.
+            // #zh_CN 样板倍率最高为 %s.
+            .addInfo(6, cfg.maxMagnification)
+            // #tr
             // # Set the pattern Magnification parameters in the controller GUI.
             // #zh_CN 在主方块GUI内设置样板倍率参数.
-            .addInfo(TSTUtils.tr("tst.machine.ExtremeCraftCenter.tooltip.info.08"))
-            // #tr tst.machine.ExtremeCraftCenter.tooltip.info.09
+            .addInfo(7)
+            // #tr
             // # The internal pattern input and output quantity will be multiplied by the magnification parameter as the actual pattern information in running.
             // #zh_CN 内部样板输入输出数量将乘以倍率参数作为运行时的实际样板信息.
-            .addInfo(TSTUtils.tr("tst.machine.ExtremeCraftCenter.tooltip.info.09"))
-            // #tr tst.machine.ExtremeCraftCenter.tooltip.info.10
+            .addInfo(8)
+            // #tr
             // # Include crafting pattern (crafting table recipes).
             // #zh_CN 包括合成样板 (工作台配方).
-            .addInfo(TSTUtils.tr("tst.machine.ExtremeCraftCenter.tooltip.info.10"))
-            // #tr tst.machine.ExtremeCraftCenter.tooltip.info.11
+            .addInfo(9)
+            // #tr
             // # Use a screwdriver right click controller to move internal patterns to output bus.
             // #zh_CN 使用螺丝刀右键主机将内部样板转移至输出总线.
-            .addInfo(TSTUtils.tr("tst.machine.ExtremeCraftCenter.tooltip.info.11"))
+            .addInfo(10)
             .addInfo(Text_SeparatingLine)
             .addInfo(TSTSharedLocalization.MachineTooltip.MoreInfoCheckingInScanner)
             .beginStructureBlock(SHAPE_MAIN)
             .toolTipFinisher();
         // spotless:on
-        return tt;
     }
 
     // endregion

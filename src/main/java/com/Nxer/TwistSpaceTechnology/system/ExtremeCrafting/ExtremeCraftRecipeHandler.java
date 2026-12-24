@@ -23,7 +23,8 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraftforge.oredict.ShapelessOreRecipe;
 
 import com.Nxer.TwistSpaceTechnology.common.api.OreDictItem;
-import com.Nxer.TwistSpaceTechnology.config.Config;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_MegaCraftingCenter;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.rewrites.TST_ItemID;
 
@@ -189,7 +190,7 @@ public class ExtremeCraftRecipeHandler {
                     .itemInputs(inputs)
                     .itemOutputs(output)
                     .eut(0)
-                    .duration(Config.TickEveryProcess_MegaCraftingCenter);
+                    .duration(TstConfig.machine(TST_MegaCraftingCenter.Settings.class).cycleTicks);
 
                 Optional<GTRecipe.GTRecipe_WithAlt> oRecipe = builder.buildWithAlt();
                 if (oRecipe.isPresent()) {

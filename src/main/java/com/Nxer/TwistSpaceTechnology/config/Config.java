@@ -23,31 +23,18 @@ public class Config {
 
     // region Regions enum
     public static final String DSP = "DSP";
-    public static final String IndistinctTentacle = "IndistinctTentacle";
-    public static final String ThermalEnergyDevourer = "ThermalEnergyDevourer";
     public static final String MEG = "TowerOFAbstraction";
     public static final String BeeEngineer = "BeeEngineer";
     public static final String MegaNqReactor = "MegaNqReactor";
-    public static final String HephaestusAtelier = "HephaestusAtelier";
-    public static final String DeployedNanoCore = "DeployedNanoCore";
-    public static final String CoreDeviceOfHumanPowerGenerationFacility = "CoreDeviceOfHumanPowerGenerationFacility";
-    public static final String BallLightning = "Ball Lightning";
     public static final String StarcoreMiner = "StarcoreMiner";
-    public static final String Disassembler = "Disassembler";
     public static final String EOW = "Eye of Wood";
     public static final String SingleBlocks = "SingleBlocks";
     public static final String spaceStation="spaceStation";
     public static final String BottledChaos = "BottledChaos";
-    public static final String DimensionallyTranscendentMatterPlasmaForgePrototypeMK2 = "Dimensionally Transcendent Matter Plasma Forge Prototype MK2";
-    public static final String LargeNeutronOscillator = "Large Neutron Oscillator";
-    public static final String MicroSpaceTimeFabricatorio = "Micro SpaceTime Fabricatorio";
     public static final String StrangeMatterAggregator = "Strange Matter Aggregator";
     public static final String BloodHell = "BloodHell";
-    public static final String ProcessingArray = "ProcessingArray";
-    public static final String MegaCraftingCenter = "MegaCraftingCenter";
     public static final String LaserMeteorMiner = "LaserMeteorMiner";
     public static final String NetherInterface = "NetherInterface";
-    public static final String IntegratedAssemblyMatrix = "IntegratedAssemblyMatrix";
     // endregion
 
     // region Network
@@ -108,21 +95,6 @@ public class Config {
 
     // endregion
 
-    // region IndistinctTentacle
-    public static boolean EnableRecipeRegistry_IndistinctTentacle = true;
-    public static int SpeedMultiplier_AssemblyLine_IndistinctTentacle = 1;
-    public static int SpeedMultiplier_ComponentAssemblyLine_IndistinctTentacle = 2;
-    public static int SpeedMultiplier_Assembler_IndistinctTentacle = 4;
-    public static int SpeedMultiplier_PreciseAssembler_IndistinctTentacle = 4;
-    public static int Parallel_Default_IndistinctTentacle = 256;
-    public static int TickEveryProcess_WirelessMode_IndistinctTentacle = 512;
-    public static int AstralArrayOverclockedTickEveryProcess_WirelessMode_IndistinctTentacle = 20;
-    public static int ExtraEuCostMultiplierAstralArrayOverclocked_WirelessMode_IndistinctTentacle = 64;
-    public static byte ComponentCasingTierLimit_WirelessMode_IndistinctTentacle = 12;
-    public static byte GlassTierLimit_WirelessMode_IndistinctTentacle = 12;
-    public static byte GlassTierLimit_LaserHatch_IndistinctTentacle = 8;
-    // endregion
-
     // region Mega Egg Generator
     public static int MEG_Laser_Pieces = 16;
     public static int MEG_Dynamo_Limit = 1;
@@ -140,43 +112,12 @@ public class Config {
     public static int Parallel_MegaNqReactor = 1000;
     // endregion
 
-    // region ThermalEnergyDevourer
-    public static int Parallel_HighSpeedMode_ThermalEnergyDevourer = 1024;
-    public static int Parallel_HighParallelMode_ThermalEnergyDevourer = Integer.MAX_VALUE;
-    public static int TickPerProgressing_WirelessMode_ThermalEnergyDevourer = 128;
-    // endregion
-
     // region BeeEngineer
     public static double BE_pChance = 0.4;
     public static double BE_pChanceEnhanced = 0.8;
     public static int BE_pHoneyCost = 128000;
     public static int BE_pUUMCost = 32000;
     public static int BE_pEachProcessTime = 20 * 10;
-    // endregion
-
-    // region HephaestusAtelier
-    public static int ConsumeEutPerParallel_HephaestusAtelier = 7;
-    public static int ConsumeDuration_HephaestusAtelier = 512;
-    public static int ConsumeEuPerSmelting_HephaestusAtelier = 2048;
-    public static int DurationPerProcessing_T2Coil_Wireless_HephaestusAtelier = 256;
-    public static int DurationPerProcessing_T3Coil_Wireless_HephaestusAtelier = 20;
-    public static int MaxRecipeBatches_Wireless_HephaestusAtelier = 1024;
-
-    // endregion
-
-    // region DeployedNanoCore
-    public static boolean Enable_DeployedNanoCore = true;
-    public static int TickPerProgressing_WirelessMode_DeployedNanoCore = 128;
-    // endregion
-
-    // region CoreDeviceOfHumanPowerGenerationFacility
-    public static boolean Enable_CoreDeviceOfHumanPowerGenerationFacility = true;
-    // endregion
-
-    // region Ball Lightning
-    public static boolean Enable_BallLightning = true;
-    public static int WirelessModeExtraEuCost_BallLightning = 64;
-    public static int WirelessModeTickEveryProcess_BallLightning = 64;
     // endregion
 
     // region StarcoreMiner
@@ -188,11 +129,6 @@ public class Config {
     public static int DurationPerMining_StarcoreMiner = 128;
     public static boolean DebugMode_StarcoreMiner = false;
     public static boolean CheckMiningPipeStructure_StarcoreMiner = true;
-    // endregion
-
-    // region Disassembler
-    public static boolean Enable_Disassembler = true;
-    public static int CostTicksPerItemDisassembling_Disassembler = 100;
     // endregion
 
     // region Eye of Wood
@@ -223,26 +159,6 @@ public class Config {
     // endregion
 
     public static boolean Enable_LargeCanner = true;
-
-    // region Lightning Spire
-    public static boolean Enable_LightningSpire = true;
-    public static boolean MoreSafetyPowerGeneration_LightningSpire = false;
-
-    // endregion
-
-    // region DimensionallyTranscendentMatterPlasmaForgePrototypeMK2
-    public static boolean EnableDimensionallyTranscendentMatterPlasmaForgePrototypeMK2 = true;
-    public static double MaxFuelDiscount_DTMPFP = 0.25d;
-    // endregion
-
-    // region LargeNeutronOscillator
-    public static boolean EnableLargeNeutronOscillator = true;
-    // endregion
-
-    // region MicroSpaceTimeFabricatorioRecipes
-    public static int Parallel_MicroSpaceTimeFabricatorio = 16;
-    public static boolean Safe_Calamity_MicroSpaceTimeFabricatorio = false;
-    // endregion
 
     // region Incompact Cyclotron
     public static boolean Enable_IncompactCyclotron =true;
@@ -279,21 +195,11 @@ public class Config {
     public static int Parallel_PerPiece_GiantVacuumDryingFurnace = 32;
     // endregion
 
-    // region Processing Array
-    public static boolean Enable_ProcessingArray = true;
-    // endregion
-
     // region Advanced Circuit Assembly Line
     public static boolean Enable_AdvCircuitAssemblyLine = true;
     // endregion
 
     public static boolean Enable_HyperThermalConvector = true;
-
-    // region Mega Crafting Center
-    public static boolean Enable_MegaCraftingCenter = true;
-    public static int TickEveryProcess_MegaCraftingCenter = 20;
-    public static int MaxMagnification_MegaCraftingCenter = 8388608;
-    // endregion
 
     // region Laser Meteor Miner
     public static boolean Enable_LaserMeteorMiner = true;
@@ -310,16 +216,6 @@ public class Config {
 
     // endregion
 
-    // region Integrated Assembly Matrix
-    public static double TimeCostMultiplier_IntegratedAssemblyMatrix = 1.5d;
-    public static int Parallel_IntegratedAssemblyMatrix = 128;
-    public static int MaxSilverNanites_IntegratedAssemblyMatrix = 256;
-    public static int MaxGoldNanites_IntegratedAssemblyMatrix = 1024;
-    public static int FastestSilverNanitesSpeed_IntegratedAssemblyMatrix = 1;
-    public static int FastestGoldNanitesSpeed_IntegratedAssemblyMatrix = 2;
-
-    // endregion
-
     static void loadRemaining(ConfigFiles files) {
         loadRemainingFields(files);
         TST_CleanRoom.loadConfig(files.get(Part.LEGACY));
@@ -327,20 +223,6 @@ public class Config {
 
     static void loadRemainingFields(ConfigFiles files) {
         Configuration configuration = files.get(Part.LEGACY);
-
-        // region Lightning Spire
-        Enable_LightningSpire = configuration.getBoolean("Enable_LightningSpire", "Lightning Spire", Enable_LightningSpire, "Enable Lightning Spire.");
-        MoreSafetyPowerGeneration_LightningSpire = configuration.getBoolean("MoreSafetyPowerGeneration_LightningSpire", "Lightning Spire", MoreSafetyPowerGeneration_LightningSpire, "If true, the Lightning Spire will generate the power after a progressing complete, instead generating power instantly. This'll make the power generating more in line with expectations.");
-        // endregion
-
-        // region Integrated Assembly Matrix
-        TimeCostMultiplier_IntegratedAssemblyMatrix = configuration.get(IntegratedAssemblyMatrix, "TimeCostMultiplier_IntegratedAssemblyMatrix", TimeCostMultiplier_IntegratedAssemblyMatrix, "Time multiplier of Integrated Assembly Matrix. Machine actual processing time is recipe's multiply this number. Type: double", 1d, 10d).getDouble();
-        Parallel_IntegratedAssemblyMatrix = configuration.getInt("Parallel_IntegratedAssemblyMatrix", IntegratedAssemblyMatrix, Parallel_IntegratedAssemblyMatrix, 1, Integer.MAX_VALUE, "Max parallel of Integrated Assembly Matrix. Type: int");
-        MaxSilverNanites_IntegratedAssemblyMatrix = configuration.getInt("MaxSilverNanites_IntegratedAssemblyMatrix", IntegratedAssemblyMatrix, MaxSilverNanites_IntegratedAssemblyMatrix, 1, Integer.MAX_VALUE, "Max silver nanites using amount of Integrated Assembly Matrix. Type: int");
-        MaxGoldNanites_IntegratedAssemblyMatrix = configuration.getInt("MaxGoldNanites_IntegratedAssemblyMatrix", IntegratedAssemblyMatrix, MaxGoldNanites_IntegratedAssemblyMatrix, 1, Integer.MAX_VALUE, "Max gold nanites using amount of Integrated Assembly Matrix. Type: int");
-        FastestSilverNanitesSpeed_IntegratedAssemblyMatrix = configuration.getInt("FastestSilverNanitesSpeed_IntegratedAssemblyMatrix", IntegratedAssemblyMatrix, FastestSilverNanitesSpeed_IntegratedAssemblyMatrix, 1, 1024, "The fastest speed when silver nanites achieve max limitation. Type: int");
-        FastestGoldNanitesSpeed_IntegratedAssemblyMatrix = configuration.getInt("FastestGoldNanitesSpeed_IntegratedAssemblyMatrix", IntegratedAssemblyMatrix, FastestGoldNanitesSpeed_IntegratedAssemblyMatrix, 1, 1024, "The fastest speed when gold nanites achieve max limitation. Type: int");
-        // endregion
 
         // region NetherInterface
         CycleTime_NetherInterface = configuration.getInt("CycleTime_NetherInterface", NetherInterface, CycleTime_NetherInterface, 1, Integer.MAX_VALUE, "The fixed time (tick number) of Nether Interface every processing. Type: int");
@@ -360,30 +242,6 @@ public class Config {
         StandardRecipeDuration_Tick_LaserMeteorMiner = configuration.getInt("StandardRecipeDuration_Tick_LaserMeteorMiner", LaserMeteorMiner, StandardRecipeDuration_Tick_LaserMeteorMiner, 1, 1280, "Base mining cycle duration in ticks.");
         // endregion
 
-        // region Mega Crafting Center
-        Enable_MegaCraftingCenter = configuration.getBoolean("Enable_MegaCraftingCenter", MegaCraftingCenter, Enable_MegaCraftingCenter, "Enable Mega Crafting Center.");
-        TickEveryProcess_MegaCraftingCenter = configuration.getInt("TickEveryProcess_MegaCraftingCenter", MegaCraftingCenter, TickEveryProcess_MegaCraftingCenter, 1, 8192, "Tick in need every processing of Mega Crafting Center. Type: int");
-        MaxMagnification_MegaCraftingCenter = configuration.getInt("MaxMagnification_MegaCraftingCenter", MegaCraftingCenter, MaxMagnification_MegaCraftingCenter, 1, Integer.MAX_VALUE, "Max Magnification parameter limitation of Mega Crafting Center. Type: int");
-        // endregion
-
-        // region Processing Array
-        Enable_ProcessingArray = configuration.getBoolean("Enable_ProcessingArray", ProcessingArray, Enable_ProcessingArray, "Enable Processing Array System.");
-        // endregion
-
-        // region MicroSpaceTimeFabricatorioRecipes
-        Parallel_MicroSpaceTimeFabricatorio = configuration.getInt("Parallel_MicroSpaceTimeFabricatorio", MicroSpaceTimeFabricatorio, Parallel_MicroSpaceTimeFabricatorio, 1, 2000000000, "Max parallel of Micro SpaceTime Fabricatorio.");
-        Safe_Calamity_MicroSpaceTimeFabricatorio = configuration.getBoolean("Safe_Calamity_MicroSpaceTimeFabricatorio", MicroSpaceTimeFabricatorio, Safe_Calamity_MicroSpaceTimeFabricatorio, "Safe Calamity, Micro SpaceTime Fabricatorio will not explode, but check structure failed.");
-        // endregion
-
-        // region LargeNeutronOscillator
-        EnableLargeNeutronOscillator = configuration.getBoolean("EnableLargeNeutronOscillator", LargeNeutronOscillator, EnableLargeNeutronOscillator, "Enable Large Neutron Oscillator. Need enable Modularized Machine System at the same time.");
-        // endregion
-
-        // region DimensionallyTranscendentMatterPlasmaForgePrototypeMK2
-        EnableDimensionallyTranscendentMatterPlasmaForgePrototypeMK2 = configuration.getBoolean("EnableDimensionallyTranscendentMatterPlasmaForgePrototypeMK2", DimensionallyTranscendentMatterPlasmaForgePrototypeMK2, EnableDimensionallyTranscendentMatterPlasmaForgePrototypeMK2, "Enable Dimensionally Transcendent Matter Plasma Forge Prototype MK2. Need enable Modularized Machine System at the same time.");
-        MaxFuelDiscount_DTMPFP = configuration.get(DimensionallyTranscendentMatterPlasmaForgePrototypeMK2, "MaxFuelDiscount_DTMPFP", MaxFuelDiscount_DTMPFP, "Max Fuel Discount of DTMPFP.").getDouble();
-        // endregion
-
         loadBottledChaos(files.get(Part.SYSTEMS));
 
         // region Eye of Wood
@@ -394,11 +252,6 @@ public class Config {
         RenderModelDefault_EyeOfWood = (byte) configuration.getInt("RenderModelDefault_EyeOfWood", EOW, RenderModelDefault_EyeOfWood, 0, 1, "Select Render Model for Eye of Wood. Default 0 - Sweat. 1 - Thinking. Type: int");
         EnableRenderDefault_EyeOfWood = configuration.getBoolean("EnableRenderDefault_EyeOfWood", EOW, EnableRenderDefault_EyeOfWood, "Enable Render for Eye of Wood when placing a new one.");
         AllowPersonalSpace_EyeOfWood = configuration.getBoolean("AllowPersonalSpace", EOW, AllowPersonalSpace_EyeOfWood, "Set true to allow use Eye of Wood in a Personal Space dimension.");
-        // endregion
-
-        // region Disassembler
-        Enable_Disassembler = configuration.getBoolean("Enable_Disassembler", Disassembler, Enable_Disassembler, "Enable TST Disassembler.");
-        CostTicksPerItemDisassembling_Disassembler = configuration.getInt("CostTicksPerItemDisassembling_Disassembler", Disassembler, CostTicksPerItemDisassembling_Disassembler, 1, 72000, "Cost Ticks per item disassembling.");
         // endregion
 
         // region StarcoreMiner
@@ -412,45 +265,8 @@ public class Config {
         CheckMiningPipeStructure_StarcoreMiner = configuration.getBoolean("CheckMiningPipeStructure_StarcoreMiner", StarcoreMiner, CheckMiningPipeStructure_StarcoreMiner, "Check Mining Pipe Structure when check machine structure.");
         // endregion
 
-        // region CoreDeviceOfHumanPowerGenerationFacility
-        Enable_CoreDeviceOfHumanPowerGenerationFacility = configuration.getBoolean("Enable_CoreDeviceOfHumanPowerGenerationFacility", CoreDeviceOfHumanPowerGenerationFacility, Enable_CoreDeviceOfHumanPowerGenerationFacility, "Enable Core Device of Human Power Generation Facility.");
-        // endregion
-
-        // region DeployedNanoCore
-        Enable_DeployedNanoCore = configuration.getBoolean("Enable_DeployedNanoCore", DeployedNanoCore, Enable_DeployedNanoCore, "Enable Deployed Nano Core.");
-        TickPerProgressing_WirelessMode_DeployedNanoCore = configuration.getInt("TickPerProgressing_WirelessMode_DeployedNanoCore", DeployedNanoCore, TickPerProgressing_WirelessMode_DeployedNanoCore, 1, 65536, "How many ticks per progressing cost in Wireless mode of Deployed Nano Core. Type: int");
-        // endregion
-
-        // region HephaestusAtelier
-        ConsumeEutPerParallel_HephaestusAtelier = configuration.getInt("ConsumeEutPerParallel_HephaestusAtelier", HephaestusAtelier, ConsumeEutPerParallel_HephaestusAtelier, 1, 30, "In normal mode, how much EU/t per parallel cost of Hephaestus' Atelier. Type: int");
-        ConsumeDuration_HephaestusAtelier = configuration.getInt("ConsumeDuration_HephaestusAtelier", HephaestusAtelier, ConsumeDuration_HephaestusAtelier, 1, 32767, "In normal mode, how many ticks every processing cost. Type: int");
-        ConsumeEuPerSmelting_HephaestusAtelier = configuration.getInt("ConsumeEuPerSmelting_HephaestusAtelier", HephaestusAtelier, ConsumeEuPerSmelting_HephaestusAtelier, 1, 32767, "In wireless mode, how much EU per item smelting cost. Type: int");
-        DurationPerProcessing_T2Coil_Wireless_HephaestusAtelier = configuration.getInt("DurationPerProcessing_T2Coil_Wireless_HephaestusAtelier", HephaestusAtelier, DurationPerProcessing_T2Coil_Wireless_HephaestusAtelier, 1, 32767, "In wireless mode with T2 coil, how many ticks every processing cost. Type: int");
-        DurationPerProcessing_T3Coil_Wireless_HephaestusAtelier = configuration.getInt("DurationPerProcessing_T3Coil_Wireless_HephaestusAtelier", HephaestusAtelier, DurationPerProcessing_T3Coil_Wireless_HephaestusAtelier, 1, 32767, "In wireless mode with T3 coil, how many ticks every processing cost. Type: int");
-        MaxRecipeBatches_Wireless_HephaestusAtelier = configuration.getInt("MaxRecipeBatches_Wireless_HephaestusAtelier", HephaestusAtelier, MaxRecipeBatches_Wireless_HephaestusAtelier, 1, Integer.MAX_VALUE, "Maximum recipe batches per processing cycle in wireless alloy smelter mode. This does not limit parallel recipes within a batch. High values can cause long server stalls with debug or inexhaustible inputs. Type: int");
-        // endregion
-
-        // region ThermalEnergyDevourer
-        Parallel_HighSpeedMode_ThermalEnergyDevourer = configuration.getInt("Parallel_HighSpeedMode_ThermalEnergyDevourer", ThermalEnergyDevourer, Parallel_HighSpeedMode_ThermalEnergyDevourer, 1, Integer.MAX_VALUE, "Max Parallel of Thermal Energy Devourer high speed mode. Type: int");
-        Parallel_HighParallelMode_ThermalEnergyDevourer = configuration.getInt("Parallel_HighParallelMode_ThermalEnergyDevourer", ThermalEnergyDevourer, Parallel_HighParallelMode_ThermalEnergyDevourer, 1, Integer.MAX_VALUE, "Max Parallel of Thermal Energy Devourer high parallel mode. Type: int");
-        TickPerProgressing_WirelessMode_ThermalEnergyDevourer = configuration.getInt("TickPerProgressing_WirelessMode_ThermalEnergyDevourer", ThermalEnergyDevourer, TickPerProgressing_WirelessMode_ThermalEnergyDevourer, 1, 16384, "How many ticks per progressing cost in Wireless mode of Thermal Energy Devourer. Type: int");
-        // endregion
-
         // region MegaNqReactor
         Parallel_MegaNqReactor = configuration.getInt("Parallel_MegaNqReactor", MegaNqReactor, Parallel_MegaNqReactor, 1, Integer.MAX_VALUE, "Max parallel of Mega Naquadah Reactor. Type: int");
-        // endregion
-
-        // region IndistinctTentacle
-        EnableRecipeRegistry_IndistinctTentacle = configuration.getBoolean("EnableRecipeRegistry_IndistinctTentacle", IndistinctTentacle, EnableRecipeRegistry_IndistinctTentacle, "Enable Indistinct Tentacle Recipe Registry.");
-        SpeedMultiplier_AssemblyLine_IndistinctTentacle = configuration.getInt("SpeedMultiplier_AssemblyLine_IndistinctTentacle", IndistinctTentacle, SpeedMultiplier_AssemblyLine_IndistinctTentacle, 1, 256, "Speed Multiplier of Indistinct Tentacle Assembly Line mode. Type: int");
-        SpeedMultiplier_ComponentAssemblyLine_IndistinctTentacle = configuration.getInt("SpeedMultiplier_ComponentAssemblyLine_IndistinctTentacle", IndistinctTentacle, SpeedMultiplier_ComponentAssemblyLine_IndistinctTentacle, 1, 256, "Speed Multiplier of IndistinctTentacle Component Assembly Line mode. Type: int");
-        SpeedMultiplier_Assembler_IndistinctTentacle = configuration.getInt("SpeedMultiplier_Assembler_IndistinctTentacle", IndistinctTentacle, SpeedMultiplier_Assembler_IndistinctTentacle, 1, 256, "Speed Multiplier of Indistinct Tentacle Assembler mode. Type: int");
-        SpeedMultiplier_PreciseAssembler_IndistinctTentacle = configuration.getInt("SpeedMultiplier_PreciseAssembler_IndistinctTentacle", IndistinctTentacle, SpeedMultiplier_PreciseAssembler_IndistinctTentacle, 1, 256, "Speed Multiplier of Indistinct Tentacle Precise Assembler mode. Type: int");
-        Parallel_Default_IndistinctTentacle = configuration.getInt("Parallel_Default_IndistinctTentacle", IndistinctTentacle, Parallel_Default_IndistinctTentacle, 1, 65536, "Parallel of Indistinct Tentacle default power mode. Type: int");
-        TickEveryProcess_WirelessMode_IndistinctTentacle = configuration.getInt("TickEveryProcess_WirelessMode_IndistinctTentacle", IndistinctTentacle, TickEveryProcess_WirelessMode_IndistinctTentacle, 1, 65536, "Indistinct Tentacle in Wireless Mode every process cost the ticks. Type: int");
-        ComponentCasingTierLimit_WirelessMode_IndistinctTentacle = (byte) configuration.getInt("ComponentCasingTierLimit_WirelessMode_IndistinctTentacle", IndistinctTentacle, ComponentCasingTierLimit_WirelessMode_IndistinctTentacle, 0, 14, "Component Casing Tier Limit of Indistinct Tentacle Wireless Mode. LV=1; MAX=14; UMV=12. Type: byte");
-        GlassTierLimit_WirelessMode_IndistinctTentacle = (byte) configuration.getInt("GlassTierLimit_WirelessMode_IndistinctTentacle", IndistinctTentacle, GlassTierLimit_WirelessMode_IndistinctTentacle, 0, 12, "Glass Tier Limit of Indistinct Tentacle Wireless Mode. Type: byte");
-        GlassTierLimit_LaserHatch_IndistinctTentacle = (byte) configuration.getInt("GlassTierLimit_LaserHatch_IndistinctTentacle", IndistinctTentacle, GlassTierLimit_LaserHatch_IndistinctTentacle, 0, 12, "Glass Tier Limit of Indistinct Tentacle Laser Hatch permission. Type: byte");
         // endregion
 
         // region Single Blocks
@@ -486,12 +302,6 @@ public class Config {
         BE_pUUMCost = configuration.getInt("BE_pUUMCost", BeeEngineer, BE_pUUMCost, 0, Integer.MAX_VALUE, "UUM needed for each try to enhance.");
         BE_pEachProcessTime = configuration.getInt("BE_pEachProcessTime", BeeEngineer, BE_pEachProcessTime, 1, 65536 * 20, "Time needed for each try to transform drone, in ticks.");
         // endregion
-
-        // region Ball Lightning
-        Enable_BallLightning = configuration.getBoolean("Enable_BallLightning", BallLightning, Enable_BallLightning, "Enable Ball Lightning.");
-        WirelessModeExtraEuCost_BallLightning = configuration.getInt("WirelessModeExtraEuCost_BallLightning", BallLightning, WirelessModeExtraEuCost_BallLightning, 1, 2147483646, "Wireless Mode Extra Eu Cost. Type: int");
-        WirelessModeTickEveryProcess_BallLightning = configuration.getInt("WirelessModeTickEveryProcess_BallLightning", BallLightning, WirelessModeTickEveryProcess_BallLightning, 1, 2147483646, "Wireless Mode Work Ticks. Type: int");
-        // end region
 
         // region Mega Tree Farm
 

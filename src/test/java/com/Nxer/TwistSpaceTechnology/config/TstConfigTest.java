@@ -109,8 +109,10 @@ class TstConfigTest {
                 .hasCategory("hyperspacetimetransformer"));
         Configuration remaining = files.get(Part.LEGACY);
         assertFalse(remaining.hasCategory("intensifychemicaldistorter"));
+        assertFalse(remaining.hasCategory("dimensionally transcendent matter plasma forge prototype mk2"));
         assertTrue(
-            remaining.hasKey("dimensionally transcendent matter plasma forge prototype mk2", "MaxFuelDiscount_DTMPFP"));
+            files.get(Part.MACHINES)
+                .hasKey("dimensionallytranscendentmatterplasmaforgeprototypemk2", "minFuelMultiplier"));
         assertFalse(remaining.hasCategory("precisehighenergyphotonicquantummaster"));
         assertFalse(remaining.hasCategory("maxfueldiscount_dtmpfp"));
         assertFalse(remaining.hasCategory("photoncontrollerupgradecasingspeedincrement"));

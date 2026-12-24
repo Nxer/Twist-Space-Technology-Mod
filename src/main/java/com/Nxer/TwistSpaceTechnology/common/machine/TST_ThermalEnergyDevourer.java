@@ -22,15 +22,18 @@ import java.util.List;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import com.Nxer.TwistSpaceTechnology.common.machine.MachineTexture.TSTControllerTextures;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_MultiMachineBase.ModeFilter;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.WirelessEnergyMultiMachineBase;
+import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
-import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineMessage;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
 import com.cleanroommc.modularui.drawable.UITexture;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
@@ -57,6 +60,45 @@ import gregtech.common.blocks.BlockCasings8;
 @SkipGenerateDescription
 public class TST_ThermalEnergyDevourer extends WirelessEnergyMultiMachineBase<TST_ThermalEnergyDevourer>
     implements ModeFilter {
+
+    // #tr name
+    // # Thermal Energy Devourer
+    // #zh_CN 热能饕餮
+    public static final String MACHINE_ID = "ThermalEnergyDevourer";
+    private static final MachineText TEXT = new MachineText(MACHINE_ID);
+
+    public static final class Settings extends MachineSettings {
+
+        public Settings(ConfigReader reader) {
+            super(reader, MACHINE_ID);
+        }
+
+        public final int highSpeedParallel = integer(
+            "highSpeedParallel",
+            1024,
+            1,
+            Integer.MAX_VALUE,
+            "High speed mode parallel limit | 高速模式并行上限");
+        public final int highParallel = integer(
+            "highParallel",
+            Integer.MAX_VALUE,
+            1,
+            Integer.MAX_VALUE,
+            "Devourer mode parallel limit | 饕餮模式并行上限");
+        public final int wirelessTicks = ticks("wirelessTicks", 128, 1, 16384, "Wireless processing cycle | 无线处理周期");
+    }
+
+    public enum Message implements MachineMessage {
+
+        // #tr
+        // # Coefficient Multiplier
+        // #zh_CN 效率倍率
+        COEFFICIENT_MULTIPLIER
+    }
+
+    private static Settings settings() {
+        return TstConfig.machine(Settings.class);
+    }
 
     // region Class Constructor
     public TST_ThermalEnergyDevourer(int aID, String aName, String aNameRegional) {
@@ -215,21 +257,20 @@ public class TST_ThermalEnergyDevourer extends WirelessEnergyMultiMachineBase<TS
         if (wirelessMode) {
             return TSTSharedLocalization.Waila.Waila_WirelessMode;
         }
-        // #tr tst.machine.ThermalEnergyDevourer.mode.0
+        // #tr mode.0
         // # High speed mode
         // #zh_CN 高速模式
 
-        // #tr tst.machine.ThermalEnergyDevourer.mode.1
+        // #tr mode.1
         // # Devourer mode
         // #zh_CN 饕餮模式
-        return StatCollector.translateToLocal("tst.machine.ThermalEnergyDevourer.mode." + machineMode);
+        return TEXT.tr("mode." + machineMode);
     }
 
     @Override
     public int getMaxParallelRecipes() {
         if (wirelessMode) return Integer.MAX_VALUE;
-        return machineMode == 1 ? ValueEnum.Parallel_HighParallelMode_ThermalEnergyDevourer
-            : ValueEnum.Parallel_HighSpeedMode_ThermalEnergyDevourer;
+        return machineMode == 1 ? settings().highParallel : settings().highSpeedParallel;
     }
 
     @Override
@@ -265,20 +306,14 @@ public class TST_ThermalEnergyDevourer extends WirelessEnergyMultiMachineBase<TS
     }
 
     public String[] getInfoData() {
-        String[] origin = super.getInfoData();
-        String[] ret = new String[origin.length + 1];
-        System.arraycopy(origin, 0, ret, 0, origin.length);
-        // #tr tst.machine.ThermalEnergyDevourer.info.coefficient_multiplier
-        // # {\AQUA}Coefficient Multiplier: {\GOLD}%s
-        // #zh_CN {\AQUA}效率倍率: {\GOLD}%s
-        ret[origin.length] = TSTUtils
-            .tr("tst.machine.ThermalEnergyDevourer.info.coefficient_multiplier", this.coefficientMultiplier);
-        return ret;
+        return TSTUtils.buildInfoData(
+            super.getInfoData(),
+            info -> { info.add(Message.COEFFICIENT_MULTIPLIER.scan(String.valueOf(coefficientMultiplier))); });
     }
 
     @Override
     public int getWirelessModeProcessingTime() {
-        return ValueEnum.TickPerProgressing_WirelessMode_ThermalEnergyDevourer;
+        return settings().wirelessTicks;
     }
 
     @Override
@@ -333,78 +368,79 @@ public class TST_ThermalEnergyDevourer extends WirelessEnergyMultiMachineBase<TS
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        final TSTMultiblockTooltipBuilder tt = new TSTMultiblockTooltipBuilder();
-        // spotless:off
-        // #tr tst.machine.ThermalEnergyDevourer.tooltip.machine_type
-        // # Vacuum Freezer
-        // #zh_CN 真空冷冻机
-        tt.addMachineType(TSTUtils.tr("tst.machine.ThermalEnergyDevourer.tooltip.machine_type"))
-            // #tr tst.machine.ThermalEnergyDevourer.tooltip.controller
+        var cfg = settings();
+        return TEXT.tooltip()
+            // spotless:off
+            // #tr
+            // # Vacuum Freezer
+            // #zh_CN 真空冷冻机
+            .addMachineType()
+            // #tr
             // # Controller block for the Thermal Energy Devourer
             // #zh_CN 热能饕餮的控制器方块
-            .addInfo(TSTUtils.tr("tst.machine.ThermalEnergyDevourer.tooltip.controller"))
-            // #tr tst.machine.ThermalEnergyDevourer.tooltip.info.01
+            .addControllerInfo()
+            // #tr
             // # {\WHITE}{\BOLD}{\ITALIC} It's White Album season again.
             // #zh_CN {\WHITE}{\BOLD}{\ITALIC} 又到了白色相簿的季节.
-            .addInfo(TSTUtils.tr("tst.machine.ThermalEnergyDevourer.tooltip.info.01"))
-            // #tr tst.machine.ThermalEnergyDevourer.tooltip.info.02
+            .addInfo(1)
+            // #tr
             // # The thermal energy it greedily devours.
             // #zh_CN 它贪婪地吞噬着热量.
-            .addInfo(TSTUtils.tr("tst.machine.ThermalEnergyDevourer.tooltip.info.02"))
-            // #tr tst.machine.ThermalEnergyDevourer.tooltip.info.03
+            .addInfo(2)
+            // #tr
             // # But overall it's still a Freezer, and works well.
             // #zh_CN 但总的来说仍是一台冷冻机, 而且工作得不错.
-            .addInfo(TSTUtils.tr("tst.machine.ThermalEnergyDevourer.tooltip.info.03"))
-            // #tr tst.machine.ThermalEnergyDevourer.tooltip.info.04
+            .addInfo(3)
+            // #tr
             // # Increasing the input power will also increase the operating efficiency.
             // #zh_CN 提高输入功率的同时会提高运行效率.
-            .addInfo(TSTUtils.tr("tst.machine.ThermalEnergyDevourer.tooltip.info.04"))
+            .addInfo(4)
             .addInfo(TSTSharedLocalization.MachineTooltip.textScrewdriverChangeMode)
-            // #tr tst.machine.ThermalEnergyDevourer.tooltip.info.05
+            // #tr
             // # {\GOLD} ----- High Speed Mode -----
             // #zh_CN {\GOLD} ----- 高速模式 -----
-            .addInfo(TSTUtils.tr("tst.machine.ThermalEnergyDevourer.tooltip.info.05"))
-            // #tr tst.machine.ThermalEnergyDevourer.tooltip.info.06
+            .addInfo(5)
+            // #tr
             // # Operating efficiency decrease the progress time directly.
             // #zh_CN 运行效率直接降低处理耗时.
-            .addInfo(TSTUtils.tr("tst.machine.ThermalEnergyDevourer.tooltip.info.06"))
-            // #tr tst.machine.ThermalEnergyDevourer.tooltip.info.07
-            // # {\AQUA}1024x{\GRAY} parallel.
-            // #zh_CN {\AQUA}1024x{\GRAY} 并行.
-            .addInfo(TSTUtils.tr("tst.machine.ThermalEnergyDevourer.tooltip.info.07"))
-            // #tr tst.machine.ThermalEnergyDevourer.tooltip.info.08
+            .addInfo(6)
+            // #tr
+            // # {\AQUA}%sx{\GRAY} parallel.
+            // #zh_CN {\AQUA}%sx{\GRAY} 并行.
+            .addInfo(7, cfg.highSpeedParallel)
+            // #tr
             // # {\GOLD} ----- High Parallel Mode -----
             // #zh_CN {\GOLD} ----- 饕餮模式 -----
-            .addInfo(TSTUtils.tr("tst.machine.ThermalEnergyDevourer.tooltip.info.08"))
-            // #tr tst.machine.ThermalEnergyDevourer.tooltip.info.09
+            .addInfo(8)
+            // #tr
             // # Operating efficiency decrease the EU cost.
             // #zh_CN 运行效率降低EU消耗.
-            .addInfo(TSTUtils.tr("tst.machine.ThermalEnergyDevourer.tooltip.info.09"))
-            // #tr tst.machine.ThermalEnergyDevourer.tooltip.info.10
-            // # Almost {\AQUA}infinite parallel{\GRAY}.
-            // #zh_CN 几乎无限的并行.
-            .addInfo(TSTUtils.tr("tst.machine.ThermalEnergyDevourer.tooltip.info.10"))
-            // #tr tst.machine.ThermalEnergyDevourer.tooltip.info.11
+            .addInfo(9)
+            // #tr
+            // # {\AQUA}%sx{\GRAY} parallel.
+            // #zh_CN {\AQUA}%sx{\GRAY} 并行.
+            .addInfo(10, cfg.highParallel)
+            // #tr
             // # {\GOLD} ----- Wireless Mode -----
             // #zh_CN {\GOLD} ----- 无线模式 -----
-            .addInfo(TSTUtils.tr("tst.machine.ThermalEnergyDevourer.tooltip.info.11"))
-            // #tr tst.machine.ThermalEnergyDevourer.tooltip.info.12
+            .addInfo(11)
+            // #tr
             // # Put {\AQUA}Energised Tesseract{\GRAY} into controller slot to turn into Wireless mode.
             // #zh_CN 在控制器内放入{\AQUA}充能超立方体{\GRAY}以切换至无线模式.
-            .addInfo(TSTUtils.tr("tst.machine.ThermalEnergyDevourer.tooltip.info.12"))
-            // #tr tst.machine.ThermalEnergyDevourer.tooltip.info.13
+            .addInfo(12)
+            // #tr
             // # Directly consume required EU from wireless EU network.
             // #zh_CN 直接在无线EU网络中消耗所需的能量.
-            .addInfo(TSTUtils.tr("tst.machine.ThermalEnergyDevourer.tooltip.info.13"))
-            // #tr tst.machine.ThermalEnergyDevourer.tooltip.info.14
-            // # Progress time is fixed at {\GOLD}6.4s{\GRAY}.
-            // #zh_CN 处理时间固定为{\GOLD}6.4s{\GRAY}.
-            .addInfo(TSTUtils.tr("tst.machine.ThermalEnergyDevourer.tooltip.info.14"))
+            .addInfo(13)
+            // #tr
+            // # Progress time is fixed at {\GOLD}%s ticks{\GRAY}.
+            // #zh_CN 处理时间固定为{\GOLD}%s 刻{\GRAY}.
+            .addInfo(14, cfg.wirelessTicks)
             .beginStructureBlock(SHAPE_MAIN)
-            // #tr tst.machine.ThermalEnergyDevourer.tooltip.structure.01
+            // #tr
             // # Check whether turn into Wireless mode when checking structure.
             // #zh_CN 检查结构时检测是否进入无线模式.
-            .addStructureInfo(TSTUtils.tr("tst.machine.ThermalEnergyDevourer.tooltip.structure.01"))
+            .addStructureInfo(1)
             .addStructureInfo(Tooltip_DoNotNeedMaintenance)
 
             .addController(TSTSharedLocalization.Structure.textFrontBottom)
@@ -415,7 +451,6 @@ public class TST_ThermalEnergyDevourer extends WirelessEnergyMultiMachineBase<TS
             .addEnergyHatch(TSTSharedLocalization.Structure.textUseBlueprint, 2)
             .toolTipFinisher();
         // spotless:on
-        return tt;
     }
 
     // endregion

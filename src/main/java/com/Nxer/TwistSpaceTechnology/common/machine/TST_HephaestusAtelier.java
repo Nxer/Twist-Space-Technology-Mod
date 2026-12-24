@@ -1,9 +1,5 @@
 package com.Nxer.TwistSpaceTechnology.common.machine;
 
-import static com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum.ConsumeDuration_HephaestusAtelier;
-import static com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum.ConsumeEutPerParallel_HephaestusAtelier;
-import static com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum.DurationPerProcessing_T2Coil_Wireless_HephaestusAtelier;
-import static com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum.DurationPerProcessing_T3Coil_Wireless_HephaestusAtelier;
 import static com.Nxer.TwistSpaceTechnology.common.misc.StructureErrorDefs.SimpleStructureErrors.tiered_structure_issue;
 import static com.Nxer.TwistSpaceTechnology.util.TSTUtils.NEGATIVE_ONE;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
@@ -35,7 +31,6 @@ import net.minecraft.block.Block;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.EnumChatFormatting;
-import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import org.apache.commons.lang3.tuple.Pair;
@@ -44,10 +39,13 @@ import org.jetbrains.annotations.NotNull;
 import com.Nxer.TwistSpaceTechnology.common.machine.MachineTexture.TSTControllerTextures;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_MultiMachineBase;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.processingLogics.GTCM_ProcessingLogic;
-import com.Nxer.TwistSpaceTechnology.config.Config;
+import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
-import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineMessage;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
 import com.cleanroommc.modularui.drawable.UITexture;
 import com.google.common.collect.ImmutableList;
@@ -76,6 +74,63 @@ import tectech.thing.block.BlockQuantumGlass;
 
 @SkipGenerateDescription
 public class TST_HephaestusAtelier extends GTCM_MultiMachineBase<TST_HephaestusAtelier> {
+
+    // #tr name
+    // # Hephaestus' Atelier
+    // #zh_CN 赫菲斯托斯的工坊
+    public static final String MACHINE_ID = "HephaestusAtelier";
+    private static final MachineText TEXT = new MachineText(MACHINE_ID);
+
+    public static final class Settings extends MachineSettings {
+
+        public Settings(ConfigReader reader) {
+            super(reader, MACHINE_ID);
+        }
+
+        public final int eutPerParallel = integer(
+            "eutPerParallel",
+            7,
+            1,
+            30,
+            "Furnace EU/t per parallel | 熔炉每并行耗电 EU/t");
+        public final int furnaceTicks = ticks("furnaceTicks", 512, 1, 32767, "Furnace processing time | 熔炉处理时间");
+        public final int euPerSmelting = integer(
+            "euPerSmelting",
+            2048,
+            1,
+            32767,
+            "Wireless energy per smelted item | 无线模式每件熔炼耗电");
+        public final int tier2WirelessTicks = ticks(
+            "tier2WirelessTicks",
+            256,
+            1,
+            32767,
+            "Tier 2 wireless processing time | 二级无线处理时间");
+        public final int tier3WirelessTicks = ticks(
+            "tier3WirelessTicks",
+            20,
+            1,
+            32767,
+            "Tier 3 wireless processing time | 三级无线处理时间");
+        public final int wirelessBatchLimit = integer(
+            "wirelessBatchLimit",
+            1024,
+            1,
+            Integer.MAX_VALUE,
+            "Wireless alloy smelter batch limit | 无线合金炉批次数上限");
+    }
+
+    public enum Message implements MachineMessage {
+
+        // #tr
+        // # Coil Tier
+        // #zh_CN 线圈等级
+        COIL_TIER
+    }
+
+    private static Settings settings() {
+        return TstConfig.machine(Settings.class);
+    }
 
     // region Class Constructor
     public TST_HephaestusAtelier(int aID, String aName, String aNameRegional) {
@@ -182,16 +237,13 @@ public class TST_HephaestusAtelier extends GTCM_MultiMachineBase<TST_HephaestusA
         if (coilTier == 1) {
             checkHasAnyEnergy(errors);
             maxEut = (long) (15d / 16 * getMaxInputEu());
-            maxProcessNormalModeFurnace = (int) Math
-                .min(Integer.MAX_VALUE, (maxEut / ConsumeEutPerParallel_HephaestusAtelier));
+            maxProcessNormalModeFurnace = (int) Math.min(Integer.MAX_VALUE, (maxEut / settings().eutPerParallel));
         }
 
     }
     // endregion
 
     // region Processing Logic
-    protected static final BigInteger CONSUME_EU_PER_SMELTING = BigInteger
-        .valueOf(Config.ConsumeEuPerSmelting_HephaestusAtelier);
 
     protected int coilTier = -1;
     protected int maxProcessNormalModeFurnace = 0;
@@ -229,14 +281,14 @@ public class TST_HephaestusAtelier extends GTCM_MultiMachineBase<TST_HephaestusA
 
     @Override
     public String getMachineModeName() {
-        // #tr tst.machine.HephaestusAtelier.mode.0
+        // #tr mode.0
         // # Mode : Furnace
         // #zh_CN 模式: 熔炉
 
-        // #tr tst.machine.HephaestusAtelier.mode.1
+        // #tr mode.1
         // # Mode : Alloy Smelter
         // #zh_CN 模式: 合金冶炼炉
-        return StatCollector.translateToLocal("tst.machine.HephaestusAtelier.mode." + machineMode);
+        return TEXT.tr("mode." + machineMode);
     }
 
     @Override
@@ -300,22 +352,15 @@ public class TST_HephaestusAtelier extends GTCM_MultiMachineBase<TST_HephaestusA
 
     @Override
     public String[] getInfoData() {
-        String[] origin = super.getInfoData();
-        String[] ret;
-        if (coilTier > 1) {
-            ret = new String[origin.length + 2];
-            System.arraycopy(origin, 0, ret, 0, origin.length);
-            ret[origin.length - 1] = TSTSharedLocalization.MachineInfo.coilTier(coilTier);
-            ret[origin.length] = "" + EnumChatFormatting.RED
-                + EnumChatFormatting.BOLD
-                + TSTSharedLocalization.MachineInfo.Info_Wireless_mode_enabled;
-        } else {
-            ret = new String[origin.length + 1];
-            System.arraycopy(origin, 0, ret, 0, origin.length);
-            ret[origin.length] = TSTSharedLocalization.MachineInfo.coilTier(coilTier);
-        }
-
-        return ret;
+        return TSTUtils.buildInfoData(super.getInfoData(), info -> {
+            info.add(Message.COIL_TIER.scan(Integer.toString(coilTier)));
+            if (coilTier > 1) {
+                info.add(
+                    "" + EnumChatFormatting.RED
+                        + EnumChatFormatting.BOLD
+                        + TSTSharedLocalization.MachineInfo.Info_Wireless_mode_enabled);
+            }
+        });
     }
 
     protected boolean isWirelessMode() {
@@ -335,7 +380,8 @@ public class TST_HephaestusAtelier extends GTCM_MultiMachineBase<TST_HephaestusA
         long usedEU = 0;
         CheckRecipeResult powerOff = CheckRecipeResultRegistry.SUCCESSFUL;
 
-        for (int i = 0; i < Config.MaxRecipeBatches_Wireless_HephaestusAtelier; i++) {
+        int batchLimit = settings().wirelessBatchLimit;
+        for (int i = 0; i < batchLimit; i++) {
             tryStartRecipeProcessing();
             CheckRecipeResult r = doCheckRecipe();
             if (!r.wasSuccessful()) break;
@@ -383,8 +429,7 @@ public class TST_HephaestusAtelier extends GTCM_MultiMachineBase<TST_HephaestusA
         mEfficiencyIncrease = 10000;
 
         // set processing time
-        mMaxProgresstime = coilTier > 2 ? DurationPerProcessing_T3Coil_Wireless_HephaestusAtelier
-            : DurationPerProcessing_T2Coil_Wireless_HephaestusAtelier;
+        mMaxProgresstime = coilTier > 2 ? settings().tier3WirelessTicks : settings().tier2WirelessTicks;
         return powerOff;
     }
 
@@ -446,7 +491,7 @@ public class TST_HephaestusAtelier extends GTCM_MultiMachineBase<TST_HephaestusA
 
         // consume EU
         BigInteger consumeEU = BigInteger.valueOf(smeltedAmount)
-            .multiply(CONSUME_EU_PER_SMELTING);
+            .multiply(BigInteger.valueOf(settings().euPerSmelting));
         if (!addEUToGlobalEnergyMap(ownerUUID, consumeEU.multiply(NEGATIVE_ONE))) {
             return CheckRecipeResultRegistry.insufficientPower(consumeEU.longValue());
         }
@@ -454,10 +499,10 @@ public class TST_HephaestusAtelier extends GTCM_MultiMachineBase<TST_HephaestusA
         // set processing time
         if (coilTier > 2) {
             // t3 coil
-            mMaxProgresstime = DurationPerProcessing_T3Coil_Wireless_HephaestusAtelier;
+            mMaxProgresstime = settings().tier3WirelessTicks;
         } else {
             // t2 coil
-            mMaxProgresstime = DurationPerProcessing_T2Coil_Wireless_HephaestusAtelier;
+            mMaxProgresstime = settings().tier2WirelessTicks;
         }
 
         return CheckRecipeResultRegistry.SUCCESSFUL;
@@ -500,9 +545,9 @@ public class TST_HephaestusAtelier extends GTCM_MultiMachineBase<TST_HephaestusA
         long maxEut = getMaxInputEu();
 
         OverclockCalculator calculator = new OverclockCalculator()
-            .setRecipeEUt((long) ConsumeEutPerParallel_HephaestusAtelier * (maxProcessNormalModeFurnace - canProcess))
+            .setRecipeEUt((long) settings().eutPerParallel * (maxProcessNormalModeFurnace - canProcess))
             .setEUt(maxEut)
-            .setDuration(ConsumeDuration_HephaestusAtelier)
+            .setDuration(settings().furnaceTicks)
             .setDurationDecreasePerOC(4)
             .calculate();
 
@@ -584,82 +629,83 @@ public class TST_HephaestusAtelier extends GTCM_MultiMachineBase<TST_HephaestusA
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        final TSTMultiblockTooltipBuilder tt = new TSTMultiblockTooltipBuilder();
-        // spotless:off
-        // #tr tst.machine.HephaestusAtelier.tooltip.machine_type
-        // # Furnace | Alloy Smelter
-        // #zh_CN 熔炉 | 合金炉
-        tt.addMachineType(TSTUtils.tr("tst.machine.HephaestusAtelier.tooltip.machine_type"))
-            // #tr tst.machine.HephaestusAtelier.tooltip.controller
+        var cfg = settings();
+        return TEXT.tooltip()
+            // spotless:off
+            // #tr
+            // # Furnace | Alloy Smelter
+            // #zh_CN 熔炉 | 合金炉
+            .addMachineType()
+            // #tr
             // # Controller block for the Hephaestus' Atelier
             // #zh_CN 赫菲斯托斯的工坊的控制器方块
-            .addInfo(TSTUtils.tr("tst.machine.HephaestusAtelier.tooltip.controller"))
-            // #tr tst.machine.HephaestusAtelier.tooltip.info.01
+            .addControllerInfo()
+            // #tr
             // # {\DARK_RED}{\ITALIC}“And first Hephaestus makes a great and massive shield ...
             // #zh_CN {\DARK_RED}{\ITALIC}“最先，火神赫菲斯托斯做了一个超级厉害的巨大盾牌 ...
-            .addInfo(TSTUtils.tr("tst.machine.HephaestusAtelier.tooltip.info.01"))
-            // #tr tst.machine.HephaestusAtelier.tooltip.info.02
+            .addInfo(1)
+            // #tr
             // # {\DARK_RED}{\ITALIC}{\SPACE}{\SPACE}{\SPACE}{\SPACE}... And he forged on the shield two noble cities.”
             // #zh_CN {\DARK_RED}{\ITALIC}{\SPACE}{\SPACE}{\SPACE}{\SPACE}... 他在盾牌上锻造了两座宏伟城市。”
-            .addInfo(TSTUtils.tr("tst.machine.HephaestusAtelier.tooltip.info.02"))
-            // #tr tst.machine.HephaestusAtelier.tooltip.info.03
+            .addInfo(2)
+            // #tr
             // # Even in the future, the most primitive means of smelting will be needed.
             // #zh_CN 即使是在未来, 这最原始的冶炼手段也是有需要的.
-            .addInfo(TSTUtils.tr("tst.machine.HephaestusAtelier.tooltip.info.03"))
-            // #tr tst.machine.HephaestusAtelier.tooltip.info.04
+            .addInfo(3)
+            // #tr
             // # Parallelism across recipes is possible, even using Crafting Input hatches.
             // #zh_CN 可以跨配方并行, 即便使用样板输入仓室.
-            .addInfo(TSTUtils.tr("tst.machine.HephaestusAtelier.tooltip.info.04"))
-            // #tr tst.machine.HephaestusAtelier.tooltip.info.05
+            .addInfo(4)
+            // #tr
             // # The machine will adjust its operation according to the installed coil level.
             // #zh_CN 机器将根据线圈等级调整自身运行状态.
-            .addInfo(TSTUtils.tr("tst.machine.HephaestusAtelier.tooltip.info.05"))
+            .addInfo(5)
             .addInfo(TSTSharedLocalization.MachineTooltip.textScrewdriverChangeMode)
-            // #tr tst.machine.HephaestusAtelier.tooltip.info.06
+            // #tr
             // # {\GOLD} ----- T1 Coil : Molecular Coil -----
             // #zh_CN {\GOLD} ----- T1 线圈 : 分子线圈 -----
-            .addInfo(TSTUtils.tr("tst.machine.HephaestusAtelier.tooltip.info.06"))
-            // #tr tst.machine.HephaestusAtelier.tooltip.info.07
+            .addInfo(6)
+            // #tr
             // # Like other normal machine, use energy from energy hatches and do overclock.
             // #zh_CN 和其他普通机器一样, 使用能源仓获取能源, 进行超频.
-            .addInfo(TSTUtils.tr("tst.machine.HephaestusAtelier.tooltip.info.07"))
-            // #tr tst.machine.HephaestusAtelier.tooltip.info.08
-            // # {\AQUA}2.1G{\GRAY} parallel. Furnace mode every item smelting consume {\GOLD}7 EU/t{\GRAY} and {\GOLD}25.6s{\GRAY}.
-            // #zh_CN {\AQUA}2.1G{\GRAY} 并行. 熔炉模式每冶炼一个物品消耗 {\GOLD}7 EU/t{\GRAY} 和耗时 {\GOLD}25.6s{\GRAY}.
-            .addInfo(TSTUtils.tr("tst.machine.HephaestusAtelier.tooltip.info.08"))
-            // #tr tst.machine.HephaestusAtelier.tooltip.info.09
+            .addInfo(7)
+            // #tr
+            // # {\AQUA}2.1G{\GRAY} parallel. Furnace mode every item smelting consume {\GOLD}%s EU/t{\GRAY} and {\GOLD}%s ticks{\GRAY}.
+            // #zh_CN {\AQUA}2.1G{\GRAY} 并行. 熔炉模式每冶炼一个物品消耗 {\GOLD}%s EU/t{\GRAY} 和耗时 {\GOLD}%s 刻{\GRAY}.
+            .addInfo(8, cfg.eutPerParallel, cfg.furnaceTicks)
+            // #tr
             // # {\GOLD} ----- T2 Coil : Ultimate Containment Field Generator -----
             // #zh_CN {\GOLD} ----- T2 线圈 : 终极遏制场发生器 -----
-            .addInfo(TSTUtils.tr("tst.machine.HephaestusAtelier.tooltip.info.09"))
-            // #tr tst.machine.HephaestusAtelier.tooltip.info.10
+            .addInfo(9)
+            // #tr
             // # Directly consume energy from wireless EU net.
             // #zh_CN 直接从无线EU网络获取能量.(无线模式).
-            .addInfo(TSTUtils.tr("tst.machine.HephaestusAtelier.tooltip.info.10"))
-            // #tr tst.machine.HephaestusAtelier.tooltip.info.11
-            // # {\AQUA}Infinite parallel{\GRAY}. Furnace mode every item smelting consume 2048 EU.
-            // #zh_CN 无限并行. 熔炉模式每冶炼一个物品消耗 {\GOLD}2048 EU{\GRAY}.
-            .addInfo(TSTUtils.tr("tst.machine.HephaestusAtelier.tooltip.info.11"))
-            // #tr tst.machine.HephaestusAtelier.tooltip.info.12
-            // # Processing time is fixed at {\GOLD}12.8s{\GRAY}.
-            // #zh_CN 每次运行时间固定为 {\GOLD}12.8s{\GRAY}.
-            .addInfo(TSTUtils.tr("tst.machine.HephaestusAtelier.tooltip.info.12"))
-            // #tr tst.machine.HephaestusAtelier.tooltip.info.13
+            .addInfo(10)
+            // #tr
+            // # {\AQUA}Infinite parallel{\GRAY}. Furnace mode every item smelting consume %s EU.
+            // #zh_CN 无限并行. 熔炉模式每冶炼一个物品消耗 {\GOLD}%s EU{\GRAY}.
+            .addInfo(11, cfg.euPerSmelting)
+            // #tr
+            // # Processing time is fixed at {\GOLD}%s ticks{\GRAY}.
+            // #zh_CN 每次运行时间固定为 {\GOLD}%s 刻{\GRAY}.
+            .addInfo(12, cfg.tier2WirelessTicks)
+            // #tr
             // # {\GOLD} ----- T3 Coil : Teleportation Casing -----
             // #zh_CN {\GOLD} ----- T3 线圈 : 传输机械方块 -----
-            .addInfo(TSTUtils.tr("tst.machine.HephaestusAtelier.tooltip.info.13"))
-            // #tr tst.machine.HephaestusAtelier.tooltip.info.14
-            // # Processing time {\GOLD}1s{\GRAY}.
-            // #zh_CN 每次运行时间固定为 {\GOLD}1s{\GRAY}.
-            .addInfo(TSTUtils.tr("tst.machine.HephaestusAtelier.tooltip.info.14"))
-            // #tr tst.machine.HephaestusAtelier.tooltip.info.15
+            .addInfo(13)
+            // #tr
+            // # Processing time {\GOLD}%s ticks{\GRAY}.
+            // #zh_CN 每次运行时间固定为 {\GOLD}%s 刻{\GRAY}.
+            .addInfo(14, cfg.tier3WirelessTicks)
+            // #tr
             // # Otherwise same as T2.
             // #zh_CN 其他方面与 T2 相同.
-            .addInfo(TSTUtils.tr("tst.machine.HephaestusAtelier.tooltip.info.15"))
+            .addInfo(15)
             .beginStructureBlock(SHAPE_MAIN)
-            // #tr tst.machine.HephaestusAtelier.tooltip.structure.01
+            // #tr
             // # Must install energy hatch when in T1.
             // #zh_CN T1等级线圈(普通模式)时必须安装能源仓.
-            .addStructureInfo(TSTUtils.tr("tst.machine.HephaestusAtelier.tooltip.structure.01"))
+            .addStructureInfo(1)
             .addStructureInfo(TSTSharedLocalization.MachineTooltip.Tooltip_DoNotNeedMaintenance)
 
             .addController(TSTSharedLocalization.Structure.textFrontCenter)
@@ -668,7 +714,6 @@ public class TST_HephaestusAtelier extends GTCM_MultiMachineBase<TST_HephaestusA
             .addEnergyHatch(TSTSharedLocalization.Structure.textAnyCasing, 1)
             .toolTipFinisher();
         // spotless:on
-        return tt;
     }
 
     // endregion
