@@ -57,7 +57,7 @@ import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_Mul
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.processingLogics.GTCM_ProcessingLogic;
 import com.Nxer.TwistSpaceTechnology.common.misc.CheckRecipeResults.CheckRecipeResults;
 import com.Nxer.TwistSpaceTechnology.common.misc.CheckRecipeResults.SimpleResultWithText;
-import com.Nxer.TwistSpaceTechnology.config.Config;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
@@ -482,14 +482,15 @@ public class TST_SwelegfyrBlastFurnace extends GTCM_MultiMachineBase<TST_Swelegf
 
     @Override
     public int getMaxParallelRecipes() {
-        return isPassiveMode ? Config.Parallel_PassiveMode_SwelegfyrBlastFurnace
-            : Config.Parallel_NormalMode_SwelegfyrBlastFurnace;
+        var settings = TstConfig.machines().swelegfyr;
+        return isPassiveMode ? settings.passive.parallel : settings.normal.parallel;
     }
 
     @Override
     protected float getSpeedBonus() {
-        return 1f / (isPassiveMode ? Config.SpeedMultiplier_PassiveMode_SwelegfyrBlastFurnace
-            : Config.SpeedMultiplier_NormalMode_SwelegfyrBlastFurnace);
+        var settings = TstConfig.machines().swelegfyr;
+        var mode = isPassiveMode ? settings.passive : settings.normal;
+        return 1f / mode.speedMultiplier;
     }
 
     @Override

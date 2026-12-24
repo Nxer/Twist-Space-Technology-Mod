@@ -177,6 +177,7 @@ import com.Nxer.TwistSpaceTechnology.common.material.MaterialsTST;
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.GTCMRecipe;
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.metadata.BloodyHellTierKey;
 import com.Nxer.TwistSpaceTechnology.config.Config;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 import com.Nxer.TwistSpaceTechnology.util.BloodMagicHelper;
 import com.Nxer.TwistSpaceTechnology.util.recipes.TST_RecipeBuilder;
 import com.dreammaster.item.NHItemList;
@@ -2466,7 +2467,7 @@ public class GTCMMachineRecipes {
         // endregion
 
         // region Space Apiary Module
-        if (Config.EnableSpaceApiaryModule) {
+        if (TstConfig.machines().spaceApiary.enabled) {
             final IRecipeMap SpaceAssembler = IGRecipeMaps.spaceAssemblerRecipes;
 
             // t1
@@ -2598,7 +2599,7 @@ public class GTCMMachineRecipes {
         // endregion
 
         // region Space Apiary Module
-        if (Config.EnableSpaceApiaryModule) {
+        if (TstConfig.machines().spaceApiary.enabled) {
             final IRecipeMap SpaceAssembler = IGRecipeMaps.spaceAssemblerRecipes;
 
             // t1
@@ -3074,7 +3075,7 @@ public class GTCMMachineRecipes {
             .duration(20 * 60)
             .addTo(assembler);
 
-        if (Config.EnableModularizedMachineSystem) {
+        if (TstConfig.machines().controllers.enabled) {
 
             if (Config.EnableDimensionallyTranscendentMatterPlasmaForgePrototypeMK2) {
                 GTValues.RA
@@ -3230,7 +3231,7 @@ public class GTCMMachineRecipes {
                 .addTo(GTCMRecipe.BloodyHellRecipeMap);
         }
 
-        if(Config.Enable_SwelegfyrBlastFurnace){
+        if (TstConfig.machines().swelegfyr.enabled) {
             GTValues.RA
                 .stdBuilder()
                 .metadata(RESEARCH_ITEM, GregtechItemList.Machine_Adv_BlastFurnace.get(1))

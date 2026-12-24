@@ -16,7 +16,7 @@ import net.minecraftforge.fluids.FluidStack;
 
 import com.Nxer.TwistSpaceTechnology.common.GTCMItemList;
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.GTCMRecipe;
-import com.Nxer.TwistSpaceTechnology.config.Config;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 
 import gregtech.api.enums.GTValues;
@@ -32,7 +32,7 @@ import gtPlusPlus.xmod.forestry.bees.registry.GTPP_Bees;
 public class DragonBloodRecipe {
 
     public static void loadRecipes() {
-        if (Config.Registry_DragonBlood_ExtraRecipe) {
+        if (TstConfig.recipes().dragonBlood) {
             // Fluid Heater
             GTValues.RA.stdBuilder()
                 .itemInputs(new ItemStack(Blocks.dragon_egg, 0, 0))

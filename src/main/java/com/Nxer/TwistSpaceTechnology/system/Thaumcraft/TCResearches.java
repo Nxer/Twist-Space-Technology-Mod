@@ -49,6 +49,7 @@ import com.Nxer.TwistSpaceTechnology.common.GTCMItemList;
 import com.Nxer.TwistSpaceTechnology.common.block.BlockEssentiaDiscretizer;
 import com.Nxer.TwistSpaceTechnology.common.init.TstBlocks;
 import com.Nxer.TwistSpaceTechnology.config.Config;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 
 import gregtech.api.enums.Mods;
@@ -98,6 +99,9 @@ public class TCResearches {
     }
 
     public static void loadResearches() {
+        var tc = TstConfig.thaumcraft();
+        String essentiaParent = tc.essentiaDiscretizer.enabled ? "ESSENTIA_DISCRETIZER" : ROOT_RESEARCH;
+
         // spotless:off
         // #tr tc.research_name.TST_WELCOME
         // # Twist Space Technology
@@ -156,7 +160,7 @@ public class TCResearches {
                 .setParents("TST_WELCOME")
                 .registerResearchItem();
 
-        if (Config.Enable_IndustrialMagicMatrix) {
+        if (tc.industrialMagicMatrix.enabled) {
             // spotless:off
             // #tr tc.research_text.INDUSTRIAL_MAGIC_MATRIX.1
             // # Death, Evil, Abomination, Grievance, Murderous Intent, Curse of Misfortune, Hell, Ethics, Fool, Tyrant, Sinner, Cunning, Thief, Despicable, Evil, Poison, Hunger, Epidemic, Earthquake, Heavenly Change, Alien, Human, Calamity Forever, Time, Spirit, Root, Fiction, Darkness, Innocence, Life, or Something Called Fear.
@@ -993,44 +997,46 @@ public class TCResearches {
                     .setConcealed()
                     .registerResearchItem();
             ThaumcraftApi.addWarpToResearch("ECO_SPHERE_UPGRADE_4", 2);
-            // spotless:off
-            // #tr tc.research_name.ECO_SPHERE_UPGRADE_5
-            // # Eco-Sphere Upgrade: Blood Orb
-            // #zh_CN 生态圈升级: 气血宝珠
+            if (Config.Enable_BloodHell && Config.Enable_BloodHatch) {
+                // spotless:off
+                // #tr tc.research_name.ECO_SPHERE_UPGRADE_5
+                // # Eco-Sphere Upgrade: Blood Orb
+                // #zh_CN 生态圈升级: 气血宝珠
 
-            // #tr tc.research_text.ECO_SPHERE_UPGRADE_5
-            // # A reservoir beyond the chamber begins to answer.
-            // #zh_CN 舱室之外的一处储备开始回应.
+                // #tr tc.research_text.ECO_SPHERE_UPGRADE_5
+                // # A reservoir beyond the chamber begins to answer.
+                // #zh_CN 舱室之外的一处储备开始回应.
 
-            // #tr tc.research_text.ECO_SPHERE_UPGRADE_5.1
-            // # {\BOLD}Purpose and Function<BR>{\RESET}This cloning-only upgrade opens an auxiliary position for a Blood Orb, linking the chamber to its owner's LP network. A bound orb lets the network supply Life Essence before physical fluid is consumed.<BR>During initial blood reconstruction, produced Life Essence returns to that network before any excess is released. Its expansion pattern remains active under other protocols.
-            // #zh_CN {\BOLD}用途与功能<BR>{\RESET}该升级仅对克隆生效. 它开放一个辅助位置, 供气血宝珠连接舱室与所有者的LP网络. 已绑定的宝珠会令网络先于实体流体供应生命本源.<BR>初始血液重构产生的生命本源会优先回灌网络, 多余部分才作为流体释放. 其他协议下气血功能失效, 但扩容效果仍然保留.
+                // #tr tc.research_text.ECO_SPHERE_UPGRADE_5.1
+                // # {\BOLD}Purpose and Function<BR>{\RESET}This cloning-only upgrade opens an auxiliary position for a Blood Orb, linking the chamber to its owner's LP network. A bound orb lets the network supply Life Essence before physical fluid is consumed.<BR>During initial blood reconstruction, produced Life Essence returns to that network before any excess is released. Its expansion pattern remains active under other protocols.
+                // #zh_CN {\BOLD}用途与功能<BR>{\RESET}该升级仅对克隆生效. 它开放一个辅助位置, 供气血宝珠连接舱室与所有者的LP网络. 已绑定的宝珠会令网络先于实体流体供应生命本源.<BR>初始血液重构产生的生命本源会优先回灌网络, 多余部分才作为流体释放. 其他协议下气血功能失效, 但扩容效果仍然保留.
 
-            // #tr tc.research_text.ECO_SPHERE_UPGRADE_5.2
-            // # <LINE>{\BOLD}Operation Record ESS-UP-BO-01<BR>{\RESET}A bound orb was registered beside an ordinary biological address. The physical tank remained untouched while the owner's distant network decreased by the exact biological requirement.<BR>The owner was not present in the facility. Their pulse changed at the moment circulation began.<BR>Status: remote payment confirmed. Medical observation declined.
-            // #zh_CN <LINE>{\BOLD}运行记录 ESS-UP-BO-01<BR>{\RESET}一枚已绑定宝珠与普通生物地址共同完成登记. 实体储罐保持未被触及, 宝珠所有者的远程网络则减少了与生物需求完全一致的数值.<BR>所有者当时并不在设施内. 循环开始的瞬间, 其脉搏发生了变化.<BR>状态: 远程支付已确认. 医疗观察遭到拒绝.
+                // #tr tc.research_text.ECO_SPHERE_UPGRADE_5.2
+                // # <LINE>{\BOLD}Operation Record ESS-UP-BO-01<BR>{\RESET}A bound orb was registered beside an ordinary biological address. The physical tank remained untouched while the owner's distant network decreased by the exact biological requirement.<BR>The owner was not present in the facility. Their pulse changed at the moment circulation began.<BR>Status: remote payment confirmed. Medical observation declined.
+                // #zh_CN <LINE>{\BOLD}运行记录 ESS-UP-BO-01<BR>{\RESET}一枚已绑定宝珠与普通生物地址共同完成登记. 实体储罐保持未被触及, 宝珠所有者的远程网络则减少了与生物需求完全一致的数值.<BR>所有者当时并不在设施内. 循环开始的瞬间, 其脉搏发生了变化.<BR>状态: 远程支付已确认. 医疗观察遭到拒绝.
 
-            // #tr tc.research_text.ECO_SPHERE_UPGRADE_5.3
-            // # <LINE>{\BOLD}Operation Record ESS-UP-BO-02<BR>{\RESET}The initial blood reconstruction was repeated with the same orb. No red medium reached the output line; the network accepted it before the fluid could acquire a stable position in the chamber.<BR>For three seconds the ledger described the transfer as both repayment and recollection.<BR>Status: return path stable. Ownership terminology under review.
-            // #zh_CN <LINE>{\BOLD}运行记录 ESS-UP-BO-02<BR>{\RESET}使用同一宝珠重复了初始血液重构. 输出管线没有收到红色介质; 在流体能够于舱室内取得稳定位置前, 网络已经将其接纳.<BR>记录表曾有三秒同时将此次转移描述为“偿还”与“回忆”.<BR>状态: 回灌路径稳定. 所有权术语审查中.
-            // spotless:on
-            new ResearchItem(
-                "ECO_SPHERE_UPGRADE_5",
-                "TST",
-                getResearchAspects(infusionRecipeEcoSphereUpgrade5),
-                7,
-                -6,
-                5,
-                GTCMItemList.EcoSphereUpgrade5.get(1))
-                    .setPages(
-                        new ResearchPage(TSTUtils.tr("tc.research_text.ECO_SPHERE_UPGRADE_5.1")),
-                        new ResearchPage(infusionRecipeEcoSphereUpgrade5),
-                        new ResearchPage(TSTUtils.tr("tc.research_text.ECO_SPHERE_UPGRADE_5.2")),
-                        new ResearchPage(TSTUtils.tr("tc.research_text.ECO_SPHERE_UPGRADE_5.3")))
-                    .setParents("ECO_SPHERE_UPGRADE_2")
-                    .setConcealed()
-                    .registerResearchItem();
-            ThaumcraftApi.addWarpToResearch("ECO_SPHERE_UPGRADE_5", 4);
+                // #tr tc.research_text.ECO_SPHERE_UPGRADE_5.3
+                // # <LINE>{\BOLD}Operation Record ESS-UP-BO-02<BR>{\RESET}The initial blood reconstruction was repeated with the same orb. No red medium reached the output line; the network accepted it before the fluid could acquire a stable position in the chamber.<BR>For three seconds the ledger described the transfer as both repayment and recollection.<BR>Status: return path stable. Ownership terminology under review.
+                // #zh_CN <LINE>{\BOLD}运行记录 ESS-UP-BO-02<BR>{\RESET}使用同一宝珠重复了初始血液重构. 输出管线没有收到红色介质; 在流体能够于舱室内取得稳定位置前, 网络已经将其接纳.<BR>记录表曾有三秒同时将此次转移描述为“偿还”与“回忆”.<BR>状态: 回灌路径稳定. 所有权术语审查中.
+                // spotless:on
+                new ResearchItem(
+                    "ECO_SPHERE_UPGRADE_5",
+                    "TST",
+                    getResearchAspects(infusionRecipeEcoSphereUpgrade5),
+                    7,
+                    -6,
+                    5,
+                    GTCMItemList.EcoSphereUpgrade5.get(1))
+                        .setPages(
+                            new ResearchPage(TSTUtils.tr("tc.research_text.ECO_SPHERE_UPGRADE_5.1")),
+                            new ResearchPage(infusionRecipeEcoSphereUpgrade5),
+                            new ResearchPage(TSTUtils.tr("tc.research_text.ECO_SPHERE_UPGRADE_5.2")),
+                            new ResearchPage(TSTUtils.tr("tc.research_text.ECO_SPHERE_UPGRADE_5.3")))
+                        .setParents("ECO_SPHERE_UPGRADE_2")
+                        .setConcealed()
+                        .registerResearchItem();
+                ThaumcraftApi.addWarpToResearch("ECO_SPHERE_UPGRADE_5", 4);
+            }
             // spotless:off
             // #tr tc.research_name.ECO_SPHERE_UPGRADE_6
             // # Eco-Sphere Upgrade: Perfect Genetics
@@ -1230,39 +1236,39 @@ public class TCResearches {
                     .setParents("BLOODY_HELL")
                     .setSecondary()
                     .registerResearchItem();
+        }
 
-            if (Config.Enable_IndustrialAlchemyTower) {
-                // spotless:off
-                // #tr tc.research_name.INDUSTRIAL_ALCHEMY_TOWER
-                // # Industrial Alchemy Tower
-                // #zh_CN 工业炼金塔
+        if (tc.industrialAlchemyTower.enabled) {
+            // spotless:off
+            // #tr tc.research_name.INDUSTRIAL_ALCHEMY_TOWER
+            // # Industrial Alchemy Tower
+            // #zh_CN 工业炼金塔
 
-                // #tr tc.research_text.INDUSTRIAL_ALCHEMY_TOWER
-                // # Batch alchemy!
-                // #zh_CN 批量化炼金!
+            // #tr tc.research_text.INDUSTRIAL_ALCHEMY_TOWER
+            // # Batch alchemy!
+            // #zh_CN 批量化炼金!
 
-                // #tr tc.research_text.INDUSTRIAL_ALCHEMY_TOWER.1
-                // # Your power is unprecedentedly strong, and with a little experimentation, you have created this machine: a machine capable of batch processing thaumic crucible recipes. It's just that this machine needs to be sealed, which is a good thing, right?
-                // #zh_CN 你的力量空前强大，稍加尝试便创造出了这台机器：一台能够批量化进行神秘坩埚配方的机器。只不过这台机器需要密封，这是件好事对吧？
-                // spotless:on
-                new ResearchItem(
-                    "INDUSTRIAL_ALCHEMY_TOWER",
-                    "TST",
-                    new AspectList().merge(Aspect.AIR, 1)
-                        .merge(Aspect.FIRE, 1)
-                        .merge(Aspect.ENTROPY, 1)
-                        .merge(Aspect.ORDER, 1)
-                        .merge(Aspect.EXCHANGE, 1),
-                    5,
-                    4,
-                    9,
-                    GTCMItemList.IndustrialAlchemyTower.get(1))
-                        .setPages(
-                            new ResearchPage(TSTUtils.tr("tc.research_text.INDUSTRIAL_ALCHEMY_TOWER.1")),
-                            new ResearchPage(infusionRecipeIndustrialAlchemyTower))
-                        .setParents("TST_WELCOME")
-                        .registerResearchItem();
-            }
+            // #tr tc.research_text.INDUSTRIAL_ALCHEMY_TOWER.1
+            // # Your power is unprecedentedly strong, and with a little experimentation, you have created this machine: a machine capable of batch processing thaumic crucible recipes. It's just that this machine needs to be sealed, which is a good thing, right?
+            // #zh_CN 你的力量空前强大，稍加尝试便创造出了这台机器：一台能够批量化进行神秘坩埚配方的机器。只不过这台机器需要密封，这是件好事对吧？
+            // spotless:on
+            new ResearchItem(
+                "INDUSTRIAL_ALCHEMY_TOWER",
+                "TST",
+                new AspectList().merge(Aspect.AIR, 1)
+                    .merge(Aspect.FIRE, 1)
+                    .merge(Aspect.ENTROPY, 1)
+                    .merge(Aspect.ORDER, 1)
+                    .merge(Aspect.EXCHANGE, 1),
+                5,
+                4,
+                9,
+                GTCMItemList.IndustrialAlchemyTower.get(1))
+                    .setPages(
+                        new ResearchPage(TSTUtils.tr("tc.research_text.INDUSTRIAL_ALCHEMY_TOWER.1")),
+                        new ResearchPage(infusionRecipeIndustrialAlchemyTower))
+                    .setParents("TST_WELCOME")
+                    .registerResearchItem();
             // spotless:off
             // #tr tc.research_name.TST_ARCANE_HOLE
             // # Arcane Hole
@@ -1293,7 +1299,7 @@ public class TCResearches {
                     .setSecondary()
                     .registerResearchItem();
         }
-        if (Config.Enable_PrimordialDisjunctus) {
+        if (tc.primordialDisjunctus.enabled) {
             // spotless:off
             // #tr tc.research_name.PRIMORDIAL_DISJUNCTUS
             // # Primordial Disjunctus
@@ -1321,10 +1327,10 @@ public class TCResearches {
                     .setPages(
                         new ResearchPage(TSTUtils.tr("tc.research_text.PRIMORDIAL_DISJUNCTUS.1")),
                         new ResearchPage(infusionRecipePrimordialDisjunctus))
-                    .setParents("ESSENTIA_DISCRETIZER")
+                    .setParents(essentiaParent)
                     .registerResearchItem();
         }
-        if (Config.Enable_SkypiercerTower) {
+        if (tc.skypiercerTower.enabled) {
             // spotless:off
             // #tr tc.research_name.SKYPIERCER_TOWER
             // # Skypiercer Tower
@@ -1364,10 +1370,10 @@ public class TCResearches {
                         new ResearchPage(TSTUtils.tr("tc.research_text.SKYPIERCER_TOWER.3")))
                     // 插入图需要如下格式,且大小最好为128*128
                     // <IMG>gtnhcommunitymod:textures/icons/Thaumonomicon/Automation_Diagram_of_the_Skypiercer_Tower.png:0:0:256:256:1</IMG>
-                    .setParents("ESSENTIA_DISCRETIZER")
+                    .setParents(essentiaParent)
                     .registerResearchItem();
         }
-        if (Config.Enable_InfusionMaterialDispenser) {
+        if (tc.infusionMaterialDispenser.enabled) {
             // spotless:off
             // #tr tc.research_name.INFUSION_MATERIAL_DISPENSER
             // # Infusion Material Dispenser
@@ -1400,11 +1406,11 @@ public class TCResearches {
                         new ResearchPage(TSTUtils.tr("tc.research_text.INFUSION_MATERIAL_DISPENSER.1")),
                         new ResearchPage(TSTUtils.tr("tc.research_text.INFUSION_MATERIAL_DISPENSER.2")),
                         new ResearchPage(infusionRecipeInfusionMaterialDispenser))
-                    .setParents("ESSENTIA_DISCRETIZER")
+                    .setParents(essentiaParent)
                     .registerResearchItem();
         }
 
-        if (Config.Enable_EssentiaDiscretizer) {
+        if (tc.essentiaDiscretizer.enabled) {
             // spotless:off
             // #tr tc.research_name.ESSENTIA_DISCRETIZER
             // # Essentia Discretizer

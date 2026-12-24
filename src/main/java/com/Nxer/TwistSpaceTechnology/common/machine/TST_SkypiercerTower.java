@@ -2,7 +2,6 @@ package com.Nxer.TwistSpaceTechnology.common.machine;
 
 import static com.Nxer.TwistSpaceTechnology.common.api.ModBlocksHandler.BlockArcane_1;
 import static com.Nxer.TwistSpaceTechnology.common.api.ModBlocksHandler.BlockArcane_4;
-import static com.Nxer.TwistSpaceTechnology.config.Config.Parallel_PerRing_SkypiercerTower;
 import static com.Nxer.TwistSpaceTechnology.util.AspectLevelCalculator.computeAspectLevel;
 import static com.Nxer.TwistSpaceTechnology.util.AspectLevelCalculator.computeAspectSynthesisTime;
 import static com.Nxer.TwistSpaceTechnology.util.ItemEssentiaHelper.createCrystal;
@@ -58,6 +57,7 @@ import com.Nxer.TwistSpaceTechnology.common.machine.MachineTexture.UITextures;
 import com.Nxer.TwistSpaceTechnology.common.machine.UI.MUI2.TST_Gui_SkypiercerTower;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_MultiMachineBase;
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.GTCMRecipe;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 import com.Nxer.TwistSpaceTechnology.util.TSTStructureUtility;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
@@ -310,7 +310,7 @@ public class TST_SkypiercerTower extends GTCM_MultiMachineBase<TST_SkypiercerTow
         }
         // Infusion providers do not notify GT when the ME network gains essentia.
         doPeriodicChecks |= !mTileInfusionProvider.isEmpty();
-        this.mParallel = (int) Math.min((long) this.ringCount * Parallel_PerRing_SkypiercerTower, Integer.MAX_VALUE);
+        this.mParallel = TstConfig.thaumcraft().skypiercerTower.essentiaParallel(ringCount);
     }
     // endregion
 
@@ -472,7 +472,7 @@ public class TST_SkypiercerTower extends GTCM_MultiMachineBase<TST_SkypiercerTow
         }
         if (resultAspect == null) return CheckRecipeResultRegistry.NO_RECIPE;
 
-        int parallel = Math.max(ringCount * 16, 1);
+        int parallel = TstConfig.thaumcraft().skypiercerTower.essentiaParallel(ringCount);
         int availableA = aspectsInNetwork.getOrDefault(compA, 0);
         int availableB = aspectsInNetwork.getOrDefault(compB, 0);
         parallel = Math.min(parallel, Math.min(availableA, availableB));
@@ -522,7 +522,7 @@ public class TST_SkypiercerTower extends GTCM_MultiMachineBase<TST_SkypiercerTow
         }
         if (resultAspect == null) return CheckRecipeResultRegistry.NO_RECIPE;
 
-        int parallel = Math.max(ringCount * 6, 1);
+        int parallel = TstConfig.thaumcraft().skypiercerTower.crystalParallel(ringCount);
         parallel = Math.min(parallel, Math.min(availableFirst, availableSecond));
 
         // Consume input items
@@ -576,7 +576,7 @@ public class TST_SkypiercerTower extends GTCM_MultiMachineBase<TST_SkypiercerTow
             return SimpleCheckRecipeResult.ofFailure("No aspects selected in GUI.");
         }
 
-        int parallel = Math.max(ringCount * 6, 1);
+        int parallel = TstConfig.thaumcraft().skypiercerTower.passiveParallel(ringCount);
 
         // Build recipe for ONE unit of each selected aspect (time independent of parallel)
         AspectList outputAspects = new AspectList();

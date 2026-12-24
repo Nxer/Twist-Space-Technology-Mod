@@ -1,6 +1,6 @@
 package com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses;
 
-import static com.Nxer.TwistSpaceTechnology.config.Config.DefaultCycleNum_WirelessEnergyMultiMachineBase;
+import static com.Nxer.TwistSpaceTechnology.config.TstConfig.machines;
 import static com.Nxer.TwistSpaceTechnology.util.TSTUtils.NEGATIVE_ONE;
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static gregtech.common.misc.WirelessNetworkManager.addEUToGlobalEnergyMap;
@@ -51,7 +51,7 @@ public abstract class WirelessEnergyMultiMachineBase<T extends WirelessEnergyMul
     protected boolean wirelessMode = getDefaultWirelessMode();
     protected BigInteger costingEU = BigInteger.ZERO;
     protected String costingEUText = ZERO_STRING;
-    protected int cycleNum = DefaultCycleNum_WirelessEnergyMultiMachineBase;
+    protected int cycleNum = machines().general.wirelessCycleLimit;
 
     @Override
     public void saveNBTData(NBTTagCompound aNBT) {

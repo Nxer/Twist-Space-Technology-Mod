@@ -110,7 +110,7 @@ public class DSPRecipePool {
             ? GTModHandler.getModItem(Mods.GalacticraftAmunRa.ID, "tile.machines2", 1, 1)
             : new ItemStack(Blocks.fire);
 
-        // DSP Ray Receiving Station
+        // DSP Ray Receiving Stationwa
         GTValues.RA.stdBuilder()
             .metadata(RESEARCH_ITEM, DSPLauncher.get(1))
             .metadata(SCANNING, scanningLV(24 * HOURS))

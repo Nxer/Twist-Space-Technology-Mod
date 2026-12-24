@@ -9,7 +9,7 @@ import net.minecraftforge.fluids.FluidStack;
 import com.Nxer.TwistSpaceTechnology.common.api.ModItemHandler;
 import com.Nxer.TwistSpaceTechnology.common.material.MaterialPool;
 import com.Nxer.TwistSpaceTechnology.common.material.MaterialsTST;
-import com.Nxer.TwistSpaceTechnology.config.Config;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 
 import goodgenerator.items.GGMaterial;
 import gregtech.api.enums.GTValues;
@@ -105,7 +105,7 @@ public class DTPFRecipePool {
     }
 
     public static void loadExtraRecipes() {
-        if (!Config.Registry_DTPF_ExtraRecipe) return;
+        if (!TstConfig.recipes().plasmaForge) return;
 
         final IRecipeMap DTPF = RecipeMaps.plasmaForgeRecipes;
 

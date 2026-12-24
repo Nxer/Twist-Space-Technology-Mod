@@ -4,35 +4,28 @@ import static com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_MAX;
 import static com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_UHV;
 import static com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_UMV;
 
-import java.io.File;
 import java.math.BigInteger;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import java.util.Locale;
-import java.util.regex.Pattern;
 
 import net.minecraft.item.ItemStack;
 import net.minecraftforge.common.config.ConfigCategory;
 import net.minecraftforge.common.config.Configuration;
 
-import com.Nxer.TwistSpaceTechnology.TwistSpaceTechnology;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_CleanRoom;
+import com.Nxer.TwistSpaceTechnology.config.ConfigFiles.Part;
 
 // spotless:off
+/** Settings still read directly through Forge. Declare new options in the sections owned by TstConfig. */
 public class Config {
 
-    public static boolean Auto_Reset_Config_Files = false;
-    private static final Pattern TEST_BUILD_MARKER = Pattern.compile("(?:^|[.+_-])(?:test|dirty)(?:$|[.+_-])", Pattern.CASE_INSENSITIVE);
-
     // region Regions enum
-    public static final String VERSION = "00_Version";
-    public static final String GENERAL = "General";
-    public static final String DEBUG = "Debug";
-    public static final String NETWORK = "Network";
-    public static final String RECIPE = "Recipe";
     public static final String DSP = "DSP";
     public static final String IntensifyChemicalDistorter = "IntensifyChemicalDistorter";
     public static final String PreciseHighEnergyPhotonicQuantumMaster = "PreciseHighEnergyPhotonicQuantumMaster";
     public static final String MiracleTop = "MiracleTop";
-    public static final String MagneticDrivePressureFormer = "MagneticDrivePressureFormer";
     public static final String PhysicalFormSwitcher = "PhysicalFormSwitcher";
     public static final String MagneticMixer = "MagneticMixer";
     public static final String HolySeparator = "HolySeparator";
@@ -42,7 +35,6 @@ public class Config {
     public static final String SpaceScaler = "SpaceScaler";
     public static final String MoleculeDeconstructor = "MoleculeDeconstructor";
     public static final String CrystallineInfinitier = "CrystallineInfinitier";
-    public static final String HyperSpacetimeTransformer = "HyperSpacetimeTransformer";
     public static final String Scavenger = "Scavenger";
     public static final String AdvancedMegaOilCracker = "AdvancedMegaOilCracker";
     public static final String IndistinctTentacle = "IndistinctTentacle";
@@ -61,34 +53,19 @@ public class Config {
     public static final String EOW = "Eye of Wood";
     public static final String SingleBlocks = "SingleBlocks";
     public static final String spaceStation="spaceStation";
-    public static final String SpaceApiary = "SpaceApiary";
     public static final String IndustrialMagnetarSeparator = "IndustrialMagnetarSeparator";
-    public static final String CombatStats = "CombatStats";
-    public static final String IndustrialMagicMatrix = "IndustrialMagicMatrix";
-    public static final String PowerChairBGM = "PowerChairBGM";
-    public static final String ModularizedMachineStuffs = "ModularizedMachineStuffs";
     public static final String BottledChaos = "BottledChaos";
     public static final String DimensionallyTranscendentMatterPlasmaForgePrototypeMK2 = "Dimensionally Transcendent Matter Plasma Forge Prototype MK2";
     public static final String LargeNeutronOscillator = "Large Neutron Oscillator";
     public static final String MicroSpaceTimeFabricatorio = "Micro SpaceTime Fabricatorio";
     public static final String StrangeMatterAggregator = "Strange Matter Aggregator";
     public static final String BloodHell = "BloodHell";
-    public static final String IndustrialAlchemyTower = "IndustrialAlchemyTower";
     public static final String ProcessingArray = "ProcessingArray";
     public static final String MegaCraftingCenter = "MegaCraftingCenter";
-    public static final String SwelegfyrBlastFurnace = "SwelegfyrBlastFurnace";
-    public static final String PrimordialDisjunctus = "PrimordialDisjunctus";
     public static final String LaserMeteorMiner = "LaserMeteorMiner";
     public static final String NetherInterface = "NetherInterface";
     public static final String IntegratedAssemblyMatrix = "IntegratedAssemblyMatrix";
     public static final String MegaDigester = "MegaDigester";
-    // endregion
-
-    // region General
-    public static int MAX_PARALLEL_LIMIT = Integer.MAX_VALUE;
-    public static boolean DEFAULT_BATCH_MODE = false;
-    public static boolean RewriteEIOTravelStaffConfig = false;
-
     // endregion
 
     // region Network
@@ -96,7 +73,6 @@ public class Config {
     // endregion
 
     // region Dyson Sphere Program
-    public static boolean EnableDysonSphereProgramSystem = true;
     public static long EUPerCriticalPhoton = Integer.MAX_VALUE;
     public static long solarSailPowerPoint = 524288;
     public static BigInteger solarSailPowerPoint_BigInteger = BigInteger.valueOf(524288);
@@ -166,26 +142,13 @@ public class Config {
 
     // endregion
 
-    // region Magnetic Drive Pressure Former
-    public static byte Mode_Default_MagneticDrivePressureFormer = 0;
-    public static int SpeedUpMultiplier_ExtruderMode_MagneticDrivePressureFormer = 8;
-    public static int SpeedUpMultiplier_OtherMode_MagneticDrivePressureFormer = 16;
-    public static int SpeedUpMultiplier_Coil_MagneticDrivePressureFormer = 1;
-    public static int Parallel_MagneticDrivePressureFormer = 1024;
-    public static float EU_Multiplier_MagneticDrivePressureFormer = 0.75F;
-    public static int GlassTier_LimitLaserHatch_MagneticDrivePressureFormer = 10;
-    public static int CoilTier_EnablePerfectOverclockExtruderMode_MagneticDrivePressureFormer = 11;
-    // endregion
-
     // region Miracle Top
-    public static byte Mode_Default_MiracleTop = 0;
     public static int SpeedUpMultiplier_PerRing_MiracleTop = 4;
     public static int Parallel_PerRing_MiracleTop = 128;
     public static int RingsAmount_EnablePerfectOverclock_MiracleTop = 8;
     // endregion
 
     // region Physical Form Switcher
-    public static boolean Mode_Default_PhysicalFormSwitcher = false;
     public static float SpeedBonus_MultiplyPerTier_PhysicalFormSwitcher = 0.9F;
     // endregion
 
@@ -194,7 +157,6 @@ public class Config {
     // endregion
 
     // region Precise High Energy Photonic Quantum Master
-    public static boolean Mode_Default_PreciseHighEnergyPhotonicQuantumMaster = false;
     public static int SpeedUpMultiplier_LaserEngraverMode_PreciseHighEnergyPhotonicQuantumMaster = 2;
     public static int SpeedUpMultiplier_PhCMode_PreciseHighEnergyPhotonicQuantumMaster = 1;
     public static int Parallel_LaserEngraverMode_PreciseHighEnergyPhotonicQuantumMaster = 256;
@@ -205,7 +167,6 @@ public class Config {
     // endregion
 
     // region Magnetic Domain Constructor
-    public static byte Mode_Default_MagneticDomainConstructor = 0;
     public static float SpeedBonus_MultiplyPerTier_MagneticDomainConstructor = 0.75F;
     public static int Parallel_PerRing_MagneticDomainConstructor = 64;
     // endregion
@@ -217,36 +178,24 @@ public class Config {
     // endregion
 
     // region Holy Separator
-    public static byte Mode_Default_HolySeparator = 0;
     public static int Piece_EnablePerfectOverclock_HolySeparator = 16;
     public static int ParallelPerPiece_HolySeparator = 8;
     public static float SpeedBonus_MultiplyPerTier_HolySeparator = 0.9F;
     // endregion
 
     // region Space Scaler
-    public static byte Mode_Default_SpaceScaler = 0;
     public static int Multiplier_ExtraOutputsPerFieldTier_SpaceScaler = 4;
     public static int SpeedMultiplier_Tier1Block_SpaceScaler = 1;
     public static int SpeedMultiplier_BeyondTier2Block_SpaceScaler = 10;
     // endregion
 
-    // region Hyper Spacetime Transformer
-    public static byte Mode_Default_HyperSpacetimeTransformer = 0;
-    public static int ParallelMultiplier_HyperSpacetimeTransformer = 1;
-    public static int SpeedMultiplier_MolecularTransformerMode_HyperSpacetimeTransformer = 5;
-    public static int SpeedMultiplier_SpaceTimeTransformerMode_HyperSpacetimeTransformer = 1;
-    public static boolean EnablePerfectOverclock_MolecularTransformerMode_HyperSpacetimeTransformer = true;
-    // endregion
-
     // region Molecule Deconstructor
-    public static byte Mode_Default_MoleculeDeconstructor = 0;
     public static int PieceAmount_EnablePerfectOverclock_MoleculeDeconstructor = 16;
     public static int Parallel_PerPiece_MoleculeDeconstructor = 24;
     public static float SpeedBonus_MultiplyPerTier_MoleculeDeconstructor = 0.9F;
     // endregion
 
     // region Crystalline Infinitier
-    public static byte Mode_Default_CrystallineInfinitier = 0;
     public static int SpeedMultiplier_AutoclaveMode_CrystallineInfinitier = 4;
     public static int SpeedMultiplier_ChemicalBath_CrystallineInfinitier = 16;
     public static int SpeedMultiplier_CrystallineInfinitierMode_CrystallineInfinitier = 1;
@@ -269,7 +218,6 @@ public class Config {
 
     // region IndistinctTentacle
     public static boolean EnableRecipeRegistry_IndistinctTentacle = true;
-    public static byte Mode_Default_IndistinctTentacle = 0;
     public static int SpeedMultiplier_AssemblyLine_IndistinctTentacle = 1;
     public static int SpeedMultiplier_ComponentAssemblyLine_IndistinctTentacle = 2;
     public static int SpeedMultiplier_Assembler_IndistinctTentacle = 4;
@@ -301,14 +249,12 @@ public class Config {
     // endregion
 
     // region ThermalEnergyDevourer
-    public static byte Mode_Default_ThermalEnergyDevourer = 0;
     public static int Parallel_HighSpeedMode_ThermalEnergyDevourer = 1024;
     public static int Parallel_HighParallelMode_ThermalEnergyDevourer = Integer.MAX_VALUE;
     public static int TickPerProgressing_WirelessMode_ThermalEnergyDevourer = 128;
     // endregion
 
     // region VacuumFilterExtractor
-    public static byte Mode_Default_VacuumFilterExtractor = 0;
     public static float EuModifier_VacuumFilterExtractor = 0.5F;
     // endregion
 
@@ -398,46 +344,17 @@ public class Config {
     public static int MaxTotalIntSegments_AEStorageCellInput = 128;
     // endregion
 
-    // region Recipe
-    public static boolean Registry_DragonBlood_ExtraRecipe = true;
-    public static boolean Registry_DTPF_ExtraRecipe = false;
-
-    // endregion
-
-    // region Space Apiary
-    public static boolean EnableSpaceApiaryModule = true;
-    public static boolean enableDNAConsuming = true;
-    public static int SpaceApiaryCycleTime = 100;
-    public static int SpaceApiaryDNACost_T1 = 100;
-    public static int SpaceApiaryDNACost_T2 = 25;
-    public static int SpaceApiaryDNACost_T3 = 5;
-    public static int SpaceApiaryDNACost_T4 = 1;
-    public static int SpaceApiaryMaxParallels_T1 = 256;
-    public static int SpaceApiaryMaxParallels_T2 = 4096;
-    public static int SpaceApiaryMaxParallels_T3 = 32768;
-    public static int SpaceApiaryMaxParallels_T4 = 2147483647;
-    public static boolean SpaceApiaryEnableDisplayInfo = true;
-
-
-    // endregion
-
     // region Mega Space Station
     public static boolean activateMegaSpaceStation = false;
-    public static int EntityShipID = 114;
 
     // endregion
 
-    public static boolean activateCombatStats = false;
     public static boolean Enable_LargeCanner = true;
 
     // region Lightning Spire
     public static boolean Enable_LightningSpire = true;
     public static boolean MoreSafetyPowerGeneration_LightningSpire = false;
 
-    // endregion
-
-    // region IndustrialMagicMatrix
-    public static boolean Enable_IndustrialMagicMatrix = true;
     // endregion
 
     // region DimensionallyTranscendentMatterPlasmaForgePrototypeMK2
@@ -473,20 +390,12 @@ public class Config {
 
     // endregion
 
-    // region PowerChair BGM
-    public static boolean Enable_PowerChairBGM = true;
-    // endregion
-
     // region Modularized Machine Stuffs
     public static boolean BottledChaosEasySkip = false;
     public static boolean BottledChaosCycleRecipes = false;
     public static boolean BottledChaosOneStep = false;
     public static int BottledChaosChainedProcessingSeconds = 20;
     public static int BottledChaosMinimumOverclockSeconds = 5;
-    public static boolean EnableModularizedMachineSystem = true;
-    public static int[] ParallelOfParallelController = new int[]{8, 128, 2048, 32768, 524288, 8388608, 134217728, Integer.MAX_VALUE};
-    public static int[] SpeedMultiplierOfSpeedController = new int[]{2, 4, 8, 16, 32, 64, 128, 256};
-    public static double[] PowerConsumptionMultiplierOfPowerConsumptionController = new double[]{0.95d, 0.9d, 0.85d, 0.8d, 0.75d, 0.7d, 0.5d, 0.25d};
     // endregion
 
     // region Blood Hell
@@ -494,14 +403,6 @@ public class Config {
     public static boolean Enable_BloodHatch = true; // depends on Blood Hell
     /** @see com.Nxer.TwistSpaceTechnology.util.BloodMagicHelper#isCreativeOrb(ItemStack) */
     public static boolean Enable_BloodHatch_Armok_InfiniteDrain = true;
-    // endregion
-
-    // region Machine Base Class
-    public static int DefaultCycleNum_WirelessEnergyMultiMachineBase = 100;
-    // endregion
-
-    // region Industrial Alchemy Tower
-    public static boolean Enable_IndustrialAlchemyTower = true;
     // endregion
 
     // region ManufacturingCenter
@@ -526,17 +427,7 @@ public class Config {
     public static boolean Enable_AdvCircuitAssemblyLine = true;
     // endregion
 
-    // region Swelegfyr Blast Furnace
-    public static boolean Enable_SwelegfyrBlastFurnace = true;
-    public static float SpeedMultiplier_NormalMode_SwelegfyrBlastFurnace = 3.9f;
-    public static float SpeedMultiplier_PassiveMode_SwelegfyrBlastFurnace = 3.9f;
-    public static int Parallel_NormalMode_SwelegfyrBlastFurnace = 4096;
-    public static int Parallel_PassiveMode_SwelegfyrBlastFurnace = 256;
-    // endregion
-
-    // region Swelegfyr Blast Furnace
     public static boolean Enable_HyperThermalConvector = true;
-    // endregion
 
     // region Mega Crafting Center
     public static boolean Enable_MegaCraftingCenter = true;
@@ -544,35 +435,10 @@ public class Config {
     public static int MaxMagnification_MegaCraftingCenter = 8388608;
     // endregion
 
-    // region Primordial Disjunctus
-    public static boolean Enable_PrimordialDisjunctus = true;
-    public static int BaseRecipeDuration_PrimordialDisjunctus = 20;
-    public static int DiffusionCellParallel_PrimordialDisjunctus = 1;
-    public static int PrimalAspectsPerParallel_PrimordialDisjunctus = 16;
-    public static int PurificationGainMultiplier_PrimordialDisjunctus = 1;
-    public static int PurificationReduction_PrimordialDisjunctus = 1;
-    public static int BoostMultiplier_PrimordialDisjunctus = 1;
-    public static int BoostGainMultiplier_PrimordialDisjunctus = 1;
-    public static int BoostReduction_PrimordialDisjunctus = 1;
-    // endregion
-
     // region Laser Meteor Miner
     public static boolean Enable_LaserMeteorMiner = true;
     public static int StandardRecipeDuration_Tick_LaserMeteorMiner = 40;
     //endregion
-
-    // region Skypiercer Tower
-    public static boolean Enable_SkypiercerTower = true ;
-    public static int Parallel_PerRing_SkypiercerTower = 16;
-    // endregion
-
-    // region Infusion Material Dispenser
-    public static boolean Enable_InfusionMaterialDispenser = true ;
-    // endregion
-
-    // region Infusion Material Dispenser
-    public static boolean Enable_EssentiaDiscretizer = true ;
-    // endregion
 
     // region Nether Interface
     public static int CycleTime_NetherInterface = 20 * 60;
@@ -594,50 +460,13 @@ public class Config {
 
     // endregion
 
-    // region Debug
-    public static boolean Debug_remove_sciencenotleisure_CompressedStargateTier7_ExtremeRecipe = true;
-    public static boolean Debug_DisplayAdvCircuitAssemblyLineCurrentRecipe = false;
-    // endregion
-
-    static boolean resetTestBuildConfiguration(Configuration configuration, String version) {
-        if (version == null || !TEST_BUILD_MARKER.matcher(version).find()) return false;
-        for (String category : configuration.getCategoryNames()) {
-            if (configuration.hasCategory(category)) configuration.removeCategory(configuration.getCategory(category));
-        }
-        return true;
+    static void loadRemaining(ConfigFiles files) {
+        loadRemainingFields(files);
+        TST_CleanRoom.loadConfig(files.get(Part.LEGACY));
     }
 
-    public static void synchronizeConfiguration(File configFile) {
-        Configuration configuration = new Configuration(configFile);
-        Auto_Reset_Config_Files = configuration.getBoolean("Auto_Reset_Config_Files", GENERAL, Auto_Reset_Config_Files, "True if you wanna auto-reset the cfg files when you are testing this mod with its test version.");
-        if (Auto_Reset_Config_Files && resetTestBuildConfiguration(configuration, TwistSpaceTechnology.VERSION)) {
-            TwistSpaceTechnology.LOG.info("Regenerating TST configuration from defaults for test build {}", TwistSpaceTechnology.VERSION);
-        }
-
-        // region Version
-        configuration.get(VERSION, "CurrentVersion", TwistSpaceTechnology.VERSION, "Current Twist Space Technology version.")
-            .set(TwistSpaceTechnology.VERSION);
-        // endregion
-
-        // region General
-        MAX_PARALLEL_LIMIT = configuration.getInt("MAX_PARALLEL_LIMIT", GENERAL, MAX_PARALLEL_LIMIT, 1, Integer.MAX_VALUE, "Max parallel limit of normal machines.");
-        DEFAULT_BATCH_MODE = configuration.getBoolean("DEFAULT_BATCH_MODE", GENERAL, DEFAULT_BATCH_MODE, "Default Batch mode state of machine when placed. True is auto enable Batch mode.");
-        RewriteEIOTravelStaffConfig = configuration.getBoolean("RewriteEIOTravelStaffConfig", GENERAL, RewriteEIOTravelStaffConfig, "Rewrite EIO Travel Staff Config : Let Travel Staff Max Distance be same as Teleport Staff. Because Yamato's teleportation function is calling the Travel Stuff Source function.");
-        // endregion
-
-        // region Debug
-        Debug_remove_sciencenotleisure_CompressedStargateTier7_ExtremeRecipe = configuration.getBoolean("Debug_remove_sciencenotleisure_CompressedStargateTier7_ExtremeRecipe", DEBUG, true, "There is a secret bug cause game crash by Out of Memory when installing TST with GTNL. Temporarily we can delete the extreme crafting recipe in Mega crafting center of Compressed Stargate T7 to resolve this problem.");
-        Debug_DisplayAdvCircuitAssemblyLineCurrentRecipe = configuration.getBoolean("Debug_DisplayAdvCircuitAssemblyLineCurrentRecipe", DEBUG, false, "ACAL usually displays the recipe pool of CAL. If it fails to operate normally, this should be checked.");
-        // endregion
-
-        // region Machine Base Class
-        DefaultCycleNum_WirelessEnergyMultiMachineBase = configuration.getInt("DefaultCycleNum_WirelessEnergyMultiMachineBase", GENERAL, DefaultCycleNum_WirelessEnergyMultiMachineBase, 1, Integer.MAX_VALUE, "Wireless energy machine parallel over recipes limitation in one processing. How many recipes can be processed at once.");
-        // endregion
-
-        // region Recipe
-        Registry_DragonBlood_ExtraRecipe = configuration.getBoolean("Registry_DragonBlood_ExtraRecipe", RECIPE, Registry_DragonBlood_ExtraRecipe, "Registry Dragon Blood Extra Recipes.");
-        Registry_DTPF_ExtraRecipe = configuration.getBoolean("Registry_DTPF_ExtraRecipe", RECIPE, Registry_DTPF_ExtraRecipe, "Enable Registry of DTPF Extra Recipes about Infinity Hypogen and SpaceTime.");
-        // endregion
+    static void loadRemainingFields(ConfigFiles files) {
+        Configuration configuration = files.get(Part.LEGACY);
 
         // region Lightning Spire
         Enable_LightningSpire = configuration.getBoolean("Enable_LightningSpire", "Lightning Spire", Enable_LightningSpire, "Enable Lightning Spire.");
@@ -669,21 +498,6 @@ public class Config {
                 + "T3  EU/t x4, duration /sqrt(2)");
         Enable_LaserMeteorMiner = configuration.getBoolean("Enable_LaserMeteorMiner", LaserMeteorMiner, Enable_LaserMeteorMiner, "Enable Laser Meteor Miner.");
         StandardRecipeDuration_Tick_LaserMeteorMiner = configuration.getInt("StandardRecipeDuration_Tick_LaserMeteorMiner", LaserMeteorMiner, StandardRecipeDuration_Tick_LaserMeteorMiner, 1, 1280, "Base mining cycle duration in ticks.");
-        ConfigCategory meteorMinerConfig = configuration.getCategory(LaserMeteorMiner.toLowerCase(Locale.ROOT));
-        if (meteorMinerConfig.containsKey("OverclockPowerMultiplier_LaserMeteorMiner")) {
-            meteorMinerConfig.remove("OverclockPowerMultiplier_LaserMeteorMiner");
-        }
-        if (meteorMinerConfig.containsKey("OverclockTimeDivisor_LaserMeteorMiner")) {
-            meteorMinerConfig.remove("OverclockTimeDivisor_LaserMeteorMiner");
-        }
-        // endregion
-
-        // region SwelegfyrBlastFurnace
-        Enable_SwelegfyrBlastFurnace = configuration.getBoolean("Enable_SwelegfyrBlastFurnace", SwelegfyrBlastFurnace, Enable_SwelegfyrBlastFurnace, "Enable Swelegfyr Blast Furnace.");
-        SpeedMultiplier_NormalMode_SwelegfyrBlastFurnace = (float) configuration.get("SpeedMultiplier_NormalMode_SwelegfyrBlastFurnace", SwelegfyrBlastFurnace, SpeedMultiplier_NormalMode_SwelegfyrBlastFurnace, "Speed Multiplier in Normal Mode of Swelegfyr Blast Furnace. Type: float").getDouble();
-        SpeedMultiplier_PassiveMode_SwelegfyrBlastFurnace = (float) configuration.get("SpeedMultiplier_PassiveMode_SwelegfyrBlastFurnace", SwelegfyrBlastFurnace, SpeedMultiplier_PassiveMode_SwelegfyrBlastFurnace, "Speed Multiplier in Passive Mode of Swelegfyr Blast Furnace. Type: float").getDouble();
-        Parallel_NormalMode_SwelegfyrBlastFurnace = configuration.getInt("Parallel_NormalMode_SwelegfyrBlastFurnace", SwelegfyrBlastFurnace, Parallel_NormalMode_SwelegfyrBlastFurnace, 1, Integer.MAX_VALUE, "Max Parallel in Normal Mode of Swelegfyr Blast Furnace.");
-        Parallel_PassiveMode_SwelegfyrBlastFurnace = configuration.getInt("Parallel_PassiveMode_SwelegfyrBlastFurnace", SwelegfyrBlastFurnace, Parallel_PassiveMode_SwelegfyrBlastFurnace, 1, Integer.MAX_VALUE, "Max Parallel in Passive Mode of Swelegfyr Blast Furnace.");
         // endregion
 
         // region Mega Crafting Center
@@ -696,7 +510,6 @@ public class Config {
         Enable_ProcessingArray = configuration.getBoolean("Enable_ProcessingArray", ProcessingArray, Enable_ProcessingArray, "Enable Processing Array System.");
         // endregion
 
-
         // region MicroSpaceTimeFabricatorioRecipes
         Parallel_MicroSpaceTimeFabricatorio = configuration.getInt("Parallel_MicroSpaceTimeFabricatorio", MicroSpaceTimeFabricatorio, Parallel_MicroSpaceTimeFabricatorio, 1, 2000000000, "Max parallel of Micro SpaceTime Fabricatorio.");
         Safe_Calamity_MicroSpaceTimeFabricatorio = configuration.getBoolean("Safe_Calamity_MicroSpaceTimeFabricatorio", MicroSpaceTimeFabricatorio, Safe_Calamity_MicroSpaceTimeFabricatorio, "Safe Calamity, Micro SpaceTime Fabricatorio will not explode, but check structure failed.");
@@ -708,23 +521,10 @@ public class Config {
 
         // region DimensionallyTranscendentMatterPlasmaForgePrototypeMK2
         EnableDimensionallyTranscendentMatterPlasmaForgePrototypeMK2 = configuration.getBoolean("EnableDimensionallyTranscendentMatterPlasmaForgePrototypeMK2", DimensionallyTranscendentMatterPlasmaForgePrototypeMK2, EnableDimensionallyTranscendentMatterPlasmaForgePrototypeMK2, "Enable Dimensionally Transcendent Matter Plasma Forge Prototype MK2. Need enable Modularized Machine System at the same time.");
-        MaxFuelDiscount_DTMPFP = configuration.get("MaxFuelDiscount_DTMPFP", DimensionallyTranscendentMatterPlasmaForgePrototypeMK2, MaxFuelDiscount_DTMPFP, "Max Fuel Discount of DTMPFP.").getDouble();
+        MaxFuelDiscount_DTMPFP = configuration.get(DimensionallyTranscendentMatterPlasmaForgePrototypeMK2, "MaxFuelDiscount_DTMPFP", MaxFuelDiscount_DTMPFP, "Max Fuel Discount of DTMPFP.").getDouble();
         // endregion
 
-        // region Modularized Machine Stuffs
-        EnableModularizedMachineSystem = configuration.getBoolean(ModularizedMachineStuffs, "EnableModularizedMachineSystem", EnableModularizedMachineSystem, "Enable Modularized Machine System.");
-        ParallelOfParallelController = configuration.get(ModularizedMachineStuffs, "ParallelOfParallelController", ParallelOfParallelController, "Parallel parameters of Parallel Controller.").getIntList();
-        SpeedMultiplierOfSpeedController = configuration.get(ModularizedMachineStuffs, "SpeedMultiplierOfSpeedController", SpeedMultiplierOfSpeedController, "Speed multiplier parameters of Speed Controller.").getIntList();
-        PowerConsumptionMultiplierOfPowerConsumptionController = configuration.get(ModularizedMachineStuffs, "PowerConsumptionMultiplierOfPowerConsumptionController", PowerConsumptionMultiplierOfPowerConsumptionController, "Power Consumption Multiplier parameters of Power Consumption Controller").getDoubleList();
-        // endregion
-
-        // region Bottled Chaos
-        BottledChaosEasySkip = configuration.getBoolean("EasySkip", BottledChaos, BottledChaosEasySkip, "Enable the original single-marker credential injection recipes in addition to progression recipes.");
-        BottledChaosCycleRecipes = configuration.getBoolean("CycleRecipes", BottledChaos, BottledChaosCycleRecipes, "Enable the main-page cycle-elimination recipes. Magmatter and quark-gluon plasma are always available.");
-        BottledChaosOneStep = configuration.getBoolean("OneStep", BottledChaos, BottledChaosOneStep, "Fully expand the three tesseract recipes instead of only cancelling the transcendent-metal loop. Requires CycleRecipes.");
-        BottledChaosChainedProcessingSeconds = configuration.getInt("BottledChaosChainedProcessingSeconds", BottledChaos, BottledChaosChainedProcessingSeconds, 10, 30, "Chained processing time budget in seconds for wired mode.");
-        BottledChaosMinimumOverclockSeconds = configuration.getInt("BottledChaosMinimumOverclockSeconds", BottledChaos, BottledChaosMinimumOverclockSeconds, 2, 6, "Minimum overclock target in seconds; also the fixed wireless processing time.");
-        // endregion
+        loadBottledChaos(files.get(Part.SYSTEMS));
 
         // region Eye of Wood
         StandardWaterNeed_EyeOfWood = configuration.getInt("StandardWaterNeed_EyeOfWood", EOW, StandardWaterNeed_EyeOfWood, 1, 1024, "Standard amount (in L) of Water per processing need of Eye of Wood. Type: int");
@@ -771,14 +571,10 @@ public class Config {
         // endregion
 
         // region VacuumFilterExtractor
-        Mode_Default_VacuumFilterExtractor = (byte) configuration.getInt("Mode_Default_VacuumFilterExtractor", VacuumFilterExtractor, Mode_Default_VacuumFilterExtractor, 0, 1, "Default mode when placing a Vacuum Filter Extractor controller block. 0=Distillation Tower; 1=Distillery. Type: byte");
         EuModifier_VacuumFilterExtractor = Float.parseFloat(configuration.getString("EuModifier_VacuumFilterExtractor", VacuumFilterExtractor, String.valueOf(EuModifier_VacuumFilterExtractor), "Eu Modifier of Vacuum Filter Extractor. Type: float"));
         // endregion
 
         // region ThermalEnergyDevourer
-        Mode_Default_ThermalEnergyDevourer = (byte) configuration.getInt("Mode_Default_ThermalEnergyDevourer", ThermalEnergyDevourer, Mode_Default_ThermalEnergyDevourer, 0, 1, "The default mode when deploy Thermal Energy Devourer. 0=HighSpeedMode, 1=HighParallelMode. Type: byte");
-        if (Mode_Default_ThermalEnergyDevourer < 0 || Mode_Default_ThermalEnergyDevourer > 1)
-            Mode_Default_ThermalEnergyDevourer = 0;
         Parallel_HighSpeedMode_ThermalEnergyDevourer = configuration.getInt("Parallel_HighSpeedMode_ThermalEnergyDevourer", ThermalEnergyDevourer, Parallel_HighSpeedMode_ThermalEnergyDevourer, 1, Integer.MAX_VALUE, "Max Parallel of Thermal Energy Devourer high speed mode. Type: int");
         Parallel_HighParallelMode_ThermalEnergyDevourer = configuration.getInt("Parallel_HighParallelMode_ThermalEnergyDevourer", ThermalEnergyDevourer, Parallel_HighParallelMode_ThermalEnergyDevourer, 1, Integer.MAX_VALUE, "Max Parallel of Thermal Energy Devourer high parallel mode. Type: int");
         TickPerProgressing_WirelessMode_ThermalEnergyDevourer = configuration.getInt("TickPerProgressing_WirelessMode_ThermalEnergyDevourer", ThermalEnergyDevourer, TickPerProgressing_WirelessMode_ThermalEnergyDevourer, 1, 16384, "How many ticks per progressing cost in Wireless mode of Thermal Energy Devourer. Type: int");
@@ -796,7 +592,6 @@ public class Config {
 
         // region IndistinctTentacle
         EnableRecipeRegistry_IndistinctTentacle = configuration.getBoolean("EnableRecipeRegistry_IndistinctTentacle", IndistinctTentacle, EnableRecipeRegistry_IndistinctTentacle, "Enable Indistinct Tentacle Recipe Registry.");
-        Mode_Default_IndistinctTentacle = (byte) configuration.getInt("Mode_Default_IndistinctTentacle", IndistinctTentacle, Mode_Default_IndistinctTentacle, 0, 3, "Default mode when placing a Indistinct Tentacle controller block. 0=AL; 1=CAL; 2=Assembler; 3=PreciseAssembler; Type: byte");
         SpeedMultiplier_AssemblyLine_IndistinctTentacle = configuration.getInt("SpeedMultiplier_AssemblyLine_IndistinctTentacle", IndistinctTentacle, SpeedMultiplier_AssemblyLine_IndistinctTentacle, 1, 256, "Speed Multiplier of Indistinct Tentacle Assembly Line mode. Type: int");
         SpeedMultiplier_ComponentAssemblyLine_IndistinctTentacle = configuration.getInt("SpeedMultiplier_ComponentAssemblyLine_IndistinctTentacle", IndistinctTentacle, SpeedMultiplier_ComponentAssemblyLine_IndistinctTentacle, 1, 256, "Speed Multiplier of IndistinctTentacle Component Assembly Line mode. Type: int");
         SpeedMultiplier_Assembler_IndistinctTentacle = configuration.getInt("SpeedMultiplier_Assembler_IndistinctTentacle", IndistinctTentacle, SpeedMultiplier_Assembler_IndistinctTentacle, 1, 256, "Speed Multiplier of Indistinct Tentacle Assembler mode. Type: int");
@@ -828,35 +623,21 @@ public class Config {
         // endregion
 
         // region Precise High Energy Photonic Quantum Master
-        Mode_Default_PreciseHighEnergyPhotonicQuantumMaster = configuration.getBoolean("Mode_Default_PreciseHighEnergyPhotonicQuantumMaster", PreciseHighEnergyPhotonicQuantumMaster, Mode_Default_PreciseHighEnergyPhotonicQuantumMaster, "The default mode when deploy a machine. true=Photon Controller, false=Laser Engraver. Type: boolean");
         SpeedUpMultiplier_LaserEngraverMode_PreciseHighEnergyPhotonicQuantumMaster = configuration.getInt("SpeedUpMultiplier_LaserEngraverMode_PreciseHighEnergyPhotonicQuantumMaster", PreciseHighEnergyPhotonicQuantumMaster, SpeedUpMultiplier_LaserEngraverMode_PreciseHighEnergyPhotonicQuantumMaster, 1, 256, "Speed Multiplier of Precise High Energy Photonic Quantum Master in Laser Engraver mode. Type: int");
         SpeedUpMultiplier_PhCMode_PreciseHighEnergyPhotonicQuantumMaster = configuration.getInt("SpeedUpMultiplier_PhCMode_PreciseHighEnergyPhotonicQuantumMaster", PreciseHighEnergyPhotonicQuantumMaster, SpeedUpMultiplier_PhCMode_PreciseHighEnergyPhotonicQuantumMaster, 1, 256, "Speed Multiplier of Precise High Energy Photonic Quantum Master in Photon Controller mode. Type: int");
         Parallel_LaserEngraverMode_PreciseHighEnergyPhotonicQuantumMaster = configuration.getInt("Parallel_LaserEngraverMode_PreciseHighEnergyPhotonicQuantumMaster", PreciseHighEnergyPhotonicQuantumMaster, Parallel_LaserEngraverMode_PreciseHighEnergyPhotonicQuantumMaster, 1, 65536, "Parallel of Precise High Energy Photonic Quantum Master in Laser Engraver mode. Type: int");
         Parallel_PhCMode_PreciseHighEnergyPhotonicQuantumMaster = configuration.getInt("Parallel_PhCMode_PreciseHighEnergyPhotonicQuantumMaster", PreciseHighEnergyPhotonicQuantumMaster, Parallel_PhCMode_PreciseHighEnergyPhotonicQuantumMaster, 1, 65536, "Parallel of Precise High Energy Photonic Quantum Master in Photon Controller mode. Type: int");
-        PhotonControllerUpgradeCasingSpeedIncrement = configuration.get("PhotonControllerUpgradeCasingSpeedIncrement", PreciseHighEnergyPhotonicQuantumMaster, PhotonControllerUpgradeCasingSpeedIncrement, "Photon Controller Upgrade Casing Speed Increment data.")
+        PhotonControllerUpgradeCasingSpeedIncrement = configuration.get(PreciseHighEnergyPhotonicQuantumMaster, "PhotonControllerUpgradeCasingSpeedIncrement", PhotonControllerUpgradeCasingSpeedIncrement, "Photon Controller Upgrade Casing Speed Increment data.")
             .getIntList();
         // endregion
 
         // region Miracle Top
-        Mode_Default_MiracleTop = Byte.parseByte(configuration.getString("Mode_Default_MiracleTop", MiracleTop, String.valueOf(Mode_Default_MiracleTop), "The default mode when deploy a machine. 0=Circuit Assembler, 1=Gravitation Inversion. Type: byte"));
         SpeedUpMultiplier_PerRing_MiracleTop = configuration.getInt("SpeedUpMultiplier_PerRing_MiracleTop", MiracleTop, SpeedUpMultiplier_PerRing_MiracleTop, 1, 64, "Speed Up amount of per Ring. Type: int");
         Parallel_PerRing_MiracleTop = configuration.getInt("Parallel_PerRing_MiracleTop", MiracleTop, Parallel_PerRing_MiracleTop, 1, 65536, "Parallel per Ring add. Type: int");
         RingsAmount_EnablePerfectOverclock_MiracleTop = configuration.getInt("RingsAmount_EnablePerfectOverclock_MiracleTop", MiracleTop, RingsAmount_EnablePerfectOverclock_MiracleTop, 1, 16, "How many Rings can enable Perfect overclock. Type: int");
         // endregion
 
-        // region Magnetic Drive Pressure Former
-        Mode_Default_MagneticDrivePressureFormer = Byte.parseByte(configuration.getString("Mode_Default_MagneticDrivePressureFormer", MagneticDrivePressureFormer, String.valueOf(Mode_Default_MagneticDrivePressureFormer), "The default mode when deploy a machine. 0=Extruder, 1=Bender, 2=Press, 3=Hammer. Type: byte"));
-        SpeedUpMultiplier_ExtruderMode_MagneticDrivePressureFormer = configuration.getInt("SpeedUpMultiplier_ExtruderMode_MagneticDrivePressureFormer", MagneticDrivePressureFormer, SpeedUpMultiplier_ExtruderMode_MagneticDrivePressureFormer, 1, 256, "Speed Multiplier of Magnetic Drive Pressure Former in Extruder mode. Type: int");
-        SpeedUpMultiplier_OtherMode_MagneticDrivePressureFormer = configuration.getInt("SpeedUpMultiplier_OtherMode_MagneticDrivePressureFormer", MagneticDrivePressureFormer, SpeedUpMultiplier_OtherMode_MagneticDrivePressureFormer, 1, 256, "Speed Multiplier of Magnetic Drive Pressure Former in Other mode. Type: int");
-        SpeedUpMultiplier_Coil_MagneticDrivePressureFormer = configuration.getInt("SpeedUpMultiplier_Coil_MagneticDrivePressureFormer", MagneticDrivePressureFormer, SpeedUpMultiplier_Coil_MagneticDrivePressureFormer, 1, 256, "Speed Up amount of per Coil tier. Type: int");
-        Parallel_MagneticDrivePressureFormer = configuration.getInt("Parallel_MagneticDrivePressureFormer", MagneticDrivePressureFormer, Parallel_MagneticDrivePressureFormer, 1, 65536, "Parallel of Magnetic Drive Pressure Former. Type: int");
-        EU_Multiplier_MagneticDrivePressureFormer = Float.parseFloat(configuration.getString("EU_Multiplier_MagneticDrivePressureFormer", MagneticDrivePressureFormer, String.valueOf(EU_Multiplier_MagneticDrivePressureFormer), "EU Multiplier of Magnetic Drive Pressure Former. Type: float"));
-        GlassTier_LimitLaserHatch_MagneticDrivePressureFormer = configuration.getInt("GlassTier_LimitLaserHatch_MagneticDrivePressureFormer", MagneticDrivePressureFormer, GlassTier_LimitLaserHatch_MagneticDrivePressureFormer, 1, 12, "Glass Tier of Laser Hatch Limit in Magnetic Drive Pressure Former. Type: int");
-        CoilTier_EnablePerfectOverclockExtruderMode_MagneticDrivePressureFormer = configuration.getInt("CoilTier_EnablePerfectOverclockExtruderMode_MagneticDrivePressureFormer", MagneticDomainConstructor, CoilTier_EnablePerfectOverclockExtruderMode_MagneticDrivePressureFormer, 0, 13, "The Coil Tier can enable perfect overclock in Extruder mode. 0 is Cupronickel Coil, 13 is Eternal Coil, default 11 is Infinity Coil. Type: int");
-        // endregion
-
         // region Physical Form Switcher
-        Mode_Default_PhysicalFormSwitcher = configuration.getBoolean("Mode_Default_PhysicalFormSwitcher", PhysicalFormSwitcher, Mode_Default_PhysicalFormSwitcher, "The default mode when deploy a machine. true=Fluid Extraction, false=Fluid Solidfication. Type: boolean");
         SpeedBonus_MultiplyPerTier_PhysicalFormSwitcher = Float.parseFloat(configuration.getString("SpeedBonus_MultiplyPerTier_PhysicalFormSwitcher", PhysicalFormSwitcher, String.valueOf(SpeedBonus_MultiplyPerTier_PhysicalFormSwitcher), "The speed bonus = this ^ tier . Type: float"));
         // endregion
 
@@ -865,7 +646,6 @@ public class Config {
         // endregion
 
         // region Magnetic Domain Constructor
-        Mode_Default_MagneticDomainConstructor = (byte) configuration.getInt("Mode_Default_MagneticDomainConstructor", MagneticDomainConstructor, Mode_Default_MagneticDomainConstructor, 0, 1, "The default mode when deploy a machine. 0=Electro Magnetic Separator, 1=Polarizer. Type: byte");
         SpeedBonus_MultiplyPerTier_MagneticDomainConstructor = Float.parseFloat(configuration.getString("SpeedBonus_MultiplyPerTier_MagneticDomainConstructor", MagneticDomainConstructor, String.valueOf(SpeedBonus_MultiplyPerTier_MagneticDomainConstructor), "The speed bonus = this ^ tier . Type: float"));
         Parallel_PerRing_MagneticDomainConstructor = configuration.getInt("Parallel_PerRing_MagneticDomainConstructor", MagneticDomainConstructor, Parallel_PerRing_MagneticDomainConstructor, 1, 65536, "Parallel per Ring add. Type: int");
         // endregion
@@ -877,21 +657,18 @@ public class Config {
         // endregion
 
         // region Holy Separator
-        Mode_Default_HolySeparator = Byte.parseByte(configuration.getString("Mode_Default_HolySeparator", HolySeparator, String.valueOf(Mode_Default_HolySeparator), "The default mode when deploy a machine. 0=Cutter,  1=Lathe. Type: byte"));
         Piece_EnablePerfectOverclock_HolySeparator = configuration.getInt("Piece_EnablePerfectOverclock_HolySeparator", HolySeparator, Piece_EnablePerfectOverclock_HolySeparator, 1, 64, "How many piece to enable perfect overclock. Type: int");
         ParallelPerPiece_HolySeparator = configuration.getInt("ParallelPerPiece_HolySeparator", HolySeparator, ParallelPerPiece_HolySeparator, 1, 255, "How many parallel per tier add. Type: int");
         SpeedBonus_MultiplyPerTier_HolySeparator = Float.parseFloat(configuration.getString("SpeedBonus_MultiplyPerTier_HolySeparator", HolySeparator, String.valueOf(SpeedBonus_MultiplyPerTier_HolySeparator), "The speed bonus = this ^ tier . Type: float"));
         // endregion
 
         // region Space Scaler
-        Mode_Default_SpaceScaler = (byte) configuration.getInt("Mode_Default_SpaceScaler", SpaceScaler, Mode_Default_SpaceScaler, 0, 1, "The default mode when deploy a machine. 0=Compressor, 1=Extractor. Can not set the default 2 - Cyclotron, machine will crash directly. Type: byte");
         Multiplier_ExtraOutputsPerFieldTier_SpaceScaler = configuration.getInt("Multiplier_ExtraOutputsPerFieldTier_SpaceScaler", SpaceScaler, Multiplier_ExtraOutputsPerFieldTier_SpaceScaler, 1, 64, "Extra outputs multiplier of Cyclotron mode, every higher tier of field block bring this value multiplied extra output items and fluids. Type: int");
         SpeedMultiplier_Tier1Block_SpaceScaler = configuration.getInt("SpeedMultiplier_Tier1Block_SpaceScaler", SpaceScaler, SpeedMultiplier_Tier1Block_SpaceScaler, 1, 64, "Speed Multiplier at Tier 1 field generator block. Type: int");
         SpeedMultiplier_BeyondTier2Block_SpaceScaler = configuration.getInt("SpeedMultiplier_BeyondTier2Block_SpaceScaler", SpaceScaler, SpeedMultiplier_BeyondTier2Block_SpaceScaler, 1, 64, "Speed Multiplier at beyond Tier 2 field generator block. Type: int");
         // endregion
 
         // region Crystalline Infinitier
-        Mode_Default_CrystallineInfinitier = (byte) configuration.getInt("Mode_Default_CrystallineInfinitier", CrystallineInfinitier, Mode_Default_CrystallineInfinitier, 0, 1, "The default mode when deploy a machine. 0=Autoclave, 1=Crystalline Infinitier. Type: byte");
         SpeedMultiplier_AutoclaveMode_CrystallineInfinitier = configuration.getInt("SpeedMultiplier_AutoclaveMode_CrystallineInfinitier", CrystallineInfinitier, SpeedMultiplier_AutoclaveMode_CrystallineInfinitier, 1, 64, "Speed Multiplier of Crystalline Infinitier in Autoclave mode. Type: int");
         SpeedMultiplier_CrystallineInfinitierMode_CrystallineInfinitier = configuration.getInt("SpeedMultiplier_CrystallineInfinitierMode_CrystallineInfinitier", CrystallineInfinitier, SpeedMultiplier_CrystallineInfinitierMode_CrystallineInfinitier, 1, 64, "Speed Multiplier of Crystalline Infinitier in Crystalline Infinitier mode. Type: int");
         ParallelMultiplier_CrystallineInfinitier = configuration.getInt("ParallelMultiplier_CrystallineInfinitier", CrystallineInfinitier, ParallelMultiplier_CrystallineInfinitier, 1, 256, "Parallel Multiplier of Crystalline Infinitier. The final parallel will be multiplied this value. Type: int");
@@ -900,7 +677,6 @@ public class Config {
         // endregion
 
         // region Molecule Deconstructor
-        Mode_Default_MoleculeDeconstructor = (byte) configuration.getInt("Mode_Default_MoleculeDeconstructor", MoleculeDeconstructor, Mode_Default_MoleculeDeconstructor, 0, 1, "The default mode when deploy a machine. 0=Electrolyzer, 1=Centrifuge. Type: byte");
         PieceAmount_EnablePerfectOverclock_MoleculeDeconstructor = configuration.getInt("PieceAmount_EnablePerfectOverclock_MoleculeDeconstructor", MoleculeDeconstructor, PieceAmount_EnablePerfectOverclock_MoleculeDeconstructor, 1, 64, "How many piece can enable perfect overclock. Type: int");
         Parallel_PerPiece_MoleculeDeconstructor = configuration.getInt("Parallel_PerPiece_MoleculeDeconstructor", MoleculeDeconstructor, Parallel_PerPiece_MoleculeDeconstructor, 1, 65536, "Parallel per piece add. Type: int");
         SpeedBonus_MultiplyPerTier_MoleculeDeconstructor = Float.parseFloat(configuration.getString("SpeedBonus_MultiplyPerTier_MoleculeDeconstructor", MoleculeDeconstructor, String.valueOf(SpeedBonus_MultiplyPerTier_MoleculeDeconstructor), "The speed bonus = this ^ tier . Type: float"));
@@ -919,54 +695,13 @@ public class Config {
         MaxTotalIntSegments_AEStorageCellInput = configuration.getInt("MaxTotalIntSegments_AEStorageCellInput", SingleBlocks, MaxTotalIntSegments_AEStorageCellInput, 1, 1024, "Maximum total number of Integer.MAX_VALUE-sized input segments exposed by one ME Storage Cell Input Bus or Hatch. Type: int");
         // endregion
 
-        // region DSP
-        EnableDysonSphereProgramSystem = configuration.getBoolean("EnableDysonSphereProgramSystem", DSP, EnableDysonSphereProgramSystem, "Enable Dyson Sphere Program System. Type: boolean");
-        EUPerCriticalPhoton = Long.parseLong(configuration.getString("EUPerCriticalPhoton", DSP, String.valueOf(EUPerCriticalPhoton), "EU per Critical Photon Cost. Type: long"));
-        solarSailPowerPoint = Long.parseLong(configuration.getString("solarSailPowerPoint", DSP, String.valueOf(solarSailPowerPoint), "DSP Power Point per Solar Sail can produce. Type: long"));
-        solarSailPowerPoint_BigInteger = BigInteger.valueOf(solarSailPowerPoint);
-        solarSailCanHoldPerNode = Long.parseLong(configuration.getString("solarSailCanHoldPerNode", DSP, String.valueOf(solarSailCanHoldPerNode), "Solar Sail amount per DSP Node can hold. Type: long"));
-        solarSailCanHoldDefault = Long.parseLong(configuration.getString("solarSailCanHoldDefault", DSP, String.valueOf(solarSailCanHoldDefault), "Default Solar Sail amount can hold. Type: long"));
-        maxPowerPointPerReceiver = Long.parseLong(configuration.getString("maxPowerPointPerReceiver", DSP, String.valueOf(maxPowerPointPerReceiver), "Max DSP Power Point per DSP Receiver can request. Type: long"));
-        EUEveryAntimatterFuelRod = Long.parseLong(configuration.getString("EUEveryAntimatterFuelRod", DSP, String.valueOf(EUEveryAntimatterFuelRod), "EU of every Antimatter Fuel Rod can generate. Type: long"));
-        EUEveryAntimatter = Long.parseLong(configuration.getString("EUEveryAntimatter", DSP, String.valueOf(EUEveryAntimatter), "EU of every Antimatter can generate. Type: long"));
-        secondsOfArtificialStarProgressCycleTime = Double.parseDouble(configuration.getString("secondsOfArtificialStarProgressCycleTime", DSP, String.valueOf(secondsOfArtificialStarProgressCycleTime), "Seconds of Artificial Star one progress time. Type: double, turn to tick time."));
-        secondsOfEverySpaceWarperProvideToOverloadTime = configuration.getInt("secondsOfEverySpaceWarperProvideToOverloadTime", DSP, secondsOfEverySpaceWarperProvideToOverloadTime, 1, Integer.MAX_VALUE, "Overload Time (second) of every Space Warper will provide. Type: int");
-        overloadSpeedUpMultiplier = configuration.getInt("overloadSpeedUpMultiplier", DSP, overloadSpeedUpMultiplier, 1, 256, "How much speed up when overload mode. Type: int");
-        overloadSpecialCalculationParameter = configuration.getInt("overloadSpecialCalculationParameter", DSP, overloadSpecialCalculationParameter, 1, 1_000_000_000, "Overload speed up multiplier Special Calculation Parameter. Extra speed = overload time ^ (1 / ((900 / overload time) * this + 5)) Type: int");
-        gravitationalLensSpeedMultiplier = Double.parseDouble(configuration.getString("gravitationalLensSpeedMultiplier", DSP, String.valueOf(gravitationalLensSpeedMultiplier), "How much of Speed Multiplier when in Gravitational Lens intensify mode. Type: double"));
-        secondsOfEveryGravitationalLensProvideToIntensifyTime = configuration.getInt("secondsOfEveryGravitationalLensProvideToIntensifyTime", DSP, secondsOfEveryGravitationalLensProvideToIntensifyTime, 0, Integer.MAX_VALUE, "Intensify Mode Time (second) of every Gravitational Lens will provide. Type: int");
-        secondsOfLaunchingSolarSail = Double.parseDouble(configuration.getString("secondsOfLaunchingSolarSail", DSP, String.valueOf(secondsOfLaunchingSolarSail), "Seconds of launching a Solar Sail."));
-        secondsOfLaunchingNode = Double.parseDouble(configuration.getString("secondsOfLaunchingNode", DSP, String.valueOf(secondsOfLaunchingNode), "Seconds of launching a Dyson Sphere Node."));
-        EUTOfLaunchingSolarSail = configuration.getInt("EUTOfLaunchingSolarSail", DSP, EUTOfLaunchingSolarSail, 1, Integer.MAX_VALUE, "EUt of Launching Solar Sail.");
-        EUTOfLaunchingNode = configuration.getInt("EUTOfLaunchingNode", DSP, EUTOfLaunchingNode, 1, Integer.MAX_VALUE, "EUt of Launching Node.");
-        EnableRenderDefaultArtificialStar = configuration.getBoolean("EnableRenderDefaultArtificialStar", DSP, EnableRenderDefaultArtificialStar, "Enable Render of Artificial Star when placing a new one.");
-        EUEveryStrangeAnnihilationFuelRod = Long.parseLong(configuration.getString("EUEveryStrangeAnnihilationFuelRod", DSP, String.valueOf(EUEveryStrangeAnnihilationFuelRod), "EU of every Strange Annihilation Fuel Rod can generate. Type: long"));
+        loadDysonSphere(files.get(Part.DSP));
 
         // region StrangeMatterAggregator
         StructureLoopBuildingLimit_StrangeMatterAggregator = configuration.getInt("StructureLoopBuildingLimit_StrangeMatterAggregator", StrangeMatterAggregator, StructureLoopBuildingLimit_StrangeMatterAggregator, 1, 64, "Extra limitation of the number of Hologram Projector stack size in structure auto building. Type: int");
         // endregion
 
-        // region Space Station
-        activateMegaSpaceStation = configuration.getBoolean("activateMegaSpaceStation", spaceStation, activateMegaSpaceStation, "decide whether can use mega space station.");
-        EntityShipID = configuration.getInt("EntityShipID", spaceStation, EntityShipID, 1, 32767, "Entity Ship ID");
-        // endregion
-
-        // region CombatRework
-        activateCombatStats = configuration.getBoolean("activateCombatStats", CombatStats, activateCombatStats, "decide whether to enable the combatstats system(WIP).DO NOT USE IT FOR NOW!");
-        // endregion
-
-        // region Hyper Spacetime Transformer
-        Mode_Default_HyperSpacetimeTransformer = (byte) configuration.getInt("Mode_Default_HyperSpacetimeTransformer", HyperSpacetimeTransformer, Mode_Default_HyperSpacetimeTransformer, 0, 1, "");
-        ;
-        ParallelMultiplier_HyperSpacetimeTransformer = configuration.getInt("ParallelMultiplier_HyperSpacetimeTransformer", HyperSpacetimeTransformer, ParallelMultiplier_HyperSpacetimeTransformer, 1, Integer.MAX_VALUE, "");
-        ;
-        SpeedMultiplier_MolecularTransformerMode_HyperSpacetimeTransformer = configuration.getInt("SpeedMultiplier_MolecularTransformerMode_HyperSpacetimeTransformer", HyperSpacetimeTransformer, SpeedMultiplier_MolecularTransformerMode_HyperSpacetimeTransformer, 1, Integer.MAX_VALUE, "");
-        ;
-        SpeedMultiplier_SpaceTimeTransformerMode_HyperSpacetimeTransformer = configuration.getInt("SpeedMultiplier_SpaceTimeTransformerMode_HyperSpacetimeTransformer", HyperSpacetimeTransformer, SpeedMultiplier_SpaceTimeTransformerMode_HyperSpacetimeTransformer, 1, Integer.MAX_VALUE, "");
-        ;
-        EnablePerfectOverclock_MolecularTransformerMode_HyperSpacetimeTransformer = configuration.getBoolean("EnablePerfectOverclock_MolecularTransformerMode_HyperSpacetimeTransformer", HyperSpacetimeTransformer, EnablePerfectOverclock_MolecularTransformerMode_HyperSpacetimeTransformer, "");
-        ;
-        // endregion
+        loadSpaceStation(files.get(Part.SYSTEMS));
 
         // region Mega Egg Generator
         MEG_CrepperEgg_Gen = Long.parseLong(configuration.getString("MEG_CrepperEgg_Gen", MEG, String.valueOf(MEG_CrepperEgg_Gen), "EUt of Crepper eggs, type: long"));
@@ -1002,34 +737,11 @@ public class Config {
         WirelessModeTickEveryProcess_BallLightning = configuration.getInt("WirelessModeTickEveryProcess_BallLightning", BallLightning, WirelessModeTickEveryProcess_BallLightning, 1, 2147483646, "Wireless Mode Work Ticks. Type: int");
         // end region
 
-        // region Space Apiary
-        EnableSpaceApiaryModule = configuration.getBoolean("EnableSpaceApiaryModule", SpaceApiary, EnableSpaceApiaryModule, "Enable Space Apiary Module.");
-        enableDNAConsuming = configuration.getBoolean("enableDNAConsuming", SpaceApiary, enableDNAConsuming, "Enable DNA consuming for Space Apiary Modules. Type: boolean");
-        SpaceApiaryCycleTime = configuration.getInt("SpaceApiaryCycleTime", SpaceApiary, SpaceApiaryCycleTime, 1, 2147483646, "Ticks required for each run. Type: int");
-        SpaceApiaryDNACost_T1 = configuration.getInt("SpaceApiaryDNACost_T1", SpaceApiary, SpaceApiaryDNACost_T1,1, 2147483646, "DNA needed per parallel for Space Apiary Module MK-I. Type: int");
-        SpaceApiaryDNACost_T2 = configuration.getInt("SpaceApiaryDNACost_T2", SpaceApiary, SpaceApiaryDNACost_T2, 1, 2147483646,"DNA needed per parallel for Space Apiary Module MK-II. Type: int");
-        SpaceApiaryDNACost_T3 = configuration.getInt("SpaceApiaryDNACost_T3", SpaceApiary, SpaceApiaryDNACost_T3,1, 2147483646, "DNA needed per parallel for Space Apiary Module MK-III. Type: int");
-        SpaceApiaryDNACost_T4 = configuration.getInt("SpaceApiaryDNACost_T4", SpaceApiary, SpaceApiaryDNACost_T4,1, 2147483646, "DNA needed per parallel for Space Apiary Module MK-IV. Type: int");
-        SpaceApiaryMaxParallels_T1 = configuration.getInt("SpaceApiaryMaxParallels_T1", SpaceApiary, SpaceApiaryMaxParallels_T1, 1, 2147483646, "Max parallels for Space Apiary Module MK-I. Type: int");
-        SpaceApiaryMaxParallels_T2 = configuration.getInt("SpaceApiaryMaxParallels_T2", SpaceApiary, SpaceApiaryMaxParallels_T2, 1, 2147483646, "Max parallels for Space Apiary Module MK-II. Type: int");
-        SpaceApiaryMaxParallels_T3 = configuration.getInt("SpaceApiaryMaxParallels_T3", SpaceApiary, SpaceApiaryMaxParallels_T3, 1, 2147483646, "Max parallels for Space Apiary Module MK-III. Type: int");
-        SpaceApiaryMaxParallels_T4 = configuration.getInt("SpaceApiaryMaxParallels_T4", SpaceApiary, SpaceApiaryMaxParallels_T4, 1, 2147483646, "Max parallels for Space Apiary Module MK-IV. Type: int");
-        SpaceApiaryEnableDisplayInfo = configuration.getBoolean("SpaceApiaryEnableDisplayInfo", SpaceApiary, SpaceApiaryEnableDisplayInfo, "Enable output display in controller. Type: boolean");
-        // endregion
-
         // region Industrial Magnetar Separator
         Enable_IndustrialMagnetarSeparator = configuration.getBoolean("EnableIndustrialMagnetarSeparator",IndustrialMagnetarSeparator, Enable_IndustrialMagnetarSeparator, "Enable Industrial Magnetar Separator.");;
         SpeedBouns_IndustrialMagnetarSeparator = Float.parseFloat(configuration.getString("SpeedBonus_IndustrialMagnetarSeparator", IndustrialMagnetarSeparator, String.valueOf(SpeedBouns_IndustrialMagnetarSeparator), "Speed Bonus of Industrial Magnetar Separator. Type: float"));
         EuModifier_IndustrialMagnetarSeparator = Float.parseFloat(configuration.getString("EuModifier_IndustrialMagnetarSeparator", IndustrialMagnetarSeparator, String.valueOf(EuModifier_IndustrialMagnetarSeparator), "Eu Modifier of Industrial Magnetar Separator. Type: float"));
         ParallelMultiply_IndustrialMagnetarSeparator = configuration.getInt("ParallelMultiply_IndustrialMagnetarSeparator", IndustrialMagnetarSeparator, ParallelMultiply_IndustrialMagnetarSeparator, 1, 2147483646, "Parallel Multiply of Industrial Magnetar Separator. Type: int");;
-        // endregion
-
-        // region Industrial Magic Matrix
-        Enable_IndustrialMagicMatrix = configuration.getBoolean("EnableIndustrialMagicMatrix",IndustrialMagicMatrix,Enable_IndustrialMagicMatrix,"Enable Industrial Magic Matrix");
-        // endregion
-
-        // region Power Chair
-        Enable_PowerChairBGM = configuration.getBoolean("Enable Power Chair BGM",PowerChairBGM,Enable_PowerChairBGM,"Enable Power Chair BGM");
         // endregion
 
         // region Mega Tree Farm
@@ -1042,33 +754,77 @@ public class Config {
         Enable_BloodHatch_Armok_InfiniteDrain = configuration.getBoolean("Enable Blood Hatch Armok Infinite Drain", BloodHell, Enable_BloodHatch_Armok_InfiniteDrain, "Enable Blood Hatch Drains Armok Orb Infinitely");
         // endregion
 
-        // region Industrial Alchemy Tower
-        Enable_IndustrialAlchemyTower = configuration.getBoolean("Enable Industrial Alchemy Tower",IndustrialAlchemyTower,Enable_IndustrialAlchemyTower,"Enable Industrial Alchemy Tower");
-        // endregion
-
         // region ManufacturingCenter
         ManufacturingCenter_SpeedBonus_Base = configuration.getFloat("Speed Bonus Base", "ManufacturingCenter", ManufacturingCenter_SpeedBonus_Base, 0.0F, Float.MAX_VALUE, "The Base Speed Bonus");
         ManufacturingCenter_SpeedBonus_Tier = configuration.getFloat("Speed Bonus Tier", "ManufacturingCenter", ManufacturingCenter_SpeedBonus_Tier, 0.0F, Float.MAX_VALUE, "The Speed Bonus for each tier over the lowest tier (not included)");
         ManufacturingCenter_PowerReduction = configuration.getFloat("Power Reduction", "ManufacturingCenter", ManufacturingCenter_PowerReduction, 0.0F, Float.MAX_VALUE, "The Power Reduction for each tier over the lowest tier (not included)");
         ManufacturingCenter_MaxParallelModifier = configuration.getInt("Max Parallel Modifier", "ManufacturingCenter", ManufacturingCenter_MaxParallelModifier, 1, Integer.MAX_VALUE, "The maximum parallel modifier");
         // endregion
-
-        // region PrimordialDisjunctus
-        BaseRecipeDuration_PrimordialDisjunctus = configuration.getInt("BaseRecipeDuration_PrimordialDisjunctus", PrimordialDisjunctus, BaseRecipeDuration_PrimordialDisjunctus, 1, 2147483646, "Base recipe time to generate primordial aspects. At 1A EV with 20s base recipe time this machine stops scaling at 1A UMV due to one ticking. Type: int");;
-        DiffusionCellParallel_PrimordialDisjunctus = configuration.getInt("DiffusionCellParallel_PrimordialDisjunctus", PrimordialDisjunctus, DiffusionCellParallel_PrimordialDisjunctus, 1, 512, "Base amount of parallels per diffusion cell starting at novice tier this value doubles every diffusion cell tier. Type: int");;
-        PrimalAspectsPerParallel_PrimordialDisjunctus = configuration.getInt("PrimalAspectsPerParallel_PrimordialDisjunctus", PrimordialDisjunctus, PrimalAspectsPerParallel_PrimordialDisjunctus, 1, 16384, "Base amount of primordial aspects generated per parallel. Type: int");
-        PurificationGainMultiplier_PrimordialDisjunctus = configuration.getInt("PurificationGainMultiplier_PrimordialDisjunctus", PrimordialDisjunctus, PurificationGainMultiplier_PrimordialDisjunctus, 0, 100, "Amplifies the amount of purification efficiency gain per cycle, 0 = no gain. Type: int");
-        PurificationReduction_PrimordialDisjunctus = configuration.getInt("PurificationReduction_PrimordialDisjunctus", PrimordialDisjunctus, PurificationReduction_PrimordialDisjunctus, 0, 100, "The amount of purification efficiency degrades per cycle, 0 = no degradation. Type: int");
-        BoostMultiplier_PrimordialDisjunctus = configuration.getInt("BoostMultiplier_PrimordialDisjunctus", PrimordialDisjunctus, BoostMultiplier_PrimordialDisjunctus, 0, 16, "Amplifies the primordial aspect output boost, 0 = no increase in primordial aspect from boost. Type: int");
-        BoostGainMultiplier_PrimordialDisjunctus = configuration.getInt("BoostGainMultiplier_PrimordialDisjunctus", PrimordialDisjunctus, BoostGainMultiplier_PrimordialDisjunctus, 0, 100, "Amplifies the amount of boost gain per cycle, 0 = no gain. Type: int");
-        BoostReduction_PrimordialDisjunctus = configuration.getInt("BoostReduction_PrimordialDisjunctus", PrimordialDisjunctus, BoostReduction_PrimordialDisjunctus, 0, 100, "The amount of boost degrades per cycle, 0 = no degradation. Type: int");
-        // endregion
-
-        TST_CleanRoom.loadConfig(configuration);
-        if (configuration.hasChanged()) {
-            configuration.save();
-        }
     }
 
+    private static void loadBottledChaos(Configuration configuration) {
+        BottledChaosEasySkip = configuration.getBoolean("EasySkip", BottledChaos, BottledChaosEasySkip, "Enable the original single-marker credential injection recipes in addition to progression recipes.");
+        BottledChaosCycleRecipes = configuration.getBoolean("CycleRecipes", BottledChaos, BottledChaosCycleRecipes, "Enable the main-page cycle-elimination recipes. Magmatter and quark-gluon plasma are always available.");
+        BottledChaosOneStep = configuration.getBoolean("OneStep", BottledChaos, BottledChaosOneStep, "Fully expand the three tesseract recipes instead of only cancelling the transcendent-metal loop. Requires CycleRecipes.");
+        BottledChaosChainedProcessingSeconds = configuration.getInt("BottledChaosChainedProcessingSeconds", BottledChaos, BottledChaosChainedProcessingSeconds, 10, 30, "Chained processing time budget in seconds for wired mode.");
+        BottledChaosMinimumOverclockSeconds = configuration.getInt("BottledChaosMinimumOverclockSeconds", BottledChaos, BottledChaosMinimumOverclockSeconds, 2, 6, "Minimum overclock target in seconds; also the fixed wireless processing time.");
+
+        ConfigCategory category = configuration.getCategory(BottledChaos.toLowerCase(Locale.ROOT));
+        List<String> order = new ArrayList<>();
+        group(category, order, "Recipe options",
+            "EasySkip", "CycleRecipes", "OneStep");
+        group(category, order, "Processing time",
+            "BottledChaosChainedProcessingSeconds", "BottledChaosMinimumOverclockSeconds");
+        category.setPropertyOrder(order);
+    }
+
+    private static void loadDysonSphere(Configuration configuration) {
+        EUPerCriticalPhoton = Long.parseLong(configuration.getString("EUPerCriticalPhoton", DSP, String.valueOf(EUPerCriticalPhoton), "EU per Critical Photon Cost. Type: long"));
+        solarSailPowerPoint = Long.parseLong(configuration.getString("solarSailPowerPoint", DSP, String.valueOf(solarSailPowerPoint), "DSP Power Point per Solar Sail can produce. Type: long"));
+        solarSailPowerPoint_BigInteger = BigInteger.valueOf(solarSailPowerPoint);
+        solarSailCanHoldPerNode = Long.parseLong(configuration.getString("solarSailCanHoldPerNode", DSP, String.valueOf(solarSailCanHoldPerNode), "Solar Sail amount per DSP Node can hold. Type: long"));
+        solarSailCanHoldDefault = Long.parseLong(configuration.getString("solarSailCanHoldDefault", DSP, String.valueOf(solarSailCanHoldDefault), "Default Solar Sail amount can hold. Type: long"));
+        maxPowerPointPerReceiver = Long.parseLong(configuration.getString("maxPowerPointPerReceiver", DSP, String.valueOf(maxPowerPointPerReceiver), "Max DSP Power Point per DSP Receiver can request. Type: long"));
+        EUEveryAntimatterFuelRod = Long.parseLong(configuration.getString("EUEveryAntimatterFuelRod", DSP, String.valueOf(EUEveryAntimatterFuelRod), "EU of every Antimatter Fuel Rod can generate. Type: long"));
+        EUEveryAntimatter = Long.parseLong(configuration.getString("EUEveryAntimatter", DSP, String.valueOf(EUEveryAntimatter), "EU of every Antimatter can generate. Type: long"));
+        secondsOfArtificialStarProgressCycleTime = Double.parseDouble(configuration.getString("secondsOfArtificialStarProgressCycleTime", DSP, String.valueOf(secondsOfArtificialStarProgressCycleTime), "Seconds of Artificial Star one progress time. Type: double, turn to tick time."));
+        secondsOfEverySpaceWarperProvideToOverloadTime = configuration.getInt("secondsOfEverySpaceWarperProvideToOverloadTime", DSP, secondsOfEverySpaceWarperProvideToOverloadTime, 1, Integer.MAX_VALUE, "Overload Time (second) of every Space Warper will provide. Type: int");
+        overloadSpeedUpMultiplier = configuration.getInt("overloadSpeedUpMultiplier", DSP, overloadSpeedUpMultiplier, 1, 256, "How much speed up when overload mode. Type: int");
+        overloadSpecialCalculationParameter = configuration.getInt("overloadSpecialCalculationParameter", DSP, overloadSpecialCalculationParameter, 1, 1_000_000_000, "Overload speed up multiplier Special Calculation Parameter. Extra speed = overload time ^ (1 / ((900 / overload time) * this + 5)) Type: int");
+        gravitationalLensSpeedMultiplier = Double.parseDouble(configuration.getString("gravitationalLensSpeedMultiplier", DSP, String.valueOf(gravitationalLensSpeedMultiplier), "How much of Speed Multiplier when in Gravitational Lens intensify mode. Type: double"));
+        secondsOfEveryGravitationalLensProvideToIntensifyTime = configuration.getInt("secondsOfEveryGravitationalLensProvideToIntensifyTime", DSP, secondsOfEveryGravitationalLensProvideToIntensifyTime, 0, Integer.MAX_VALUE, "Intensify Mode Time (second) of every Gravitational Lens will provide. Type: int");
+        secondsOfLaunchingSolarSail = Double.parseDouble(configuration.getString("secondsOfLaunchingSolarSail", DSP, String.valueOf(secondsOfLaunchingSolarSail), "Seconds of launching a Solar Sail."));
+        secondsOfLaunchingNode = Double.parseDouble(configuration.getString("secondsOfLaunchingNode", DSP, String.valueOf(secondsOfLaunchingNode), "Seconds of launching a Dyson Sphere Node."));
+        EUTOfLaunchingSolarSail = configuration.getInt("EUTOfLaunchingSolarSail", DSP, EUTOfLaunchingSolarSail, 1, Integer.MAX_VALUE, "EUt of Launching Solar Sail.");
+        EUTOfLaunchingNode = configuration.getInt("EUTOfLaunchingNode", DSP, EUTOfLaunchingNode, 1, Integer.MAX_VALUE, "EUt of Launching Node.");
+        EnableRenderDefaultArtificialStar = configuration.getBoolean("EnableRenderDefaultArtificialStar", DSP, EnableRenderDefaultArtificialStar, "Enable Render of Artificial Star when placing a new one.");
+        EUEveryStrangeAnnihilationFuelRod = Long.parseLong(configuration.getString("EUEveryStrangeAnnihilationFuelRod", DSP, String.valueOf(EUEveryStrangeAnnihilationFuelRod), "EU of every Strange Annihilation Fuel Rod can generate. Type: long"));
+
+        ConfigCategory category = configuration.getCategory(DSP.toLowerCase(Locale.ROOT));
+        List<String> order = new ArrayList<>();
+        group(category, order, "Solar sails and nodes",
+            "solarSailPowerPoint", "solarSailCanHoldDefault", "solarSailCanHoldPerNode");
+        group(category, order, "Launch time and energy",
+            "secondsOfLaunchingSolarSail", "EUTOfLaunchingSolarSail", "secondsOfLaunchingNode", "EUTOfLaunchingNode");
+        group(category, order, "Receiver and photons",
+            "maxPowerPointPerReceiver", "EUPerCriticalPhoton");
+        group(category, order, "Overload",
+            "secondsOfEverySpaceWarperProvideToOverloadTime", "overloadSpeedUpMultiplier", "overloadSpecialCalculationParameter");
+        group(category, order, "Gravitational lens",
+            "secondsOfEveryGravitationalLensProvideToIntensifyTime", "gravitationalLensSpeedMultiplier");
+        group(category, order, "Artificial star",
+            "EnableRenderDefaultArtificialStar", "secondsOfArtificialStarProgressCycleTime", "EUEveryAntimatter", "EUEveryAntimatterFuelRod", "EUEveryStrangeAnnihilationFuelRod");
+        category.setPropertyOrder(order);
+    }
+
+    private static void loadSpaceStation(Configuration configuration) {
+        activateMegaSpaceStation = configuration.getBoolean("activateMegaSpaceStation", spaceStation,
+            activateMegaSpaceStation, "[Space station]\nEnable the mega space station.");
+    }
+
+    private static void group(ConfigCategory category, List<String> order, String title, String... keys) {
+        category.get(keys[0]).comment = "[" + title + "]\n" + category.get(keys[0]).comment;
+        Collections.addAll(order, keys);
+    }
 }
 // spotless:on

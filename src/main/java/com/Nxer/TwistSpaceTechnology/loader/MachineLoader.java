@@ -1,12 +1,8 @@
 package com.Nxer.TwistSpaceTechnology.loader;
 
 import static com.Nxer.TwistSpaceTechnology.config.Config.Enable_GiantVacuumDryingFurnace;
-import static com.Nxer.TwistSpaceTechnology.config.Config.Enable_IndustrialAlchemyTower;
 import static com.Nxer.TwistSpaceTechnology.config.Config.Enable_MegaDigester;
 import static com.Nxer.TwistSpaceTechnology.config.Config.Enable_MegaStoneBreaker;
-import static com.Nxer.TwistSpaceTechnology.config.Config.ParallelOfParallelController;
-import static com.Nxer.TwistSpaceTechnology.config.Config.PowerConsumptionMultiplierOfPowerConsumptionController;
-import static com.Nxer.TwistSpaceTechnology.config.Config.SpeedMultiplierOfSpeedController;
 
 import net.minecraft.entity.EntityList;
 
@@ -120,6 +116,7 @@ import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.modularHatches.Sp
 import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.modularHatches.SpeedConstrollers.StaticSpeedController;
 import com.Nxer.TwistSpaceTechnology.common.ship.Ship;
 import com.Nxer.TwistSpaceTechnology.config.Config;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 import com.Nxer.TwistSpaceTechnology.system.CircuitConverter.machines.TST_CircuitConverter;
 import com.Nxer.TwistSpaceTechnology.system.Disassembler.TST_Disassembler;
 import com.Nxer.TwistSpaceTechnology.system.DysonSphereProgram.machines.TST_ArtificialStar;
@@ -137,6 +134,8 @@ public final class MachineLoader {
     // GTCMItemList.NuclearReactor.set(IndistinctTentacle); // emm 应该是之前测试IndistinctTentacle用的
 
     public static void loadMachines() {
+        var controllers = TstConfig.machines().controllers;
+        var tc = TstConfig.thaumcraft();
 
         if (Config.activateMegaSpaceStation) EntityList.addMapping(Ship.class, "Ship", 114);
 
@@ -176,7 +175,7 @@ public final class MachineLoader {
             new GT_TileEntity_MagneticDrivePressureFormer(
                 19004,
                 "NameMagneticDrivePressureFormer",
-                TSTUtils.tr("tst.machine.MagneticDrivePressureFormer.name")));
+                TSTUtils.tr(TstConfig.machines().pressureFormer.nameKey)));
 
         // #tr tst.machine.PhysicalFormSwitcher.name
         // # Physical Form Switcher
@@ -460,7 +459,7 @@ public final class MachineLoader {
                 .set(new TST_BallLightning(19046, "NameBallLightning", TSTUtils.tr("tst.machine.BallLightning.name")));
         }
 
-        if (Config.Enable_IndustrialMagicMatrix) {
+        if (tc.industrialMagicMatrix.enabled) {
             GTCMItemList.IndustrialMagicMatrix.set(
                 new GT_TileEntity_IndustrialMagicMatrix(
                     19047,
@@ -468,7 +467,7 @@ public final class MachineLoader {
                     // #tr tst.machine.IndustrialMagicMatrix.name
                     // # Industrial Magic Matrix
                     // #zh_CN 工业注魔矩阵
-                    TSTUtils.tr("tst.machine.IndustrialMagicMatrix.name")));
+                    TSTUtils.tr(tc.industrialMagicMatrix.nameKey)));
         }
 
         if (Config.Enable_LargeCanner) {
@@ -552,7 +551,7 @@ public final class MachineLoader {
                     TSTUtils.tr("tst.machine.LightningSpire.name")));
         }
 
-        if (Config.EnableModularizedMachineSystem) {
+        if (controllers.enabled) {
             if (Config.EnableDimensionallyTranscendentMatterPlasmaForgePrototypeMK2) {
                 // #tr tst.machine.DimensionallyTranscendentMatterPlasmaForgePrototypeMK2.name
                 // # Dimensionally Transcendent Matter Plasma Forge Prototype MK-II
@@ -605,7 +604,7 @@ public final class MachineLoader {
                 new TST_IncompactCyclotron(19058, "NameIncompactCyclotron", TSTUtils.tr("tst.machine.IncompactCyclotron.name")));
         }
 
-        if (Config.EnableModularizedMachineSystem) {
+        if (controllers.enabled) {
             // #tr tst.machine.StrangeMatterAggregator.name
             // # Strange Matter Aggregator
             // #zh_CN 奇异物质聚合器
@@ -656,7 +655,7 @@ public final class MachineLoader {
         GTCMItemList.ManufacturingCenter
             .set(new TST_ManufacturingCenter(19063, "NameManufacturingCenter", TSTUtils.tr("tst.machine.ManufacturingCenter.name")));
 
-        if (Enable_IndustrialAlchemyTower) {
+        if (tc.industrialAlchemyTower.enabled) {
             GTCMItemList.IndustrialAlchemyTower.set(
                 new TST_IndustrialAlchemyTower(
                     // #tr tst.machine.IndustrialAlchemyTower.name
@@ -664,7 +663,7 @@ public final class MachineLoader {
                     // #zh_CN 工业炼金塔
                     19064,
                     "IndustrialAlchemyTower",
-                    TSTUtils.tr("tst.machine.IndustrialAlchemyTower.name")));
+                    TSTUtils.tr(tc.industrialAlchemyTower.nameKey)));
         }
 
         // #tr tst.machine.GiantVacuumDryingFurnace.name
@@ -697,7 +696,8 @@ public final class MachineLoader {
                     TSTUtils.tr("tst.machine.AdvCircuitAssemblyLine.name")));
         }
 
-        if (Config.Enable_SwelegfyrBlastFurnace) {
+        var swelegfyr = TstConfig.machines().swelegfyr;
+        if (swelegfyr.enabled) {
             // #tr tst.machine.SwelegfyrBlastFurnace.name
             // # Swelegfyr Blast Furnace
             // #zh_CN 熯焱高炉
@@ -705,13 +705,13 @@ public final class MachineLoader {
                 new TST_SwelegfyrBlastFurnace(
                     19068,
                     "NameSwelegfyrBlastFurnace",
-                    TSTUtils.tr("tst.machine.SwelegfyrBlastFurnace.name")));
+                    TSTUtils.tr(swelegfyr.nameKey)));
             // TODO: Remove the transitional controller (19298) in the next version.
             GTCMItemList.SwelegfyrBlastFurnaceLegacy.set(
                 new TST_SwelegfyrBlastFurnaceLegacy(
                     19298,
                     "NameSwelegfyrBlastFurnaceLegacy",
-                    TSTUtils.tr("tst.machine.SwelegfyrBlastFurnace.name")));
+                    TSTUtils.tr(swelegfyr.nameKey)));
         }
 
         if (Config.Enable_HyperThermalConvector) {
@@ -725,20 +725,20 @@ public final class MachineLoader {
                     TSTUtils.tr("tst.machine.HyperThermalConvector.name")));
         }
 
-        if (Config.Enable_PrimordialDisjunctus) {
+        if (tc.primordialDisjunctus.enabled) {
             // #tr tst.machine.PrimordialDisjunctus.name
             // # Primordial Disjunctus
             // #zh_CN 初源解离机
             GTCMItemList.PrimordialDisjunctus.set(
-                new TST_PrimordialDisjunctus(19070, "PrimordialDisjunctus", TSTUtils.tr("tst.machine.PrimordialDisjunctus.name")));
+                new TST_PrimordialDisjunctus(19070, "PrimordialDisjunctus", TSTUtils.tr(tc.primordialDisjunctus.nameKey)));
         }
 
-        if (Config.Enable_SkypiercerTower) {
+        if (tc.skypiercerTower.enabled) {
             // #tr tst.machine.SkypiercerTower.name
             // # Skypiercer Tower
             // #zh_CN 穿云尖塔
             GTCMItemList.SkypiercerTower
-                .set(new TST_SkypiercerTower(19071, "NameSkypiercerTower", TSTUtils.tr("tst.machine.SkypiercerTower.name")));
+                .set(new TST_SkypiercerTower(19071, "NameSkypiercerTower", TSTUtils.tr(tc.skypiercerTower.nameKey)));
         }
 
         if (Config.Enable_LaserMeteorMiner) {
@@ -777,7 +777,7 @@ public final class MachineLoader {
         GTCMItemList.UniversalGenerator
             .set(new TST_UniversalGenerator(19074, "NameUniversalGenerator", TSTUtils.tr("tst.machine.UniversalGenerator.name")));
 
-        if (Config.Enable_InfusionMaterialDispenser) {
+        if (tc.infusionMaterialDispenser.enabled) {
             // #tr tst.machine.InfusionMaterialDispenser.name
             // # Infusion Material Dispenser
             // #zh_CN 注魔分配器
@@ -785,7 +785,7 @@ public final class MachineLoader {
                 new TST_InfusionMaterialDispenser(
                     19075,
                     "NameInfusionMaterialDispenser",
-                    TSTUtils.tr("tst.machine.InfusionMaterialDispenser.name")));
+                    TSTUtils.tr(tc.infusionMaterialDispenser.nameKey)));
         }
 
         // #tr tst.machine.LargeSolarBoiler.name
@@ -830,7 +830,7 @@ public final class MachineLoader {
         GTCMItemList.MegaNqReactor
             .set(new TST_MegaNqReactor(19081, "NameMegaNqReactor", TSTUtils.tr("tst.machine.MegaNqReactor.name")));
 
-        if (Config.EnableModularizedMachineSystem) {
+        if (controllers.enabled) {
             GTCMItemList.BottledChaos.set(
                 new MM_BottledChaos(
                     19082,
@@ -1254,7 +1254,7 @@ public final class MachineLoader {
                 TSTUtils.tr("tst.machine.CircuitImprintHatch.tier.1.name"),
                 5));
 
-        if (Config.EnableModularizedMachineSystem) {
+        if (controllers.enabled) {
             // #tr tst.machine.BottledChaosRecipeTokenHatch.name
             // # Bottled Chaos Credential Hatch
             // #zh_CN 瓶中混沌凭证仓
@@ -1268,7 +1268,7 @@ public final class MachineLoader {
 
         // region Modularized Stuff
 
-        if (Config.EnableModularizedMachineSystem) {
+        if (controllers.enabled) {
 
             // #tr tst.machine.DynamicParallelController.tier.1.name
             // # Dynamic Parallel Controller Module T1
@@ -1279,7 +1279,7 @@ public final class MachineLoader {
                     "NameDynamicParallelControllerT1",
                     TSTUtils.tr("tst.machine.DynamicParallelController.tier.1.name"),
                     7,
-                    ParallelOfParallelController[0]));
+                    controllers.parallel(0)));
 
             // #tr tst.machine.DynamicParallelController.tier.2.name
             // # Dynamic Parallel Controller Module T2
@@ -1290,7 +1290,7 @@ public final class MachineLoader {
                     "NameDynamicParallelControllerT2",
                     TSTUtils.tr("tst.machine.DynamicParallelController.tier.2.name"),
                     8,
-                    ParallelOfParallelController[1]));
+                    controllers.parallel(1)));
 
             // #tr tst.machine.DynamicParallelController.tier.3.name
             // # Dynamic Parallel Controller Module T3
@@ -1301,7 +1301,7 @@ public final class MachineLoader {
                     "NameDynamicParallelControllerT3",
                     TSTUtils.tr("tst.machine.DynamicParallelController.tier.3.name"),
                     9,
-                    ParallelOfParallelController[2]));
+                    controllers.parallel(2)));
 
             // #tr tst.machine.DynamicParallelController.tier.4.name
             // # Dynamic Parallel Controller Module T4
@@ -1312,7 +1312,7 @@ public final class MachineLoader {
                     "NameDynamicParallelControllerT4",
                     TSTUtils.tr("tst.machine.DynamicParallelController.tier.4.name"),
                     10,
-                    ParallelOfParallelController[3]));
+                    controllers.parallel(3)));
 
             // #tr tst.machine.DynamicParallelController.tier.5.name
             // # Dynamic Parallel Controller Module T5
@@ -1323,7 +1323,7 @@ public final class MachineLoader {
                     "NameDynamicParallelControllerT5",
                     TSTUtils.tr("tst.machine.DynamicParallelController.tier.5.name"),
                     11,
-                    ParallelOfParallelController[4]));
+                    controllers.parallel(4)));
 
             // #tr tst.machine.DynamicParallelController.tier.6.name
             // # Dynamic Parallel Controller Module T6
@@ -1334,7 +1334,7 @@ public final class MachineLoader {
                     "NameDynamicParallelControllerT6",
                     TSTUtils.tr("tst.machine.DynamicParallelController.tier.6.name"),
                     12,
-                    ParallelOfParallelController[5]));
+                    controllers.parallel(5)));
 
             // #tr tst.machine.DynamicParallelController.tier.7.name
             // # Dynamic Parallel Controller Module T7
@@ -1345,7 +1345,7 @@ public final class MachineLoader {
                     "NameDynamicParallelControllerT7",
                     TSTUtils.tr("tst.machine.DynamicParallelController.tier.7.name"),
                     13,
-                    ParallelOfParallelController[6]));
+                    controllers.parallel(6)));
 
             // #tr tst.machine.DynamicParallelController.tier.8.name
             // # Dynamic Parallel Controller Module T8
@@ -1356,7 +1356,7 @@ public final class MachineLoader {
                     "NameDynamicParallelControllerT8",
                     TSTUtils.tr("tst.machine.DynamicParallelController.tier.8.name"),
                     14,
-                    ParallelOfParallelController[7]));
+                    controllers.parallel(7)));
 
             // #tr tst.machine.StaticParallelController.tier.1.name
             // # Static Parallel Controller Module T1
@@ -1367,7 +1367,7 @@ public final class MachineLoader {
                     "NameStaticParallelControllerT1",
                     TSTUtils.tr("tst.machine.StaticParallelController.tier.1.name"),
                     7,
-                    ParallelOfParallelController[0]));
+                    controllers.parallel(0)));
 
             // #tr tst.machine.StaticParallelController.tier.2.name
             // # Static Parallel Controller Module T2
@@ -1378,7 +1378,7 @@ public final class MachineLoader {
                     "NameStaticParallelControllerT2",
                     TSTUtils.tr("tst.machine.StaticParallelController.tier.2.name"),
                     8,
-                    ParallelOfParallelController[1]));
+                    controllers.parallel(1)));
 
             // #tr tst.machine.StaticParallelController.tier.3.name
             // # Static Parallel Controller Module T3
@@ -1389,7 +1389,7 @@ public final class MachineLoader {
                     "NameStaticParallelControllerT3",
                     TSTUtils.tr("tst.machine.StaticParallelController.tier.3.name"),
                     9,
-                    ParallelOfParallelController[2]));
+                    controllers.parallel(2)));
 
             // #tr tst.machine.StaticParallelController.tier.4.name
             // # Static Parallel Controller Module T4
@@ -1400,7 +1400,7 @@ public final class MachineLoader {
                     "NameStaticParallelControllerT4",
                     TSTUtils.tr("tst.machine.StaticParallelController.tier.4.name"),
                     10,
-                    ParallelOfParallelController[3]));
+                    controllers.parallel(3)));
 
             // #tr tst.machine.StaticParallelController.tier.5.name
             // # Static Parallel Controller Module T5
@@ -1411,7 +1411,7 @@ public final class MachineLoader {
                     "NameStaticParallelControllerT5",
                     TSTUtils.tr("tst.machine.StaticParallelController.tier.5.name"),
                     11,
-                    ParallelOfParallelController[4]));
+                    controllers.parallel(4)));
 
             // #tr tst.machine.StaticParallelController.tier.6.name
             // # Static Parallel Controller Module T6
@@ -1422,7 +1422,7 @@ public final class MachineLoader {
                     "NameStaticParallelControllerT6",
                     TSTUtils.tr("tst.machine.StaticParallelController.tier.6.name"),
                     12,
-                    ParallelOfParallelController[5]));
+                    controllers.parallel(5)));
 
             // #tr tst.machine.StaticParallelController.tier.7.name
             // # Static Parallel Controller Module T7
@@ -1433,7 +1433,7 @@ public final class MachineLoader {
                     "NameStaticParallelControllerT7",
                     TSTUtils.tr("tst.machine.StaticParallelController.tier.7.name"),
                     13,
-                    ParallelOfParallelController[6]));
+                    controllers.parallel(6)));
 
             // #tr tst.machine.StaticParallelController.tier.8.name
             // # Static Parallel Controller Module T8
@@ -1444,7 +1444,7 @@ public final class MachineLoader {
                     "NameStaticParallelControllerT8",
                     TSTUtils.tr("tst.machine.StaticParallelController.tier.8.name"),
                     14,
-                    ParallelOfParallelController[7]));
+                    controllers.parallel(7)));
 
             // #tr tst.machine.DynamicSpeedController.tier.1.name
             // # Dynamic Speed Controller Module T1
@@ -1455,7 +1455,7 @@ public final class MachineLoader {
                     "NameDynamicSpeedControllerT1",
                     TSTUtils.tr("tst.machine.DynamicSpeedController.tier.1.name"),
                     7,
-                    SpeedMultiplierOfSpeedController[0]));
+                    controllers.speed(0)));
 
             // #tr tst.machine.DynamicSpeedController.tier.2.name
             // # Dynamic Speed Controller Module T2
@@ -1466,7 +1466,7 @@ public final class MachineLoader {
                     "NameDynamicSpeedControllerT2",
                     TSTUtils.tr("tst.machine.DynamicSpeedController.tier.2.name"),
                     8,
-                    SpeedMultiplierOfSpeedController[1]));
+                    controllers.speed(1)));
 
             // #tr tst.machine.DynamicSpeedController.tier.3.name
             // # Dynamic Speed Controller Module T3
@@ -1477,7 +1477,7 @@ public final class MachineLoader {
                     "NameDynamicSpeedControllerT3",
                     TSTUtils.tr("tst.machine.DynamicSpeedController.tier.3.name"),
                     9,
-                    SpeedMultiplierOfSpeedController[2]));
+                    controllers.speed(2)));
 
             // #tr tst.machine.DynamicSpeedController.tier.4.name
             // # Dynamic Speed Controller Module T4
@@ -1488,7 +1488,7 @@ public final class MachineLoader {
                     "NameDynamicSpeedControllerT4",
                     TSTUtils.tr("tst.machine.DynamicSpeedController.tier.4.name"),
                     10,
-                    SpeedMultiplierOfSpeedController[3]));
+                    controllers.speed(3)));
 
             // #tr tst.machine.DynamicSpeedController.tier.5.name
             // # Dynamic Speed Controller Module T5
@@ -1499,7 +1499,7 @@ public final class MachineLoader {
                     "NameDynamicSpeedControllerT5",
                     TSTUtils.tr("tst.machine.DynamicSpeedController.tier.5.name"),
                     11,
-                    SpeedMultiplierOfSpeedController[4]));
+                    controllers.speed(4)));
 
             // #tr tst.machine.DynamicSpeedController.tier.6.name
             // # Dynamic Speed Controller Module T6
@@ -1510,7 +1510,7 @@ public final class MachineLoader {
                     "NameDynamicSpeedControllerT6",
                     TSTUtils.tr("tst.machine.DynamicSpeedController.tier.6.name"),
                     12,
-                    SpeedMultiplierOfSpeedController[5]));
+                    controllers.speed(5)));
 
             // #tr tst.machine.DynamicSpeedController.tier.7.name
             // # Dynamic Speed Controller Module T7
@@ -1521,7 +1521,7 @@ public final class MachineLoader {
                     "NameDynamicSpeedControllerT7",
                     TSTUtils.tr("tst.machine.DynamicSpeedController.tier.7.name"),
                     13,
-                    SpeedMultiplierOfSpeedController[6]));
+                    controllers.speed(6)));
 
             // #tr tst.machine.DynamicSpeedController.tier.8.name
             // # Dynamic Speed Controller Module T8
@@ -1532,7 +1532,7 @@ public final class MachineLoader {
                     "NameDynamicSpeedControllerT8",
                     TSTUtils.tr("tst.machine.DynamicSpeedController.tier.8.name"),
                     14,
-                    SpeedMultiplierOfSpeedController[7]));
+                    controllers.speed(7)));
 
             // #tr tst.machine.StaticSpeedController.tier.1.name
             // # Static Speed Controller Module T1
@@ -1543,7 +1543,7 @@ public final class MachineLoader {
                     "NameStaticSpeedControllerT1",
                     TSTUtils.tr("tst.machine.StaticSpeedController.tier.1.name"),
                     7,
-                    SpeedMultiplierOfSpeedController[0]));
+                    controllers.speed(0)));
 
             // #tr tst.machine.StaticSpeedController.tier.2.name
             // # Static Speed Controller Module T2
@@ -1554,7 +1554,7 @@ public final class MachineLoader {
                     "NameStaticSpeedControllerT2",
                     TSTUtils.tr("tst.machine.StaticSpeedController.tier.2.name"),
                     8,
-                    SpeedMultiplierOfSpeedController[1]));
+                    controllers.speed(1)));
 
             // #tr tst.machine.StaticSpeedController.tier.3.name
             // # Static Speed Controller Module T3
@@ -1565,7 +1565,7 @@ public final class MachineLoader {
                     "NameStaticSpeedControllerT3",
                     TSTUtils.tr("tst.machine.StaticSpeedController.tier.3.name"),
                     9,
-                    SpeedMultiplierOfSpeedController[2]));
+                    controllers.speed(2)));
 
             // #tr tst.machine.StaticSpeedController.tier.4.name
             // # Static Speed Controller Module T4
@@ -1576,7 +1576,7 @@ public final class MachineLoader {
                     "NameStaticSpeedControllerT4",
                     TSTUtils.tr("tst.machine.StaticSpeedController.tier.4.name"),
                     10,
-                    SpeedMultiplierOfSpeedController[3]));
+                    controllers.speed(3)));
 
             // #tr tst.machine.StaticSpeedController.tier.5.name
             // # Static Speed Controller Module T5
@@ -1587,7 +1587,7 @@ public final class MachineLoader {
                     "NameStaticSpeedControllerT5",
                     TSTUtils.tr("tst.machine.StaticSpeedController.tier.5.name"),
                     11,
-                    SpeedMultiplierOfSpeedController[4]));
+                    controllers.speed(4)));
 
             // #tr tst.machine.StaticSpeedController.tier.6.name
             // # Static Speed Controller Module T6
@@ -1598,7 +1598,7 @@ public final class MachineLoader {
                     "NameStaticSpeedControllerT6",
                     TSTUtils.tr("tst.machine.StaticSpeedController.tier.6.name"),
                     12,
-                    SpeedMultiplierOfSpeedController[5]));
+                    controllers.speed(5)));
 
             // #tr tst.machine.StaticSpeedController.tier.7.name
             // # Static Speed Controller Module T7
@@ -1609,7 +1609,7 @@ public final class MachineLoader {
                     "NameStaticSpeedControllerT7",
                     TSTUtils.tr("tst.machine.StaticSpeedController.tier.7.name"),
                     13,
-                    SpeedMultiplierOfSpeedController[6]));
+                    controllers.speed(6)));
 
             // #tr tst.machine.StaticSpeedController.tier.8.name
             // # Static Speed Controller Module T8
@@ -1620,7 +1620,7 @@ public final class MachineLoader {
                     "NameStaticSpeedControllerT8",
                     TSTUtils.tr("tst.machine.StaticSpeedController.tier.8.name"),
                     14,
-                    SpeedMultiplierOfSpeedController[7]));
+                    controllers.speed(7)));
 
             // #tr tst.machine.StaticPowerConsumptionController.tier.1.name
             // # Static Power Consumption Controller Module T1
@@ -1631,7 +1631,7 @@ public final class MachineLoader {
                     "NameStaticPowerConsumptionControllerT1",
                     TSTUtils.tr("tst.machine.StaticPowerConsumptionController.tier.1.name"),
                     7,
-                    (float) PowerConsumptionMultiplierOfPowerConsumptionController[0]));
+                    (float) controllers.power(0)));
 
             // #tr tst.machine.StaticPowerConsumptionController.tier.2.name
             // # Static Power Consumption Controller Module T2
@@ -1642,7 +1642,7 @@ public final class MachineLoader {
                     "NameStaticPowerConsumptionControllerT2",
                     TSTUtils.tr("tst.machine.StaticPowerConsumptionController.tier.2.name"),
                     8,
-                    (float) PowerConsumptionMultiplierOfPowerConsumptionController[1]));
+                    (float) controllers.power(1)));
 
             // #tr tst.machine.StaticPowerConsumptionController.tier.3.name
             // # Static Power Consumption Controller Module T3
@@ -1653,7 +1653,7 @@ public final class MachineLoader {
                     "NameStaticPowerConsumptionControllerT3",
                     TSTUtils.tr("tst.machine.StaticPowerConsumptionController.tier.3.name"),
                     9,
-                    (float) PowerConsumptionMultiplierOfPowerConsumptionController[2]));
+                    (float) controllers.power(2)));
 
             // #tr tst.machine.StaticPowerConsumptionController.tier.4.name
             // # Static Power Consumption Controller Module T4
@@ -1664,7 +1664,7 @@ public final class MachineLoader {
                     "NameStaticPowerConsumptionControllerT4",
                     TSTUtils.tr("tst.machine.StaticPowerConsumptionController.tier.4.name"),
                     10,
-                    (float) PowerConsumptionMultiplierOfPowerConsumptionController[3]));
+                    (float) controllers.power(3)));
 
             // #tr tst.machine.StaticPowerConsumptionController.tier.5.name
             // # Static Power Consumption Controller Module T5
@@ -1675,7 +1675,7 @@ public final class MachineLoader {
                     "NameStaticPowerConsumptionControllerT5",
                     TSTUtils.tr("tst.machine.StaticPowerConsumptionController.tier.5.name"),
                     11,
-                    (float) PowerConsumptionMultiplierOfPowerConsumptionController[4]));
+                    (float) controllers.power(4)));
 
             // #tr tst.machine.StaticPowerConsumptionController.tier.6.name
             // # Static Power Consumption Controller Module T6
@@ -1686,7 +1686,7 @@ public final class MachineLoader {
                     "NameStaticPowerConsumptionControllerT6",
                     TSTUtils.tr("tst.machine.StaticPowerConsumptionController.tier.6.name"),
                     12,
-                    (float) PowerConsumptionMultiplierOfPowerConsumptionController[5]));
+                    (float) controllers.power(5)));
 
             // #tr tst.machine.StaticPowerConsumptionController.tier.7.name
             // # Static Power Consumption Controller Module T7
@@ -1697,7 +1697,7 @@ public final class MachineLoader {
                     "NameStaticPowerConsumptionControllerT7",
                     TSTUtils.tr("tst.machine.StaticPowerConsumptionController.tier.7.name"),
                     13,
-                    (float) PowerConsumptionMultiplierOfPowerConsumptionController[6]));
+                    (float) controllers.power(6)));
 
             // #tr tst.machine.StaticPowerConsumptionController.tier.8.name
             // # Static Power Consumption Controller Module T8
@@ -1708,7 +1708,7 @@ public final class MachineLoader {
                     "NameStaticPowerConsumptionControllerT8",
                     TSTUtils.tr("tst.machine.StaticPowerConsumptionController.tier.8.name"),
                     14,
-                    (float) PowerConsumptionMultiplierOfPowerConsumptionController[7]));
+                    (float) controllers.power(7)));
 
             // #tr tst.machine.LowSpeedPerfectOverclockController.name
             // # Low Speed Perfect Overclock Controller Module
@@ -1804,30 +1804,31 @@ public final class MachineLoader {
     }
 
     public static void loadMachinePostInit() {
-        if (Config.EnableSpaceApiaryModule) {
+        var spaceApiary = TstConfig.machines().spaceApiary;
+        if (spaceApiary.enabled) {
             // #tr tst.machine.SpaceApiary.tier.1.name
             // # Space Apiray Module MK-I
             // #zh_CN 太空蜂箱模块 MK-I
             GTCMItemList.SpaceApiaryT1.set(
-                new TST_SpaceApiary.TST_SpaceApiaryT1(19042, "NameSpaceApiaryT1", TSTUtils.tr("tst.machine.SpaceApiary.tier.1.name")));
+                new TST_SpaceApiary.TST_SpaceApiaryT1(19042, "NameSpaceApiaryT1", TSTUtils.tr(spaceApiary.mk1.nameKey)));
 
             // #tr tst.machine.SpaceApiary.tier.2.name
             // # Space Apiray Module MK-II
             // #zh_CN 太空蜂箱模块 MK-II
             GTCMItemList.SpaceApiaryT2.set(
-                new TST_SpaceApiary.TST_SpaceApiaryT2(19043, "NameSpaceApiaryT2", TSTUtils.tr("tst.machine.SpaceApiary.tier.2.name")));
+                new TST_SpaceApiary.TST_SpaceApiaryT2(19043, "NameSpaceApiaryT2", TSTUtils.tr(spaceApiary.mk2.nameKey)));
 
             // #tr tst.machine.SpaceApiary.tier.3.name
             // # Space Apiray Module MK-III
             // #zh_CN 太空蜂箱模块 MK-III
             GTCMItemList.SpaceApiaryT3.set(
-                new TST_SpaceApiary.TST_SpaceApiaryT3(19044, "NameSpaceApiaryT3", TSTUtils.tr("tst.machine.SpaceApiary.tier.3.name")));
+                new TST_SpaceApiary.TST_SpaceApiaryT3(19044, "NameSpaceApiaryT3", TSTUtils.tr(spaceApiary.mk3.nameKey)));
 
             // #tr tst.machine.SpaceApiary.tier.4.name
             // # Space Apiray Module MK-IV
             // #zh_CN 太空蜂箱模块 MK-IV
             GTCMItemList.SpaceApiaryT4.set(
-                new TST_SpaceApiary.TST_SpaceApiaryT4(19045, "NameSpaceApiaryT4", TSTUtils.tr("tst.machine.SpaceApiary.tier.4.name")));
+                new TST_SpaceApiary.TST_SpaceApiaryT4(19045, "NameSpaceApiaryT4", TSTUtils.tr(spaceApiary.mk4.nameKey)));
         }
 
     }

@@ -1,16 +1,5 @@
 package com.Nxer.TwistSpaceTechnology.common.machine;
 
-import static com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum.SpaceApiaryCycleTime;
-import static com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum.SpaceApiaryDNACost_T1;
-import static com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum.SpaceApiaryDNACost_T2;
-import static com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum.SpaceApiaryDNACost_T3;
-import static com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum.SpaceApiaryDNACost_T4;
-import static com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum.SpaceApiaryEnableDisplayInfo;
-import static com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum.SpaceApiaryMaxParallels_T1;
-import static com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum.SpaceApiaryMaxParallels_T2;
-import static com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum.SpaceApiaryMaxParallels_T3;
-import static com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum.SpaceApiaryMaxParallels_T4;
-import static com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum.enableDNAConsuming;
 import static com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_LuV;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTTooltipCredit.Role.AUTHOR;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTTooltipCredit.Role.MAINTAINER;
@@ -33,6 +22,7 @@ import net.minecraftforge.fluids.FluidStack;
 
 import org.jetbrains.annotations.NotNull;
 
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.rewrites.TST_ItemID;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
@@ -124,7 +114,7 @@ public abstract class TST_SpaceApiary extends TileEntityModuleBase implements TS
             return CheckRecipeResultRegistry.insufficientPower(RECIPE_LuV * mParallel);
         }
 
-        if (enableDNAConsuming) {
+        if (TstConfig.machines().spaceApiary.consumeDna) {
             if (!consumeLiquidDNA()) {
                 return CheckRecipeResultRegistry.NO_FUEL_FOUND;
             }
@@ -157,7 +147,7 @@ public abstract class TST_SpaceApiary extends TileEntityModuleBase implements TS
         this.lEUt = -RECIPE_LuV * mParallel;
         this.mEfficiency = 10000;
         this.mEfficiencyIncrease = 10000;
-        this.mMaxProgresstime = SpaceApiaryCycleTime;
+        this.mMaxProgresstime = TstConfig.machines().spaceApiary.cycleTicks;
         this.mOutputItems = outputs.toArray(new ItemStack[0]);
 
         return CheckRecipeResultRegistry.SUCCESSFUL;
@@ -197,7 +187,7 @@ public abstract class TST_SpaceApiary extends TileEntityModuleBase implements TS
     @Override
     protected void drawTexts(DynamicPositionedColumn screenElements, SlotWidget inventorySlot) {
         super.drawTexts(screenElements, inventorySlot);
-        if (SpaceApiaryEnableDisplayInfo) {
+        if (TstConfig.machines().spaceApiary.showOutput) {
             screenElements.widget(
                 TextWidget.dynamicString(this::generateRecipeInfo)
                     .setSynced(false)
@@ -260,7 +250,7 @@ public abstract class TST_SpaceApiary extends TileEntityModuleBase implements TS
         protected static final int MODULE_VOLTAGE_TIER = 10;
         protected static final int MODULE_TIER = 1;
         protected static final int MINIMUM_MOTOR_TIER = 1;
-        protected static final int MAX_PARALLELS = SpaceApiaryMaxParallels_T1;
+        protected static final int MAX_PARALLELS = TstConfig.machines().spaceApiary.mk1.parallel;
 
         @Override
         protected int getMaxParallels() {
@@ -274,7 +264,7 @@ public abstract class TST_SpaceApiary extends TileEntityModuleBase implements TS
 
         @Override
         protected int getLiquidDnaConsumingAmount() {
-            return SpaceApiaryDNACost_T1;
+            return TstConfig.machines().spaceApiary.mk1.dna;
         }
 
         // endregion
@@ -346,7 +336,7 @@ public abstract class TST_SpaceApiary extends TileEntityModuleBase implements TS
         protected static final int MODULE_VOLTAGE_TIER = 14;
         protected static final int MODULE_TIER = 2;
         protected static final int MINIMUM_MOTOR_TIER = 2;
-        protected static final int MAX_PARALLELS = SpaceApiaryMaxParallels_T2;
+        protected static final int MAX_PARALLELS = TstConfig.machines().spaceApiary.mk2.parallel;
 
         @Override
         protected int getMaxParallels() {
@@ -355,7 +345,7 @@ public abstract class TST_SpaceApiary extends TileEntityModuleBase implements TS
 
         @Override
         protected int getLiquidDnaConsumingAmount() {
-            return SpaceApiaryDNACost_T2;
+            return TstConfig.machines().spaceApiary.mk2.dna;
         }
 
         @Override
@@ -423,7 +413,7 @@ public abstract class TST_SpaceApiary extends TileEntityModuleBase implements TS
         protected static final int MODULE_VOLTAGE_TIER = 18;
         protected static final int MODULE_TIER = 3;
         protected static final int MINIMUM_MOTOR_TIER = 3;
-        protected static final int MAX_PARALLELS = SpaceApiaryMaxParallels_T3;
+        protected static final int MAX_PARALLELS = TstConfig.machines().spaceApiary.mk3.parallel;
 
         @Override
         protected int getMaxParallels() {
@@ -432,7 +422,7 @@ public abstract class TST_SpaceApiary extends TileEntityModuleBase implements TS
 
         @Override
         protected int getLiquidDnaConsumingAmount() {
-            return SpaceApiaryDNACost_T3;
+            return TstConfig.machines().spaceApiary.mk3.dna;
         }
 
         @Override
@@ -500,7 +490,7 @@ public abstract class TST_SpaceApiary extends TileEntityModuleBase implements TS
         protected static final int MODULE_VOLTAGE_TIER = 25;
         protected static final int MODULE_TIER = 4;
         protected static final int MINIMUM_MOTOR_TIER = 4;
-        protected static final int MAX_PARALLELS = SpaceApiaryMaxParallels_T4;
+        protected static final int MAX_PARALLELS = TstConfig.machines().spaceApiary.mk4.parallel;
 
         @Override
         protected int getMaxParallels() {
@@ -509,7 +499,7 @@ public abstract class TST_SpaceApiary extends TileEntityModuleBase implements TS
 
         @Override
         protected int getLiquidDnaConsumingAmount() {
-            return SpaceApiaryDNACost_T4;
+            return TstConfig.machines().spaceApiary.mk4.dna;
         }
 
         @Override

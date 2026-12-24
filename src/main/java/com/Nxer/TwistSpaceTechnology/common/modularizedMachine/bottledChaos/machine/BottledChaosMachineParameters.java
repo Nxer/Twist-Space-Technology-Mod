@@ -22,6 +22,7 @@ import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.bottledChaos.proc
 import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.bottledChaos.result.BottledChaosPoolFailure;
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.GTCMRecipe;
 import com.Nxer.TwistSpaceTechnology.config.Config;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 import com.github.bsideup.jabel.Desugar;
 
 import bartworks.API.recipe.BartWorksRecipeMaps;
@@ -538,15 +539,10 @@ public final class BottledChaosMachineParameters {
             case FORGE_HAMMER -> value.set(6L * Math.max(1, u.solenoid) * t, 1, 0.5);
             case PRESSURE_FORMER -> {
                 if (c < 0) return Evaluation.INVALID;
+                var settings = TstConfig.machines().pressureFormer;
                 boolean extruder = pool == RecipeMaps.extruderRecipes;
-                value.set(
-                    Config.Parallel_MagneticDrivePressureFormer,
-                    Config.EU_Multiplier_MagneticDrivePressureFormer,
-                    1d / ((extruder ? Config.SpeedUpMultiplier_ExtruderMode_MagneticDrivePressureFormer
-                        : Config.SpeedUpMultiplier_OtherMode_MagneticDrivePressureFormer)
-                        * (1 + c * Config.SpeedUpMultiplier_Coil_MagneticDrivePressureFormer)));
-                value.timeDivisor = !extruder
-                    || c >= Config.CoilTier_EnablePerfectOverclockExtruderMode_MagneticDrivePressureFormer ? 4 : 2;
+                value.set(settings.parallel, settings.euMultiplier, settings.durationMultiplier(extruder, c));
+                value.timeDivisor = !extruder || c >= settings.extruderPerfectOcCoilTier ? 4 : 2;
             }
             case COKE_OVEN -> {
                 if (c < 0) return Evaluation.INVALID;

@@ -1,12 +1,5 @@
 package com.Nxer.TwistSpaceTechnology.common.machine;
 
-import static com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum.CoilTier_EnablePerfectOverclockExtruderMode_MagneticDrivePressureFormer;
-import static com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum.EU_Multiplier_MagneticDrivePressureFormer;
-import static com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum.GlassTier_LimitLaserHatch_MagneticDrivePressureFormer;
-import static com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum.Parallel_MagneticDrivePressureFormer;
-import static com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum.SpeedUpMultiplier_Coil_MagneticDrivePressureFormer;
-import static com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum.SpeedUpMultiplier_ExtruderMode_MagneticDrivePressureFormer;
-import static com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum.SpeedUpMultiplier_OtherMode_MagneticDrivePressureFormer;
 import static com.Nxer.TwistSpaceTechnology.common.misc.StructureErrorDefs.SimpleStructureErrors.internal_structure_issue;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.transpose;
@@ -39,6 +32,7 @@ import org.jetbrains.annotations.NotNull;
 
 import com.Nxer.TwistSpaceTechnology.common.machine.MachineTexture.TSTControllerTextures;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_MultiMachineBase;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
@@ -179,11 +173,12 @@ public class GT_TileEntity_MagneticDrivePressureFormer
             return;
         }
         // Infinity Glass enable Laser Energy Hatch
-        if (this.glassTier < GlassTier_LimitLaserHatch_MagneticDrivePressureFormer) {
+        int requiredGlassTier = TstConfig.machines().pressureFormer.laserGlassTier;
+        if (this.glassTier < requiredGlassTier) {
             for (MTEHatch hatch : this.mExoticEnergyHatches) {
                 if (hatch.getConnectionType() == MTEHatch.ConnectionType.LASER) {
                     errors
-                        .add(StructureErrors.glassTierNotEnough(GlassTier_LimitLaserHatch_MagneticDrivePressureFormer));
+                        .add(StructureErrors.glassTierNotEnough(requiredGlassTier));
                     return;
                 }
             }
@@ -269,25 +264,24 @@ public class GT_TileEntity_MagneticDrivePressureFormer
 
     @Override
     public int getMaxParallelRecipes() {
-        return Parallel_MagneticDrivePressureFormer;
+        return TstConfig.machines().pressureFormer.parallel;
     }
 
     @Override
     protected float getEuModifier() {
-        return EU_Multiplier_MagneticDrivePressureFormer;
+        return TstConfig.machines().pressureFormer.euMultiplier;
     }
 
     @Override
     protected float getSpeedBonus() {
-        return ((machineMode == 0 ? (1.0F / SpeedUpMultiplier_ExtruderMode_MagneticDrivePressureFormer)
-            : (1.0F / SpeedUpMultiplier_OtherMode_MagneticDrivePressureFormer))
-            / (1 + coilLevel.getTier() * SpeedUpMultiplier_Coil_MagneticDrivePressureFormer));
+        var settings = TstConfig.machines().pressureFormer;
+        return (float) (1d / settings.speedMultiplier(machineMode == 0, coilLevel.getTier()));
     }
 
     @Override
     protected boolean isEnablePerfectOverclock() {
         return machineMode != 0
-            || coilLevel.getTier() >= CoilTier_EnablePerfectOverclockExtruderMode_MagneticDrivePressureFormer;
+            || coilLevel.getTier() >= TstConfig.machines().pressureFormer.extruderPerfectOcCoilTier;
     }
 
     public HeatingCoilLevel getCoilLevel() {

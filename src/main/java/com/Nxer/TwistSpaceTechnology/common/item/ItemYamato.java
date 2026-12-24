@@ -1,6 +1,6 @@
 package com.Nxer.TwistSpaceTechnology.common.item;
 
-import static com.Nxer.TwistSpaceTechnology.config.Config.RewriteEIOTravelStaffConfig;
+import static com.Nxer.TwistSpaceTechnology.config.TstConfig.compatibility;
 import static crazypants.enderio.config.Config.teleportStaffMaxBlinkDistance;
 import static crazypants.enderio.config.Config.teleportStaffMaxDistance;
 import static crazypants.enderio.config.Config.travelStaffMaxBlinkDistance;
@@ -95,7 +95,7 @@ public class ItemYamato extends ItemSword implements IItemOfTravel {
         }
 
         if (worldIn.isRemote) {
-            if (RewriteEIOTravelStaffConfig) {
+            if (compatibility().rewriteTravelStaff) {
                 doTeleport(player);
             } else {
                 TravelController.instance.doBlink(itemStackIn, player);

@@ -71,6 +71,7 @@ import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.processi
 import com.Nxer.TwistSpaceTechnology.common.misc.OverclockType;
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.GTCMRecipe;
 import com.Nxer.TwistSpaceTechnology.common.tile.TileArcaneHole;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 import com.Nxer.TwistSpaceTechnology.system.Thaumcraft.TCRecipeTools;
 import com.Nxer.TwistSpaceTechnology.util.TSTStructureUtility;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
@@ -312,9 +313,10 @@ public class TST_IndustrialAlchemyTower extends GTCM_MultiMachineBase<TST_Indust
 
     @Override
     protected float getSpeedBonus() {
+        double minTime = 1 / TstConfig.thaumcraft().industrialAlchemyTower.maxNodeSpeedMultiplier;
         if (mNodeEnergized.size() < 4) {
             enablePerfectOverclock = false;
-            mSpeedBonus = 1 - mNodeEnergized.size() * 0.1;
+            mSpeedBonus = Math.max(minTime, 1 - mNodeEnergized.size() * 0.1);
             return (float) mSpeedBonus;
         }
 
@@ -328,7 +330,7 @@ public class TST_IndustrialAlchemyTower extends GTCM_MultiMachineBase<TST_Indust
 
         // Missing points only reduce their own contribution. Excess weakens the entire bonus.
         enablePerfectOverclock = points == 40 && maxReading == 10;
-        mSpeedBonus = 0.7 - (0.7 - 1 / 11.4514) * (points / 40.0) * (10.0 / maxReading);
+        mSpeedBonus = Math.max(minTime, 0.7 - (0.7 - minTime) * (points / 40.0) * (10.0 / maxReading));
         return (float) mSpeedBonus;
     }
 
@@ -452,7 +454,9 @@ public class TST_IndustrialAlchemyTower extends GTCM_MultiMachineBase<TST_Indust
     }
 
     private int getmParallel() {
-        return (int) Math.pow(essentiaCellTier, 5);
+        var limits = TstConfig.thaumcraft().industrialAlchemyTower.parallelByTier;
+        if (essentiaCellTier < 1 || essentiaCellTier > limits.size()) return 0;
+        return limits.get(essentiaCellTier - 1);
     }
 
     @Override

@@ -5,6 +5,7 @@ import com.Nxer.TwistSpaceTechnology.common.machine.EcoSphere.Mode.Handler.Direc
 import com.Nxer.TwistSpaceTechnology.common.machine.GT_TileEntity_MegaBrickedBlastFurnace;
 import com.Nxer.TwistSpaceTechnology.common.material.BECCondensates;
 import com.Nxer.TwistSpaceTechnology.config.Config;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 import com.Nxer.TwistSpaceTechnology.recipe.commonRecipe.ShapedCraftRecipePool;
 import com.Nxer.TwistSpaceTechnology.recipe.commonRecipe.SimpleFurnaceFuelPool;
 import com.Nxer.TwistSpaceTechnology.recipe.craftRecipe.item.CardiganRecipes;
@@ -156,14 +157,14 @@ public class RecipeLoader {
         NeutronActivatorWithEURecipePool.loadRecipes();
         MassFabricatorGenesisRecipePool.loadRecipes();
         MicroSpaceTimeFabricatorioRecipePool.loadRecipes();
-        BloodyHellRecipePool.loadRecipes();
+        if (Config.Enable_BloodHell) BloodyHellRecipePool.loadRecipes();
         MegaStoneBreakerRecipePool.loadRecipes();
-        IndustrialAlchemyTowerRecipePool.loadRecipes();
+        if (TstConfig.thaumcraft().industrialAlchemyTower.enabled) IndustrialAlchemyTowerRecipePool.loadRecipes();
         RapidHeatExchangeRecipePool.loadRecipes();
         DeployedNanoCoreRecipePool.loadRecipes();
         SimpleFurnaceFuelPool.loadRecipes();
         TCResearches.register();
-        CrystalEssentiaRecipePool.loadRecipes();
+        if (TstConfig.thaumcraft().skypiercerTower.enabled) CrystalEssentiaRecipePool.loadRecipes();
         MegaSolarPanelFactoryRecipePool.loadRecipes();
 
         StaticMiscs.init();
@@ -199,7 +200,7 @@ public class RecipeLoader {
         BottledChaosRecipeRegistration.resolveLateSources();
         TreeGrowthSimulatorWithoutToolFakeRecipe.loadRecipes();
         MiracleTopRecipePool.loadRecipes();
-        if (Config.Enable_IndustrialMagicMatrix) {
+        if (TstConfig.thaumcraft().industrialMagicMatrix.enabled) {
             new IndustrialMagicMatrixRecipePool().loadRecipes();
         }
         if (Mods.MobsInfo.isModLoaded()) DirectedMobClonerRecipeCache.registerFakeRecipes();

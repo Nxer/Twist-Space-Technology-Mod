@@ -23,6 +23,7 @@ import com.Nxer.TwistSpaceTechnology.common.material.BECCondensates;
 import com.Nxer.TwistSpaceTechnology.common.material.MaterialFix;
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.recipeResult.ResultInsufficientTier;
 import com.Nxer.TwistSpaceTechnology.config.Config;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 import com.Nxer.TwistSpaceTechnology.event.ServerEvent;
 import com.Nxer.TwistSpaceTechnology.event.StartServerEvent;
 import com.Nxer.TwistSpaceTechnology.event.TickingEvent;
@@ -61,15 +62,15 @@ public class CommonProxy {
     public void sendContainerDumpTarget(ContainerDumpMode mode) {}
 
     public void preInit(FMLPreInitializationEvent event) {
-        Config.synchronizeConfiguration(event.getSuggestedConfigurationFile());
-        if (Config.activateCombatStats) {
+        TstConfig.load(event.getSuggestedConfigurationFile());
+        if (TstConfig.systems().combatStats) {
             MinecraftForge.EVENT_BUS.register(new PlayerEventHandler());
         }
         TwistSpaceTechnology.LOG.info(Tags.MODNAME + " at version " + Tags.VERSION);
 
         MaterialLoader.load();
 
-        if (Config.activateCombatStats) {
+        if (TstConfig.systems().combatStats) {
             ItemRegister.registry();
         }
 
@@ -88,7 +89,7 @@ public class CommonProxy {
         MinecraftForge.EVENT_BUS.register(new DSP_WorldSavedData());
         MinecraftForge.EVENT_BUS.register(new PatternConversionWorldSavedData());
 
-        if (Config.activateCombatStats) {
+        if (TstConfig.systems().combatStats) {
             MinecraftForge.EVENT_BUS.register(DamageEventHandler.instance);
         }
 
@@ -142,7 +143,7 @@ public class CommonProxy {
             PAHelper.initStatics();
         }
 
-        if (Config.RewriteEIOTravelStaffConfig) {
+        if (TstConfig.compatibility().rewriteTravelStaff) {
             ItemYamato.rewriteEIOTravelStaffConfig();
         }
 
@@ -167,7 +168,7 @@ public class CommonProxy {
         TwistSpaceTechnology.LOG.info("Ok, " + Tags.MODNAME + " at version " + Tags.VERSION + " load success .");
         event.registerServerCommand(new TST_Command());
         event.registerServerCommand(new TST_AdminCommand());
-        if (Config.activateCombatStats) {
+        if (TstConfig.systems().combatStats) {
             event.registerServerCommand(new CombatRework_Command());
         }
     }

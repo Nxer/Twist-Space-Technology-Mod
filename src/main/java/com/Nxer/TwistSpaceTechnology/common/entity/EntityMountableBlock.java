@@ -12,7 +12,7 @@ import net.minecraft.world.World;
 
 import com.Nxer.TwistSpaceTechnology.client.audio.Sound;
 import com.Nxer.TwistSpaceTechnology.common.block.BlockPowerChair;
-import com.Nxer.TwistSpaceTechnology.config.Config;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
@@ -74,7 +74,7 @@ public class EntityMountableBlock extends Entity {
     public static void PlaySound(int x, int y, int z) {
         ChunkCoordinates chunkCoordinates = new ChunkCoordinates(x, y, z);
         if (!BlockPowerChair.PowerChair.containsKey(chunkCoordinates)) {
-            if (Config.Enable_PowerChairBGM) {
+            if (TstConfig.client().powerChairMusic) {
                 Sound sound1 = new Sound(
                     BGM,
                     0.4f,

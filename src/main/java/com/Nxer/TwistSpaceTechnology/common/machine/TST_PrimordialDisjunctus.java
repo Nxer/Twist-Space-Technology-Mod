@@ -34,6 +34,7 @@ import net.minecraftforge.common.util.ForgeDirection;
 import org.jetbrains.annotations.NotNull;
 
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_MultiMachineBase;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
 import com.Nxer.TwistSpaceTechnology.util.text.Style;
@@ -216,7 +217,7 @@ public class TST_PrimordialDisjunctus extends GTCM_MultiMachineBase<TST_Primordi
     protected double mParallel = 0;
     private int pTier = 0;
     protected int primalAspectsGenerated = 0;
-    protected int nodeIncrease = 0;
+    protected long nodeIncrease = 0;
     protected int nodePurificationEfficiency = 0;
     private static final int SECOND_IN_TICKS = 20;
     private static final int RECIPE_EUT = 1920;
@@ -224,16 +225,6 @@ public class TST_PrimordialDisjunctus extends GTCM_MultiMachineBase<TST_Primordi
     Aspect[] primalsAspect = new Aspect[] { Aspect.AIR, Aspect.EARTH, Aspect.FIRE, Aspect.WATER, Aspect.ORDER,
         Aspect.ENTROPY };
 
-    // Config values
-    private static final int STANDARD_RECIPE_DURATION = ValueEnum.BaseRecipeDuration_PrimordialDisjunctus;
-
-    private static final int STANDARD_DIFFUSION_CELL_PARALLEL = ValueEnum.DiffusionCellParallel_PrimordialDisjunctus;
-    private static final int STANDARD_PRIMAL_ASPECTS_PER_PARALLEL = ValueEnum.PrimalAspectsPerParallel_PrimordialDisjunctus;
-    private static final int STANDARD_PURIFICATION_GAIN_MULTIPLIER = ValueEnum.PurificationGainMultiplier_PrimordialDisjunctus;
-    private static final int STANDARD_PURIFICATION_REDUCTION = ValueEnum.PurificationReduction_PrimordialDisjunctus;
-    private static final int STANDARD_BOOST_MULTIPLIER = ValueEnum.BoostMultiplier_PrimordialDisjunctus;
-    private static final int STANDARD_BOOST_GAIN_MULTIPLIER = ValueEnum.BoostGainMultiplier_PrimordialDisjunctus;
-    private static final int STANDARD_BOOST_REDUCTION = ValueEnum.BoostReduction_PrimordialDisjunctus;
     private final XSTR xstr = new XSTR();
 
     @Override
@@ -243,6 +234,7 @@ public class TST_PrimordialDisjunctus extends GTCM_MultiMachineBase<TST_Primordi
 
     @Override
     public @NotNull CheckRecipeResult checkProcessing() {
+        var settings = TstConfig.thaumcraft().primordialDisjunctus;
         int parallel = (int) this.mParallel;
         if (parallel <= 0) {
             return CheckRecipeResultRegistry.NO_RECIPE;
@@ -270,12 +262,12 @@ public class TST_PrimordialDisjunctus extends GTCM_MultiMachineBase<TST_Primordi
         // 102.4/s 204.8/s 409.6/s 819.2/s
         // Output of each primal (boosted, overclocked UMV) [T1][T2][T3][T4]
         // 2560/s 5120/s 10240/s 20480/s
-        this.primalAspectsGenerated = (int) (parallel * STANDARD_PRIMAL_ASPECTS_PER_PARALLEL
-            * (1.0 + (this.nodeIncrease * STANDARD_BOOST_MULTIPLIER)));
+        this.primalAspectsGenerated = (int) ((double) parallel * settings.primalAspectsPerParallel
+            * (1.0 + settings.outputBoost(this.nodeIncrease)));
 
         OverclockCalculator calculator = new OverclockCalculator().setRecipeEUt(RECIPE_EUT)
             .setEUt(getMaxInputEu())
-            .setDuration(SECOND_IN_TICKS * STANDARD_RECIPE_DURATION)
+            .setDuration(SECOND_IN_TICKS * settings.baseRecipeSeconds)
             .setDurationDecreasePerOC(2)
             .calculate();
 
@@ -326,7 +318,7 @@ public class TST_PrimordialDisjunctus extends GTCM_MultiMachineBase<TST_Primordi
             + " Primal Aspects";
         outInfo[inInfo.length + 1] = EnumChatFormatting.AQUA + "Boost: "
             + EnumChatFormatting.GOLD
-            + this.nodeIncrease * 100
+            + TstConfig.thaumcraft().primordialDisjunctus.boostPercent(this.nodeIncrease)
             + "%";
         outInfo[inInfo.length + 2] = EnumChatFormatting.AQUA + "Purification Efficiency: "
             + EnumChatFormatting.GOLD
@@ -340,7 +332,7 @@ public class TST_PrimordialDisjunctus extends GTCM_MultiMachineBase<TST_Primordi
     }
 
     protected void onEssentiaCellFound(int tier) {
-        this.mParallel += (STANDARD_DIFFUSION_CELL_PARALLEL << tier); // 1 << 0 = 1, 1 << 1 = 2, 1 << 2 = 4, 1 << 3 = 8
+        this.mParallel += TstConfig.thaumcraft().primordialDisjunctus.diffusionCellParallel << tier;
         this.pTier = Math.max(this.pTier, tier);
     }
 
@@ -382,10 +374,8 @@ public class TST_PrimordialDisjunctus extends GTCM_MultiMachineBase<TST_Primordi
     public void onPostTick(IGregTechTileEntity aBaseMetaTileEntity, long aTick) {
         super.onPostTick(aBaseMetaTileEntity, aTick);
 
-        // This happens 4 times per second
-        // Meaning we gain at most 12% per second of purification efficiency
-        // Meaning we gain at most 8% per second of boost
         if (aTick % 5 == 0 && this.mMachine) {
+            var settings = TstConfig.thaumcraft().primordialDisjunctus;
             final World WORLD = this.getBaseMetaTileEntity()
                 .getWorld();
             int x = this.getBaseMetaTileEntity()
@@ -395,21 +385,16 @@ public class TST_PrimordialDisjunctus extends GTCM_MultiMachineBase<TST_Primordi
             int z = this.getBaseMetaTileEntity()
                 .getZCoord();
 
-            // Loses 5 every post tick, Gains 10 max every post tick
             this.nodePurificationEfficiency = Math
-                .max(0, this.nodePurificationEfficiency - STANDARD_PURIFICATION_REDUCTION);
-            if (this.nodePurificationEfficiency < 100) {
-                this.nodePurificationEfficiency = Math.min(
-                    100,
-                    this.nodePurificationEfficiency
-                        + (int) (VisNetHandler.drainVis(WORLD, x, y, z, Aspect.ORDER, 200) * 0.02
-                            * STANDARD_PURIFICATION_GAIN_MULTIPLIER));
+                .max(0, this.nodePurificationEfficiency - settings.purificationReduction);
+            if (this.nodePurificationEfficiency < 100 && settings.purificationDrainLimitCV > 0) {
+                int orderCV = VisNetHandler.drainVis(WORLD, x, y, z, Aspect.ORDER, settings.purificationDrainLimitCV);
+                this.nodePurificationEfficiency = settings.applyPurificationGain(this.nodePurificationEfficiency, orderCV);
             }
 
-            this.nodeIncrease = Math.max(
-                0,
-                (int) (VisNetHandler.drainVis(WORLD, x, y, z, Aspect.ENTROPY, 640) * 0.025
-                    * STANDARD_BOOST_GAIN_MULTIPLIER));
+            int entropyCV = settings.boostDrainLimitCV == 0 ? 0
+                : VisNetHandler.drainVis(WORLD, x, y, z, Aspect.ENTROPY, settings.boostDrainLimitCV);
+            this.nodeIncrease = settings.boostSteps(entropyCV);
         }
     }
 
@@ -553,7 +538,7 @@ public class TST_PrimordialDisjunctus extends GTCM_MultiMachineBase<TST_Primordi
         int z) {
         super.getWailaNBTData(player, tile, tag, world, x, y, z);
         tag.setInteger("primalAspectsPerCycle", this.primalAspectsGenerated);
-        tag.setInteger("boost", this.nodeIncrease * 100);
+        tag.setLong("boost", TstConfig.thaumcraft().primordialDisjunctus.boostPercent(this.nodeIncrease));
         tag.setInteger("purificationEfficiency", this.nodePurificationEfficiency);
     }
 
@@ -575,7 +560,7 @@ public class TST_PrimordialDisjunctus extends GTCM_MultiMachineBase<TST_Primordi
             currentTip.add(
                 EnumChatFormatting.AQUA + "Boost: "
                     + EnumChatFormatting.GOLD
-                    + tag.getInteger("boost")
+                    + tag.getLong("boost")
                     + "%"
                     + EnumChatFormatting.RESET);
         }
@@ -598,7 +583,7 @@ public class TST_PrimordialDisjunctus extends GTCM_MultiMachineBase<TST_Primordi
     public void saveNBTData(NBTTagCompound aNBT) {
         aNBT.setDouble("mParallel", this.mParallel);
         aNBT.setDouble("nodePurificationEfficiency", this.nodePurificationEfficiency);
-        aNBT.setDouble("nodeIncrease", this.nodeIncrease);
+        aNBT.setLong("nodeIncrease", this.nodeIncrease);
         Aspect[] aspectA = this.mOutputAspects.getAspects();
         NBTTagList nbtTagList = new NBTTagList();
         for (Aspect aspect : aspectA) {
@@ -628,7 +613,7 @@ public class TST_PrimordialDisjunctus extends GTCM_MultiMachineBase<TST_Primordi
     public void loadNBTData(NBTTagCompound aNBT) {
         this.mParallel = aNBT.getDouble("mParallel");
         this.nodePurificationEfficiency = aNBT.getInteger("nodePurificationEfficiency");
-        this.nodeIncrease = aNBT.getInteger("nodeIncrease");
+        this.nodeIncrease = aNBT.getLong("nodeIncrease");
         this.mOutputAspects.aspects.clear();
         NBTTagList tlist = aNBT.getTagList("Aspects", 10);
         for (int j = 0; j < tlist.tagCount(); ++j) {

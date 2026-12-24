@@ -1,14 +1,14 @@
 package com.Nxer.TwistSpaceTechnology.recipe.tempRecipe;
 
 import com.Nxer.TwistSpaceTechnology.common.GTCMItemList;
-import com.Nxer.TwistSpaceTechnology.config.Config;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 
 import cpw.mods.fml.common.registry.GameRegistry;
 
 public class SwelegfyrTransitionRecipes {
 
     public static void loadRecipes() {
-        if (!Config.Enable_SwelegfyrBlastFurnace) return;
+        if (!TstConfig.machines().swelegfyr.enabled) return;
 
         // TODO: Remove these transitional recipes together with the legacy controller in the next version.
         GameRegistry.addShapelessRecipe(

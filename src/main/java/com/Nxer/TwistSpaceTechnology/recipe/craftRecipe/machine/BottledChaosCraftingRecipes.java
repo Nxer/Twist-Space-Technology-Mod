@@ -8,7 +8,7 @@ import static gregtech.api.util.GTRecipeConstants.SCANNING;
 
 import com.Nxer.TwistSpaceTechnology.common.GTCMItemList;
 import com.Nxer.TwistSpaceTechnology.common.item.ItemBottledChaosCredential;
-import com.Nxer.TwistSpaceTechnology.config.Config;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 import com.dreammaster.item.NHItemList;
 
 import bartworks.system.material.WerkstoffLoader;
@@ -37,7 +37,7 @@ import tectech.thing.CustomItemList;
 public final class BottledChaosCraftingRecipes {
 
     public static void loadRecipes() {
-        if (Config.EnableModularizedMachineSystem) {
+        if (TstConfig.machines().controllers.enabled) {
             GTValues.RA.stdBuilder()
                 .itemInputs(
                     ItemList.Tool_DataStick.get(1),

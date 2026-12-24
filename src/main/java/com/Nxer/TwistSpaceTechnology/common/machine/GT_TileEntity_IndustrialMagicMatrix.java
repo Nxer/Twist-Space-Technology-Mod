@@ -58,6 +58,7 @@ import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.processi
 import com.Nxer.TwistSpaceTechnology.common.misc.OverclockType;
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.GTCMRecipe;
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.metadata.IndustrialMagicMatrixRecipeIndexKey;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 import com.Nxer.TwistSpaceTechnology.system.Thaumcraft.TCRecipeTools;
 import com.Nxer.TwistSpaceTechnology.util.TSTStructureUtility;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
@@ -372,7 +373,7 @@ public class GT_TileEntity_IndustrialMagicMatrix extends GTCM_MultiMachineBase<G
             errors.add(internal_structure_issue);
             return;
         }
-        mParallel = 16 << blockTier;
+        mParallel = TstConfig.thaumcraft().industrialMagicMatrix.parallelByTier.get(blockTier - 1);
     }
     // endregion
 
@@ -580,7 +581,8 @@ public class GT_TileEntity_IndustrialMagicMatrix extends GTCM_MultiMachineBase<G
         // Pale 34,138,843-40,626,749 Fading 54,622,147-65,002,797
         // The tooltip rounds inward. Higher readings also work if balanced. Unstable nodes add -2 to +2.
         double strength = Math.pow(Math.min(1, weakestNode / 5226.0), 2);
-        mSpeedBonus = 1 / (1 + 10.4514 * strength * balance);
+        double maxSpeed = TstConfig.thaumcraft().industrialMagicMatrix.maxNodeSpeedMultiplier;
+        mSpeedBonus = 1 / (1 + (maxSpeed - 1) * strength * balance);
     }
 
     public static double calculateVariance(List<Double> data) {

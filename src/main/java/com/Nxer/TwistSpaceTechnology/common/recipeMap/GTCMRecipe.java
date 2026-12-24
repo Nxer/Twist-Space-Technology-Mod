@@ -1,6 +1,5 @@
 package com.Nxer.TwistSpaceTechnology.common.recipeMap;
 
-import static com.Nxer.TwistSpaceTechnology.config.Config.Debug_DisplayAdvCircuitAssemblyLineCurrentRecipe;
 import static gregtech.api.enums.Mods.GTPlusPlus;
 
 import java.util.Arrays;
@@ -36,6 +35,7 @@ import com.Nxer.TwistSpaceTechnology.common.recipeMap.recipeMapFrontends.TST_Ste
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.recipeMapFrontends.TST_StrangeMatterAggregatorFrontend;
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.recipeMapFrontends.TST_SuperWaterPurifierFrontend;
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.recipeMapFrontends.TST_TreeGrowthSimulatorFrontend;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 import com.Nxer.TwistSpaceTechnology.recipe.machineRecipe.expanded.BottledChaosRecipes.BottledChaosRecipeProcessor;
 import com.gtnewhorizons.modularui.api.drawable.UITexture;
 
@@ -309,7 +309,10 @@ public class GTCMRecipe {
     public static final RecipeMap<RecipeMapBackend> IndustrialMagicMatrixRecipeMap = RecipeMapBuilder
         .of("tst.recipe.IndustrialMagicMatrixRecipeMap.name")
         .maxIO(25, 1, 0, 0)
-        .neiHandlerInfo(builder -> builder.setDisplayStack(GTCMItemList.IndustrialMagicMatrix.get(1)))
+        .neiHandlerInfo(builder -> {
+            if (GTCMItemList.IndustrialMagicMatrix.hasBeenSet()) builder.setDisplayStack(GTCMItemList.IndustrialMagicMatrix.get(1));
+            return builder;
+        })
         .neiTransferRect(73, 10, 28, 30)
         .useSpecialSlot()
         .frontend(TST_IndustrialMagicMatrixFrontend::new)
@@ -660,7 +663,10 @@ public class GTCMRecipe {
         .of("tst.recipe.BloodyHellRecipeMap.name", TST_RecipeMapBackend::new)
         .frontend(TST_RecipeMapFrontend::new)
         .maxIO(6, 1, 1, 0)
-        .neiHandlerInfo(builder -> builder.setDisplayStack(GTCMItemList.BloodyHell.get(1)))
+        .neiHandlerInfo(builder -> {
+            if (GTCMItemList.BloodyHell.hasBeenSet()) builder.setDisplayStack(GTCMItemList.BloodyHell.get(1));
+            return builder;
+        })
         .neiRecipeComparator((r1, r2) -> {
             Optional<ItemStack> circuit1 = Arrays.stream(r1.mInputs)
                 .filter(GTUtility::isAnyIntegratedCircuit)
@@ -684,7 +690,10 @@ public class GTCMRecipe {
         .of("tst.recipe.BloodyHellAlchemicRecipeMap.name", TST_RecipeMapBackend::new)
         .frontend(TST_RecipeMapFrontend::new)
         .maxIO(6, 1, 1, 0)
-        .neiHandlerInfo(builder -> builder.setDisplayStack(GTCMItemList.BloodyHell.get(1)))
+        .neiHandlerInfo(builder -> {
+            if (GTCMItemList.BloodyHell.hasBeenSet()) builder.setDisplayStack(GTCMItemList.BloodyHell.get(1));
+            return builder;
+        })
         .build();
 
     // #tr tst.recipe.BloodyHellBindingRecipeMap.name
@@ -695,7 +704,10 @@ public class GTCMRecipe {
         .of("tst.recipe.BloodyHellBindingRecipeMap.name", TST_RecipeMapBackend::new)
         .frontend(TST_RecipeMapFrontend::new)
         .maxIO(2, 1, 1, 0)
-        .neiHandlerInfo(builder -> builder.setDisplayStack(GTCMItemList.BloodyHell.get(1)))
+        .neiHandlerInfo(builder -> {
+            if (GTCMItemList.BloodyHell.hasBeenSet()) builder.setDisplayStack(GTCMItemList.BloodyHell.get(1));
+            return builder;
+        })
         .slotOverlays(
             (index, isFluid, isOutput, isSpecial) -> !isFluid && !isOutput ? GTUITextures.OVERLAY_SLOT_CIRCUIT : null)
         .build();
@@ -729,7 +741,10 @@ public class GTCMRecipe {
     public static final RecipeMap<RecipeMapBackend> IndustrialAlchemyTowerRecipeMap = RecipeMapBuilder
         .of("tst.recipe.IndustrialAlchemyTowerRecipeMap.name")
         .maxIO(2, 1, 0, 0)
-        .neiHandlerInfo(builder -> builder.setDisplayStack(GTCMItemList.IndustrialAlchemyTower.get(1)))
+        .neiHandlerInfo(builder -> {
+            if (GTCMItemList.IndustrialAlchemyTower.hasBeenSet()) builder.setDisplayStack(GTCMItemList.IndustrialAlchemyTower.get(1));
+            return builder;
+        })
         .useSpecialSlot()
         .frontend(TST_IndustrialAlchemyTowerFrontend::new)
         .neiTransferRect(68, 31, 24, 24)
@@ -738,7 +753,7 @@ public class GTCMRecipe {
     // #tr tst.recipe.AdvCircuitAssemblyLineRecipeMap.name
     // # Adv Circuit Assembly Line (Actual recipe pool at runtime)
     // #zh_CN 进阶电路装配线(运行时实际配方池)
-    public static final RecipeMap<RecipeMapBackend> AdvCircuitAssemblyLineRecipeMap = Debug_DisplayAdvCircuitAssemblyLineCurrentRecipe
+    public static final RecipeMap<RecipeMapBackend> AdvCircuitAssemblyLineRecipeMap = TstConfig.debug().showAssemblyLineRecipe
         ? RecipeMapBuilder.of("tst.recipe.AdvCircuitAssemblyLineRecipeMap.name")
             .frontend(TST_RecipeMapFrontend::new)
             .maxIO(6, 1, 1, 0)
@@ -817,7 +832,10 @@ public class GTCMRecipe {
     public static final RecipeMap<TST_RecipeMapBackend> SkypiercerTowerRecipeMap = RecipeMapBuilder
         .of("tst.recipe.SkypiercerTowerRecipeMap.name", TST_RecipeMapBackend::new)
         .maxIO(2, 1, 0, 0)
-        .neiHandlerInfo(builder -> builder.setDisplayStack(GTCMItemList.SkypiercerTower.get(1)))
+        .neiHandlerInfo(builder -> {
+            if (GTCMItemList.SkypiercerTower.hasBeenSet()) builder.setDisplayStack(GTCMItemList.SkypiercerTower.get(1));
+            return builder;
+        })
         .frontend(TST_SkypiercerTowerFrontend::new)
         .neiTransferRect(101, 30, 16, 24)
         .build();

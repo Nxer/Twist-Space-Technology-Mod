@@ -23,7 +23,7 @@ import net.minecraftforge.fluids.FluidStack;
 
 import com.Nxer.TwistSpaceTechnology.common.GTCMItemList;
 import com.Nxer.TwistSpaceTechnology.common.material.MaterialsTST;
-import com.Nxer.TwistSpaceTechnology.config.Config;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 import com.dreammaster.item.NHItemList;
 
 import goodgenerator.items.GGMaterial;
@@ -46,7 +46,7 @@ import tectech.thing.CustomItemList;
 public class ModularHatchesRecipes {
 
     public static void loadRecipes() {
-        if (!Config.EnableModularizedMachineSystem) return;
+        if (!TstConfig.machines().controllers.enabled) return;
 
         loadExecutionCores();
         loadControllers();
