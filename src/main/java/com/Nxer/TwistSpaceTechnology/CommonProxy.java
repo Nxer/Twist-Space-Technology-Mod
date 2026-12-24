@@ -1,13 +1,10 @@
 package com.Nxer.TwistSpaceTechnology;
 
+import static com.Nxer.TwistSpaceTechnology.loader.FeatureRegistration.PLAN;
 import static com.Nxer.TwistSpaceTechnology.loader.RecipeLoader.loadRecipesServerStarted;
 
 import net.minecraftforge.common.MinecraftForge;
 
-import com.Nxer.TwistSpaceTechnology.combat.DamageEventHandler;
-import com.Nxer.TwistSpaceTechnology.combat.PlayerEventHandler;
-import com.Nxer.TwistSpaceTechnology.combat.items.ItemRegister;
-import com.Nxer.TwistSpaceTechnology.command.CombatRework_Command;
 import com.Nxer.TwistSpaceTechnology.command.ContainerDumpMode;
 import com.Nxer.TwistSpaceTechnology.command.TST_AdminCommand;
 import com.Nxer.TwistSpaceTechnology.command.TST_Command;
@@ -15,7 +12,6 @@ import com.Nxer.TwistSpaceTechnology.common.api.ModBlocksHandler;
 import com.Nxer.TwistSpaceTechnology.common.cropsNH.Crops;
 import com.Nxer.TwistSpaceTechnology.common.entity.EntityMountableBlock;
 import com.Nxer.TwistSpaceTechnology.common.ic2Crop.CropInfo;
-import com.Nxer.TwistSpaceTechnology.common.item.ItemYamato;
 import com.Nxer.TwistSpaceTechnology.common.machine.EcoSphere.Mode.Handler.DirectedMobClonerRecipeCache;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_BigBroArray;
 import com.Nxer.TwistSpaceTechnology.common.machine.singleBlock.hatch.GT_Hatch_RackComputationMonitor;
@@ -27,10 +23,12 @@ import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 import com.Nxer.TwistSpaceTechnology.event.ServerEvent;
 import com.Nxer.TwistSpaceTechnology.event.StartServerEvent;
 import com.Nxer.TwistSpaceTechnology.event.TickingEvent;
+import com.Nxer.TwistSpaceTechnology.loader.FeatureRegistration;
 import com.Nxer.TwistSpaceTechnology.loader.LazyStaticsInitLoader;
 import com.Nxer.TwistSpaceTechnology.loader.MachineLoader;
 import com.Nxer.TwistSpaceTechnology.loader.MaterialLoader;
 import com.Nxer.TwistSpaceTechnology.loader.RecipeLoader;
+import com.Nxer.TwistSpaceTechnology.loader.RegistrationPlan.Phase;
 import com.Nxer.TwistSpaceTechnology.loader.TCLoader;
 import com.Nxer.TwistSpaceTechnology.nei.NEIHandler;
 import com.Nxer.TwistSpaceTechnology.network.TST_Network;
@@ -63,16 +61,13 @@ public class CommonProxy {
 
     public void preInit(FMLPreInitializationEvent event) {
         TstConfig.load(event.getSuggestedConfigurationFile());
-        if (TstConfig.systems().combatStats) {
-            MinecraftForge.EVENT_BUS.register(new PlayerEventHandler());
-        }
+        FeatureRegistration.configure();
+        PLAN.run(Phase.PRE_MATERIALS);
         TwistSpaceTechnology.LOG.info(Tags.MODNAME + " at version " + Tags.VERSION);
 
         MaterialLoader.load();
 
-        if (TstConfig.systems().combatStats) {
-            ItemRegister.registry();
-        }
+        PLAN.run(Phase.ITEMS);
 
         TCLoader.preInit();
         if (TCLoader.TC_Installed && Config.Enable_EcoSphereSimulator) {
@@ -89,9 +84,7 @@ public class CommonProxy {
         MinecraftForge.EVENT_BUS.register(new DSP_WorldSavedData());
         MinecraftForge.EVENT_BUS.register(new PatternConversionWorldSavedData());
 
-        if (TstConfig.systems().combatStats) {
-            MinecraftForge.EVENT_BUS.register(DamageEventHandler.instance);
-        }
+        PLAN.run(Phase.EVENTS);
 
         ServerEvent serverEvent = new ServerEvent();
         if (SideReference.Side.Server) {
@@ -115,6 +108,7 @@ public class CommonProxy {
 
         LazyStaticsInitLoader.initStaticsOnInit();
         MachineLoader.loadMachines();
+        PLAN.run(Phase.MACHINES);
         GT_Hatch_RackComputationMonitor.run();
         EntityRegistry.registerModEntity(
             EntityMountableBlock.class,
@@ -143,9 +137,7 @@ public class CommonProxy {
             PAHelper.initStatics();
         }
 
-        if (TstConfig.compatibility().rewriteTravelStaff) {
-            ItemYamato.rewriteEIOTravelStaffConfig();
-        }
+        PLAN.run(Phase.POST_INIT);
 
         MachineLoader.loadMachinePostInit();
         RecipeLoader.loadRecipesPostInit();
@@ -168,9 +160,7 @@ public class CommonProxy {
         TwistSpaceTechnology.LOG.info("Ok, " + Tags.MODNAME + " at version " + Tags.VERSION + " load success .");
         event.registerServerCommand(new TST_Command());
         event.registerServerCommand(new TST_AdminCommand());
-        if (TstConfig.systems().combatStats) {
-            event.registerServerCommand(new CombatRework_Command());
-        }
+        PLAN.registerCommands(event);
     }
 
     public void serverStarted(FMLServerStartedEvent event) {

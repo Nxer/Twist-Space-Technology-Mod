@@ -1,11 +1,14 @@
 package com.Nxer.TwistSpaceTechnology.loader;
 
+import static com.Nxer.TwistSpaceTechnology.loader.FeatureRegistration.PLAN;
+
 import com.Nxer.TwistSpaceTechnology.TwistSpaceTechnology;
 import com.Nxer.TwistSpaceTechnology.common.machine.EcoSphere.Mode.Handler.DirectedMobClonerRecipeCache;
 import com.Nxer.TwistSpaceTechnology.common.machine.GT_TileEntity_MegaBrickedBlastFurnace;
 import com.Nxer.TwistSpaceTechnology.common.material.BECCondensates;
 import com.Nxer.TwistSpaceTechnology.config.Config;
 import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.loader.RegistrationPlan.Phase;
 import com.Nxer.TwistSpaceTechnology.recipe.commonRecipe.ShapedCraftRecipePool;
 import com.Nxer.TwistSpaceTechnology.recipe.commonRecipe.SimpleFurnaceFuelPool;
 import com.Nxer.TwistSpaceTechnology.recipe.craftRecipe.item.CardiganRecipes;
@@ -110,10 +113,12 @@ public class RecipeLoader {
 
         TSTSolidifierHatchRecipes.loadRecipes();
         GTCMMachineRecipes.loadRecipes();
+        PLAN.run(Phase.CRAFTING);
         CardiganRecipes.loadRecipes();
         ElvenWorkshopTransitionRecipes.loadRecipes();
         SwelegfyrTransitionRecipes.loadRecipes();
         StarThatNeverWasTransitionRecipes.loadRecipes();
+        PLAN.run(Phase.TRANSITIONS);
         SoulFragmentRecipes.loadRecipes();
 
         // Original GTNH RecipeMap
@@ -133,6 +138,7 @@ public class RecipeLoader {
         FusionReactorRecipePool.loadRecipes();
         SpaceAssemblerRecipePool.loadRecipes();
         TCRecipePool.loadRecipes();
+        PLAN.run(Phase.THAUMCRAFT_RECIPES);
         FluidSolidifierRecipePool.loadRecipes();
         NACRecipePool.loadRecipes();
         DragonBloodRecipe.loadRecipes();
@@ -164,6 +170,7 @@ public class RecipeLoader {
         DeployedNanoCoreRecipePool.loadRecipes();
         SimpleFurnaceFuelPool.loadRecipes();
         TCResearches.register();
+        PLAN.run(Phase.THAUMCRAFT_RESEARCH);
         if (TstConfig.thaumcraft().skypiercerTower.enabled) CrystalEssentiaRecipePool.loadRecipes();
         MegaSolarPanelFactoryRecipePool.loadRecipes();
 
