@@ -401,10 +401,29 @@ class MachineConfigTest {
     }
 
     @Test
+    void eggGeneratorScalesTheCombinedOutputBeforeTruncating() {
+        assertEquals(1024L, eggGenerator(0.5).outputEUt(0, 1, 0));
+        assertEquals(3072L, eggGenerator(1.5).outputEUt(0, 1, 0));
+        assertEquals(40960L, eggGenerator(2.5).outputEUt(0, 0, 1));
+        // 51.2 + 204.8 produces 256 EU/t, not 51 + 204.
+        var tower = eggGenerator(0.1);
+        assertEquals(51L, tower.outputEUt(1, 0, 0));
+        assertEquals(256L, tower.outputEUt(1, 1, 0));
+    }
+
+    private static GT_TileEntity_MegaEggGenerator.Settings eggGenerator(double multiplier) {
+        var files = new ConfigFiles();
+        files.get(Part.MACHINES)
+            .get("megaegggenerator", "overallMultiplier", multiplier);
+        return TstConfig.read(files, "1.0").machines.get(GT_TileEntity_MegaEggGenerator.Settings.class);
+    }
+
+    @Test
     void machineDefaultsIncludeGeneratorsMinersAndBloodMagic() {
         var machines = TstConfig.read(new ConfigFiles(), "1.0").machines;
         var tower = machines.get(GT_TileEntity_MegaEggGenerator.Settings.class);
         assertEquals(16384L, tower.infinityEggEu);
+        assertEquals(18944L, tower.outputEUt(1, 1, 1));
         assertFalse(tower.allowRotation);
         assertEquals(1000, machines.get(TST_MegaNqReactor.Settings.class).parallel);
         assertEquals(0.4d, machines.get(TST_BeeEngineer.Settings.class).chance);

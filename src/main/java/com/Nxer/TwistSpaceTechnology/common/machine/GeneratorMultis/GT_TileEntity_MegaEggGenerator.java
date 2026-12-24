@@ -130,6 +130,15 @@ public class GT_TileEntity_MegaEggGenerator extends TST_GeneratorBase<GT_TileEnt
             "Efficiency loss per empty slot | 每个空位的最大效率损失");
         public final double overallMultiplier = decimal("overallMultiplier", 1.0D, "Overall EU/t multiplier | 总发电倍率");
         public final boolean allowRotation = bool("allowRotation", false, "Allow rotation | 允许旋转");
+
+        public long outputEUt(int creeperEggs, int dragonEggs, int infinityEggs) {
+            long baseEUt = creeperEggEu * creeperEggs + dragonEggEu * dragonEggs + infinityEggEu * infinityEggs;
+            return scaledEUt(baseEUt);
+        }
+
+        private long scaledEUt(long baseEUt) {
+            return overallMultiplier == 1d ? baseEUt : (long) (baseEUt * overallMultiplier);
+        }
     }
 
     public enum Message implements MachineMessage {
@@ -541,11 +550,8 @@ public class GT_TileEntity_MegaEggGenerator extends TST_GeneratorBase<GT_TileEnt
     /**
      * @return the total output EUt
      */
-    @SuppressWarnings("deprecation")
     private long getOutputEUt() {
-        var cfg = settings();
-        return (long) cfg.overallMultiplier
-            * (cfg.creeperEggEu * mCreeperEggs + cfg.dragonEggEu * mDragonEggs + cfg.infinityEggEu * mInfinityEggs);
+        return settings().outputEUt(mCreeperEggs, mDragonEggs, mInfinityEggs);
     }
 
     /**
@@ -675,11 +681,11 @@ public class GT_TileEntity_MegaEggGenerator extends TST_GeneratorBase<GT_TileEnt
             // #tr
             // # Every dragon egg generates {\GOLD}%s EU/t{\GRAY} & every creeper's generates {\GOLD}%s EU/t{\GRAY}.
             // #zh_CN 每个龙蛋将产生{\GOLD}%s EU/t{\GRAY},而爬行者蛋产生{\GOLD}%s EU/t{\GRAY}.
-            .addInfo(3, cfg.dragonEggEu * (long) cfg.overallMultiplier, cfg.creeperEggEu * (long) cfg.overallMultiplier)
+            .addInfo(3, cfg.scaledEUt(cfg.dragonEggEu), cfg.scaledEUt(cfg.creeperEggEu))
             // #tr
             // # Infinity egg generates {\GOLD}%s EU/t{\GRAY}, but you can put only one for one each piece you add.
             // #zh_CN 每个无限之蛋产生{\GOLD}%s EU/t{\GRAY},但无限之蛋的总数不得多于层数.
-            .addInfo(4, cfg.infinityEggEu * (long) cfg.overallMultiplier)
+            .addInfo(4, cfg.scaledEUt(cfg.infinityEggEu))
             // #tr
             // # But quantitative change leads to qualitative change,
             // #zh_CN 数量积累至一定阶段，便能引发{\BOLD}{\ITALIC}{\GOLD}质的飞跃,
