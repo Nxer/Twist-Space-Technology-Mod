@@ -1,17 +1,20 @@
 package com.Nxer.TwistSpaceTechnology.common.machine.UI.MUI2;
 
+import static com.Nxer.TwistSpaceTechnology.TwistSpaceTechnology.RESOURCE_ROOT_ID;
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.math.MathContext;
 import java.math.RoundingMode;
+import java.util.Collections;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.StatCollector;
 
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_BallLightningReactor;
+import com.Nxer.TwistSpaceTechnology.common.machine.balllightning.BallInventory;
 import com.Nxer.TwistSpaceTechnology.common.machine.balllightning.BallMotion.Layer;
 import com.Nxer.TwistSpaceTechnology.common.machine.balllightning.BallPower;
 import com.Nxer.TwistSpaceTechnology.common.machine.balllightning.BallRouting;
@@ -21,10 +24,15 @@ import com.cleanroommc.modularui.api.drawable.IDrawable;
 import com.cleanroommc.modularui.api.drawable.IKey;
 import com.cleanroommc.modularui.api.widget.IWidget;
 import com.cleanroommc.modularui.drawable.GuiDraw;
+import com.cleanroommc.modularui.drawable.GuiTextures;
+import com.cleanroommc.modularui.drawable.Rectangle;
+import com.cleanroommc.modularui.drawable.UITexture;
 import com.cleanroommc.modularui.drawable.text.TextRenderer;
 import com.cleanroommc.modularui.screen.ClientScreenHandler;
 import com.cleanroommc.modularui.screen.ModularPanel;
 import com.cleanroommc.modularui.screen.viewport.GuiContext;
+import com.cleanroommc.modularui.screen.viewport.ModularGuiContext;
+import com.cleanroommc.modularui.theme.TextFieldTheme;
 import com.cleanroommc.modularui.utils.Alignment;
 import com.cleanroommc.modularui.value.StringValue;
 import com.cleanroommc.modularui.value.sync.BooleanSyncValue;
@@ -40,7 +48,6 @@ import com.cleanroommc.modularui.widget.scroll.VerticalScrollData;
 import com.cleanroommc.modularui.widgets.ButtonWidget;
 import com.cleanroommc.modularui.widgets.ListWidget;
 import com.cleanroommc.modularui.widgets.TextWidget;
-import com.cleanroommc.modularui.widgets.ToggleButton;
 import com.cleanroommc.modularui.widgets.layout.Flow;
 import com.cleanroommc.modularui.widgets.textfield.TextFieldWidget;
 import com.gtnewhorizon.gtnhlib.util.numberformatting.options.FormatOptions;
@@ -55,6 +62,22 @@ import gregtech.api.modularui2.GTWidgetThemes;
 import gregtech.api.util.GTUtility;
 
 public final class TST_Gui_BallLightning extends TST_Gui<TST_BallLightningReactor> {
+
+    private static final int TEXT = 0xFFDFE9F5;
+    private static final int HEADER = 0xFFAAD7F2;
+    private static final int ROUTING = 0xFF66DEFF;
+    private static final int EXCITATION = 0xFFFFBF4C;
+    private static final int RENDERING = 0xFFCAA3FF;
+    private static final UITexture SETTINGS_BACKGROUND = UITexture
+        .fullImage(RESOURCE_ROOT_ID, "icons/UITextures/ball_excitation");
+    private static final UITexture RENDER_BACKGROUND = UITexture
+        .fullImage(RESOURCE_ROOT_ID, "icons/UITextures/ball_render");
+    // Only the row area stretches. The column headings and footer keep their native pixel size.
+    private static final UITexture ROUTING_BACKGROUND = UITexture.builder()
+        .location(RESOURCE_ROOT_ID, "icons/UITextures/ball_routing")
+        .imageSize(300, 86)
+        .adaptable(2, 39, 2, 27)
+        .build();
 
     private static final int CONTENT_WIDTH = 184;
     private static final int EXTRA_TERMINAL_HEIGHT = 16;
@@ -150,12 +173,12 @@ public final class TST_Gui_BallLightning extends TST_Gui<TST_BallLightningReacto
         @Override
         public void setScrollSize(int scrollSize) {
             super.setScrollSize(scrollSize);
-            // Output rows can collapse without removing a direct child of the terminal list.
+            // Output and routing rows can collapse without removing a child from the list.
             clamp(area);
         }
     }
 
-    // Keep the first product visible below the native mode, running state and progress.
+    // Keep the first product visible below the running state and progress.
     @Override
     protected int getTerminalRowHeight() {
         return super.getTerminalRowHeight() + EXTRA_TERMINAL_HEIGHT;
@@ -588,14 +611,39 @@ public final class TST_Gui_BallLightning extends TST_Gui<TST_BallLightningReacto
                     .tooltipBuilder(t -> t.addLine(IKey.lang("tst.ball.gui.layers"))));
     }
 
+    private static ModularPanel settingsWindow(String name, String title, int color, int width, int height,
+        UITexture background) {
+        return new ModularPanel(name).size(width, height)
+            .center()
+            .backgroundOverlay(
+                new Rectangle().color(0xFF101827)
+                    .hollow(1))
+            .child(
+                background.asWidget()
+                    .full()
+                    .margin(5))
+            .child(
+                new TextWidget<>(IKey.lang(title)).color(color)
+                    .pos(31, 11))
+            .child(
+                ButtonWidget.panelCloseButton()
+                    .size(12, 12)
+                    .top(9)
+                    .right(8)
+                    .padding(1)
+                    .background(IDrawable.EMPTY)
+                    .hoverBackground(IDrawable.EMPTY)
+                    .hoverOverlay(GuiTextures.CROSS));
+    }
+
     private ModularPanel routingPanel(PanelSyncManager manager) {
         // #tr tst.ball.gui.group
         // # Input
         // #zh_CN 输入组
 
         // #tr tst.ball.gui.route
-        // # Combined mode
-        // #zh_CN 联合加工模式
+        // # Processing mode
+        // #zh_CN 加工模式
 
         // #tr tst.ball.gui.priority
         // # Priority
@@ -605,38 +653,118 @@ public final class TST_Gui_BallLightning extends TST_Gui<TST_BallLightningReacto
         // # Boost
         // #zh_CN 允许激发
 
+        // #tr tst.ball.gui.boost_chip_required
+        // # Requires an upgrade chip
+        // #zh_CN 需要安装升级芯片
+
         // #tr tst.ball.gui.unpainted
         // # Unpainted
         // #zh_CN 未染色
+
+        // #tr tst.ball.gui.none
+        // # None
+        // #zh_CN 无
 
         // #tr tst.ball.gui.all_unlocked
         // # All unlocked
         // #zh_CN 全部已解锁模式
 
         // #tr tst.ball.gui.order
-        // # Higher priorities run first. Mode choices apply only in combined processing.
-        // #zh_CN 数值越高越优先。各组的模式选择仅在联合加工时生效。
+        // # None pauses new orders. Higher priorities run first.
+        // #zh_CN 点击切换加工模式。选「无」暂停接单。数值越大越优先。
         IntSyncValue tier = new IntSyncValue(multiblock::getStructureTier);
         manager.syncValue("tier", tier);
-        ListWidget<IWidget, ?> rows = new ListWidget<>().pos(8, 37)
-            .size(278, 120)
+        BooleanSyncValue chip = new BooleanSyncValue(multiblock::hasChip);
+        manager.syncValue("chip", chip);
+        IntSyncValue groups = new IntSyncValue(() -> BallInventory.inputGroupMask(multiblock));
+        manager.syncValue("inputGroups", groups);
+        ListWidget<IWidget, ?> rows = new ListWidget<>().pos(8, 44)
+            .width(294)
             .crossAxisAlignment(Alignment.CrossAxis.START);
-        for (int color = -1; color < 16; color++) rows.child(groupRow(manager, color, tier));
-        return new ModularPanel("ballRouting").size(294, 188)
-            .center()
-            .child(ButtonWidget.panelCloseButton())
-            .child(new TextWidget<>(IKey.lang("tst.ball.gui.routing")).pos(10, 7))
-            .child(new TextWidget<>(IKey.lang("tst.ball.gui.group")).pos(12, 24))
-            .child(new TextWidget<>(IKey.lang("tst.ball.gui.route")).pos(82, 24))
-            .child(new TextWidget<>(IKey.lang("tst.ball.gui.priority")).pos(182, 24))
-            .child(new TextWidget<>(IKey.lang("tst.ball.gui.allow_boost")).pos(234, 24))
+        rows.scrollDirection(new TerminalScroll(rows.getScrollArea()));
+        // Keep handler IDs and saved rules tied to dye IDs even when a hatch is repainted or removed.
+        for (int color = -1; color < 16; color++) rows.child(groupRow(manager, color, tier, chip));
+        ModularPanel panel = settingsWindow("ballRouting", "tst.ball.gui.routing", ROUTING, 310, 96, ROUTING_BACKGROUND)
+            .child(
+                new TextWidget<>(IKey.lang("tst.ball.gui.group")).color(HEADER)
+                    .pos(13, 30))
+            .child(
+                new TextWidget<>(IKey.lang("tst.ball.gui.route")).color(HEADER)
+                    .pos(82, 30)
+                    .width(126)
+                    .textAlign(Alignment.Center))
+            .child(
+                new TextWidget<>(IKey.lang("tst.ball.gui.priority")).color(HEADER)
+                    .pos(212, 30)
+                    .width(44)
+                    .textAlign(Alignment.Center))
+            .child(
+                new TextWidget<>(IKey.lang("tst.ball.gui.allow_boost")).color(HEADER)
+                    .pos(258, 30)
+                    .width(46)
+                    .textAlign(Alignment.Center))
             .child(rows)
             .child(
-                new TextWidget<>(IKey.lang("tst.ball.gui.order")).pos(10, 162)
-                    .size(274, 22));
+                new TextWidget<>(IKey.lang("tst.ball.gui.order")).color(0xFF9CACBF)
+                    .left(25)
+                    .bottom(5)
+                    .size(276, 22));
+        Runnable updateGroups = () -> {
+            int mask = groups.getIntValue();
+            int height = 20 * Math.min(6, Integer.bitCount(mask));
+            rows.height(height);
+            panel.height(height + 76);
+            int bit = 1;
+            for (IWidget row : rows.getChildren()) {
+                row.setEnabled((mask & bit) != 0);
+                bit <<= 1;
+            }
+        };
+        groups.setChangeListener(updateGroups);
+        updateGroups.run();
+        return panel;
     }
 
-    private ParentWidget<?> groupRow(PanelSyncManager manager, int color, IntSyncValue tier) {
+    private static ParentWidget<?> swatch(int color) {
+        int fill = color < 0 ? 0xFFC8D0E3
+            : 0xFF000000 | Dyes.get(color)
+                .toInt();
+        return new ParentWidget<>().size(12, 12)
+            .background(new Rectangle().color(0xFF0C1421))
+            .child(
+                new Rectangle().color(fill)
+                    .asWidget()
+                    .pos(1, 1)
+                    .size(10, 10))
+            .child(
+                new Rectangle().color(0x62FFFFFF)
+                    .asWidget()
+                    .pos(1, 1)
+                    .size(10, 1))
+            .child(
+                new Rectangle().color(0x38FFFFFF)
+                    .asWidget()
+                    .pos(1, 2)
+                    .size(1, 9))
+            .child(
+                new Rectangle().color(0x46000000)
+                    .asWidget()
+                    .pos(2, 10)
+                    .size(9, 1))
+            .child(
+                new Rectangle().color(0x31000000)
+                    .asWidget()
+                    .pos(10, 2)
+                    .size(1, 8))
+            .childIf(
+                color < 0,
+                () -> new Rectangle().color(0xFF45495A)
+                    .asWidget()
+                    .pos(3, 5)
+                    .size(6, 2));
+    }
+
+    private ParentWidget<?> groupRow(PanelSyncManager manager, int color, IntSyncValue tier, BooleanSyncValue chip) {
         BallRouting routing = multiblock.getRouting();
         IntSyncValue priority = new IntSyncValue(
             () -> routing.get(color)
@@ -654,21 +782,29 @@ public final class TST_Gui_BallLightning extends TST_Gui<TST_BallLightningReacto
             }).allowC2S();
         manager.syncValue("priority" + color, priority);
         manager.syncValue("boost" + color, boost);
-        ParentWidget<?> row = new ParentWidget<>().size(268, 20)
+        ParentWidget<?> row = new ParentWidget<>().size(284, 20)
+            .child(
+                new Rectangle().color(0xFF0C1624)
+                    .asWidget()
+                    .bottom(0)
+                    .size(284, 1))
+            .child(swatch(color).pos(4, 4))
             .child(
                 new TextWidget<>(
                     color < 0 ? IKey.lang("tst.ball.gui.unpainted")
                         : IKey.dynamic(
                             () -> Dyes.get(color)
-                                .getLocalizedDyeName())).pos(4, 6))
+                                .getLocalizedDyeName())).color(TEXT)
+                                    .pos(21, 6))
             .child(
                 new TextFieldWidget().value(priority)
                     .numbersInt(Integer.MIN_VALUE, Integer.MAX_VALUE)
                     .setTextAlignment(Alignment.Center)
-                    .size(55, 14)
-                    .pos(169, 3))
-            .child(toggle(boost).pos(239, 2));
-        if (color < 0) return row.child(new TextWidget<>(IKey.lang("tst.ball.gui.all_unlocked")).pos(74, 6));
+                    .size(44, 14)
+                    .pos(204, 3))
+            .child(
+                TSTCheckBox.create(ROUTING, boost, chip, IKey.lang("tst.ball.gui.boost_chip_required"))
+                    .pos(266, 2));
         IntSyncValue mode = new IntSyncValue(
             () -> routing.get(color)
                 .mode(),
@@ -678,17 +814,26 @@ public final class TST_Gui_BallLightning extends TST_Gui<TST_BallLightningReacto
             }).allowC2S();
         manager.syncValue("route" + color, mode);
         return row.child(
-            new ButtonWidget<>().size(108, 16)
-                .pos(58, 2)
+            new ButtonWidget<>().size(126, 16)
+                .pos(74, 2)
                 .onMousePressed(button -> {
                     if (button != 0 && button != 1) return false;
-                    mode.setIntValue(BallRouting.nextMode(mode.getIntValue(), tier.getIntValue(), button == 1));
+                    mode.setIntValue(BallRouting.nextMode(color, mode.getIntValue(), tier.getIntValue(), button == 1));
                     return true;
                 })
-                .overlay(
-                    IKey.dynamic(
-                        () -> StatCollector.translateToLocal("tst.machine.BallLightning.mode." + mode.getIntValue())))
-                .setEnabledIf(w -> tier.getIntValue() >= 2 || mode.getIntValue() != 0));
+                .overlay(IKey.dynamic(() -> routeName(color, mode.getIntValue(), tier.getIntValue()))));
+    }
+
+    private static String routeName(int color, int mode, int tier) {
+        String key = switch (mode) {
+            case BallRouting.ARC -> "tst.machine.BallLightning.mode.0";
+            case BallRouting.FUSION -> "tst.machine.BallLightning.mode.2";
+            case BallRouting.PLASMA -> "tst.machine.BallLightning.mode.3";
+            case BallRouting.ALL -> "tst.ball.gui.all_unlocked";
+            default -> "tst.ball.gui.none";
+        };
+        String name = StatCollector.translateToLocal(key);
+        return BallRouting.selectable(color, mode, tier) ? name : EnumChatFormatting.RED + name;
     }
 
     private ModularPanel renderPanel(PanelSyncManager manager) {
@@ -741,17 +886,16 @@ public final class TST_Gui_BallLightning extends TST_Gui<TST_BallLightningReacto
         // #zh_CN 外环辉光
         BooleanSyncValue master = new BooleanSyncValue(multiblock::isRendering, multiblock::setRendering).allowC2S();
         manager.syncValue("master", master);
-        return new ModularPanel("ballRender").size(248, 156)
-            .center()
-            .child(new TextWidget<>(IKey.lang("tst.ball.gui.layers")).pos(12, 8))
-            .child(ButtonWidget.panelCloseButton())
+        return settingsWindow("ballRender", "tst.ball.gui.layers", RENDERING, 248, 160, RENDER_BACKGROUND)
             .child(
-                row("tst.ball.gui.master", toggle(master)).size(232, 22)
-                    .pos(8, 24)
-                    .background(GTGuiTextures.BACKGROUND_GRAY_BORDER))
+                row(
+                    "tst.ball.gui.master",
+                    TSTCheckBox.create(RENDERING)
+                        .value(master)).size(232, 22)
+                            .pos(8, 26))
             .child(
                 Flow.column()
-                    .pos(8, 48)
+                    .pos(8, 50)
                     .size(114, 100)
                     .child(layer(manager, Layer.INNER_RING, "tst.ball.gui.inner"))
                     .child(layer(manager, Layer.INNER_SPIN, "tst.ball.gui.inner_spin"))
@@ -760,7 +904,7 @@ public final class TST_Gui_BallLightning extends TST_Gui<TST_BallLightningReacto
                     .child(layer(manager, Layer.CORE, "tst.ball.gui.core")))
             .child(
                 Flow.column()
-                    .pos(126, 48)
+                    .pos(126, 50)
                     .size(114, 100)
                     .child(layer(manager, Layer.OUTER_RING, "tst.ball.gui.outer"))
                     .child(layer(manager, Layer.OUTER_SPIN, "tst.ball.gui.outer_spin"))
@@ -774,42 +918,31 @@ public final class TST_Gui_BallLightning extends TST_Gui<TST_BallLightningReacto
             () -> multiblock.isLayerEnabled(layer),
             enabled -> multiblock.setLayerEnabled(layer, enabled)).allowC2S();
         manager.syncValue(layer.name(), value);
-        return row(key, toggle(value)).width(114);
+        return row(
+            key,
+            TSTCheckBox.create(RENDERING)
+                .value(value)).width(114);
     }
 
     private ModularPanel settingsPanel(PanelSyncManager manager) {
-        // #tr tst.ball.gui.render
-        // # Show animation
-        // #zh_CN 显示动画
-
         // #tr tst.ball.gui.chip_required
         // # Install a Ball Lightning Upgrade Chip to use excitation settings.
         // #zh_CN 安装球状闪电升级芯片后可配置强制激发.
         BooleanSyncValue wireless = new BooleanSyncValue(multiblock::isWireless);
         BooleanSyncValue chip = new BooleanSyncValue(multiblock::hasChip);
-        BooleanSyncValue render = new BooleanSyncValue(multiblock::isRendering, multiblock::setRendering).allowC2S();
         manager.syncValue("wireless", wireless);
         manager.syncValue("chip", chip);
-        manager.syncValue("render", render);
 
-        ParentWidget<?> modeSettings = new ParentWidget<>().size(CONTENT_WIDTH, 80)
+        ParentWidget<?> modeSettings = new ParentWidget<>().size(CONTENT_WIDTH, 60)
             .child(settingsForMode(manager, false).setEnabledIf(w -> chip.getBoolValue() && !wireless.getBoolValue()))
             .child(settingsForMode(manager, true).setEnabledIf(w -> chip.getBoolValue() && wireless.getBoolValue()))
             .child(
-                new TextWidget<>(IKey.lang("tst.ball.gui.chip_required")).size(CONTENT_WIDTH - 12, 24)
-                    .pos(6, 6)
+                new TextWidget<>(IKey.lang("tst.ball.gui.chip_required")).color(TEXT)
+                    .size(CONTENT_WIDTH - 12, 36)
+                    .pos(6, 12)
                     .setEnabledIf(w -> !chip.getBoolValue()));
-        return new ModularPanel("ballSettings").size(CONTENT_WIDTH + 16, 134)
-            .center()
-            .child(new TextWidget<>(IKey.lang(SETTINGS)).pos(12, 8))
-            .child(ButtonWidget.panelCloseButton())
-            .child(
-                Flow.column()
-                    .width(CONTENT_WIDTH)
-                    .coverChildrenHeight()
-                    .pos(8, 24)
-                    .child(row("tst.ball.gui.render", toggle(render)))
-                    .child(modeSettings));
+        return settingsWindow("ballSettings", SETTINGS, EXCITATION, CONTENT_WIDTH + 16, 98, SETTINGS_BACKGROUND)
+            .child(modeSettings.pos(8, 28));
     }
 
     private Flow settingsForMode(PanelSyncManager manager, boolean wireless) {
@@ -822,12 +955,12 @@ public final class TST_Gui_BallLightning extends TST_Gui<TST_BallLightningReacto
         // #zh_CN 球仓占用上限 (%)
 
         // #tr tst.ball.gui.rate_input
-        // # Work multiplier
+        // # Multiplier
         // #zh_CN 工作倍率
 
-        // #tr tst.ball.gui.unlimited
-        // # Unlimited multiplier
-        // #zh_CN 不限倍率
+        // #tr tst.ball.gui.rate_hint
+        // # Minimum 0.125x. Enter 0 for no limit.
+        // #zh_CN 最低 0.125 倍, 输入 0 表示不限.
         String prefix = wireless ? "wireless" : "wired";
         // Separate handler keys keep an in-flight edit bound to the selected supply mode.
         BooleanSyncValue excited = new BooleanSyncValue(
@@ -837,40 +970,79 @@ public final class TST_Gui_BallLightning extends TST_Gui<TST_BallLightningReacto
             () -> isMode(wireless) ? multiblock.getFieldPercent() : 100,
             value -> { if (isMode(wireless)) multiblock.setFieldPercent(value); }).allowC2S();
         DoubleSyncValue rate = new DoubleSyncValue(
-            () -> isMode(wireless) && multiblock.getRate() != 0 ? multiblock.getRate() / 1000.0 : 1,
+            () -> isMode(wireless) ? multiblock.getRate() / (double) BallPower.NORMAL : 1,
             value -> {
-                if (isMode(wireless) && Double.isFinite(value)) {
-                    long milliRate = Math.round(Math.max(.125, value) * 1000);
-                    multiblock.setRate((int) Math.min(Integer.MAX_VALUE, milliRate));
-                }
+                if (!isMode(wireless) || !Double.isFinite(value) || value < 0) return;
+                long scaled = Math.max(BallPower.MIN_RATE, Math.round(value * BallPower.NORMAL));
+                multiblock.setRate(value == 0 ? 0 : (int) Math.min(Integer.MAX_VALUE, scaled));
             }).allowC2S();
-        BooleanSyncValue unlimited = new BooleanSyncValue(
-            () -> isMode(wireless) && multiblock.getRate() == 0,
-            value -> { if (isMode(wireless)) multiblock.setRate(value ? 0 : 1000); }).allowC2S();
         manager.syncValue(prefix + "Excited", excited);
         manager.syncValue(prefix + "Field", field);
         manager.syncValue(prefix + "Rate", rate);
-        manager.syncValue(prefix + "Unlimited", unlimited);
 
         return Flow.column()
-            .size(CONTENT_WIDTH, 80)
-            .child(row("tst.ball.gui.excite", toggle(excited)))
+            .size(CONTENT_WIDTH, 60)
+            .child(
+                row(
+                    "tst.ball.gui.excite",
+                    new ParentWidget<>().size(64, 16)
+                        .child(
+                            TSTCheckBox.create(EXCITATION)
+                                .value(excited)
+                                .center())))
             .child(
                 row(
                     "tst.ball.gui.field_limit",
                     new TextFieldWidget().value(field)
                         .numbersInt(1, 200)
                         .setTextAlignment(Alignment.Center)
-                        .size(40, 14)))
+                        .size(64, 14)))
             .child(
                 row(
                     "tst.ball.gui.rate_input",
-                    new TextFieldWidget().value(rate)
-                        .numbersDouble(.125, Integer.MAX_VALUE / 1000.0)
-                        .setTextAlignment(Alignment.Center)
-                        .size(68, 14)
-                        .setEnabledIf(w -> !unlimited.getBoolValue())))
-            .child(row("tst.ball.gui.unlimited", toggle(unlimited)));
+                    new RateField(rate).setTextAlignment(Alignment.Center)
+                        .size(64, 14)
+                        .tooltipBuilder(t -> t.addLine(IKey.lang("tst.ball.gui.rate_hint")))));
+    }
+
+    static final class RateField extends TextFieldWidget {
+
+        private final DoubleSyncValue rate;
+
+        RateField(DoubleSyncValue rate) {
+            this.rate = rate;
+            value(rate);
+            numbersDouble((text, parsed) -> validate(text, parsed, rate.getDoubleValue()));
+        }
+
+        static double validate(String text, double parsed, double previous) {
+            // MUI2 also returns zero for empty or malformed expressions. Only an explicit 0 removes the cap.
+            if ("0".equals(text.trim())) return 0;
+            if (!Double.isFinite(parsed) || parsed <= 0) return previous;
+            return Math.max(
+                BallPower.MIN_RATE / (double) BallPower.NORMAL,
+                Math.min(Integer.MAX_VALUE / (double) BallPower.NORMAL, parsed));
+        }
+
+        @Override
+        @SideOnly(Side.CLIENT)
+        public void onFocus(ModularGuiContext context) {
+            super.onFocus(context);
+            if (rate.getDoubleValue() == 0) handler.markAll();
+        }
+
+        @Override
+        @SideOnly(Side.CLIENT)
+        protected void drawText(ModularGuiContext context, TextFieldTheme theme) {
+            if (isFocused() || rate.getDoubleValue() != 0) {
+                super.drawText(context, theme);
+                return;
+            }
+            renderer.setColor(EXCITATION);
+            renderer.draw(Collections.singletonList("∞"));
+            getScrollArea().getScrollX()
+                .setScrollSize(0);
+        }
     }
 
     private boolean isMode(boolean wireless) {
@@ -884,17 +1056,11 @@ public final class TST_Gui_BallLightning extends TST_Gui<TST_BallLightningReacto
     private static ParentWidget<?> row(String key, Widget<?> control) {
         return new ParentWidget<>().size(CONTENT_WIDTH, 20)
             .child(
-                new TextWidget<>(IKey.lang(key)).left(6)
+                new TextWidget<>(IKey.dynamic(() -> StatCollector.translateToLocal(key))).color(TEXT)
+                    .left(6)
                     .verticalCenter())
             .child(
                 control.right(6)
                     .verticalCenter());
-    }
-
-    private static ToggleButton toggle(BooleanSyncValue value) {
-        return new ToggleButton().size(16, 16)
-            .value(value)
-            .overlay(false, GTGuiTextures.OVERLAY_BUTTON_POWER_SWITCH_OFF)
-            .overlay(true, GTGuiTextures.OVERLAY_BUTTON_POWER_SWITCH_ON);
     }
 }

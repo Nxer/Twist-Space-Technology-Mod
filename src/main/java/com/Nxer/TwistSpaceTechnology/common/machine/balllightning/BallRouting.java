@@ -6,11 +6,15 @@ import net.minecraft.nbt.NBTTagCompound;
 
 import com.github.bsideup.jabel.Desugar;
 
-/** GT uses -1 for unpainted inputs and 0..15 for dyes. Keep the legacy machine mode IDs intact. */
+/** Group zero in storage is unpainted (GT color -1). Recipe modes 1..3 follow the structure tiers. */
 public final class BallRouting {
 
-    public static final int JOINT = 4;
-    private static final Rule DEFAULT = new Rule(0, 0, true);
+    public static final int NONE = 0;
+    public static final int ARC = 1;
+    public static final int FUSION = 2;
+    public static final int PLASMA = 3;
+    public static final int ALL = 4;
+    private static final Rule DEFAULT = new Rule(NONE, 0, true);
     private final Rule[] groups = new Rule[17];
 
     @Desugar
@@ -25,24 +29,39 @@ public final class BallRouting {
     }
 
     public void set(int color, Rule rule) {
-        if (color < -1 || color > 15 || !unlocked(rule.mode(), 3)) return;
-        groups[color + 1] = color == -1 ? new Rule(0, rule.priority(), rule.allowBoost()) : rule;
+        if (color < -1 || color > 15 || !selectable(color, rule.mode(), 3)) return;
+        groups[color + 1] = rule;
     }
 
-    public static boolean unlocked(int mode, int tier) {
-        return mode == 0 || mode == 2 && tier >= 2 || mode == 3 && tier >= 3;
+    public static boolean selectable(int color, int mode, int tier) {
+        if (mode == NONE) return true;
+        if (mode == ALL) return color == -1 && tier > 0;
+        return mode >= ARC && mode <= PLASMA && mode <= tier;
     }
 
-    public static int nextMode(int current, int tier, boolean reverse) {
-        if (tier < 2 || !unlocked(current, tier)) return 0;
-        if (reverse) return current == 0 ? tier : current == 3 ? 2 : 0;
-        return current == 0 ? 2 : current < tier ? 3 : 0;
+    public static int nextMode(int color, int current, int tier, boolean reverse) {
+        if (!selectable(color, current, tier)) return NONE;
+        do {
+            current = Math.floorMod(current + (reverse ? -1 : 1), ALL + 1);
+        } while (!selectable(color, current, tier));
+        return current;
     }
 
-    boolean matches(int color, int selected, int tier, int mode) {
-        if (!unlocked(mode, tier)) return false;
-        if (selected != JOINT) return mode == selected;
-        return color == -1 || get(color).mode() == mode;
+    boolean active(int color, int tier) {
+        int mode = get(color).mode();
+        return mode != NONE && selectable(color, mode, tier);
+    }
+
+    boolean hasActiveGroup(int tier) {
+        for (int color = -1; color <= 15; color++) {
+            if (active(color, tier)) return true;
+        }
+        return false;
+    }
+
+    boolean matches(int color, int tier, int recipeMode) {
+        int mode = get(color).mode();
+        return recipeMode >= ARC && recipeMode <= PLASMA && recipeMode <= tier && (mode == ALL || mode == recipeMode);
     }
 
     public NBTTagCompound save() {

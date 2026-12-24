@@ -1,7 +1,11 @@
 package com.Nxer.TwistSpaceTechnology.common.machine.balllightning;
 
 import static com.Nxer.TwistSpaceTechnology.common.machine.balllightning.BallPower.G;
-import static com.Nxer.TwistSpaceTechnology.common.machine.balllightning.BallRouting.JOINT;
+import static com.Nxer.TwistSpaceTechnology.common.machine.balllightning.BallRouting.ALL;
+import static com.Nxer.TwistSpaceTechnology.common.machine.balllightning.BallRouting.ARC;
+import static com.Nxer.TwistSpaceTechnology.common.machine.balllightning.BallRouting.FUSION;
+import static com.Nxer.TwistSpaceTechnology.common.machine.balllightning.BallRouting.NONE;
+import static com.Nxer.TwistSpaceTechnology.common.machine.balllightning.BallRouting.PLASMA;
 import static java.math.BigInteger.ONE;
 import static java.math.BigInteger.ZERO;
 import static java.math.BigInteger.valueOf;
@@ -26,48 +30,93 @@ class BallRoutingTest {
     private final BigInteger rated = power.rated;
 
     @Test
-    void unpaintedUsesUnlockedMapsAndSingleModeOverridesTheGroup() {
+    void groupsStartDisabledAndDoNotInheritAnotherColorsMode() {
         BallRouting routing = new BallRouting();
-        routing.set(1, new Rule(2, -25, false));
-        routing.set(-1, new Rule(3, 500, true));
-        for (int tier = 1; tier <= 3; tier++) {
-            assertTrue(routing.matches(-1, JOINT, tier, 0));
-            assertFalse(routing.matches(-1, JOINT, tier, 1));
-            assertEquals(tier >= 2, routing.matches(-1, JOINT, tier, 2));
-            assertEquals(tier == 3, routing.matches(-1, JOINT, tier, 3));
-            assertFalse(routing.matches(1, JOINT, tier, 0));
-            assertTrue(routing.matches(1, 0, tier, 0));
-            assertFalse(routing.matches(1, 0, tier, 2));
-            assertEquals(tier >= 2, routing.matches(1, JOINT, tier, 2));
+        for (int color = -1; color < 16; color++) {
+            assertEquals(new Rule(NONE, 0, true), routing.get(color));
+            assertFalse(routing.active(color, 3));
+            for (int map = ARC; map <= PLASMA; map++) assertFalse(routing.matches(color, 3, map));
         }
+        assertFalse(routing.hasActiveGroup(3));
+        routing.set(-1, new Rule(ARC, -25, false));
+        assertTrue(routing.hasActiveGroup(1));
+        routing.set(4, new Rule(FUSION, 3, true));
+        assertTrue(routing.matches(-1, 3, ARC));
+        assertFalse(routing.matches(-1, 3, FUSION));
+        assertFalse(routing.matches(4, 3, ARC));
+        assertTrue(routing.matches(4, 3, FUSION));
+        assertFalse(routing.active(5, 3));
+        routing.set(4, new Rule(NONE, 3, true));
+        assertFalse(routing.active(4, 3));
+        assertFalse(routing.matches(4, 3, FUSION));
     }
 
     @Test
-    void groupSelectorSkipsLegacyAndLockedModesInBothDirections() {
-        for (int tier = 1; tier <= 3; tier++) {
-            int mode = 0;
-            for (int i = 0; i < tier; i++) {
-                int next = BallRouting.nextMode(mode, tier, false);
-                assertTrue(BallRouting.unlocked(next, tier));
-                assertEquals(mode, BallRouting.nextMode(next, tier, true));
-                mode = next;
+    void onlyUnpaintedCanOptInToAllUnlockedMaps() {
+        BallRouting routing = new BallRouting();
+        routing.set(-1, new Rule(ALL, 0, true));
+        routing.set(0, new Rule(ALL, 0, true));
+        assertEquals(
+            NONE,
+            routing.get(0)
+                .mode());
+        for (int tier = 0; tier <= 3; tier++) {
+            assertEquals(tier > 0, routing.active(-1, tier));
+            for (int map = ARC; map <= PLASMA; map++) {
+                assertEquals(map <= tier, routing.matches(-1, tier, map));
+                assertFalse(routing.matches(0, tier, map));
             }
-            assertEquals(0, mode);
+            assertFalse(routing.matches(-1, tier, NONE));
+            assertFalse(routing.matches(-1, tier, ALL));
         }
-        assertEquals(2, BallRouting.nextMode(0, 3, false));
-        assertEquals(3, BallRouting.nextMode(2, 3, false));
-        assertEquals(0, BallRouting.nextMode(3, 2, false));
     }
 
     @Test
-    void allDyesAndTheUnpaintedGroupSurviveReload() {
+    void losingATierPausesTheSelectedRecipeMapWithoutFallingBack() {
         BallRouting routing = new BallRouting();
-        for (int i = -1; i < 16; i++) routing.set(i, new Rule(i < 0 ? 0 : 3, i - 8, i % 2 == 0));
+        routing.set(7, new Rule(PLASMA, 1, false));
+        assertTrue(routing.active(7, 3));
+        assertFalse(routing.active(7, 2));
+        assertFalse(routing.hasActiveGroup(2));
+        assertTrue(routing.hasActiveGroup(3));
+        for (int map = ARC; map <= PLASMA; map++) assertFalse(routing.matches(7, 2, map));
+        assertTrue(routing.matches(7, 3, PLASMA));
+        assertEquals(NONE, BallRouting.nextMode(7, PLASMA, 2, false));
+        assertEquals(NONE, BallRouting.nextMode(7, PLASMA, 2, true));
+    }
+
+    @Test
+    void selectorCyclesThroughNoneAndAvailableModesInBothDirections() {
+        for (int tier = 1; tier <= 3; tier++) {
+            for (int color = -1; color < 16; color++) {
+                int mode = NONE;
+                for (int i = 1; i <= tier + (color == -1 ? 1 : 0); i++) {
+                    int next = BallRouting.nextMode(color, mode, tier, false);
+                    assertEquals(i <= tier ? i : ALL, next);
+                    assertEquals(mode, BallRouting.nextMode(color, next, tier, true));
+                    mode = next;
+                }
+                assertEquals(NONE, BallRouting.nextMode(color, mode, tier, false));
+                assertEquals(mode, BallRouting.nextMode(color, NONE, tier, true));
+            }
+        }
+        assertEquals(NONE, BallRouting.nextMode(-1, NONE, 0, true));
+        assertEquals(NONE, BallRouting.nextMode(0, NONE, 0, false));
+    }
+
+    @Test
+    void reloadPreservesEachGroupIncludingDisabledGroupsWithCustomPriorities() {
+        BallRouting routing = new BallRouting();
+        for (int i = -1; i < 16; i++) routing.set(i, new Rule(i < 0 ? ALL : i % 4, i - 8, i % 2 == 0));
         BallRouting copy = new BallRouting();
         copy.load(routing.save());
         for (int i = -1; i < 16; i++) assertEquals(routing.get(i), copy.get(i));
         copy.load(new BallRouting().save());
-        assertEquals(new Rule(0, 0, true), copy.get(15));
+        assertEquals(new Rule(NONE, 0, true), copy.get(15));
+        assertEquals(
+            NONE,
+            copy.get(-1)
+                .mode());
     }
 
     private static final class Stock {

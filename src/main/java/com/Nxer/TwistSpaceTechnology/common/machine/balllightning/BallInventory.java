@@ -74,8 +74,29 @@ public final class BallInventory implements AutoCloseable {
         this.machine = machine;
     }
 
+    /** Bit 0 is unpainted, bits 1..16 are GT dyes. Empty inputs still have configurable routes. */
+    public static int inputGroupMask(TST_BallLightningReactor machine) {
+        int mask = 0;
+        for (IDualInputHatch hatch : machine.mDualInputHatches) {
+            var tile = hatch.getBaseMetaTileEntity();
+            if (tile != null && !tile.isDead()) mask |= 1 << (tile.getColorization() + 1);
+        }
+        for (var bus : machine.mInputBusses) {
+            if (bus instanceof MTEHatchCraftingInputME || bus instanceof IDualInputHatch) continue;
+            if (bus.isValid()) mask |= 1 << (bus.getColor() + 1);
+        }
+        for (var hatch : machine.mInputHatches) {
+            if (hatch instanceof MTEHatchSolidifier || hatch instanceof IDualInputHatch) continue;
+            if (hatch.isValid()) mask |= 1 << (hatch.getColor() + 1);
+        }
+        return mask == 0 ? 1 : mask;
+    }
+
     List<Request> beginRound(Products outstanding) {
         close();
+        BallRouting routing = machine.getRouting();
+        int tier = machine.getStructureTier();
+        if (!routing.hasActiveGroup(tier)) return Collections.emptyList();
         this.outstanding = outstanding;
         reservedOutputs = new Products();
         opened = true;
@@ -86,6 +107,7 @@ public final class BallInventory implements AutoCloseable {
             if (hatch.getBaseMetaTileEntity() == null) continue;
             int color = hatch.getBaseMetaTileEntity()
                 .getColorization();
+            if (!routing.active(color, tier)) continue;
             ItemStack[] shared = hatch.getSharedItems();
             var inventories = hatch.inventories();
             while (inventories.hasNext()) {
@@ -106,7 +128,9 @@ public final class BallInventory implements AutoCloseable {
         Map<Integer, List<InputSource>> groups = new LinkedHashMap<>();
         for (var bus : GTUtility.filterValidMTEs(machine.mInputBusses)) {
             if (bus instanceof MTEHatchCraftingInputME || bus instanceof IDualInputHatch) continue;
-            List<InputSource> inputs = groups.computeIfAbsent((int) bus.getColor(), ignored -> new ArrayList<>());
+            int color = bus.getColor();
+            if (!routing.active(color, tier)) continue;
+            List<InputSource> inputs = groups.computeIfAbsent(color, ignored -> new ArrayList<>());
             if (bus instanceof TST_AEStorageCellInputBus cell) {
                 LongItemInputs.appendSources(cell, inputs);
                 continue;
@@ -122,7 +146,9 @@ public final class BallInventory implements AutoCloseable {
         }
         for (var hatch : GTUtility.filterValidMTEs(machine.mInputHatches)) {
             if (hatch instanceof MTEHatchSolidifier || hatch instanceof IDualInputHatch) continue;
-            List<InputSource> inputs = groups.computeIfAbsent((int) hatch.getColor(), ignored -> new ArrayList<>());
+            int color = hatch.getColor();
+            if (!routing.active(color, tier)) continue;
+            List<InputSource> inputs = groups.computeIfAbsent(color, ignored -> new ArrayList<>());
             if (hatch instanceof TST_AEStorageCellInputHatch cell) {
                 LongFluidInputs.appendSources(cell, inputs);
             } else if (hatch instanceof MTEHatchInputME me) {
@@ -168,9 +194,9 @@ public final class BallInventory implements AutoCloseable {
         }
         ItemStack[] itemArray = items.toArray(new ItemStack[0]);
         FluidStack[] fluidArray = fluids.toArray(new FluidStack[0]);
-        for (int mode = 0; mode <= 3; mode++) {
+        for (int mode = BallRouting.ARC; mode <= BallRouting.PLASMA; mode++) {
             if (!machine.getRouting()
-                .matches(color, machine.getMachineMode(), machine.getStructureTier(), mode)) continue;
+                .matches(color, machine.getStructureTier(), mode)) continue;
             RecipeMap<?> map = TST_BallLightningReactor.recipeMapFor(mode);
             Predicate<GTRecipe> filter = ignored -> true;
             if (slot instanceof IDualInputInventoryWithPattern pattern && pattern.shouldBeCached()) {

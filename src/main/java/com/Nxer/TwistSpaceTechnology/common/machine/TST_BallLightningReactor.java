@@ -14,11 +14,10 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 
-import net.minecraft.entity.item.EntityItem;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.util.StatCollector;
+import net.minecraft.util.EnumChatFormatting;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import org.jetbrains.annotations.NotNull;
@@ -37,7 +36,6 @@ import com.Nxer.TwistSpaceTechnology.common.machine.balllightning.BallRouting.Ru
 import com.Nxer.TwistSpaceTechnology.common.machine.balllightning.BallStructure;
 import com.Nxer.TwistSpaceTechnology.common.machine.balllightning.BallStructure.Part;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_MultiMachineBase;
-import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_MultiMachineBase.ModeFilter;
 import com.Nxer.TwistSpaceTechnology.common.tile.BallLightningRenderTile;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
@@ -51,7 +49,6 @@ import gregtech.api.enums.VoltageIndex;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.modularui2.GTGuiTextures;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.recipe.check.CheckRecipeResult;
@@ -63,8 +60,9 @@ import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
 import tectech.recipe.TecTechRecipeMaps;
 
 @IMetaTileEntity.SkipGenerateDescription
-public final class TST_BallLightningReactor extends GTCM_MultiMachineBase<TST_BallLightningReactor>
-    implements ModeFilter {
+public final class TST_BallLightningReactor extends GTCM_MultiMachineBase<TST_BallLightningReactor> {
+
+    private static final String ITEM_CHIP = "tstBallLightningChip";
 
     private final BallRingStorage rings = new BallRingStorage();
     private final BallBattery battery = new BallBattery();
@@ -180,7 +178,6 @@ public final class TST_BallLightningReactor extends GTCM_MultiMachineBase<TST_Ba
             chargeChange = "0";
             return;
         }
-        refreshInputFilters();
         boolean hasEnergyHatch = !mEnergyHatches.isEmpty() || !mExoticEnergyHatches.isEmpty();
         boolean nextWireless = BallPower.useWireless(fieldTier, matrixTier, hasEnergyHatch);
         boolean supplyChanged = nextWireless != wireless;
@@ -315,37 +312,14 @@ public final class TST_BallLightningReactor extends GTCM_MultiMachineBase<TST_Ba
         coilTier = tier;
     }
 
-    @Override
-    public RecipeMap<?> getRecipeMap() {
-        // GT's single-map insertion filter cannot express the union of several recipe maps.
-        return machineMode == BallRouting.JOINT ? null : recipeMapFor(machineMode);
-    }
-
+    // Input hatches serve several maps. Leave GT's single-map filter unset and route each group at scan time.
     public static RecipeMap<?> recipeMapFor(int mode) {
         return switch (mode) {
-            case 2 -> RecipeMaps.fusionRecipes;
-            case 3 -> TecTechRecipeMaps.godforgePlasmaRecipes;
-            default -> RecipeMaps.arcFurnaceRecipes;
+            case BallRouting.ARC -> RecipeMaps.arcFurnaceRecipes;
+            case BallRouting.FUSION -> RecipeMaps.fusionRecipes;
+            case BallRouting.PLASMA -> TecTechRecipeMaps.godforgePlasmaRecipes;
+            default -> throw new IllegalArgumentException("Not a recipe mode: " + mode);
         };
-    }
-
-    @Override
-    public void setMachineMode(int mode) {
-        int previous = machineMode;
-        super.setMachineMode(mode);
-        if (previous != machineMode && getBaseMetaTileEntity() != null && getBaseMetaTileEntity().isServerSide()) {
-            refreshInputFilters();
-            wake = true;
-            markDirty();
-        }
-    }
-
-    private void refreshInputFilters() {
-        RecipeMap<?> map = getRecipeMap();
-        GTUtility.filterValidMTEs(mInputBusses)
-            .forEach(bus -> bus.mRecipeMap = map);
-        GTUtility.filterValidMTEs(mInputHatches)
-            .forEach(hatch -> hatch.mRecipeMap = map);
     }
 
     public int getStructureTier() {
@@ -359,8 +333,9 @@ public final class TST_BallLightningReactor extends GTCM_MultiMachineBase<TST_Ba
     public void configureGroup(int color, Rule rule) {
         if (color < -1 || color > 15 || getBaseMetaTileEntity() == null || !getBaseMetaTileEntity().isServerSide())
             return;
-        if (rule.mode() != routing.get(color)
-            .mode() && !BallRouting.unlocked(rule.mode(), structureTier)) return;
+        Rule current = routing.get(color);
+        if (!chip && rule.allowBoost() != current.allowBoost()) return;
+        if (rule.mode() != current.mode() && !BallRouting.selectable(color, rule.mode(), structureTier)) return;
         routing.set(color, rule);
         wake = true;
         markDirty();
@@ -374,29 +349,8 @@ public final class TST_BallLightningReactor extends GTCM_MultiMachineBase<TST_Ba
     }
 
     @Override
-    public boolean isMachineModeAvailable(int mode) {
-        return mode == BallRouting.JOINT ? structureTier >= 2 : BallRouting.unlocked(mode, structureTier);
-    }
-
-    @Override
-    public int totalMachineMode() {
-        return BallRouting.JOINT + 1;
-    }
-
-    @Override
     public UITexture[] getMachineModeIcons() {
-        return new UITexture[] { GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_STEAM,
-            GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_STEAM, GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_BENDING,
-            GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_SINGULARITY, GTGuiTextures.OVERLAY_BUTTON_INPUT_SEPARATION_ON };
-    }
-
-    @Override
-    public String getMachineModeName() {
-        // #tr tst.ball.gui.joint
-        // # Combined processing
-        // #zh_CN 联合加工
-        if (machineMode == BallRouting.JOINT) return StatCollector.translateToLocal("tst.ball.gui.joint");
-        return StatCollector.translateToLocal("tst.machine.BallLightning.mode." + machineMode);
+        return new UITexture[0];
     }
 
     @Override
@@ -432,7 +386,7 @@ public final class TST_BallLightningReactor extends GTCM_MultiMachineBase<TST_Ba
 
     @Override
     protected @NotNull MTEMultiBlockBaseGui<?> getGui() {
-        return new TST_Gui_BallLightning(this).withMachineModeIcons(getMachineModeIcons());
+        return new TST_Gui_BallLightning(this);
     }
 
     public boolean isWireless() {
@@ -521,16 +475,27 @@ public final class TST_BallLightningReactor extends GTCM_MultiMachineBase<TST_Ba
     }
 
     @Override
-    public boolean onWireCutterRightClick(ForgeDirection side, ForgeDirection wrenchingSide, EntityPlayer player,
-        float x, float y, float z, ItemStack tool) {
-        if (!chip) return super.onWireCutterRightClick(side, wrenchingSide, player, x, y, z, tool);
-        if (getBaseMetaTileEntity().isServerSide()) {
-            ItemStack item = GTCMItemList.BallLightningUpgradeChip.get(1);
-            if (!player.inventory.addItemStackToInventory(item)) player.dropPlayerItemWithRandomChoice(item, false);
-            chip = wired.excited = network.excited = false;
-            changed();
+    public void setItemNBT(NBTTagCompound nbt) {
+        super.setItemNBT(nbt);
+        if (chip) nbt.setBoolean(ITEM_CHIP, true);
+    }
+
+    @Override
+    public void initDefaultModes(NBTTagCompound nbt) {
+        super.initDefaultModes(nbt);
+        chip = nbt != null && nbt.getBoolean(ITEM_CHIP);
+    }
+
+    @Override
+    public void addAdditionalTooltipInformation(ItemStack stack, List<String> tooltip) {
+        super.addAdditionalTooltipInformation(stack, tooltip);
+        if (stack.hasTagCompound() && stack.getTagCompound()
+            .getBoolean(ITEM_CHIP)) {
+            // #tr tst.ball.chip_installed
+            // # Upgrade chip installed
+            // #zh_CN 已安装升级芯片
+            tooltip.add(EnumChatFormatting.GOLD + TSTUtils.tr("tst.ball.chip_installed"));
         }
-        return true;
     }
 
     @Override
@@ -543,20 +508,7 @@ public final class TST_BallLightningReactor extends GTCM_MultiMachineBase<TST_Ba
     @Override
     public void onRemoval() {
         IGregTechTileEntity base = getBaseMetaTileEntity();
-        if (base != null && base.isServerSide()) {
-            resetRender(base, true);
-            if (chip) {
-                chip = false;
-                base.getWorld()
-                    .spawnEntityInWorld(
-                        new EntityItem(
-                            base.getWorld(),
-                            base.getXCoord() + .5,
-                            base.getYCoord() + .5,
-                            base.getZCoord() + .5,
-                            GTCMItemList.BallLightningUpgradeChip.get(1)));
-            }
-        }
+        if (base != null && base.isServerSide()) resetRender(base, true);
         super.onRemoval();
     }
 
@@ -589,7 +541,6 @@ public final class TST_BallLightningReactor extends GTCM_MultiMachineBase<TST_Ba
         NBTTagCompound data = new NBTTagCompound();
         data.setTag("wired", wired.save());
         data.setTag("network", network.save());
-        data.setBoolean("configurableVoiding", true);
         data.setBoolean("wireless", wireless);
         data.setBoolean("chip", chip);
         data.setBoolean("rendering", rendering);
@@ -597,7 +548,7 @@ public final class TST_BallLightningReactor extends GTCM_MultiMachineBase<TST_Ba
         data.setInteger("phase", clock.phase());
         data.setBoolean("processing", clock.processing());
         battery.save(data);
-        data.setTag("routing", routing.save());
+        data.setTag("inputGroups", routing.save());
         jobs.save(data);
         rings.write(data);
         nbt.setTag("ballReactor", data);
@@ -608,8 +559,6 @@ public final class TST_BallLightningReactor extends GTCM_MultiMachineBase<TST_Ba
         super.loadNBTData(nbt);
         if (!nbt.hasKey("ballReactor")) return;
         NBTTagCompound data = nbt.getCompoundTag("ballReactor");
-        // Earlier reactors saved GT's forced VOID_ALL while actually protecting every output.
-        if (!data.getBoolean("configurableVoiding")) voidingMode = getDefaultVoidingMode();
         wired.load(data.getCompoundTag("wired"));
         network.load(data.getCompoundTag("network"));
         // Remember the previous supply only to distinguish a reload from a real hatch change.
@@ -620,7 +569,7 @@ public final class TST_BallLightningReactor extends GTCM_MultiMachineBase<TST_Ba
         clock.restore(data.getInteger("phase"), data.getBoolean("processing"));
         battery.load(data);
         lastCapacity = null;
-        routing.load(data.getCompoundTag("routing"));
+        routing.load(data.getCompoundTag("inputGroups"));
         jobs.load(data);
         rings.read(data);
     }
@@ -748,6 +697,10 @@ public final class TST_BallLightningReactor extends GTCM_MultiMachineBase<TST_Ba
         // # Arc Furnace / Fusion Reactor / Star Kernel Generator
         // #zh_CN 电弧炉 | 聚变反应堆 | 星核发生器
         tt.addMachineType(TSTUtils.tr("tst.ball.type"))
+            // #tr tst.ball.inputs
+            // # Choose a mode for each input group in Input Scheduling. New groups start on None.
+            // #zh_CN 请在调度设置中为各输入组选择加工模式. 新组默认为「无」.
+            .addInfo(TSTUtils.tr("tst.ball.inputs"))
             // #tr tst.ball.chamber
             // # Each recipe occupies the field once. All jobs share the same 20-tick discharge budget.
             // #zh_CN 同种配方只占用一次球仓, 跨配方共用每 20 刻的放电额度.
@@ -761,8 +714,8 @@ public final class TST_BallLightningReactor extends GTCM_MultiMachineBase<TST_Ba
             // #zh_CN 稳定力场发生器或能量维持矩阵达到 UXV 后, 不装能源仓即自动使用无线电网.
             .addInfo(TSTUtils.tr("tst.ball.network"))
             // #tr tst.ball.chip
-            // # Right-click to install one upgrade chip for excitation. Use wire cutters to remove it.
-            // #zh_CN 手持一枚球状闪电升级芯片右击安装, 解锁强制激发. 用剪线钳取回.
+            // # Right-click with an upgrade chip to permanently unlock forced excitation.
+            // #zh_CN 手持球状闪电升级芯片右击主机, 永久解锁强制激发.
             .addInfo(TSTUtils.tr("tst.ball.chip"))
             // #tr tst.ball.build
             // # T1: central axis. T2: add the inner fusion ring. T3: both rings require advanced coils.
