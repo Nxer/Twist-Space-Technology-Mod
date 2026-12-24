@@ -16,6 +16,20 @@
 - **新增文本**　把 `#tr` 和两行翻译写在 `Message` 枚举项或 `createTooltip()` 中的调用正上方。`.addInfo(1, ...)` 和 `.addStructureInfo(1, ...)` 分别编号，使用正整数字面量。
 - **状态显示**　搜索 `INPUT_BUS_COUNT`，可看到 GUI、Waila 和扫描仪共用同一条翻译。扫描仪保留 `Message.枚举项.scan(...)` 直接调用，构建工具据此生成客户端翻译键。
 
+## 一个主机类，多台机器
+
+[太空蜂箱](../src/main/java/com/Nxer/TwistSpaceTechnology/common/machine/TST_SpaceApiary.java) 的 MK-I 至 MK-IV 各有独立的主机编号和注册名。四个子类共用外层类的 `MACHINE_ID`、`Settings` 和 `Message`，在 `Machines.cfg` 里只生成一个 `spaceapiary` 分组。
+
+以 MK-II 为例，`Settings` 里声明 `public final Tier mk2 = tier(2, 4096, 25);`，子类的 `apiaryTier()` 返回 `settings().mk2`。
+
+| 内容 | 写法 |
+| --- | --- |
+| 系列名称与共用参数 | `#tr name` 提供分组标题。启用开关、处理时间等直接写在 `Settings` 里。 |
+| 分级名称 | `mk2` 上方的 `#tr tier.2.name` 声明 MK-II 的名称。`tierSection(2)` 用它作小标题，返回的语言键存入 `mk2.nameKey`，注册时用 `TSTUtils.tr(cfg.mk2.nameKey)`。 |
+| 分级参数 | 蜂箱的 `tier(...)` 按等级生成 `tier2Parallel` 和 `tier2Dna`，默认值分别为 `4096` 和 `25`。 |
+| 共用文本 | GUI 共用 `Message.PROGRESS.tr()`。外层类的 `createTooltip()` 取 `var tier = apiaryTier();`，用 `tt.addInfo(10, tier.parallel)` 显示各级并行上限。 |
+| 专属文本 | 按 `tier.number` 选择副标题。MK-II 的 `case 2 -> tt.addInfo(3);` 上方写 `#tr`，生成 `tooltip.info.03`。 |
+
 ## 物品 NBT 示例
 
 以[熯焱高炉](../src/main/java/com/Nxer/TwistSpaceTechnology/common/machine/TST_SwelegfyrBlastFurnace.java) 为例，升级等级随物品保留，当前炉温在读档时恢复，拆机后不随物品保留。

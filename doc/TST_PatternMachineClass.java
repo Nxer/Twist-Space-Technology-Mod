@@ -59,7 +59,10 @@ import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
 import mcp.mobius.waila.api.IWailaConfigHandler;
 import mcp.mobius.waila.api.IWailaDataAccessor;
 
-/** Copy into common/machine and replace PatternMachineClass throughout the file, including MACHINE_ID. */
+/**
+ * Copy into common/machine and replace PatternMachineClass throughout the file, including MACHINE_ID.
+ * For multiple controllers sharing settings and translations, see TST_SpaceApiary.Settings and apiaryTier().
+ */
 @SkipGenerateDescription
 public class TST_PatternMachineClass extends GTCM_MultiMachineBase<TST_PatternMachineClass> {
 
