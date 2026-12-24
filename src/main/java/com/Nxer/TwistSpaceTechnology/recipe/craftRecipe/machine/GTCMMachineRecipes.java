@@ -172,6 +172,7 @@ import com.Nxer.TwistSpaceTechnology.TwistSpaceTechnology;
 import com.Nxer.TwistSpaceTechnology.common.GTCMItemList;
 import com.Nxer.TwistSpaceTechnology.common.api.ModItemHandler;
 import com.Nxer.TwistSpaceTechnology.common.block.meta.multiuse.BlockMultiUseCore;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_SpaceApiary;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_SwelegfyrBlastFurnace;
 import com.Nxer.TwistSpaceTechnology.common.material.MaterialPool;
 import com.Nxer.TwistSpaceTechnology.common.material.MaterialsTST;
@@ -2468,7 +2469,7 @@ public class GTCMMachineRecipes {
         // endregion
 
         // region Space Apiary Module
-        if (TstConfig.machines().spaceApiary.enabled) {
+        if (TstConfig.machine(TST_SpaceApiary.Settings.class).enabled) {
             final IRecipeMap SpaceAssembler = IGRecipeMaps.spaceAssemblerRecipes;
 
             // t1
@@ -2600,7 +2601,7 @@ public class GTCMMachineRecipes {
         // endregion
 
         // region Space Apiary Module
-        if (TstConfig.machines().spaceApiary.enabled) {
+        if (TstConfig.machine(TST_SpaceApiary.Settings.class).enabled) {
             final IRecipeMap SpaceAssembler = IGRecipeMaps.spaceAssemblerRecipes;
 
             // t1

@@ -23,6 +23,7 @@ public final class MachineText {
             .matches()) return "tst.machine." + id + ".tooltip." + suffix;
         if (suffix.equals("name") || suffix.startsWith("tooltip.")
             || suffix.startsWith("mode.")
+            || suffix.startsWith("tier.")
             || suffix.startsWith("message.")
             || suffix.startsWith("waila.")
             || suffix.startsWith("result.")

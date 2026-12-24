@@ -11,6 +11,7 @@ import com.Nxer.TwistSpaceTechnology.common.block.meta.casing.PhotonControllerUp
 import com.Nxer.TwistSpaceTechnology.common.block.meta.multiuse.BlockMultiUseCore;
 import com.Nxer.TwistSpaceTechnology.common.init.TstBlocks;
 import com.Nxer.TwistSpaceTechnology.common.machine.GTCM_CrystallineInfinitier;
+import com.Nxer.TwistSpaceTechnology.common.machine.GT_TileEntity_MagneticDrivePressureFormer;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_BallLightning;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_MegaMacerator;
 import com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum;
@@ -539,7 +540,7 @@ public final class BottledChaosMachineParameters {
             case FORGE_HAMMER -> value.set(6L * Math.max(1, u.solenoid) * t, 1, 0.5);
             case PRESSURE_FORMER -> {
                 if (c < 0) return Evaluation.INVALID;
-                var settings = TstConfig.machines().pressureFormer;
+                var settings = TstConfig.machine(GT_TileEntity_MagneticDrivePressureFormer.Settings.class);
                 boolean extruder = pool == RecipeMaps.extruderRecipes;
                 value.set(settings.parallel, settings.euMultiplier, settings.durationMultiplier(extruder, c));
                 value.timeDivisor = !extruder || c >= settings.extruderPerfectOcCoilTier ? 4 : 2;

@@ -112,7 +112,7 @@ abstract class GenerateLanguageTask @Inject constructor(layout: ProjectLayout) :
 
     // Only numbered info/structure lines are shorthand for tooltip entries.
     private val numberedTooltip = Regex("(info|structure)[.][0-9]+")
-    private val machineGroups = setOf("tooltip", "mode", "message", "waila", "result", "gui", "info", "structure")
+    private val machineGroups = setOf("tooltip", "mode", "tier", "message", "waila", "result", "gui", "info", "structure")
 
     private fun machineSuffix(raw: String): String? = when {
         raw.startsWith('.') -> raw.drop(1)

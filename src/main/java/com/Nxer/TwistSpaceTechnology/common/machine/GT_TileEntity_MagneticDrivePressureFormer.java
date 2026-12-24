@@ -18,24 +18,27 @@ import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_ELECTRIC_BLAS
 import static gregtech.api.util.GTStructureUtility.chainAllGlasses;
 import static gregtech.api.util.GTStructureUtility.ofCoil;
 
+import java.math.BigDecimal;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.util.EnumChatFormatting;
-import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import org.jetbrains.annotations.NotNull;
 
 import com.Nxer.TwistSpaceTechnology.common.machine.MachineTexture.TSTControllerTextures;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_MultiMachineBase;
+import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
+import com.Nxer.TwistSpaceTechnology.config.ConfigText;
 import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
-import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineMessage;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
 import com.cleanroommc.modularui.drawable.UITexture;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
@@ -61,6 +64,91 @@ import gregtech.api.util.MultiblockTooltipBuilder;
 @SkipGenerateDescription
 public class GT_TileEntity_MagneticDrivePressureFormer
     extends GTCM_MultiMachineBase<GT_TileEntity_MagneticDrivePressureFormer> {
+
+    // #tr name
+    // # Magnetic Drive Pressure Former
+    // #zh_CN 磁驱压力成型机
+    public static final String MACHINE_ID = "MagneticDrivePressureFormer";
+    private static final MachineText TEXT = new MachineText(MACHINE_ID);
+
+    public static final class Settings extends MachineSettings {
+
+        public Settings(ConfigReader reader) {
+            super(reader, MACHINE_ID);
+        }
+
+        {
+            section(ConfigText.GENERAL.text);
+        }
+
+        public final int parallel = parallel("parallel", 1024, 65536);
+        public final float euMultiplier = power(0.75f);
+        public final int coilSpeedFactor = integer(
+            "coilSpeedFactor",
+            1,
+            1,
+            256,
+            "Mode speed × (1 + coil tier × this value) | 实际速度倍率 = 模式速度倍率 × (1 + 线圈等级 × 此值)");
+        public final int laserGlassTier = integer(
+            "laserGlassTier",
+            10,
+            1,
+            12,
+            "Minimum glass tier for laser hatches | 激光仓最低玻璃等级");
+
+        {
+            section("Extruder | 压模模式");
+        }
+
+        public final double extruderSpeedMultiplier = baseSpeed("extruderSpeedMultiplier", 8.0);
+        public final int extruderPerfectOcCoilTier = integer(
+            "extruderPerfectOcCoilTier",
+            11,
+            0,
+            13,
+            "Minimum coil tier for perfect overclocking | 无损超频最低线圈等级");
+
+        {
+            section("Other modes | 其他模式");
+        }
+
+        public final double otherSpeedMultiplier = baseSpeed("otherSpeedMultiplier", 16.0);
+
+        private double baseSpeed(String key, double fallback) {
+            return decimal(key, fallback, 1.0, 256.0, ConfigText.SPEED.text);
+        }
+
+        public double speedMultiplier(boolean extruder, int coilTier) {
+            double base = extruder ? extruderSpeedMultiplier : otherSpeedMultiplier;
+            return base * (1 + coilTier * coilSpeedFactor);
+        }
+
+        public double durationMultiplier(boolean extruder, int coilTier) {
+            return 1d / speedMultiplier(extruder, coilTier);
+        }
+    }
+
+    public enum Message implements MachineMessage {
+
+        // #tr
+        // # Glass Tier
+        // #zh_CN 玻璃等级
+        GLASS_TIER,
+
+        // #tr
+        // # Coil Level
+        // #zh_CN 线圈等级
+        COIL_LEVEL,
+
+        // #tr
+        // # Enabled Perfect Overclock
+        // #zh_CN 已启用无损超频
+        PERFECT_OVERCLOCK
+    }
+
+    private static Settings settings() {
+        return TstConfig.machine(Settings.class);
+    }
 
     // region Class Constructor
     public GT_TileEntity_MagneticDrivePressureFormer(int aID, String aName, String aNameRegional) {
@@ -172,13 +260,11 @@ public class GT_TileEntity_MagneticDrivePressureFormer
             errors.add(internal_structure_issue);
             return;
         }
-        // Infinity Glass enable Laser Energy Hatch
-        int requiredGlassTier = TstConfig.machines().pressureFormer.laserGlassTier;
+        int requiredGlassTier = settings().laserGlassTier;
         if (this.glassTier < requiredGlassTier) {
             for (MTEHatch hatch : this.mExoticEnergyHatches) {
                 if (hatch.getConnectionType() == MTEHatch.ConnectionType.LASER) {
-                    errors
-                        .add(StructureErrors.glassTierNotEnough(requiredGlassTier));
+                    errors.add(StructureErrors.glassTierNotEnough(requiredGlassTier));
                     return;
                 }
             }
@@ -244,44 +330,42 @@ public class GT_TileEntity_MagneticDrivePressureFormer
 
     @Override
     public String getMachineModeName() {
-        // #tr tst.machine.MagneticDrivePressureFormer.mode.0
+        // #tr mode.0
         // # Mode: Extruder
         // #zh_CN 压模机模式
 
-        // #tr tst.machine.MagneticDrivePressureFormer.mode.1
+        // #tr mode.1
         // # Mode: Bending Machine
         // #zh_CN 卷板机模式
 
-        // #tr tst.machine.MagneticDrivePressureFormer.mode.2
+        // #tr mode.2
         // # Mode: Forming Press
         // #zh_CN 冲压机床模式
 
-        // #tr tst.machine.MagneticDrivePressureFormer.mode.3
+        // #tr mode.3
         // # Mode: Forge Hammer
         // #zh_CN 锻造锤模式
-        return StatCollector.translateToLocal("tst.machine.MagneticDrivePressureFormer.mode." + machineMode);
+        return TEXT.tr("mode." + machineMode);
     }
 
     @Override
     public int getMaxParallelRecipes() {
-        return TstConfig.machines().pressureFormer.parallel;
+        return settings().parallel;
     }
 
     @Override
     protected float getEuModifier() {
-        return TstConfig.machines().pressureFormer.euMultiplier;
+        return settings().euMultiplier;
     }
 
     @Override
     protected float getSpeedBonus() {
-        var settings = TstConfig.machines().pressureFormer;
-        return (float) (1d / settings.speedMultiplier(machineMode == 0, coilLevel.getTier()));
+        return (float) settings().durationMultiplier(machineMode == 0, coilLevel.getTier());
     }
 
     @Override
     protected boolean isEnablePerfectOverclock() {
-        return machineMode != 0
-            || coilLevel.getTier() >= TstConfig.machines().pressureFormer.extruderPerfectOcCoilTier;
+        return machineMode != 0 || coilLevel.getTier() >= settings().extruderPerfectOcCoilTier;
     }
 
     public HeatingCoilLevel getCoilLevel() {
@@ -295,17 +379,11 @@ public class GT_TileEntity_MagneticDrivePressureFormer
     // Scanner Info
     @Override
     public String[] getInfoData() {
-        String[] origin = super.getInfoData();
-        String[] ret = new String[origin.length + 3];
-        System.arraycopy(origin, 0, ret, 0, origin.length);
-        ret[origin.length] = EnumChatFormatting.AQUA + "Glass Tier: " + EnumChatFormatting.GOLD + this.glassTier;
-        ret[origin.length + 1] = EnumChatFormatting.AQUA + "Coil Level: "
-            + EnumChatFormatting.GOLD
-            + this.coilLevel.getTier();
-        ret[origin.length + 2] = EnumChatFormatting.AQUA + "Enabled Perfect Overclock: "
-            + EnumChatFormatting.GOLD
-            + this.isEnablePerfectOverclock();
-        return ret;
+        return TSTUtils.buildInfoData(super.getInfoData(), info -> {
+            info.add(Message.GLASS_TIER.scan(Integer.toString(glassTier)));
+            info.add(Message.COIL_LEVEL.scan(Integer.toString(coilLevel.getTier())));
+            info.add(Message.PERFECT_OVERCLOCK.scan(Boolean.toString(isEnablePerfectOverclock())));
+        });
     }
 
     // endregion
@@ -348,72 +426,79 @@ public class GT_TileEntity_MagneticDrivePressureFormer
 
     // region Tooltip
 
-    // tooltips
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        final TSTMultiblockTooltipBuilder tt = new TSTMultiblockTooltipBuilder();
-        // spotless:off
-        // #tr tst.machine.MagneticDrivePressureFormer.tooltip.machine_type
-        // # Extruder | Bending Machine | Forming Press | Forge Hammer
-        // #zh_CN 压模机 | 卷板机 | 冲压机床 | 锻造锤
-        tt.addMachineType(TSTUtils.tr("tst.machine.MagneticDrivePressureFormer.tooltip.machine_type"))
-            // #tr tst.machine.MagneticDrivePressureFormer.tooltip.info.01
+        var cfg = settings();
+        String coil = HeatingCoilLevel.getFromTier((byte) cfg.extruderPerfectOcCoilTier)
+            .getName();
+        return TEXT.tooltip()
+            // spotless:off
+            // #tr
+            // # Extruder | Bending Machine | Forming Press | Forge Hammer
+            // #zh_CN 压模机 | 卷板机 | 冲压机床 | 锻造锤
+            .addMachineType()
+            // #tr
             // # Controller block for the Magnetic Drive Pressure Former.
             // #zh_CN 磁驱压力成型机的控制器方块
-            .addInfo(TSTUtils.tr("tst.machine.MagneticDrivePressureFormer.tooltip.info.01"))
-            // #tr tst.machine.MagneticDrivePressureFormer.tooltip.info.02
+            .addControllerInfo()
+            // #tr
             // # {\AQUA}Simple applications of Maxwell's equations.
             // #zh_CN {\AQUA}麦克斯韦方程的简单应用.
-            .addInfo(TSTUtils.tr("tst.machine.MagneticDrivePressureFormer.tooltip.info.02"))
-            // #tr tst.machine.MagneticDrivePressureFormer.tooltip.info.03
+            .addInfo(1)
+            // #tr
             // # No difficulty ! No hurry !
             // #zh_CN 轻而易举, 从容不迫！
-            .addInfo(TSTUtils.tr("tst.machine.MagneticDrivePressureFormer.tooltip.info.03"))
-            // #tr tst.machine.MagneticDrivePressureFormer.tooltip.info.04
+            .addInfo(2)
+            // #tr
             // # {\GOLD}Extruder Mode:
             // #zh_CN {\GOLD}压模机模式:
-            .addInfo(TSTUtils.tr("tst.machine.MagneticDrivePressureFormer.tooltip.info.04"))
-            // #tr tst.machine.MagneticDrivePressureFormer.tooltip.info.05
-            // # {\RED}700%{\GRAY} faster than normal | Infinity Coil+ enable Perfect Overclock
-            // #zh_CN 8倍速 | 无尽线圈解锁无损超频
-            .addInfo(TSTUtils.tr("tst.machine.MagneticDrivePressureFormer.tooltip.info.05"))
-            // #tr tst.machine.MagneticDrivePressureFormer.tooltip.info.06
+            .addInfo(3)
+            // #tr
+            // # {\RED}%sx{\GRAY} speed | Perfect overclocking with %s coils or better
+            // #zh_CN %s倍速 | %s线圈及以上解锁无损超频
+            .addInfo(4, multiplier(cfg.extruderSpeedMultiplier), coil)
+            // #tr
             // # {\GOLD}Bending and Forming Press and Forge Hammer Mode:
             // #zh_CN {\GOLD}卷板机|冲压机床|锻造锤模式:
-            .addInfo(TSTUtils.tr("tst.machine.MagneticDrivePressureFormer.tooltip.info.06"))
-            // #tr tst.machine.MagneticDrivePressureFormer.tooltip.info.07
-            // # {\RED}1500%{\GRAY} faster than normal | Enable Perfect Overclock
-            // #zh_CN 16倍速 | 无损超频
-            .addInfo(TSTUtils.tr("tst.machine.MagneticDrivePressureFormer.tooltip.info.07"))
+            .addInfo(5)
+            // #tr
+            // # {\RED}%sx{\GRAY} speed | Enable Perfect Overclock
+            // #zh_CN %s倍速 | 无损超频
+            .addInfo(6, multiplier(cfg.otherSpeedMultiplier))
             .addSeparator()
-            // #tr tst.machine.MagneticDrivePressureFormer.tooltip.info.08
-            // # {\AQUA}1024x{\GRAY} Parallel.
-            // #zh_CN {\AQUA}1024x{\GRAY} 并行.
-            .addInfo(TSTUtils.tr("tst.machine.MagneticDrivePressureFormer.tooltip.info.08"))
-            // #tr tst.machine.MagneticDrivePressureFormer.tooltip.info.09
-            // # Extra {\RED}+100%{\GRAY} speed multiplier per Coil Level.
-            // #zh_CN 线圈等级每提高1级, 额外加速{\RED}100%{\GRAY}, 线圈加速部分独立计算.
-            .addInfo(TSTUtils.tr("tst.machine.MagneticDrivePressureFormer.tooltip.info.09"))
-            // #tr tst.machine.MagneticDrivePressureFormer.tooltip.info.10
-            // # Need Infinity Glass to use Laser energy hatch.
-            // #zh_CN 无尽强化硼玻璃解锁激光仓.
-            .addInfo(TSTUtils.tr("tst.machine.MagneticDrivePressureFormer.tooltip.info.10"))
+            // #tr
+            // # {\AQUA}%sx{\GRAY} Parallel.
+            // #zh_CN {\AQUA}%sx{\GRAY} 并行.
+            .addInfo(7, cfg.parallel)
+            // #tr
+            // # Extra {\RED}+%s{\GRAY} speed multiplier per Coil Level.
+            // #zh_CN 线圈等级每提高1级, 额外加速{\RED}%s{\GRAY}, 线圈加速部分独立计算.
+            .addInfo(8, cfg.coilSpeedFactor * 100 + "%")
+            // #tr
+            // # Laser energy hatches require %s glass or better.
+            // #zh_CN %s 级及以上玻璃解锁激光仓.
+            .addInfo(9, TSTUtils.getPowerTierName(cfg.laserGlassTier))
             .beginStructureBlock(shape)
             .addController(TSTSharedLocalization.Structure.textTopCenter)
-            // #tr tst.machine.MagneticDrivePressureFormer.tooltip.structure.01
+            // #tr
             // # Frame location, Osmiridium Casing.
             // #zh_CN 框架位置, 铱锇机械方块.
-            .addInputHatch(TSTUtils.tr("tst.machine.MagneticDrivePressureFormer.tooltip.structure.01"), 1)
-            .addOutputHatch(TSTUtils.tr("tst.machine.MagneticDrivePressureFormer.tooltip.structure.01"), 1)
-            .addInputBus(TSTUtils.tr("tst.machine.MagneticDrivePressureFormer.tooltip.structure.01"), 1)
-            .addOutputBus(TSTUtils.tr("tst.machine.MagneticDrivePressureFormer.tooltip.structure.01"), 1)
-            // #tr tst.machine.MagneticDrivePressureFormer.tooltip.info.11
+            .addInputHatch(TEXT.structure(1), 1)
+            .addOutputHatch(TEXT.structure(1), 1)
+            .addInputBus(TEXT.structure(1), 1)
+            .addOutputBus(TEXT.structure(1), 1)
+            // #tr
             // # The white, Iridium Casing, and the bottom center.
             // #zh_CN 铱强化机械方块, 和机器底层中心.
-            .addEnergyHatch(TSTUtils.tr("tst.machine.MagneticDrivePressureFormer.tooltip.info.11"), 2)
+            .addEnergyHatch(TEXT.structure(2), 2)
             .toolTipFinisher();
         // spotless:on
-        return tt;
+    }
+
+    private static String multiplier(double speed) {
+        return BigDecimal.valueOf(speed)
+            .stripTrailingZeros()
+            .toPlainString();
     }
 
     // endregion

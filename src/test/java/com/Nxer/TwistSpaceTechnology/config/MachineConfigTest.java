@@ -20,10 +20,13 @@ import net.minecraftforge.common.config.ForgeTestFile;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import com.Nxer.TwistSpaceTechnology.common.machine.GT_TileEntity_MagneticDrivePressureFormer;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_SpaceApiary;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_SwelegfyrBlastFurnace;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_SwelegfyrBlastFurnace.Message;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_SwelegfyrBlastFurnace.Settings;
 import com.Nxer.TwistSpaceTechnology.config.ConfigFiles.Part;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineMessage;
 import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
 
@@ -35,12 +38,15 @@ class MachineConfigTest {
     void registrationUsesTheOriginalCaseSensitiveNameKeys() {
         ConfigFiles files = new ConfigFiles();
         var machines = TstConfig.read(files, "1.0").machines;
-        assertEquals("tst.machine.MagneticDrivePressureFormer.name", machines.pressureFormer.nameKey);
+        var former = machines.get(GT_TileEntity_MagneticDrivePressureFormer.Settings.class);
+        var apiary = machines.get(TST_SpaceApiary.Settings.class);
+        assertEquals("tst.machine.MagneticDrivePressureFormer.name", former.nameKey);
+        assertEquals("tst.machine.SpaceApiary.name", apiary.nameKey);
         assertEquals("tst.machine.SwelegfyrBlastFurnace.name", machines.get(Settings.class).nameKey);
-        assertEquals("tst.machine.SpaceApiary.tier.1.name", machines.spaceApiary.mk1.nameKey);
-        assertEquals("tst.machine.SpaceApiary.tier.2.name", machines.spaceApiary.mk2.nameKey);
-        assertEquals("tst.machine.SpaceApiary.tier.3.name", machines.spaceApiary.mk3.nameKey);
-        assertEquals("tst.machine.SpaceApiary.tier.4.name", machines.spaceApiary.mk4.nameKey);
+        assertEquals("tst.machine.SpaceApiary.tier.1.name", apiary.mk1.nameKey);
+        assertEquals("tst.machine.SpaceApiary.tier.2.name", apiary.mk2.nameKey);
+        assertEquals("tst.machine.SpaceApiary.tier.3.name", apiary.mk3.nameKey);
+        assertEquals("tst.machine.SpaceApiary.tier.4.name", apiary.mk4.nameKey);
     }
 
     @Test
@@ -96,11 +102,7 @@ class MachineConfigTest {
         var text = new MachineText(TST_SwelegfyrBlastFurnace.MACHINE_ID);
         var furnace = TstConfig.read(new ConfigFiles(), "1.0").machines.get(Settings.class);
         for (String locale : new String[] { "en_US", "zh_CN" }) {
-            String path = "/assets/gtnhcommunitymod/lang/" + locale + ".lang";
-            Properties lang = new Properties();
-            try (var reader = new InputStreamReader(getClass().getResourceAsStream(path), StandardCharsets.UTF_8)) {
-                lang.load(reader);
-            }
+            Properties lang = translations(locale);
             for (Message message : Message.values()) assertTrue(lang.containsKey(message.key()), message.name());
             assertTrue(lang.containsKey(text.key("result.rapid_heating")));
             assertFalse(lang.containsKey(text.key("waila.recipe_heat")));
@@ -125,7 +127,52 @@ class MachineConfigTest {
         }
     }
 
-    private static void assertScannerReading(Properties lang, Message label, String value) {
+    @Test
+    void pressureFormerAndApiaryUseGeneratedTranslations() throws IOException {
+        var machines = TstConfig.read(new ConfigFiles(), "1.0").machines;
+        var apiary = machines.get(TST_SpaceApiary.Settings.class);
+        var formerText = new MachineText(GT_TileEntity_MagneticDrivePressureFormer.MACHINE_ID);
+        var apiaryText = new MachineText(TST_SpaceApiary.MACHINE_ID);
+        for (String locale : new String[] { "en_US", "zh_CN" }) {
+            Properties lang = translations(locale);
+            for (var message : GT_TileEntity_MagneticDrivePressureFormer.Message.values()) {
+                assertScannerReading(lang, message, "12");
+            }
+            for (int mode = 0; mode < 4; mode++) assertTrue(lang.containsKey(formerText.key("mode." + mode)));
+            assertTrue(lang.containsKey(formerText.key("tooltip.controller")));
+            assertTrue(lang.containsKey(formerText.key("structure.02")));
+            String extruder = String.format(lang.getProperty(formerText.key("info.04")), "2.75", "HSS-G");
+            assertTrue(extruder.contains("2.75") && extruder.contains("HSS-G"));
+            assertTrue(lang.containsKey(TST_SpaceApiary.Message.PROGRESS.key()));
+            assertFalse(lang.containsKey(TST_SpaceApiary.Message.PROGRESS.key() + ".scan"));
+            assertFalse(
+                lang.getProperty(apiaryText.key("info.09"))
+                    .contains("DNA"));
+            for (var tier : new TST_SpaceApiary.Settings.Tier[] { apiary.mk1, apiary.mk2, apiary.mk3, apiary.mk4 }) {
+                assertEquals(apiaryText.key("tier." + tier.number + ".name"), tier.nameKey);
+                assertTrue(lang.containsKey(tier.nameKey));
+                assertTrue(
+                    String.format(lang.getProperty(apiaryText.key("info.08")), tier.dna)
+                        .contains(tier.dna + "L"));
+                assertTrue(
+                    String.format(lang.getProperty(apiaryText.key("info.10")), tier.parallel)
+                        .contains(Integer.toString(tier.parallel)));
+            }
+        }
+    }
+
+    private static Properties translations(String locale) throws IOException {
+        String path = "/assets/gtnhcommunitymod/lang/" + locale + ".lang";
+        Properties lang = new Properties();
+        try (var reader = new InputStreamReader(
+            MachineConfigTest.class.getResourceAsStream(path),
+            StandardCharsets.UTF_8)) {
+            lang.load(reader);
+        }
+        return lang;
+    }
+
+    private static void assertScannerReading(Properties lang, MachineMessage label, String value) {
         var component = (ChatComponentTranslation) IGregTechDeviceInformation.toComponent(label.scan(value));
         assertEquals(label.key() + ".scan", component.getKey());
         String template = lang.getProperty(component.getKey());
@@ -190,6 +237,7 @@ class MachineConfigTest {
         assertFalse(text.contains("每行一级"));
         assertTrue(text.contains("Magnetic Drive Pressure Former | 磁驱压力成型机"));
         assertTrue(text.contains("Swelegfyr Blast Furnace | 熯焱高炉"));
+        assertTrue(text.contains("Space Apiary | 太空蜂箱"));
         assertTrue(text.contains("太空蜂箱模块 MK-IV"));
         int last = -1;
         for (String fragment : new String[] { "general {", "modularizedmachinestuffs {",
@@ -202,7 +250,7 @@ class MachineConfigTest {
             assertTrue(index > last, fragment);
             last = index;
         }
-        assertEquals(Integer.MAX_VALUE - 1, settings.machines.spaceApiary.mk4.parallel);
+        assertEquals(Integer.MAX_VALUE - 1, settings.machines.get(TST_SpaceApiary.Settings.class).mk4.parallel);
         assertFalse(
             files.get(Part.LEGACY)
                 .hasCategory("spaceapiary"));
@@ -219,9 +267,10 @@ class MachineConfigTest {
         var machines = TstConfig.read(new ConfigFiles(), "1.0").machines;
         assertEquals(0.25641024f, 1f / machines.get(Settings.class).normal.speedMultiplier);
         assertEquals(3.9f, machines.get(Settings.class).passive.speedMultiplier);
+        var former = machines.get(GT_TileEntity_MagneticDrivePressureFormer.Settings.class);
         for (int tier = 0; tier <= 13; tier++) {
-            double extruder = 1d / machines.pressureFormer.speedMultiplier(true, tier);
-            double other = 1d / machines.pressureFormer.speedMultiplier(false, tier);
+            double extruder = former.durationMultiplier(true, tier);
+            double other = former.durationMultiplier(false, tier);
             assertEquals(1d / (8 * (1 + tier)), extruder);
             assertEquals(1d / (16 * (1 + tier)), other);
             assertEquals((1f / 8) / (1 + tier), (float) extruder);
@@ -245,13 +294,16 @@ class MachineConfigTest {
             + "D:passiveDurationMultiplier=0.5\nI:passiveParallel=99\n}\n"
             + "magneticdrivepressureformer {\nD:euMultiplier=0.6\nD:extruderSpeedMultiplier=2.75\n"
             + "I:coilSpeedFactor=2\nI:extruderPerfectOcCoilTier=5\n}\n"
-            + "spaceapiary {\nI:tier4Parallel=55\nI:tier2Dna=16\n}\n";
+            + "spaceapiary {\nB:enabled=false\nB:consumeDna=false\nB:showOutput=false\nI:cycleTicks=73\n"
+            + "I:tier4Parallel=55\nI:tier2Dna=16\n}\n";
         Files.write(path, edits.getBytes(StandardCharsets.UTF_8));
 
         for (int pass = 0; pass < 2; pass++) {
             ConfigFiles files = ConfigFiles.open(original, ForgeTestFile::new);
             var machines = TstConfig.read(files, "1.0").machines;
             var furnace = machines.get(Settings.class);
+            var apiary = machines.get(TST_SpaceApiary.Settings.class);
+            var former = machines.get(GT_TileEntity_MagneticDrivePressureFormer.Settings.class);
             assertFalse(furnace.enabled);
             var text = new MachineText(TST_SwelegfyrBlastFurnace.MACHINE_ID);
             assertEquals(
@@ -263,18 +315,22 @@ class MachineConfigTest {
             assertEquals(4096, furnace.normal.parallel);
             assertEquals(3.9f, furnace.passive.speedMultiplier);
             assertEquals(99, furnace.passive.parallel);
-            assertEquals(16, machines.spaceApiary.mk2.dna);
-            assertEquals(5, machines.spaceApiary.mk3.dna);
-            assertEquals(55, machines.spaceApiary.mk4.parallel);
-            assertEquals(5, machines.pressureFormer.extruderPerfectOcCoilTier);
-            assertEquals(0.6f, machines.pressureFormer.euMultiplier);
-            assertEquals(2.75 * 5, machines.pressureFormer.speedMultiplier(true, 2));
-            assertEquals(16.0 * 5, machines.pressureFormer.speedMultiplier(false, 2));
+            assertFalse(apiary.enabled);
+            assertFalse(apiary.consumeDna);
+            assertFalse(apiary.showOutput);
+            assertEquals(73, apiary.cycleTicks);
+            assertEquals(16, apiary.mk2.dna);
+            assertEquals(5, apiary.mk3.dna);
+            assertEquals(55, apiary.mk4.parallel);
+            assertEquals(5, former.extruderPerfectOcCoilTier);
+            assertEquals(0.6f, former.euMultiplier);
+            assertEquals(2.75 * 5, former.speedMultiplier(true, 2));
+            assertEquals(16.0 * 5, former.speedMultiplier(false, 2));
             files.save(original);
         }
         Files.delete(path);
         ConfigFiles reset = ConfigFiles.open(original, ForgeTestFile::new);
-        assertEquals(5, TstConfig.read(reset, "1.0").machines.spaceApiary.mk3.dna);
+        assertEquals(5, TstConfig.read(reset, "1.0").machines.get(TST_SpaceApiary.Settings.class).mk3.dna);
     }
 
     @Test

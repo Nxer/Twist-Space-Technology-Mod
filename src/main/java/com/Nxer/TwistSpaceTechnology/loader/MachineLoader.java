@@ -168,14 +168,12 @@ public final class MachineLoader {
         GTCMItemList.MiracleTop
             .set(new GT_TileEntity_MiracleTop(19003, "NameMiracleTop", TSTUtils.tr("tst.machine.MiracleTop.name")));
 
-        // #tr tst.machine.MagneticDrivePressureFormer.name
-        // # Magnetic Drive Pressure Former
-        // #zh_CN 磁驱压力成型机
+        var pressureFormer = TstConfig.machine(GT_TileEntity_MagneticDrivePressureFormer.Settings.class);
         GTCMItemList.MagneticDrivePressureFormer.set(
             new GT_TileEntity_MagneticDrivePressureFormer(
                 19004,
-                "NameMagneticDrivePressureFormer",
-                TSTUtils.tr(TstConfig.machines().pressureFormer.nameKey)));
+                "Name" + GT_TileEntity_MagneticDrivePressureFormer.MACHINE_ID,
+                TSTUtils.tr(pressureFormer.nameKey)));
 
         // #tr tst.machine.PhysicalFormSwitcher.name
         // # Physical Form Switcher
@@ -1801,31 +1799,19 @@ public final class MachineLoader {
     }
 
     public static void loadMachinePostInit() {
-        var spaceApiary = TstConfig.machines().spaceApiary;
+        var spaceApiary = TstConfig.machine(TST_SpaceApiary.Settings.class);
         if (spaceApiary.enabled) {
-            // #tr tst.machine.SpaceApiary.tier.1.name
-            // # Space Apiray Module MK-I
-            // #zh_CN 太空蜂箱模块 MK-I
             GTCMItemList.SpaceApiaryT1.set(
-                new TST_SpaceApiary.TST_SpaceApiaryT1(19042, "NameSpaceApiaryT1", TSTUtils.tr(spaceApiary.mk1.nameKey)));
+                new TST_SpaceApiary.TST_SpaceApiaryT1(19042, "Name" + TST_SpaceApiary.MACHINE_ID + "T1", TSTUtils.tr(spaceApiary.mk1.nameKey)));
 
-            // #tr tst.machine.SpaceApiary.tier.2.name
-            // # Space Apiray Module MK-II
-            // #zh_CN 太空蜂箱模块 MK-II
             GTCMItemList.SpaceApiaryT2.set(
-                new TST_SpaceApiary.TST_SpaceApiaryT2(19043, "NameSpaceApiaryT2", TSTUtils.tr(spaceApiary.mk2.nameKey)));
+                new TST_SpaceApiary.TST_SpaceApiaryT2(19043, "Name" + TST_SpaceApiary.MACHINE_ID + "T2", TSTUtils.tr(spaceApiary.mk2.nameKey)));
 
-            // #tr tst.machine.SpaceApiary.tier.3.name
-            // # Space Apiray Module MK-III
-            // #zh_CN 太空蜂箱模块 MK-III
             GTCMItemList.SpaceApiaryT3.set(
-                new TST_SpaceApiary.TST_SpaceApiaryT3(19044, "NameSpaceApiaryT3", TSTUtils.tr(spaceApiary.mk3.nameKey)));
+                new TST_SpaceApiary.TST_SpaceApiaryT3(19044, "Name" + TST_SpaceApiary.MACHINE_ID + "T3", TSTUtils.tr(spaceApiary.mk3.nameKey)));
 
-            // #tr tst.machine.SpaceApiary.tier.4.name
-            // # Space Apiray Module MK-IV
-            // #zh_CN 太空蜂箱模块 MK-IV
             GTCMItemList.SpaceApiaryT4.set(
-                new TST_SpaceApiary.TST_SpaceApiaryT4(19045, "NameSpaceApiaryT4", TSTUtils.tr(spaceApiary.mk4.nameKey)));
+                new TST_SpaceApiary.TST_SpaceApiaryT4(19045, "Name" + TST_SpaceApiary.MACHINE_ID + "T4", TSTUtils.tr(spaceApiary.mk4.nameKey)));
         }
 
     }
