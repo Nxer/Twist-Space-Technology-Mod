@@ -8,9 +8,9 @@ import java.util.function.Supplier;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.PacketBuffer;
 import net.minecraft.util.EnumChatFormatting;
-import net.minecraft.util.StatCollector;
 
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_LaserMeteorMiner;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_LaserMeteorMiner.Message;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_MultiMachineBase.ItemStackLong;
 import com.cleanroommc.modularui.api.drawable.IKey;
 import com.cleanroommc.modularui.api.widget.IWidget;
@@ -87,10 +87,7 @@ public class TST_Gui_LaserMeteorMiner extends MTEMultiBlockBaseGui<TST_LaserMete
             .value(resetSyncer)
             .setEnabledIf(widget -> !unit.getBoolValue())
             .overlay(GTGuiTextures.OVERLAY_BUTTON_CYCLIC)
-            .tooltipBuilder(t -> t.addLine(IKey.lang("tst.machine.MeteorMiner.gui.reset")));
-        // #tr tst.machine.MeteorMiner.gui.reset
-        // # Reset machine
-        // #zh_CN 重启机器
+            .tooltipBuilder(t -> t.addLine(IKey.lang(Message.RESET.key())));
     }
 
     @Override
@@ -111,54 +108,19 @@ public class TST_Gui_LaserMeteorMiner extends MTEMultiBlockBaseGui<TST_LaserMete
         // Kept after the meteor is done, until the next one starts
         BooleanSupplier hasOutputs = () -> !unit.getBoolValue() && !meteorOutputs.getValue()
             .isEmpty();
-
-        // #tr tst.star.miner.unit
-        // # Extraction unit
-        // #zh_CN 开采单元
-
-        // #tr tst.machine.MeteorMiner.gui.radius
-        // # Radius: {\WHITE}%s
-        // #zh_CN 当前半径: {\WHITE}%s
-
-        // #tr tst.machine.MeteorMiner.gui.progress
-        // # Progress: {\WHITE}%s {\GRAY}(ETA: %s)
-        // #zh_CN 进度: {\WHITE}%s {\GRAY}(预计剩余: %s)
-
-        // #tr tst.machine.MeteorMiner.gui.blocks_per_second
-        // # Mining speed: {\WHITE}%s blocks/s
-        // #zh_CN 开采速度: {\WHITE}%s 方块/秒
-
-        // #tr tst.machine.MeteorMiner.gui.meteor_outputs
-        // # Mined since the last meteor arrived:
-        // #zh_CN 本次陨星开采产出:
-        terminal.child(statLine(() -> StatCollector.translateToLocal("tst.star.miner.unit"), unit))
+        terminal.child(statLine(() -> Message.UNIT.tr(), unit))
+            .child(statLine(() -> Message.RADIUS.tr(radius.getIntValue()), worldMining))
             .child(
                 statLine(
-                    () -> StatCollector
-                        .translateToLocalFormatted("tst.machine.MeteorMiner.gui.radius", radius.getIntValue()),
+                    () -> Message.PROGRESS
+                        .tr(String.format("%.1f%%", progress.getDoubleValue() * 100), formatEta(eta.getIntValue())),
                     worldMining))
             .child(
                 statLine(
-                    () -> StatCollector.translateToLocalFormatted(
-                        "tst.machine.MeteorMiner.gui.progress",
-                        String.format("%.1f%%", progress.getDoubleValue() * 100),
-                        formatEta(eta.getIntValue())),
+                    () -> Message.BLOCKS_PER_SECOND.tr(String.format("%.1f", blocksPerSecond.getDoubleValue())),
                     worldMining))
-            .child(
-                statLine(
-                    () -> StatCollector.translateToLocalFormatted(
-                        "tst.machine.MeteorMiner.gui.blocks_per_second",
-                        String.format("%.1f", blocksPerSecond.getDoubleValue())),
-                    worldMining))
-            .child(
-                statLine(
-                    () -> StatCollector
-                        .translateToLocal("tst.machine.MeteorMiner.waila.fortune." + fortune.getIntValue()),
-                    worldMining))
-            .child(
-                statLine(
-                    () -> StatCollector.translateToLocal("tst.machine.MeteorMiner.gui.meteor_outputs"),
-                    hasOutputs));
+            .child(statLine(() -> TST_LaserMeteorMiner.fortuneText(fortune.getIntValue()), worldMining))
+            .child(statLine(() -> Message.METEOR_OUTPUTS.tr(), hasOutputs));
 
         DynamicSyncHandler outputsHandler = new DynamicSyncHandler()
             .widgetProvider((manager, packet) -> packet == null ? new EmptyWidget() : createOutputRows(packet))
@@ -189,10 +151,7 @@ public class TST_Gui_LaserMeteorMiner extends MTEMultiBlockBaseGui<TST_LaserMete
     }
 
     private static String formatEta(int seconds) {
-        // #tr tst.machine.MeteorMiner.gui.eta_unknown
-        // # calculating...
-        // #zh_CN 计算中...
-        if (seconds < 0) return StatCollector.translateToLocal("tst.machine.MeteorMiner.gui.eta_unknown");
+        if (seconds < 0) return Message.ETA_UNKNOWN.tr();
         final int hours = seconds / 3600;
         final int minutes = seconds / 60 % 60;
         final int secs = seconds % 60;

@@ -10,8 +10,8 @@ import org.jetbrains.annotations.Nullable;
 
 import com.Nxer.TwistSpaceTechnology.util.BloodMagicHelper;
 import com.Nxer.TwistSpaceTechnology.util.MathUtils;
-import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.Style;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTTooltipCredit;
 
@@ -29,37 +29,17 @@ import gtPlusPlus.xmod.gregtech.api.metatileentity.implementations.MTEHatchFluid
 @SkipGenerateDescription
 public class TST_BloodOrbHatch extends MTEHatchFluidGenerator implements TSTTooltipCredit {
 
+    // #tr name
+    // # Blood Hatch
+    // #zh_CN 血液仓
+    public static final String MACHINE_ID = "BloodOrbHatch";
+    private static final MachineText TEXT = new MachineText(MACHINE_ID);
+
     private static final String TEXTURE_NAME_OVERLAY_ACTIVE = "gtnhcommunitymod:iconSets/overlay_blood_hatch";
     private static final String TEXTURE_NAME_OVERLAY_INACTIVE = "gtnhcommunitymod:iconSets/overlay_blood_hatch_inactive";
 
     public static IIconContainer OVERLAY_ACTIVE = Textures.BlockIcons.custom(TEXTURE_NAME_OVERLAY_ACTIVE);
     public static IIconContainer OVERLAY_INACTIVE = Textures.BlockIcons.custom(TEXTURE_NAME_OVERLAY_INACTIVE);
-
-    private static final String[] DESC = new String[] {
-        // #tr tst.machine.BloodOrbHatch.tooltip.info.01
-        // # Life Essence Input for Multiblocks
-        // #zh_CN 多方块结构的生命本质输入仓
-        TSTUtils.tr("tst.machine.BloodOrbHatch.tooltip.info.01"),
-        // #tr tst.machine.BloodOrbHatch.tooltip.info.02
-        // # Capacity is equal to the Blood Orb capacity inserted.
-        // #zh_CN 容量等于插入的气血宝珠的容量
-        TSTUtils.tr("tst.machine.BloodOrbHatch.tooltip.info.02"),
-        // #tr tst.machine.BloodOrbHatch.tooltip.info.03
-        // # A hatch drain Life Essence from the Blood Orb.
-        // #zh_CN 可以从气血宝珠中提取生命本质
-        TSTUtils.tr("tst.machine.BloodOrbHatch.tooltip.info.03"),
-        // #tr tst.machine.BloodOrbHatch.tooltip.info.04
-        // # Drains LP as much as possible from the Soul Network.
-        // #zh_CN 尽可能多地从灵魂网络中抽取LP
-        TSTUtils.tr("tst.machine.BloodOrbHatch.tooltip.info.04"),
-        // #tr tst.machine.BloodOrbHatch.tooltip.info.05
-        // # Deactivating the Hatch will refund the Life Essence back to the Blood Orb.
-        // #zh_CN 关闭血液仓将会把生命本质输回气血宝珠
-        TSTUtils.tr("tst.machine.BloodOrbHatch.tooltip.info.05") };
-
-    private static final String[] TOOLTIP = new String[] { TSTUtils.tr("tst.machine.BloodOrbHatch.tooltip.info.03"),
-        TSTUtils.tr("tst.machine.BloodOrbHatch.tooltip.info.04"),
-        TSTUtils.tr("tst.machine.BloodOrbHatch.tooltip.info.05"), };
 
     @Override
     public Style getTooltipCreditStyle() {
@@ -122,12 +102,32 @@ public class TST_BloodOrbHatch extends MTEHatchFluidGenerator implements TSTTool
 
     @Override
     public synchronized String[] getDescription() {
-        return DESC;
+        return new String[] {
+            // #tr
+            // # Life Essence Input for Multiblocks
+            // #zh_CN 多方块结构的生命本质输入仓
+            TEXT.info(1),
+            // #tr
+            // # Capacity is equal to the Blood Orb capacity inserted.
+            // #zh_CN 容量等于插入的气血宝珠的容量
+            TEXT.info(2),
+            // #tr
+            // # A hatch drain Life Essence from the Blood Orb.
+            // #zh_CN 可以从气血宝珠中提取生命本质
+            TEXT.info(3),
+            // #tr
+            // # Drains LP as much as possible from the Soul Network.
+            // #zh_CN 尽可能多地从灵魂网络中抽取LP
+            TEXT.info(4),
+            // #tr
+            // # Deactivating the Hatch will refund the Life Essence back to the Blood Orb.
+            // #zh_CN 关闭血液仓将会把生命本质输回气血宝珠
+            TEXT.info(5) };
     }
 
     @Override
     public String[] getCustomTooltip() {
-        return TOOLTIP;
+        return new String[] { TEXT.info(3), TEXT.info(4), TEXT.info(5) };
     }
 
     @Override
@@ -296,19 +296,13 @@ public class TST_BloodOrbHatch extends MTEHatchFluidGenerator implements TSTTool
 
         public void deleteInternalFluidStack() {}
 
-        private static final String[] DESC_DEBUG = new String[] {
-            // tr Tooltip_BloodOrbHatch_1
-            // Life Essence Input for Multiblocks
-            // zh_CN 多方块结构的生命本质输入仓
-            TSTUtils.tr("tst.machine.BloodOrbHatch.tooltip.info.01"),
-            // #tr tst.machine.BloodOrbHatch.tooltip.info.06
-            // # {\GOLD}Infinity Life Essence.
-            // #zh_CN {\GOLD}提供无限的生命本质
-            TSTUtils.tr("tst.machine.BloodOrbHatch.tooltip.info.06") };
-
         @Override
         public synchronized String[] getDescription() {
-            return DESC_DEBUG;
+            return new String[] { TEXT.info(1),
+                // #tr info.06
+                // # {\GOLD}Infinity Life Essence.
+                // #zh_CN {\GOLD}提供无限的生命本质
+                TEXT.info(6) };
         }
 
     }

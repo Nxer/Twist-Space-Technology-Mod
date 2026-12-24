@@ -13,7 +13,8 @@ import net.minecraftforge.client.IItemRenderer;
 
 import org.lwjgl.opengl.GL11;
 
-import com.Nxer.TwistSpaceTechnology.config.Config;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_EyeOfWood;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
@@ -61,7 +62,7 @@ public class EyeOfWoodRender implements IItemRenderer {
                 GL11.glScaled(0.4, 0.4, 0.4);
                 GL11.glRotated(5, 1, 1, 1);
         }
-        switch (Config.RenderModelDefault_EyeOfWood) {
+        switch (TstConfig.machine(TST_EyeOfWood.Settings.class).renderModelDefault) {
             case 1 -> {
                 Minecraft.getMinecraft().renderEngine.bindTexture(WOOD_THINKING_TEXTURE);
                 WOOD_THINKING_MODEL.renderAll();

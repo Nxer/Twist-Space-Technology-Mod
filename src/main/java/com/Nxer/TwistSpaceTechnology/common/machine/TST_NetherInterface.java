@@ -2,8 +2,6 @@ package com.Nxer.TwistSpaceTechnology.common.machine;
 
 import static com.Nxer.TwistSpaceTechnology.common.init.TstBlocks.MetaBlockCasing02;
 import static com.Nxer.TwistSpaceTechnology.common.recipeMap.GTCMRecipe.NetherInterfaceVisualRecipeMap;
-import static com.Nxer.TwistSpaceTechnology.config.Config.GenerateStackEveryProcessing_NetherInterface;
-import static com.Nxer.TwistSpaceTechnology.config.Config.OutputHellishMetalPercent_NetherInterface;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.transpose;
 import static gregtech.api.enums.HatchElement.Energy;
@@ -35,10 +33,11 @@ import com.Nxer.TwistSpaceTechnology.common.api.random.RandomPackageFactory;
 import com.Nxer.TwistSpaceTechnology.common.api.random.XSTR;
 import com.Nxer.TwistSpaceTechnology.common.machine.MachineTexture.TSTControllerTextures;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_MultiMachineBase;
-import com.Nxer.TwistSpaceTechnology.config.Config;
-import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
+import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
-import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
 import com.cleanroommc.modularui.drawable.UITexture;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
@@ -62,6 +61,45 @@ import gregtech.api.util.MultiblockTooltipBuilder;
 
 @SkipGenerateDescription
 public class TST_NetherInterface extends GTCM_MultiMachineBase<TST_NetherInterface> {
+
+    // #tr name
+    // # Nether Interface
+    // #zh_CN 地狱接口
+    public static final String MACHINE_ID = "NetherInterface";
+    private static final MachineText TEXT = new MachineText(MACHINE_ID);
+
+    public static final class Settings extends MachineSettings {
+
+        public Settings(ConfigReader reader) {
+            super(reader, MACHINE_ID);
+        }
+
+        public final int cycleTicks = ticks("cycleTicks", 1200, 1, Integer.MAX_VALUE, "Processing cycle | 处理周期");
+        public final int maxParallel = parallel("maxParallel", 64, Integer.MAX_VALUE / 64);
+        public final int energyPerParallel = integer(
+            "energyPerParallel",
+            7680,
+            1,
+            Integer.MAX_VALUE,
+            "EU/t per parallel and base cost unit | 每并行和基础消耗单位的 EU/t");
+        public final int waterPerParallel = integer(
+            "waterPerParallel",
+            16000,
+            1,
+            Integer.MAX_VALUE,
+            "Distilled water per parallel | 每并行蒸馏水消耗");
+        public final int outputStacks = integer("outputStacks", 3, 1, 32768, "Output stacks per cycle | 每周期输出物品堆数");
+        public final int hellishMetalPercent = integer(
+            "hellishMetalPercent",
+            30,
+            1,
+            100,
+            "Hellish metal output chance (%) | 地狱金属产出概率 (%)");
+    }
+
+    private static Settings settings() {
+        return TstConfig.machine(Settings.class);
+    }
 
     // region Class Constructor
     public TST_NetherInterface(int aID, String aName, String aNameRegional) {
@@ -151,7 +189,7 @@ public class TST_NetherInterface extends GTCM_MultiMachineBase<TST_NetherInterfa
     @Override
     public void checkMachine(IGregTechTileEntity aBaseMetaTileEntity, ItemStack aStack, List<StructureError> errors) {
         repairMachine();
-        maxParallel = Config.MaxParallel_NetherInterface;
+        maxParallel = settings().maxParallel;
         checkPiece(STRUCTURE_PIECE_MAIN, horizontalOffSet, verticalOffSet, depthOffSet, errors);
     }
     // endregion
@@ -203,11 +241,12 @@ public class TST_NetherInterface extends GTCM_MultiMachineBase<TST_NetherInterfa
     @Override
     public CheckRecipeResult checkProcessing() {
         long inputEut = getMaxInputEu();
-        if (inputEut < Config.BasicEnergyCost_NetherInterface * 3L) {
-            return CheckRecipeResultRegistry.insufficientPower(Config.BasicEnergyCost_NetherInterface * 3L);
+        var cfg = settings();
+        if (inputEut < cfg.energyPerParallel * 3L) {
+            return CheckRecipeResultRegistry.insufficientPower(cfg.energyPerParallel * 3L);
         }
 
-        int parallel = (int) Math.min(getTrueParallel(), (inputEut / Config.BasicEnergyCost_NetherInterface) - 2);
+        int parallel = (int) Math.min(getTrueParallel(), (inputEut / cfg.energyPerParallel) - 2);
 
         ArrayList<FluidStack> inputFluids = getStoredFluids();
         if (inputFluids.isEmpty()) {
@@ -224,9 +263,9 @@ public class TST_NetherInterface extends GTCM_MultiMachineBase<TST_NetherInterfa
             }
         }
 
-        parallel = (int) Math.min(parallel, waterAmount / Config.BasicDistilledWaterCost_NetherInterface);
+        parallel = (int) Math.min(parallel, waterAmount / cfg.waterPerParallel);
 
-        int outputFluidAmount = parallel * Config.BasicDistilledWaterCost_NetherInterface;
+        int outputFluidAmount = parallel * cfg.waterPerParallel;
 
         int waterToCost = outputFluidAmount;
         if (waterToCost <= 0) return CheckRecipeResultRegistry.NO_RECIPE;
@@ -240,7 +279,7 @@ public class TST_NetherInterface extends GTCM_MultiMachineBase<TST_NetherInterfa
             }
         }
 
-        mOutputItems = new ItemStack[GenerateStackEveryProcessing_NetherInterface];
+        mOutputItems = new ItemStack[cfg.outputStacks];
 
         for (int i = 0; i < mOutputItems.length; i++) {
             ItemStack t = ItemRandomGetter.getOne()
@@ -249,7 +288,7 @@ public class TST_NetherInterface extends GTCM_MultiMachineBase<TST_NetherInterfa
             mOutputItems[i] = t;
         }
 
-        if (XSTR.XSTR_INSTANCE.nextInt(10000) < OutputHellishMetalPercent_NetherInterface * 100) {
+        if (XSTR.XSTR_INSTANCE.nextInt(10000) < cfg.hellishMetalPercent * 100) {
             mOutputFluids = new FluidStack[2];
             mOutputFluids[0] = Materials.HellishMetal.getMolten(288L * parallel);
             mOutputFluids[1] = Materials.PoorNetherWaste.getFluid(outputFluidAmount);
@@ -257,8 +296,8 @@ public class TST_NetherInterface extends GTCM_MultiMachineBase<TST_NetherInterfa
             mOutputFluids = new FluidStack[] { Materials.PoorNetherWaste.getFluid(outputFluidAmount) };
         }
 
-        lEUt = (long) -Config.BasicEnergyCost_NetherInterface * (2 + parallel);
-        mMaxProgresstime = Config.CycleTime_NetherInterface;
+        lEUt = (long) -cfg.energyPerParallel * (2 + parallel);
+        mMaxProgresstime = cfg.cycleTicks;
         return CheckRecipeResultRegistry.SUCCESSFUL;
     }
 
@@ -309,33 +348,37 @@ public class TST_NetherInterface extends GTCM_MultiMachineBase<TST_NetherInterfa
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        final TSTMultiblockTooltipBuilder tt = new TSTMultiblockTooltipBuilder();
-        // spotless:off
-        // #tr tst.machine.NetherInterface.tooltip.machine_type
-        // # Otherworld Teleporter
-        // #zh_CN 异界传送器
-        tt.addMachineType(TSTUtils.tr("tst.machine.NetherInterface.tooltip.machine_type"))
-          // #tr tst.machine.NetherInterface.tooltip.info.01
-          // # {\BOLD}The imprisoned souls of an ancient civilization now serve you.
-          // #zh_CN {\BOLD}古老文明被囚禁的灵魂现在为你效命.
-          .addInfo(TSTUtils.tr("tst.machine.NetherInterface.tooltip.info.01"))
-          // #tr tst.machine.NetherInterface.tooltip.info.02
-          // # Build portals and transport the dirty but useful resources of Hell back to you.
-          // #zh_CN 构建传送门, 并将地狱那些肮脏但有用的资源传送回来.
-          .addInfo(TSTUtils.tr("tst.machine.NetherInterface.tooltip.info.02"))
-          // #tr tst.machine.NetherInterface.tooltip.info.03
-          // # Machine takes 2A IV to maintain the teleporter, and 1A IV per parallel.
-          // #zh_CN 需要消耗 2A IV 维持传送器, 并且每个并行消耗1A IV.
-          .addInfo(TSTUtils.tr("tst.machine.NetherInterface.tooltip.info.03"))
-          .beginStructureBlock(SHAPE_MAIN)
-          .addInputHatch(TSTSharedLocalization.Structure.textUseBlueprint, 1)
-          .addOutputHatch(TSTSharedLocalization.Structure.textUseBlueprint, 1)
-          .addInputBus(TSTSharedLocalization.Structure.textUseBlueprint, 1)
-          .addOutputBus(TSTSharedLocalization.Structure.textUseBlueprint, 1)
-          .addEnergyHatch(TSTSharedLocalization.Structure.textUseBlueprint, 1)
-          .toolTipFinisher();
+        var cfg = settings();
+        return TEXT.tooltip()
+            // spotless:off
+            // #tr
+            // # Otherworld Teleporter
+            // #zh_CN 异界传送器
+            .addMachineType()
+            // #tr
+            // # Controller block for the Nether Interface
+            // #zh_CN 地狱接口的控制器方块
+            .addControllerInfo()
+            // #tr
+            // # {\BOLD}The imprisoned souls of an ancient civilization now serve you.
+            // #zh_CN {\BOLD}古老文明被囚禁的灵魂现在为你效命.
+            .addInfo(1)
+            // #tr
+            // # Build portals and transport the dirty but useful resources of Hell back to you.
+            // #zh_CN 构建传送门, 并将地狱那些肮脏但有用的资源传送回来.
+            .addInfo(2)
+            // #tr
+            // # Machine takes %d EU/t to maintain the teleporter, and %d EU/t per parallel.
+            // #zh_CN 需要消耗 %d EU/t 维持传送器, 并且每个并行消耗 %d EU/t.
+            .addInfo(3, 2L * cfg.energyPerParallel, cfg.energyPerParallel)
+            .beginStructureBlock(SHAPE_MAIN)
+            .addInputHatch(TSTSharedLocalization.Structure.textUseBlueprint, 1)
+            .addOutputHatch(TSTSharedLocalization.Structure.textUseBlueprint, 1)
+            .addInputBus(TSTSharedLocalization.Structure.textUseBlueprint, 1)
+            .addOutputBus(TSTSharedLocalization.Structure.textUseBlueprint, 1)
+            .addEnergyHatch(TSTSharedLocalization.Structure.textUseBlueprint, 1)
+            .toolTipFinisher();
         // spotless:on
-        return tt;
     }
 
     // endregion

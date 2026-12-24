@@ -24,7 +24,6 @@ final class ConfigFiles {
 
     enum Part {
 
-        LEGACY("legacy/Machines.cfg", "Remaining machine settings. See also ../Machines.cfg."),
         CONTROL("Config.cfg", "Persistent configuration controls. Excluded from automatic resets."),
         GENERAL("General.cfg", "Compatibility, recipes, local preferences and diagnostics"),
         MACHINES("Machines.cfg", "Machine settings | 机器设置"),

@@ -23,9 +23,11 @@ import org.jetbrains.annotations.NotNull;
 
 import com.Nxer.TwistSpaceTechnology.common.machine.MachineTexture.TSTControllerTextures;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_MultiMachineBase;
-import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
+import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
-import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
 import com.cleanroommc.modularui.drawable.UITexture;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
@@ -52,6 +54,42 @@ import gregtech.api.util.MultiblockTooltipBuilder;
 
 @SkipGenerateDescription
 public class TST_BeeEngineer extends GTCM_MultiMachineBase<TST_BeeEngineer> {
+
+    // #tr name
+    // # Bee Engineer (Prototype)
+    // #zh_CN 蜜蜂操纵者 (Prototype)
+    public static final String MACHINE_ID = "BeeEngineer";
+    private static final MachineText TEXT = new MachineText(MACHINE_ID);
+
+    public static final class Settings extends MachineSettings {
+
+        public Settings(ConfigReader reader) {
+            super(reader, MACHINE_ID);
+        }
+
+        public final double chance = decimal("chance", 0.4d, "Drone transformation success chance | 雄蜂转化成功概率");
+        public final double enhancedChance = decimal(
+            "enhancedChance",
+            0.8d,
+            "Success chance with UU matter | 使用 UU 物质时的成功概率");
+        public final int honeyCost = integer(
+            "honeyCost",
+            128000,
+            0,
+            Integer.MAX_VALUE,
+            "Honey per transformation (L) | 每次转化消耗蜂蜜 (L)");
+        public final int uuCost = integer(
+            "uuCost",
+            32000,
+            0,
+            Integer.MAX_VALUE,
+            "UU matter per enhancement (L) | 每次强化消耗 UU 物质 (L)");
+        public final int processTicks = ticks("processTicks", 200, 1, 65536 * 20, "Transformation time | 转化时间");
+    }
+
+    private static Settings settings() {
+        return TstConfig.machine(Settings.class);
+    }
 
     // region Class Constructor
     public TST_BeeEngineer(int aID, String aName, String aNameRegional) {
@@ -155,6 +193,7 @@ public class TST_BeeEngineer extends GTCM_MultiMachineBase<TST_BeeEngineer> {
     @Override
     @NotNull
     public CheckRecipeResult checkProcessing() {
+        var cfg = settings();
         List<ItemStack> inputStacks = getStoredInputs();
         List<FluidStack> inputFluid = getStoredFluids();
         // check no input
@@ -173,12 +212,12 @@ public class TST_BeeEngineer extends GTCM_MultiMachineBase<TST_BeeEngineer> {
                 if (!honeyEnough && fluidStack.isFluidEqual(HONEY)) {
                     honeyStacks.add(fluidStack);
                     honeyAmount += fluidStack.amount;
-                    if (honeyAmount >= ValueEnum.BE_pHoneyCost) honeyEnough = true;
+                    if (honeyAmount >= cfg.honeyCost) honeyEnough = true;
                 }
                 if (!uuProvided && fluidStack.isFluidEqual(UUM)) {
                     uuStacks.add(fluidStack);
                     uuAmount += fluidStack.amount;
-                    if (uuAmount >= ValueEnum.BE_pUUMCost) uuProvided = true;
+                    if (uuAmount >= cfg.uuCost) uuProvided = true;
                 }
                 if (honeyEnough && uuProvided) break;
             }
@@ -188,8 +227,7 @@ public class TST_BeeEngineer extends GTCM_MultiMachineBase<TST_BeeEngineer> {
                 if (honeyAmount == 0) {
                     return CheckRecipeResultRegistry.NO_FUEL_FOUND;
                 } else {
-                    return CheckRecipeResultRegistry
-                        .insufficientStartupPower((int) (ValueEnum.BE_pHoneyCost - honeyAmount));
+                    return CheckRecipeResultRegistry.insufficientStartupPower((int) (cfg.honeyCost - honeyAmount));
                 }
             }
 
@@ -204,7 +242,7 @@ public class TST_BeeEngineer extends GTCM_MultiMachineBase<TST_BeeEngineer> {
 
             // consume honey
             {
-                int needHoney = ValueEnum.BE_pHoneyCost;
+                int needHoney = cfg.honeyCost;
                 for (FluidStack honeyStack : honeyStacks) {
                     if (honeyStack.amount >= needHoney) {
                         honeyStack.amount -= needHoney;
@@ -219,10 +257,10 @@ public class TST_BeeEngineer extends GTCM_MultiMachineBase<TST_BeeEngineer> {
                 if (needHoney > 0) return CheckRecipeResultRegistry.INTERNAL_ERROR;
             }
 
-            double successRate = ValueEnum.BE_pChance;
+            double successRate = cfg.chance;
             // consume UU
             if (uuProvided) {
-                int needUU = ValueEnum.BE_pUUMCost;
+                int needUU = cfg.uuCost;
                 for (FluidStack uuStack : uuStacks) {
                     if (uuStack.amount >= needUU) {
                         uuStack.amount -= needUU;
@@ -236,7 +274,7 @@ public class TST_BeeEngineer extends GTCM_MultiMachineBase<TST_BeeEngineer> {
 
                 // UU should be enough here but still make a check
                 if (needUU == 0) {
-                    successRate = ValueEnum.BE_pChanceEnhanced;
+                    successRate = cfg.enhancedChance;
                 }
             }
 
@@ -249,7 +287,7 @@ public class TST_BeeEngineer extends GTCM_MultiMachineBase<TST_BeeEngineer> {
             }
 
             mEfficiencyIncrease = 10000;
-            mMaxProgresstime = ValueEnum.BE_pEachProcessTime;
+            mMaxProgresstime = cfg.processTicks;
 
             return CheckRecipeResultRegistry.SUCCESSFUL;
         }
@@ -299,51 +337,47 @@ public class TST_BeeEngineer extends GTCM_MultiMachineBase<TST_BeeEngineer> {
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        final TSTMultiblockTooltipBuilder tt = new TSTMultiblockTooltipBuilder();
-        // spotless:off
-        // #tr tst.machine.BeeEngineer.tooltip.machine_type
-        // # Bee Engineer
-        // #zh_CN 蜜蜂操纵者
-        tt.addMachineType(TSTUtils.tr("tst.machine.BeeEngineer.tooltip.machine_type"))
-            // #tr tst.machine.BeeEngineer.tooltip.controller
+        var cfg = settings();
+        return TEXT.tooltip()
+            // spotless:off
+            // #tr
+            // # Bee Engineer
+            // #zh_CN 蜜蜂操纵者
+            .addMachineType()
+            // #tr
             // # Controller of the Bee Engineer
             // #zh_CN 蜜蜂操纵者的控制器
-            .addInfo(TSTUtils.tr("tst.machine.BeeEngineer.tooltip.controller"))
-            // #tr tst.machine.BeeEngineer.tooltip.info.01
+            .addControllerInfo()
+            // #tr
             // # Still in test.
             // #zh_CN 其实还在测试中.
-            .addInfo(TSTUtils.tr("tst.machine.BeeEngineer.tooltip.info.01"))
-            // #tr tst.machine.BeeEngineer.tooltip.info.02
+            .addInfo(1)
+            // #tr
             // # Transforming drones into princesses.
             // #zh_CN 将雄蜂转化为公主蜂.
-            .addInfo(TSTUtils.tr("tst.machine.BeeEngineer.tooltip.info.02"))
-            // #tr tst.machine.BeeEngineer.tooltip.info.03
+            .addInfo(2)
+            // #tr
             // # Who knows how many drones became stepping stones for the Last Queen?
             // #zh_CN 谁知道有多少雄蜂成为了蜂后的垫脚石？
-            .addInfo(TSTUtils.tr("tst.machine.BeeEngineer.tooltip.info.03"))
-            // #tr tst.machine.BeeEngineer.tooltip.info.04
-            // # Cost {\GOLD}128kL{\GRAY} Honey to transform a drone into princess, but with {\RED}40%{\GRAY} failing chance.
-            // #zh_CN 消耗{\GOLD}128k{\GRAY}L蜂蜜, 将雄蜂转化为公主蜂，但失败几率为{\RED}40%{\GRAY}.
-            .addInfo(TSTUtils.tr("tst.machine.BeeEngineer.tooltip.info.04"))
-            // #tr tst.machine.BeeEngineer.tooltip.info.05
-            // # Will try to consume {\GOLD}32kL{\GRAY} UUM (if exists) to increase success rate to {\RED}80%{\GRAY}.
-            // #zh_CN 将尝试消耗{\GOLD}32kL{\GRAY}的UU物质(如果存在)以将成功率提高到{\RED}80%{\GRAY}.
-            .addInfo(TSTUtils.tr("tst.machine.BeeEngineer.tooltip.info.05"))
-            // #tr tst.machine.BeeEngineer.tooltip.info.06
+            .addInfo(3)
+            // #tr
+            // # Cost {\GOLD}%s L{\GRAY} Honey to transform a drone into princess, with {\RED}%s{\GRAY} success chance.
+            // #zh_CN 消耗{\GOLD}%s L{\GRAY}蜂蜜, 将雄蜂转化为公主蜂, 成功几率为{\RED}%s{\GRAY}.
+            .addInfo(4, cfg.honeyCost, MachineText.percent((float) cfg.chance))
+            // #tr
+            // # Will try to consume {\GOLD}%s L{\GRAY} UUM (if exists) to set success rate to {\RED}%s{\GRAY}.
+            // #zh_CN 将尝试消耗{\GOLD}%s L{\GRAY}的UU物质(如果存在)以将成功率设为{\RED}%s{\GRAY}.
+            .addInfo(5, cfg.uuCost, MachineText.percent((float) cfg.enhancedChance))
+            // #tr
             // # In case of failure, all consumed ingredients will not be returned.
             // #zh_CN 在失败的情况下, 所有投入的原料都不会返还.
-            .addInfo(TSTUtils.tr("tst.machine.BeeEngineer.tooltip.info.06"))
+            .addInfo(6)
             .beginStructureBlock(STRUCTURE)
-            // #tr tst.machine.BeeEngineer.tooltip.info.07
-            // # Don't put too many drones in at once, that will result in a long run time!
-            // #zh_CN 不要一次性放入太多雄蜂, 那会导致运行时间过长!
-            // .addInfo(TstUtils.tr("tst.machine.BeeEngineer.tooltip.info.07"))
             .addInputBus(TSTSharedLocalization.Structure.textUseBlueprint)
             .addInputHatch(TSTSharedLocalization.Structure.textUseBlueprint)
             .addOutputBus(TSTSharedLocalization.Structure.textUseBlueprint)
             .toolTipFinisher();
         // spotless:on
-        return tt;
     }
 
     // endregion

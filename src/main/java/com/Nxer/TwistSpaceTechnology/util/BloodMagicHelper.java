@@ -6,7 +6,8 @@ import net.minecraftforge.fluids.FluidStack;
 
 import org.jetbrains.annotations.Nullable;
 
-import com.Nxer.TwistSpaceTechnology.config.Config;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_BloodyHell;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 
 import WayofTime.alchemicalWizardry.api.items.interfaces.IBloodOrb;
 import WayofTime.alchemicalWizardry.api.soulNetwork.SoulNetworkHandler;
@@ -22,7 +23,7 @@ public class BloodMagicHelper {
 
     public static boolean isCreativeOrb(@Nullable ItemStack stack) {
         return stack != null && stack.getItem() == LudicrousItems.armok_orb
-            && Config.Enable_BloodHatch_Armok_InfiniteDrain;
+            && TstConfig.machine(TST_BloodyHell.Settings.class).infiniteDrain;
     }
 
     /**

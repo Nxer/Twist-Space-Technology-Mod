@@ -1,6 +1,5 @@
 package com.Nxer.TwistSpaceTechnology.common.machine.GeneratorMultis;
 
-import static com.Nxer.TwistSpaceTechnology.util.TSTUtils.tr;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTTooltipCredit.Role.ART;
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
@@ -44,9 +43,12 @@ import com.Nxer.TwistSpaceTechnology.common.init.TstBlocks;
 import com.Nxer.TwistSpaceTechnology.common.machine.MachineTexture.TSTControllerTextures;
 import com.Nxer.TwistSpaceTechnology.common.machine.UI.MUI2.TST_Gui_MegaNqReactor;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.TST_GeneratorBase;
-import com.Nxer.TwistSpaceTechnology.config.Config;
+import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
-import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineMessage;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.cleanroommc.modularui.drawable.UITexture;
 import com.gtnewhorizon.structurelib.alignment.constructable.IConstructable;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
@@ -99,6 +101,83 @@ import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 @SkipGenerateDescription
 public class TST_MegaNqReactor extends TST_GeneratorBase<TST_MegaNqReactor>
     implements IConstructable, ISurvivalConstructable, IMTERenderer {
+
+    // #tr name
+    // # Mega Naquadah Reactor
+    // #zh_CN 巨型硅岩反应堆
+    public static final String MACHINE_ID = "MegaNqReactor";
+    private static final MachineText TEXT = new MachineText(MACHINE_ID);
+
+    public static final class Settings extends MachineSettings {
+
+        public Settings(ConfigReader reader) {
+            super(reader, MACHINE_ID);
+        }
+
+        public final int parallel = parallel("parallel", 1000, Integer.MAX_VALUE);
+    }
+
+    public enum Message implements MachineMessage {
+
+        // #tr
+        // # Running Time:
+        // #zh_CN 持续运行时间:
+        GUI_RUNNING_TIME,
+
+        // #tr
+        // # Runtime Bonus
+        // #zh_CN 持续运行奖励
+        GUI_RUNTIME_BONUS,
+
+        // #tr
+        // # Current Output:
+        // #zh_CN 当前输出:
+        GUI_CURRENT_OUTPUT,
+
+        // #tr
+        // # Output:
+        // #zh_CN 发电量:
+        GUI_OUTPUT,
+
+        // #tr
+        // # Base
+        // #zh_CN 基础
+        GUI_OUTPUT_BASE,
+
+        // #tr
+        // # Efficiency
+        // #zh_CN 效率
+        GUI_OUTPUT_EFFICIENCY,
+
+        // #tr
+        // # Coefficient
+        // #zh_CN 系数
+        GUI_OUTPUT_COEFFICIENT,
+
+        // #tr
+        // # Parallel
+        // #zh_CN 并行
+        GUI_OUTPUT_PARALLEL,
+
+        // #tr
+        // # Fuel:
+        // #zh_CN 燃料消耗:
+        GUI_FUEL_CONSUMPTION,
+
+        // #tr
+        // # Left Click to increase voltage unit
+        // #zh_CN 左键提高电压单位
+        GUI_VOLTAGE_UNIT_LEFT_CLICK,
+
+        // #tr
+        // # Right Click to decrease voltage unit
+        // #zh_CN 右键降低电压单位
+        GUI_VOLTAGE_UNIT_RIGHT_CLICK
+    }
+
+    private static Settings settings() {
+        return TstConfig.machine(Settings.class);
+    }
 
     // region Class Constructor
     public TST_MegaNqReactor(int id, String name, String nameRegional) {
@@ -331,7 +410,7 @@ public class TST_MegaNqReactor extends TST_GeneratorBase<TST_MegaNqReactor>
         int perParallelFuel = (int) perParallelFuelLong;
         int fuelAmount = fluidView.getAmount(fuelInput);
         int intLimitCap = Integer.MAX_VALUE / perParallelFuel;
-        int maxParallel = Math.min(Math.min(Config.Parallel_MegaNqReactor, fuelAmount / perParallelFuel), intLimitCap);
+        int maxParallel = Math.min(Math.min(settings().parallel, fuelAmount / perParallelFuel), intLimitCap);
         if (maxParallel <= 0) {
             return CheckRecipeResultRegistry.NO_FUEL_FOUND;
         }
@@ -737,32 +816,26 @@ public class TST_MegaNqReactor extends TST_GeneratorBase<TST_MegaNqReactor>
     protected void drawTexts(DynamicPositionedColumn screenElements, SlotWidget inventorySlot) {
         super.drawTexts(screenElements, inventorySlot);
         // spotless:off
-        // #tr tst.machine.MegaNqReactor.gui.running_time
-        // # Running Time:
-        // #zh_CN 持续运行时间:
+
         screenElements
             .widget(
                 new TextWidget()
-                    .setStringSupplier(() -> tr("tst.machine.MegaNqReactor.gui.running_time") + formatRunTime(runTimeTicks))
+                    .setStringSupplier(() -> Message.GUI_RUNNING_TIME.tr() + formatRunTime(runTimeTicks))
                     .setDefaultColor(COLOR_TEXT_WHITE.get())
                     .setEnabled(widget -> getErrorDisplayID() == 0))
             .widget(new FakeSyncWidget.LongSyncer(() -> runTimeTicks, val -> runTimeTicks = val))
             .widget(
                 new TextWidget()
-                    // #tr tst.machine.MegaNqReactor.gui.runtime_bonus
-                    // # Runtime Bonus
-                    // #zh_CN 持续运行奖励
+
                     .setStringSupplier(
-                        () -> tr("tst.machine.MegaNqReactor.gui.runtime_bonus") + " "
+                        () -> Message.GUI_RUNTIME_BONUS.tr() + " "
                             + String.format("%.2f", getRuntimeBonus()) + "x")
                     .setDefaultColor(COLOR_TEXT_WHITE.get())
                     .setEnabled(widget -> getErrorDisplayID() == 0))
             .widget(
                 new TextWidget()
-                    // #tr tst.machine.MegaNqReactor.gui.current_output
-                    // # Current Output:
-                    // #zh_CN 当前输出:
-                    .setStringSupplier(() -> tr("tst.machine.MegaNqReactor.gui.current_output") + formatNumber(lEUt) + " EU/t")
+
+                    .setStringSupplier(() -> Message.GUI_CURRENT_OUTPUT.tr() + formatNumber(lEUt) + " EU/t")
                     .setDefaultColor(COLOR_TEXT_WHITE.get())
                     .setEnabled(widget -> getErrorDisplayID() == 0))
             .widget(new FakeSyncWidget.LongSyncer(() -> lEUt, val -> lEUt = val))
@@ -860,40 +933,43 @@ public class TST_MegaNqReactor extends TST_GeneratorBase<TST_MegaNqReactor>
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        final TSTMultiblockTooltipBuilder tt = new TSTMultiblockTooltipBuilder();
-        // spotless:off
-        // #tr tst.machine.MegaNqReactor.tooltip.machine_type
-        // # Naquadah Reactor,LNR
-        // #zh_CN 大型硅岩反应堆
-        tt.addMachineType(tr("tst.machine.MegaNqReactor.tooltip.machine_type"))
-            // #tr tst.machine.MegaNqReactor.tooltip.info.01
+        return TEXT.tooltip()
+            // spotless:off
+            // #tr
+            // # Naquadah Reactor,LNR
+            // #zh_CN 大型硅岩反应堆
+            .addMachineType()
+            // #tr
+            // # Controller block for the Mega Naquadah Reactor
+            // #zh_CN 巨型硅岩反应堆的控制器方块
+            .addControllerInfo()
+            // #tr
             // # §aHuman resource Friendly!
             // #zh_CN §a人力友好型!
-            .addInfo(tr("tst.machine.MegaNqReactor.tooltip.info.01"))
-            // #tr tst.machine.MegaNqReactor.tooltip.info.02
-            // # Similar to §5LNR§7, Maximum of§b 1,000 §7parallels
-            // #zh_CN 就像§5大型硅岩反应堆§7一样, 但是拥有1000并行
-            .addInfo(tr("tst.machine.MegaNqReactor.tooltip.info.02"))
-            // #tr tst.machine.MegaNqReactor.tooltip.info.03
+            .addInfo(1)
+            // #tr
+            // # Similar to §5LNR§7, Maximum of§b %s §7parallels
+            // #zh_CN 就像§5大型硅岩反应堆§7一样, 但是拥有%s并行
+            .addInfo(2, settings().parallel)
+            // #tr
             // # §aContinuous operation increases power output
             // #zh_CN §a连续运行可提升发电量!
-            .addInfo(tr("tst.machine.MegaNqReactor.tooltip.info.03"))
-            // #tr tst.machine.MegaNqReactor.tooltip.info.04
+            .addInfo(3)
+            // #tr
             // # Up to §52.25x§7. Max in 24h, decays when idle.
             // #zh_CN 最多 §52.25x§7, 24小时达上限, 停机时衰减.
-            .addInfo(tr("tst.machine.MegaNqReactor.tooltip.info.04"))
-            // #tr tst.machine.MegaNqReactor.tooltip.info.05
+            .addInfo(4)
+            // #tr
             // # §bWithout a dynamo hatch, energy is output directly to the wireless EU network.§7
             // #zh_CN §b未安装动力仓时，能量将直接输出到无线EU网络§7.
-            .addInfo(tr("tst.machine.MegaNqReactor.tooltip.info.05"))
-            // #tr tst.machine.MegaNqReactor.tooltip.info.06
+            .addInfo(5)
+            // #tr
             // # §cWith dynamo hatches, ensure sufficient capacity or the machine will shut down.§7
             // #zh_CN §c安装动力仓时请保证容量足够, 否则机器会停机§7.
-            .addInfo(tr("tst.machine.MegaNqReactor.tooltip.info.06"))
+            .addInfo(6)
             .beginStructureBlock(SHAPE_MAIN)
             .toolTipFinisher();
         // spotless:on
-        return tt;
     }
 
     // endregion

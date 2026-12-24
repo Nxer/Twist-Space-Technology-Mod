@@ -48,6 +48,8 @@ import net.minecraft.util.ResourceLocation;
 import com.Nxer.TwistSpaceTechnology.common.GTCMItemList;
 import com.Nxer.TwistSpaceTechnology.common.block.BlockEssentiaDiscretizer;
 import com.Nxer.TwistSpaceTechnology.common.init.TstBlocks;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_BloodyHell;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_LaserMeteorMiner;
 import com.Nxer.TwistSpaceTechnology.config.Config;
 import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
@@ -99,6 +101,7 @@ public class TCResearches {
     }
 
     public static void loadResearches() {
+        var blood = TstConfig.machine(TST_BloodyHell.Settings.class);
         var tc = TstConfig.thaumcraft();
         String essentiaParent = tc.essentiaDiscretizer.enabled ? "ESSENTIA_DISCRETIZER" : ROOT_RESEARCH;
 
@@ -997,7 +1000,7 @@ public class TCResearches {
                     .setConcealed()
                     .registerResearchItem();
             ThaumcraftApi.addWarpToResearch("ECO_SPHERE_UPGRADE_4", 2);
-            if (Config.Enable_BloodHell && Config.Enable_BloodHatch) {
+            if (blood.enabled && blood.enableBloodHatch) {
                 // spotless:off
                 // #tr tc.research_name.ECO_SPHERE_UPGRADE_5
                 // # Eco-Sphere Upgrade: Blood Orb
@@ -1145,7 +1148,7 @@ public class TCResearches {
                         .registerResearchItem();
         }
 
-        if (Config.Enable_BloodHell) {
+        if (blood.enabled) {
             // spotless:off
             // #tr tc.research_name.BLOODY_HELL
             // # Bloody Hell
@@ -1175,7 +1178,7 @@ public class TCResearches {
                     .setParents("TST_WELCOME")
                     .registerResearchItem();
 
-            if (Config.Enable_BloodHatch) {
+            if (blood.enableBloodHatch) {
                 // spotless:off
                 // #tr tc.research_name.BLOOD_HATCH
                 // # Blood Hatch
@@ -1450,7 +1453,7 @@ public class TCResearches {
                     .registerResearchItem();
         }
 
-        if (Config.Enable_LaserMeteorMiner) {
+        if (TstConfig.machine(TST_LaserMeteorMiner.Settings.class).enabled) {
             // spotless:off
             // #tr tc.research_name.TST_METEOR_MINER
             // # Laser Meteor Miner

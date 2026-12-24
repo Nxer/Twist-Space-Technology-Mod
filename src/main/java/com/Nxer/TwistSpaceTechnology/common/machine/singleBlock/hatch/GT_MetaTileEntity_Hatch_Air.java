@@ -1,15 +1,13 @@
 package com.Nxer.TwistSpaceTechnology.common.machine.singleBlock.hatch;
 
-import static com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum.ticksOfInfiniteAirHatchFillFull;
-
-import java.util.ArrayList;
-import java.util.List;
-
 import net.minecraft.world.World;
 import net.minecraftforge.fluids.Fluid;
 
-import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
+import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTTooltipCredit;
 
 import gregtech.api.enums.Materials;
@@ -23,6 +21,25 @@ import gtPlusPlus.xmod.gregtech.common.blocks.textures.TexturesGtBlock;
 
 @SkipGenerateDescription
 public class GT_MetaTileEntity_Hatch_Air extends MTEHatchFluidGenerator implements TSTTooltipCredit {
+
+    // #tr name
+    // # Infinite Air Hatch
+    // #zh_CN 无限进气仓
+    public static final String MACHINE_ID = "InfiniteAirHatch";
+    private static final MachineText TEXT = new MachineText(MACHINE_ID);
+
+    public static final class Settings extends MachineSettings {
+
+        public Settings(ConfigReader reader) {
+            super(reader, MACHINE_ID);
+        }
+
+        public final double fillSeconds = decimal("fillSeconds", 1d, "Time to fill the hatch (seconds) | 充满进气仓的时间（秒）");
+    }
+
+    private static Settings settings() {
+        return TstConfig.machine(Settings.class);
+    }
 
     public GT_MetaTileEntity_Hatch_Air(final int aID, final String aName, final String aNameRegional, final int aTier) {
         super(aID, aName, aNameRegional, aTier);
@@ -39,36 +56,17 @@ public class GT_MetaTileEntity_Hatch_Air extends MTEHatchFluidGenerator implemen
         return new GT_MetaTileEntity_Hatch_Air(this.mName, this.mTier, this.mDescriptionArray, this.mTextures);
     }
 
-    // @Override
-    // public synchronized String[] getDescription() {
-    // mDescriptionArray[2] = FluidCapacity + " "
-    // + EnumChatFormatting.BLUE
-    // + formatNumber(getCapacity())
-    // + EnumChatFormatting.RESET
-    // + " L";
-    // final String[] hatchTierString = new String[] { HatchTier + " " + GTUtility.getColoredTierNameFromTier(mTier) };
-    //
-    // String[] aCustomTips = getCustomTooltip();
-    // final String[] desc = new String[mDescriptionArray.length + aCustomTips.length + 2];
-    // System.arraycopy(mDescriptionArray, 0, desc, 0, mDescriptionArray.length);
-    // System.arraycopy(hatchTierString, 0, desc, mDescriptionArray.length, 1);
-    // System.arraycopy(aCustomTips, 0, desc, mDescriptionArray.length + 1, aCustomTips.length);
-    // desc[mDescriptionArray.length + aCustomTips.length] = ModNameDesc;
-    // return desc;
-    // }
-
     @Override
     public String[] getCustomTooltip() {
-        List<String> aTooltip = new ArrayList<>();
-        // #tr tst.machine.AirHatch.tooltip.info.01
-        // # Infinite air supply hatch
-        // #zh_CN 无限进气仓
-        aTooltip.add(TSTUtils.tr("tst.machine.AirHatch.tooltip.info.01"));
-        // #tr tst.machine.AirHatch.tooltip.info.02
-        // # Fills to max capacity every second
-        // #zh_CN 每5秒填满内部空间
-        aTooltip.add(TSTUtils.tr("tst.machine.AirHatch.tooltip.info.02"));
-        return aTooltip.toArray(new String[0]);
+        return new String[] {
+            // #tr
+            // # Infinite air supply hatch
+            // #zh_CN 无限进气仓
+            TEXT.info(1),
+            // #tr
+            // # Fills to capacity every %s seconds
+            // #zh_CN 每%s秒填满内部空间
+            TEXT.info(2, settings().fillSeconds) };
     }
 
     @Override
@@ -91,7 +89,7 @@ public class GT_MetaTileEntity_Hatch_Air extends MTEHatchFluidGenerator implemen
 
     @Override
     public int getMaxTickTime() {
-        return ticksOfInfiniteAirHatchFillFull;
+        return (int) (20 * settings().fillSeconds);
     }
 
     @Override

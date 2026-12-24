@@ -25,7 +25,7 @@ class ThaumcraftConfigTest {
     void writesIndependentMachineSectionsAndKeepsOriginalDefaults(@TempDir Path dir) throws IOException {
         ConfigFiles files = new ConfigFiles();
         var tc = TstConfig.read(files, "1").thaumcraft;
-        Config.loadRemainingFields(files);
+        Config.loadSystems(files);
         files.save(
             dir.resolve("TwistSpaceTechnology.cfg")
                 .toFile());
@@ -53,9 +53,6 @@ class ThaumcraftConfigTest {
             .getCategoryNames()) {
             assertFalse(
                 files.get(Part.MACHINES)
-                    .hasCategory(category));
-            assertFalse(
-                files.get(Part.LEGACY)
                     .hasCategory(category));
         }
         assertEquals(Arrays.asList(32, 64, 128, 256), tc.industrialMagicMatrix.parallelByTier);

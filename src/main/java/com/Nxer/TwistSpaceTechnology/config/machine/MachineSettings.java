@@ -16,6 +16,12 @@ public abstract class MachineSettings extends MachineConfig.NamedMachine {
         machineId = id;
     }
 
+    protected final void sharedWith(String otherId) {
+        title(
+            MachineConfig.MachineNames.name(nameKey) + " / "
+                + MachineConfig.MachineNames.name(MachineText.key(otherId, "name")));
+    }
+
     protected final String tierSection(int number) {
         String key = MachineText.key(machineId, "tier." + number + ".name");
         section(MachineConfig.MachineNames.name(key));

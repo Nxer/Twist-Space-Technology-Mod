@@ -174,12 +174,15 @@ import com.Nxer.TwistSpaceTechnology.common.api.ModItemHandler;
 import com.Nxer.TwistSpaceTechnology.common.block.meta.multiuse.BlockMultiUseCore;
 import com.Nxer.TwistSpaceTechnology.common.machine.GeneratorMultis.GTCM_LightningSpire;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_BallLightning;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_BloodyHell;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_CoreDeviceOfHumanPowerGenerationFacility;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_DeployedNanoCore;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_IndistinctTentacle;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_IndustrialMagnetarSeparator;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_LaserMeteorMiner;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_MegaDigester;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_SpaceApiary;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_StarcoreMiner;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_SwelegfyrBlastFurnace;
 import com.Nxer.TwistSpaceTechnology.common.material.MaterialPool;
 import com.Nxer.TwistSpaceTechnology.common.material.MaterialsTST;
@@ -2201,7 +2204,7 @@ public class GTCMMachineRecipes {
         // endregion
 
         // region StarcoreMiner
-        if (Config.Enable_StarcoreMiner) {
+        if (TstConfig.machine(TST_StarcoreMiner.Settings.class).enabled) {
             GTValues.RA
                 .stdBuilder()
                 .metadata(RESEARCH_ITEM, GTOreDictUnificator.get(OrePrefixes.toolHeadDrill, Materials.Infinity, 1))
@@ -3214,7 +3217,7 @@ public class GTCMMachineRecipes {
 
         }
 
-        if(Config.Enable_BloodHell) {
+        if (TstConfig.machine(TST_BloodyHell.Settings.class).enabled) {
 
             GTValues.RA
                 .stdBuilder()
@@ -3470,7 +3473,7 @@ public class GTCMMachineRecipes {
         // endregion
 
         // region Laser Meteor Miner
-        if (Config.Enable_LaserMeteorMiner) {
+        if (TstConfig.machine(TST_LaserMeteorMiner.Settings.class).enabled) {
 
             // laser beacon
             GTValues.RA

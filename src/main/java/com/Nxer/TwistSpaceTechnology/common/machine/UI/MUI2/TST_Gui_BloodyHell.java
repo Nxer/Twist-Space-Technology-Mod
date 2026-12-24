@@ -1,7 +1,5 @@
 package com.Nxer.TwistSpaceTechnology.common.machine.UI.MUI2;
 
-import net.minecraft.util.StatCollector;
-
 import com.Nxer.TwistSpaceTechnology.common.machine.MachineTexture.UITextures;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_BloodyHell;
 import com.cleanroommc.modularui.api.widget.IWidget;
@@ -46,11 +44,7 @@ public class TST_Gui_BloodyHell extends TST_Gui<TST_BloodyHell> {
                 return clickOnceSyncer.onMousePressed(mouseButton);
             })
             .playClickSound(true)
-            .tooltipBuilder(
-                // #tr tst.machine.BloodyHell.gui.set_or_clear_blood
-                // # Place / Clear Blood
-                // #zh_CN 填充/清除血液
-                t -> t.addLine(StatCollector.translateToLocal("tst.machine.BloodyHell.gui.set_or_clear_blood")));
+            .tooltipBuilder(t -> t.addLine(TST_BloodyHell.Message.GUI_SET_OR_CLEAR_BLOOD.tr()));
     }
 
     @Override

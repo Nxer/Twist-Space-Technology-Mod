@@ -13,8 +13,9 @@ import net.minecraftforge.client.model.IModelCustom;
 
 import org.lwjgl.opengl.GL11;
 
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_EyeOfWood;
 import com.Nxer.TwistSpaceTechnology.common.tile.TileEyeOfWoodRender;
-import com.Nxer.TwistSpaceTechnology.config.Config;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 
 import cpw.mods.fml.client.registry.ClientRegistry;
 import cpw.mods.fml.relauncher.Side;
@@ -72,7 +73,7 @@ public class EyeOfWoodRender extends TileEntitySpecialRenderer {
     public void renderStar(double size) {
         ResourceLocation texture;
         IModelCustom model;
-        switch (Config.RenderModelDefault_EyeOfWood) {
+        switch (TstConfig.machine(TST_EyeOfWood.Settings.class).renderModelDefault) {
             case 1 -> {
                 model = WOOD_THINKING_MODEL;
                 texture = WOOD_THINKING_TEXTURE;

@@ -31,9 +31,9 @@ import net.minecraftforge.fluids.FluidTankInfo;
 import com.Nxer.TwistSpaceTechnology.common.machine.UI.MUI2.TST_AEStorageCellHatchGui;
 import com.Nxer.TwistSpaceTechnology.common.machine.singleBlock.hatch.TST_AEStorageCellHelper.InputSource;
 import com.Nxer.TwistSpaceTechnology.common.machine.singleBlock.hatch.TST_AEStorageCellHelper.MEInputFilter;
-import com.Nxer.TwistSpaceTechnology.config.Config;
-import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedFormat;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTTooltipCredit;
@@ -81,6 +81,12 @@ import mcp.mobius.waila.api.IWailaDataAccessor;
 public class TST_AEStorageCellInputHatch extends MTEHatchInputME
     implements ITSTSegmentedFluidInput, ISaveProvider, TSTTooltipCredit {
 
+    // #tr name
+    // # Super Stocking Input Hatch (ME)
+    // #zh_CN 超级存储输入仓(ME)
+    public static final String MACHINE_ID = "AEStorageCellInputHatch";
+    private static final MachineText TEXT = new MachineText(MACHINE_ID);
+
     private static final int CELL_SLOT = 0;
     private static final BaseActionSource CELL_ACTION_SOURCE = new BaseActionSource();
     private static final FluidTankInfo[] EMPTY_TANK_INFO = new FluidTankInfo[0];
@@ -112,31 +118,33 @@ public class TST_AEStorageCellInputHatch extends MTEHatchInputME
         configuredTier = tier;
     }
 
+    private static TST_AEStorageCellInputBus.Settings settings() {
+        return TstConfig.machine(TST_AEStorageCellInputBus.Settings.class);
+    }
+
     private static String[] createDescription() {
         return new String[] {
             TSTSharedLocalization.General.HatchTier + " " + TSTSharedFormat.getTierName(VoltageIndex.UIV),
-            // #tr tst.machine.AEStorageCellInputHatch.tooltip.info.01
+            // #tr
             // # Advanced stocking input hatch upgrade for multiblock fluid input
             // #zh_CN 进阶存储输入仓的升级版，为多方块机器输入流体
-            TSTUtils.tr("tst.machine.AEStorageCellInputHatch.tooltip.info.01"),
-            // #tr tst.machine.AEStorageCellInputHatch.tooltip.info.02
+            TEXT.info(1),
+            // #tr
             // # Retrieves up to 16 marked fluid types directly from the ME network
             // #zh_CN 直接从ME网络拉取至多16种已标记流体
-            TSTUtils.tr("tst.machine.AEStorageCellInputHatch.tooltip.info.02"),
-            // #tr tst.machine.AEStorageCellInputHatch.tooltip.info.03
+            TEXT.info(2),
+            // #tr
             // # An inserted ME fluid storage cell supplies fluids instead and disconnects the ME network
             // #zh_CN 放入ME流体存储元件后改从元件中拉取，且无法连接ME网络
-            TSTUtils.tr("tst.machine.AEStorageCellInputHatch.tooltip.info.03"),
-            // #tr tst.machine.AEStorageCellInputHatch.tooltip.info.04
+            TEXT.info(3),
+            // #tr
             // # Per recipe, TST machines handle %s x 2147483647 L in total
             // #zh_CN 单次配方TST机器合计最多处理%s x 2147483647 L流体
-            TSTUtils.tr(
-                "tst.machine.AEStorageCellInputHatch.tooltip.info.04",
-                Config.MaxTotalIntSegments_AEStorageCellInput),
-            // #tr tst.machine.AEStorageCellInputHatch.tooltip.info.05
+            TEXT.info(4, settings().maxSegments),
+            // #tr
             // # Supported special processing can use the full stored amount
             // #zh_CN 支持的特殊处理可使用完整库存数量
-            TSTUtils.tr("tst.machine.AEStorageCellInputHatch.tooltip.info.05") };
+            TEXT.info(5) };
     }
 
     @Override
@@ -972,8 +980,7 @@ public class TST_AEStorageCellInputHatch extends MTEHatchInputME
         if (!processingRecipe && !showRecipeRemainder) refreshSelectedContents(hasStorageCell());
         tag.setLong(
             "cacheCapacity",
-            TST_AEStorageCellHelper
-                .limitPullableAmount(Long.MAX_VALUE, Config.MaxTotalIntSegments_AEStorageCellInput, pullMode));
+            TST_AEStorageCellHelper.limitPullableAmount(Long.MAX_VALUE, settings().maxSegments, pullMode));
 
         List<Integer> entries = new ArrayList<>();
         for (int i = 0; i < selectedContents.length; i++) {
@@ -1120,8 +1127,7 @@ public class TST_AEStorageCellInputHatch extends MTEHatchInputME
         for (int i = 0; i < selectedContents.length; i++) {
             if (selectedContents[i] != null) availableAmounts[i] = selectedContents[i].availableAmount;
         }
-        segmentAllocations = TST_AEStorageCellHelper
-            .distributeIntSegments(availableAmounts, Config.MaxTotalIntSegments_AEStorageCellInput);
+        segmentAllocations = TST_AEStorageCellHelper.distributeIntSegments(availableAmounts, settings().maxSegments);
         applyPullMode();
     }
 

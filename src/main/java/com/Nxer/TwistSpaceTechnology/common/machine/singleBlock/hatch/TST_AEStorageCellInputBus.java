@@ -26,9 +26,11 @@ import net.minecraftforge.common.util.ForgeDirection;
 import com.Nxer.TwistSpaceTechnology.common.machine.UI.MUI2.TST_AEStorageCellHatchGui;
 import com.Nxer.TwistSpaceTechnology.common.machine.singleBlock.hatch.TST_AEStorageCellHelper.InputSource;
 import com.Nxer.TwistSpaceTechnology.common.machine.singleBlock.hatch.TST_AEStorageCellHelper.MEInputFilter;
-import com.Nxer.TwistSpaceTechnology.config.Config;
-import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
+import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedFormat;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTTooltipCredit;
@@ -75,6 +77,31 @@ import mcp.mobius.waila.api.IWailaDataAccessor;
 public class TST_AEStorageCellInputBus extends MTEHatchInputBusME
     implements ITSTSegmentedItemInput, ISaveProvider, TSTTooltipCredit {
 
+    // #tr name
+    // # Super Stocking Input Bus (ME)
+    // #zh_CN 超级存储输入总线(ME)
+    public static final String MACHINE_ID = "AEStorageCellInputBus";
+    private static final MachineText TEXT = new MachineText(MACHINE_ID);
+
+    public static final class Settings extends MachineSettings {
+
+        public Settings(ConfigReader reader) {
+            super(reader, MACHINE_ID);
+            sharedWith(TST_AEStorageCellInputHatch.MACHINE_ID);
+        }
+
+        public final int maxSegments = integer(
+            "maxSegments",
+            128,
+            1,
+            1024,
+            "Total input segments per bus or hatch | 每个总线或输入仓的输入分段上限");
+    }
+
+    private static Settings settings() {
+        return TstConfig.machine(Settings.class);
+    }
+
     public static final int CELL_SLOT = 1;
     private static final String SPECIAL_INPUT_NBT = "tstSpecialInput";
     private static final BaseActionSource CELL_ACTION_SOURCE = new BaseActionSource();
@@ -119,27 +146,26 @@ public class TST_AEStorageCellInputBus extends MTEHatchInputBusME
     private static String[] createDescription() {
         return new String[] {
             TSTSharedLocalization.General.HatchTier + " " + TSTSharedFormat.getTierName(VoltageIndex.UIV),
-            // #tr tst.machine.AEStorageCellInputBus.tooltip.info.01
+            // #tr
             // # Advanced stocking input bus upgrade for multiblock item input
             // #zh_CN 进阶存储输入总线的升级版，为多方块机器输入物品
-            TSTUtils.tr("tst.machine.AEStorageCellInputBus.tooltip.info.01"),
-            // #tr tst.machine.AEStorageCellInputBus.tooltip.info.02
+            TEXT.info(1),
+            // #tr
             // # Retrieves up to 16 marked item types directly from the ME network
             // #zh_CN 直接从ME网络拉取至多16种已标记物品
-            TSTUtils.tr("tst.machine.AEStorageCellInputBus.tooltip.info.02"),
-            // #tr tst.machine.AEStorageCellInputBus.tooltip.info.03
+            TEXT.info(2),
+            // #tr
             // # An inserted ME storage cell supplies items instead and disconnects the ME network
             // #zh_CN 放入ME存储元件后改从元件中拉取，且无法连接ME网络
-            TSTUtils.tr("tst.machine.AEStorageCellInputBus.tooltip.info.03"),
-            // #tr tst.machine.AEStorageCellInputBus.tooltip.info.04
+            TEXT.info(3),
+            // #tr
             // # Per recipe, TST machines handle %s x 2147483647 items in total
             // #zh_CN 单次配方TST机器合计最多处理%s x 2147483647件物品
-            TSTUtils
-                .tr("tst.machine.AEStorageCellInputBus.tooltip.info.04", Config.MaxTotalIntSegments_AEStorageCellInput),
-            // #tr tst.machine.AEStorageCellInputBus.tooltip.info.05
+            TEXT.info(4, settings().maxSegments),
+            // #tr
             // # Supported special processing can use the full stored amount
             // #zh_CN 支持的特殊处理可使用完整库存数量
-            TSTUtils.tr("tst.machine.AEStorageCellInputBus.tooltip.info.05") };
+            TEXT.info(5) };
     }
 
     @Override
@@ -859,8 +885,7 @@ public class TST_AEStorageCellInputBus extends MTEHatchInputBusME
         if (!processingRecipe && !showRecipeRemainder) refreshSelectedContents(hasStorageCell());
         tag.setLong(
             "cacheCapacity",
-            TST_AEStorageCellHelper
-                .limitPullableAmount(Long.MAX_VALUE, Config.MaxTotalIntSegments_AEStorageCellInput, pullMode));
+            TST_AEStorageCellHelper.limitPullableAmount(Long.MAX_VALUE, settings().maxSegments, pullMode));
 
         List<Integer> entries = new ArrayList<>();
         for (int i = 0; i < selectedContents.length; i++) {
@@ -1018,8 +1043,7 @@ public class TST_AEStorageCellInputBus extends MTEHatchInputBusME
         for (int i = 0; i < selectedContents.length; i++) {
             if (selectedContents[i] != null) availableAmounts[i] = selectedContents[i].availableAmount;
         }
-        segmentAllocations = TST_AEStorageCellHelper
-            .distributeIntSegments(availableAmounts, Config.MaxTotalIntSegments_AEStorageCellInput);
+        segmentAllocations = TST_AEStorageCellHelper.distributeIntSegments(availableAmounts, settings().maxSegments);
         applyPullMode();
     }
 

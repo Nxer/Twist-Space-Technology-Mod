@@ -50,7 +50,7 @@ public final class TstConfig {
         try {
             ConfigFiles files = ConfigFiles.open(original, Configuration::new);
             TstConfig settings = read(files, TwistSpaceTechnology.VERSION);
-            Config.loadRemaining(files);
+            Config.loadSystems(files);
             files.save(original);
             current = settings;
         } catch (IOException e) {

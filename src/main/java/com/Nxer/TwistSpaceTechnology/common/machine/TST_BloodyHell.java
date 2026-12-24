@@ -31,8 +31,6 @@ import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.util.EnumChatFormatting;
-import net.minecraft.util.StatCollector;
 import net.minecraft.world.IBlockAccess;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.FluidRegistry;
@@ -53,13 +51,17 @@ import com.Nxer.TwistSpaceTechnology.common.recipeMap.GTCMRecipe;
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.metadata.BloodyHellAlchemicTierKey;
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.metadata.BloodyHellTierKey;
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.recipeResult.ResultInsufficientTier;
+import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.BloodMagicHelper;
 import com.Nxer.TwistSpaceTechnology.util.TSTStructureUtility;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.TaskerenAdvancedMathUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineMessage;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.Style;
-import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
 import com.cleanroommc.modularui.drawable.UITexture;
 import com.dreammaster.block.BlockList;
 import com.gtnewhorizon.structurelib.alignment.IAlignmentLimits;
@@ -106,6 +108,55 @@ import gregtech.common.render.GTRenderUtil;
 @SkipGenerateDescription
 public class TST_BloodyHell extends GTCM_MultiMachineBase<TST_BloodyHell>
     implements ISurvivalConstructable, INEIPreviewModifier {
+
+    // #tr name
+    // # Bloody Hell
+    // #zh_CN 血狱
+    public static final String MACHINE_ID = "BloodyHell";
+    private static final MachineText TEXT = new MachineText(MACHINE_ID);
+
+    public static final class Settings extends MachineSettings {
+
+        public Settings(ConfigReader reader) {
+            super(reader, MACHINE_ID);
+        }
+
+        public final boolean enabled = enable(true);
+        public final boolean enableBloodHatch = bool("enableBloodHatch", true, "Enable blood hatch | 启用血液仓");
+        public final boolean infiniteDrain = bool("infiniteDrain", true, "Drain Armok orb infinitely | 无限抽取阿蒙克宝珠");
+    }
+
+    public enum Message implements MachineMessage {
+
+        // #tr
+        // # Place / Clear Blood
+        // #zh_CN 填充/清除血液
+        GUI_SET_OR_CLEAR_BLOOD,
+
+        // #tr
+        // # Structure Tier
+        // #zh_CN 结构等级
+        STRUCTURE_TIER,
+
+        // #tr
+        // # Speed Rune Count
+        // #zh_CN 速度符文数量
+        SPEED_RUNE_COUNT,
+
+        // #tr
+        // # Speed Bonus from Tier
+        // #zh_CN 等级提供的速度加成
+        SPEED_BONUS_FROM_TIER,
+
+        // #tr
+        // # Speed Bonus from Rune
+        // #zh_CN 符文提供的速度加成
+        SPEED_BONUS_FROM_RUNE
+    }
+
+    private static Settings settings() {
+        return TstConfig.machine(Settings.class);
+    }
 
     // region Class Constructor
     public TST_BloodyHell(int aID, String aName, String aNameRegional) {
@@ -877,7 +928,7 @@ public class TST_BloodyHell extends GTCM_MultiMachineBase<TST_BloodyHell>
             })
             .attachSyncer(new FakeSyncWidget.BooleanSyncer(() -> isBloodClear, val -> isBloodClear = val), builder)
 
-            .addTooltip(StatCollector.translateToLocal("tst.machine.BloodyHell.gui.set_or_clear_blood"))
+            .addTooltip(Message.GUI_SET_OR_CLEAR_BLOOD.tr())
             .setTooltipShowUpDelay(TOOLTIP_DELAY)
             .setPos(80, 91)
             .setSize(16, 16);
@@ -887,23 +938,11 @@ public class TST_BloodyHell extends GTCM_MultiMachineBase<TST_BloodyHell>
 
     @Override
     public String[] getInfoData() {
-        return TSTUtils.buildInfoData(super.getInfoData(), (info) -> {
-            info.add(EnumChatFormatting.BLUE + "Structure Tier: " + EnumChatFormatting.GOLD + mTier);
-            info.add(
-                EnumChatFormatting.BLUE + "Speed Rune Count: "
-                    + EnumChatFormatting.AQUA
-                    + speedRuneCount
-                    + EnumChatFormatting.GRAY
-                    + ", "
-                    + EnumChatFormatting.LIGHT_PURPLE
-                    + tbSpeedRuneCount
-                    + EnumChatFormatting.GRAY);
-            info.add(
-                EnumChatFormatting.BLUE + "Speed Bonus from Tier: " + EnumChatFormatting.GOLD + getTierSpeedBonus());
-            info.add(
-                EnumChatFormatting.BLUE + "Speed Bonus from Rune: "
-                    + EnumChatFormatting.GOLD
-                    + getSpeedRuneSpeedBonus());
+        return TSTUtils.buildInfoData(super.getInfoData(), info -> {
+            info.add(Message.STRUCTURE_TIER.scan(String.valueOf(mTier)));
+            info.add(Message.SPEED_RUNE_COUNT.scan(speedRuneCount + ", " + tbSpeedRuneCount));
+            info.add(Message.SPEED_BONUS_FROM_TIER.scan(String.valueOf(getTierSpeedBonus())));
+            info.add(Message.SPEED_BONUS_FROM_RUNE.scan(String.valueOf(getSpeedRuneSpeedBonus())));
         });
     }
 
@@ -1100,30 +1139,33 @@ public class TST_BloodyHell extends GTCM_MultiMachineBase<TST_BloodyHell>
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        var tt = new TSTMultiblockTooltipBuilder();
-
-        // spotless:off
-        // #tr tst.machine.BloodyHell.tooltip.machine_type
-        // # Altar of Blood | Alchemic Chemistry Set | Ritual of Binding
-        // #zh_CN 血之祭坛 | 炼金术台 | 绑定仪式
-        tt.addMachineType(TSTUtils.tr("tst.machine.BloodyHell.tooltip.machine_type"))
-            // #tr tst.machine.BloodyHell.tooltip.info.01
+        return TEXT.tooltip()
+            // spotless:off
+            // #tr
+            // # Altar of Blood | Alchemic Chemistry Set | Ritual of Binding
+            // #zh_CN 血之祭坛 | 炼金术台 | 绑定仪式
+            .addMachineType()
+            // #tr
+            // # Controller block for the Bloody Hell
+            // #zh_CN 血狱的控制器方块
+            .addControllerInfo()
+            // #tr
             // # After years of researching, you finally find the last piece to mass-produce the Blood Magic things!
             // #zh_CN 经过多年的研究，你终于找到了量产血魔法物品的最后一块拼图！
-            .addInfo(TSTUtils.tr("tst.machine.BloodyHell.tooltip.info.01"))
+            .addInfo(1)
             .addSeparator()
-            // #tr tst.machine.BloodyHell.tooltip.info.02
+            // #tr
             // # Researches show that the speed of soaking ritual is highly related to the greatness of the altar and the runes it used.
             // #zh_CN 研究表明浸血仪式的速度与祭坛的精致度和它使用的符文高度相关。
-            .addInfo(TSTUtils.tr("tst.machine.BloodyHell.tooltip.info.02"))
-            // #tr tst.machine.BloodyHell.tooltip.info.03
+            .addInfo(2)
+            // #tr
             // # And there is a small text on the corner said, "Speed Runes can be the key."
             // #zh_CN 在角落里有一行小字写道，“速度符文也许是关键。”
-            .addInfo(TSTUtils.tr("tst.machine.BloodyHell.tooltip.info.03"))
-            // #tr tst.machine.BloodyHell.tooltip.info.04
+            .addInfo(3)
+            // #tr
             // # Also a weird stranger told you that Armok splashes Blood everywhere in the machine.
             // #zh_CN 还有，一个奇怪的陌生人曾对你说过，阿蒙克在机器里会把血溅得到处都是。
-            .addInfo(TSTUtils.tr("tst.machine.BloodyHell.tooltip.info.04"))
+            .addInfo(4)
             .beginStructureBlock(STRUCTURE_TIER_1, STRUCTURE_TIER_3, STRUCTURE_TIER_5, STRUCTURE_TIER_6)
             .addController(textUseBlueprint)
             .addInputBus(textAroundController+" "+getBlueprintWithDot(1))
@@ -1131,7 +1173,6 @@ public class TST_BloodyHell extends GTCM_MultiMachineBase<TST_BloodyHell>
             .addInputHatch(textAroundController+" "+getBlueprintWithDot(1))
             .toolTipFinisher();
         // spotless:on
-        return tt;
     }
 
     @Override

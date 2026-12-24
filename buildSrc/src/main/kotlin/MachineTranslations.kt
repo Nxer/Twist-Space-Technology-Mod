@@ -74,7 +74,9 @@ internal class MachineTranslations(
             }
         }
         for (method in type.members.filterIsInstance<MethodTree>()) {
-            if (method.name.contentEquals("createTooltip") && method.parameters.isEmpty()) {
+            if (method.parameters.isEmpty() && method.name.toString() in
+                setOf("createTooltip", "createDescription", "getDescription", "getCustomTooltip")
+            ) {
                 scanner.scan(method.body, null)
             }
         }
@@ -90,8 +92,15 @@ internal class MachineTranslations(
             "addMachineType" -> if (call.arguments.isEmpty()) "tooltip.machine_type" else return
             "addControllerInfo" -> if (call.arguments.isEmpty()) "tooltip.controller" else return
             "addInfo" -> numbered("info", call, line)
-            "addStructureInfo" -> numbered("structure", call, line)
-            "structure" -> if (select.expression.toString() == "TEXT") numbered("structure", call, line) else return
+            "addStructureInfo" -> {
+                // GT's inherited builder methods can return the base type, requiring TEXT.structure(n).
+                val argument = call.arguments.firstOrNull() as? MethodInvocationTree
+                if (argument?.methodSelect?.toString() == "TEXT.structure") return
+                numbered("structure", call, line)
+            }
+            "info", "structure" -> if (select.expression.toString() == "TEXT") {
+                numbered(select.identifier.toString(), call, line)
+            } else return
             else -> return
         }
         require(keys.putIfAbsent(header, suffix) == null) {

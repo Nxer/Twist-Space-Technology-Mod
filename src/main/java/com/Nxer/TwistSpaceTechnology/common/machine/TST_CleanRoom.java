@@ -13,10 +13,8 @@ import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_TOP_CLEANROOM_GLOW;
 import static gregtech.api.structure.error.StructureErrorRegistry.TOO_TALL;
 import static gregtech.api.util.GTUtility.validMTEList;
 import static gregtech.api.util.GlassTier.getGlassBlockTier;
-import static net.minecraft.util.StatCollector.translateToLocal;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -27,10 +25,14 @@ import net.minecraft.block.Block;
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.world.World;
-import net.minecraftforge.common.config.Configuration;
 import net.minecraftforge.common.util.ForgeDirection;
 
+import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineMessage;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTTooltipCredit;
 import com.gtnewhorizon.gtnhlib.capability.Capabilities;
@@ -61,6 +63,67 @@ import tectech.thing.metaTileEntity.hatch.MTEHatchDynamoMulti;
 @SkipGenerateDescription
 public class TST_CleanRoom extends MTEExtendedPowerMultiBlockBase<TST_CleanRoom>
     implements IConstructable, ISecondaryDescribable, ICleanroom, TSTTooltipCredit {
+
+    // #tr name
+    // # CleanRoom
+    // #zh_CN TST超净间
+    public static final String MACHINE_ID = "TSTcleanroom";
+    private static final MachineText TEXT = new MachineText(MACHINE_ID);
+
+    public static final class Settings extends MachineSettings {
+
+        private static final String[] DEFAULT_ALLOWED_BLOCKS = { "BW_GlasBlocks", "tile.openblocks.elevator",
+            "tile.openblocks.elevator_rotating", "tile.blockTravelAnchor", "tile.blockCosmeticOpaque:2",
+            "tile.extrautils:etherealglass" };
+
+        public Settings(ConfigReader reader) {
+            super(reader, MACHINE_ID);
+        }
+
+        public final int maxReplacementPercentage = integer(
+            "maxReplacementPercentage",
+            30,
+            0,
+            100,
+            "Maximum percentage of plascrete replaceable by valid blocks | 可用有效方块替代的塑料混凝土最大百分比");
+        public final Set<String> allowedBlocks = java.util.Collections.unmodifiableSet(
+            new HashSet<>(
+                stringList(
+                    "allowedBlocks",
+                    DEFAULT_ALLOWED_BLOCKS,
+                    "Additional wall blocks: unlocalized name or name:meta; EV+ glass is always allowed | 额外允许的墙体方块: 非本地化名称或名称:元数据; EV 及以上玻璃始终允许")));
+    }
+
+    public enum Message implements MachineMessage {
+        // #tr
+        // # Top center
+        // #zh_CN 顶部中央
+        TOP_CENTER,
+
+        // #tr
+        // # Plascrete
+        // #zh_CN 塑料混凝土
+        PLASCRETE,
+
+        // #tr
+        // # Filter Machine Casing
+        // #zh_CN 过滤机械外壳
+        FILTER_CASING,
+
+        // #tr
+        // # Top besides controller and edges
+        // #zh_CN 顶层除控制器和边缘外的位置
+        TOP_INTERIOR,
+
+        // #tr
+        // # Any casing except top layer
+        // #zh_CN 除顶层外的任意外壳位置
+        WALL_CASING
+    }
+
+    private static Settings settings() {
+        return TstConfig.machine(Settings.class);
+    }
 
     // region Class Constructor
     public TST_CleanRoom(int aID, String aName, String aNameRegional) {
@@ -221,9 +284,12 @@ public class TST_CleanRoom extends MTEExtendedPowerMultiBlockBase<TST_CleanRoom>
             return;
         }
         if (casingCount + otherCount > 0
-            && (otherCount * 100) / (casingCount + otherCount) > maxReplacementPercentage) {
+            && (otherCount * 100) / (casingCount + otherCount) > settings().maxReplacementPercentage) {
             if (debugCleanroom) GT_FML_LOGGER.info("Cleanroom: Too many non-plascrete blocks.");
-            checkCasingMin(errors, casingCount, (casingCount + otherCount) * (100 - maxReplacementPercentage) / 100);
+            checkCasingMin(
+                errors,
+                casingCount,
+                (casingCount + otherCount) * (100 - settings().maxReplacementPercentage) / 100);
             return;
         }
 
@@ -282,13 +348,6 @@ public class TST_CleanRoom extends MTEExtendedPowerMultiBlockBase<TST_CleanRoom>
     protected int casingCount;
     protected int otherCount;
     protected boolean isDoorOpen;
-    private static final HashSet<String> allowedBlocks = new HashSet<>();
-    private static int maxReplacementPercentage = 30;
-    private static final String CONFIG_CATEGORY = "tst_cleanroom";
-
-    private static final String[] DEFAULT_ALLOWED_BLOCKS = { "BW_GlasBlocks", "tile.openblocks.elevator",
-        "tile.openblocks.elevator_rotating", "tile.blockTravelAnchor", "tile.blockCosmeticOpaque:2",
-        "tile.extrautils:etherealglass", };
 
     @Override
     public int getMaxEfficiency(ItemStack aStack) {
@@ -391,8 +450,8 @@ public class TST_CleanRoom extends MTEExtendedPowerMultiBlockBase<TST_CleanRoom>
     }
 
     private boolean isInAllowedList(Block block, int meta) {
-        return allowedBlocks.contains(block.getUnlocalizedName() + ":" + meta)
-            || allowedBlocks.contains(block.getUnlocalizedName());
+        return settings().allowedBlocks.contains(block.getUnlocalizedName() + ":" + meta)
+            || settings().allowedBlocks.contains(block.getUnlocalizedName());
     }
 
     /**
@@ -621,26 +680,6 @@ public class TST_CleanRoom extends MTEExtendedPowerMultiBlockBase<TST_CleanRoom>
         return true;
     }
 
-    public static void loadConfig(Configuration cfg) {
-        maxReplacementPercentage = cfg.getInt(
-            "maxReplacementPercentage",
-            CONFIG_CATEGORY,
-            30,
-            0,
-            100,
-            "Maximum percentage of plascrete blocks that can be replaced by other valid blocks (glass, doors, hatches, etc.).");
-
-        String[] blockList = cfg.getStringList(
-            "allowedBlocks",
-            CONFIG_CATEGORY,
-            DEFAULT_ALLOWED_BLOCKS,
-            "Additional blocks allowed in the cleanroom walls. Format: <unlocalized name> or <unlocalized name>:<meta>. "
-                + "Note: EV+ tier glass (as registered in GlassTier) is always allowed regardless of this list.");
-
-        allowedBlocks.clear();
-        Collections.addAll(allowedBlocks, blockList);
-    }
-
     // endregion
 
     // region Textures
@@ -672,76 +711,57 @@ public class TST_CleanRoom extends MTEExtendedPowerMultiBlockBase<TST_CleanRoom>
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        final MultiblockTooltipBuilder tt = new TSTMultiblockTooltipBuilder();
+        final TSTMultiblockTooltipBuilder tt = TEXT.tooltip();
         // spotless:off
-        // #tr tst.machine.TSTcleanroom.tooltip.machine_type
+        // #tr
         // # Cleanroom
         // #zh_CN 超净间
-        tt.addMachineType(translateToLocal("tst.machine.TSTcleanroom.tooltip.machine_type"));
-        // #tr tst.machine.TSTcleanroom.tooltip.info.01
+        tt.addMachineType();
+        // #tr
         // # Controller block for the Cleanroom
         // #zh_CN TST超净间的控制器方块
-        tt.addInfo(translateToLocal("tst.machine.TSTcleanroom.tooltip.info.01"));
-        // #tr tst.machine.TSTcleanroom.tooltip.info.02
+        tt.addControllerInfo();
+        // #tr
         // # Future Industry Company as your service
         // #zh_CN 未来工业公司为您服务
-        tt.addInfo(translateToLocal("tst.machine.TSTcleanroom.tooltip.info.02"));
-        // #tr tst.machine.TSTcleanroom.tooltip.info.03
+        tt.addInfo(1);
+        // #tr
         // # Running on §610 EU/t§7 and still at §c100%§7 efficiency
         // #zh_CN 始终保持§c100%§7洁净度, 固定运行功率: §610EU/t§7
-        tt.addInfo(translateToLocal("tst.machine.TSTcleanroom.tooltip.info.03"));
-        // #tr tst.machine.TSTcleanroom.tooltip.info.04
+        tt.addInfo(2);
+        // #tr
         // # Similar to AT, energy in hatches will be transport to dynamo hatches on machine running.
         // #zh_CN 类似有源变压器, 在运行时能源仓中的电量会被转移到动力仓
-        tt.addInfo(translateToLocal("tst.machine.TSTcleanroom.tooltip.info.04"));
-        // #tr tst.machine.TSTcleanroom.tooltip.info.05
+        tt.addInfo(3);
+        // #tr
         // # Max structure 63x63x63
         // #zh_CN 最大结构63x63x63
-        tt.addInfo(translateToLocal("tst.machine.TSTcleanroom.tooltip.info.05"));
+        tt.addInfo(4);
         tt.beginVariableStructureBlock(3, MAX_WIDTH, 4, MAX_HEIGHT, 3, MAX_WIDTH, true);
-        // #tr tst.machine.TSTcleanroom.tooltip.structure.01
-        // # Top center
-        // #zh_CN 顶部中央
-        tt.addController(translateToLocal("tst.machine.TSTcleanroom.tooltip.structure.01"));
-        // #tr tst.machine.TSTcleanroom.tooltip.structure.02
-        // # Plascrete
-        // #zh_CN 塑料混凝土
-        tt.addCasingInfoRange(translateToLocal("tst.machine.TSTcleanroom.tooltip.structure.02"), 20, 19592, false);
-        // #tr tst.machine.TSTcleanroom.tooltip.structure.03
+        tt.addController(Message.TOP_CENTER.tr());
+        tt.addCasingInfoRange(Message.PLASCRETE.tr(), 20, 19592, false);
+        // #tr
         // # Up to %d%% of plascrete blocks can be replaced by other valid blocks
         // #zh_CN 最多%d%%的塑料混凝土可被其他有效方块替代
-        tt.addStructureInfo(
-            String.format(translateToLocal("tst.machine.TSTcleanroom.tooltip.structure.03"), maxReplacementPercentage));
-        // #tr tst.machine.TSTcleanroom.tooltip.structure.04
+        tt.addStructureInfo(1, settings().maxReplacementPercentage);
+        // #tr
         // # Any EV+ tier glass is allowed
         // #zh_CN 允许使用任何EV及以上等级的玻璃
-        tt.addStructureInfo(translateToLocal("tst.machine.TSTcleanroom.tooltip.structure.04"));
-        // #tr tst.machine.TSTcleanroom.tooltip.structure.05
+        tt.addStructureInfo(2);
+        // #tr
         // # See config for additional allowed blocks
         // #zh_CN 其他允许方块详见配置文件
-        tt.addStructureInfo(translateToLocal("tst.machine.TSTcleanroom.tooltip.structure.05"));
-        // #tr tst.machine.TSTcleanroom.tooltip.structure.06
-        // # Filter Machine Casing
-        // #zh_CN 过滤机械外壳
-
-        // #tr tst.machine.TSTcleanroom.tooltip.structure.07
-        // # Top besides controller and edges
-        // #zh_CN 顶层除控制器和边缘外的位置
-        tt.addOtherStructurePart(
-            translateToLocal("tst.machine.TSTcleanroom.tooltip.structure.06"),
-            translateToLocal("tst.machine.TSTcleanroom.tooltip.structure.07"));
-        // #tr tst.machine.TSTcleanroom.tooltip.structure.08
-        // # Any casing except top layer
-        // #zh_CN 除顶层外的任意外壳位置
-        tt.addEnergyHatch(translateToLocal("tst.machine.TSTcleanroom.tooltip.structure.08"));
-        // #tr tst.machine.TSTcleanroom.tooltip.structure.09
+        tt.addStructureInfo(3);
+        tt.addOtherStructurePart(Message.FILTER_CASING.tr(), Message.TOP_INTERIOR.tr());
+        // #tr
         // # Reinforced Doors (keep closed or efficiency will reduce)
         // #zh_CN 防爆门(保持关闭, 否则会降低洁净度)
-        tt.addStructureInfo(translateToLocal("tst.machine.TSTcleanroom.tooltip.structure.09"));
-        // #tr tst.machine.TSTcleanroom.tooltip.structure.10
+        tt.addStructureInfo(4);
+        // #tr
         // # Machine Hulls and Diodes for Item & Energy transfer through walls
         // #zh_CN 机器外壳和二极管可用于穿墙传输物品与能量
-        tt.addStructureInfo(translateToLocal("tst.machine.TSTcleanroom.tooltip.structure.10"));
+        tt.addStructureInfo(5);
+        tt.addEnergyHatch(Message.WALL_CASING.tr());
         tt.toolTipFinisher();
         // spotless:on
         return tt;

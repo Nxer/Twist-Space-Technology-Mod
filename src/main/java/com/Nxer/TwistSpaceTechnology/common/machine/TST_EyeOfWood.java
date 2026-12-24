@@ -36,10 +36,13 @@ import com.Nxer.TwistSpaceTechnology.TwistSpaceTechnology;
 import com.Nxer.TwistSpaceTechnology.common.init.TstBlocks;
 import com.Nxer.TwistSpaceTechnology.common.machine.MachineTexture.TSTControllerTextures;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_MultiMachineBase;
-import com.Nxer.TwistSpaceTechnology.config.Config;
+import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
-import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineMessage;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
 import com.cleanroommc.modularui.drawable.UITexture;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
@@ -68,6 +71,86 @@ import gregtech.api.util.shutdown.ShutDownReason;
 
 @SkipGenerateDescription
 public class TST_EyeOfWood extends GTCM_MultiMachineBase<TST_EyeOfWood> {
+
+    // #tr name
+    // # Eye of Wood
+    // #zh_CN 武德之眼
+    public static final String MACHINE_ID = "EyeOfWood";
+    private static final MachineText TEXT = new MachineText(MACHINE_ID);
+
+    public static final class Settings extends MachineSettings {
+
+        public Settings(ConfigReader reader) {
+            super(reader, MACHINE_ID);
+        }
+
+        public final int standardWater = integer("standardWater", 256, 1, 1024, "Water demand in buckets | 需求水量 (桶)");
+        public final int standardLava = integer("standardLava", 256, 1, 1024, "Lava demand in buckets | 需求岩浆量 (桶)");
+        public final int secondsPerProcessing = integer(
+            "secondsPerProcessing",
+            60,
+            1,
+            3600,
+            "Seconds per run | 每次运行耗时 (秒)");
+        public final int standardDimensionId = integer(
+            "standardDimensionId",
+            0,
+            -9999,
+            9999,
+            "Allowed dimension ID | 允许的维度 ID");
+        public final int renderModelDefault = integer(
+            "renderModelDefault",
+            1,
+            0,
+            1,
+            "Default render model: 0 sweat, 1 thinking | 默认渲染模型: 0 流汗, 1 思考");
+        public final boolean enableRenderDefault = bool(
+            "enableRenderDefault",
+            true,
+            "Enable rendering for new machines | 新机器默认启用渲染");
+        public final boolean allowPersonalSpace = bool(
+            "allowPersonalSpace",
+            false,
+            "Allow operation in personal space | 允许在个人空间运行");
+
+        private final double substrate = Math.pow(2_000_000_000d, 1d / Math.max(standardWater, standardLava));
+    }
+
+    public enum Message implements MachineMessage {
+        // #tr
+        // # personal space
+        // #zh_CN 个人空间
+        PERSONAL_SPACE,
+
+        // #tr
+        // # Stored Water
+        // #zh_CN 已存储水
+        STORED_WATER,
+
+        // #tr
+        // # Stored Lava
+        // #zh_CN 已存储岩浆
+        STORED_LAVA,
+
+        // #tr
+        // # Success Chance
+        // #zh_CN 成功几率
+        SUCCESS_CHANCE,
+
+        // #tr
+        // # Disable Render
+        // #zh_CN 关闭特效渲染
+        DISABLE_RENDER,
+
+        // #tr
+        // # Enable Render
+        // #zh_CN 开启特效渲染
+        ENABLE_RENDER
+    }
+
+    private static Settings settings() {
+        return TstConfig.machine(Settings.class);
+    }
 
     // region Class Constructor
     public TST_EyeOfWood(int aID, String aName, String aNameRegional) {
@@ -187,19 +270,9 @@ public class TST_EyeOfWood extends GTCM_MultiMachineBase<TST_EyeOfWood> {
     private static boolean preGenerated = false;
     private static Fluid WATER;
     private static Fluid LAVA;
-    private static final int STANDARD_WATER_BUCKET = ValueEnum.StandardWaterNeed_EyeOfWood;
-    private static final int STANDARD_WATER_AMOUNT = STANDARD_WATER_BUCKET * 1000;
-    private static final int STANDARD_LAVA_BUCKET = ValueEnum.StandardLavaNeed_EyeOfWood;
-    private static final int STANDARD_LAVA_AMOUNT = STANDARD_LAVA_BUCKET * 1000;
-    private static final int STANDARD_DIMENSION_ID = ValueEnum.StandardDimensionID_EyeOfWood;
-    private static final boolean ALLOW_PERSONAL_SPACE = Config.AllowPersonalSpace_EyeOfWood;
-
-    private static final double STANDARD_SUBSTRATE = Math
-        .pow(2_000_000_000d, 1d / Math.max(STANDARD_WATER_BUCKET, STANDARD_LAVA_BUCKET));
-
     private int storedWater = 0;
     private int storedLava = 0;
-    private boolean enableRender = Config.EnableRenderDefault_EyeOfWood;
+    private boolean enableRender = settings().enableRenderDefault;
     public boolean isRendering = false;
 
     @Override
@@ -281,7 +354,7 @@ public class TST_EyeOfWood extends GTCM_MultiMachineBase<TST_EyeOfWood> {
         }
 
         updateSlots();
-        mMaxProgresstime = ValueEnum.TicksPerProcessing_EyeOfWood;
+        mMaxProgresstime = 20 * settings().secondsPerProcessing;
 
         if (enableRender && !isRendering) {
             createRenderBlock();
@@ -292,39 +365,18 @@ public class TST_EyeOfWood extends GTCM_MultiMachineBase<TST_EyeOfWood> {
 
     @Override
     public String[] getInfoData() {
-        String[] origin = super.getInfoData();
-        String[] ret = new String[origin.length + 3];
-        System.arraycopy(origin, 0, ret, 0, origin.length);
-        // spotless:off
-        // #tr tst.machine.EyeOfWood.info.stored_water
-        // # Stored Water
-        // #zh_CN 已存储水
-        ret[origin.length] = TSTUtils.tr("tst.machine.EyeOfWood.info.stored_water") + " : "
-            + EnumChatFormatting.BLUE
-            + storedWater
-            + EnumChatFormatting.RESET
-            + "L / "
-            + STANDARD_WATER_AMOUNT
-            + "L";
-        // #tr tst.machine.EyeOfWood.info.stored_lava
-        // # Stored Lava
-        // #zh_CN 已存储岩浆
-        ret[origin.length + 1] = TSTUtils.tr("tst.machine.EyeOfWood.info.stored_lava") + " : "
-            + EnumChatFormatting.RED
-            + storedLava
-            + EnumChatFormatting.RESET
-            + "L / "
-            + STANDARD_LAVA_AMOUNT
-            + "L";
-        // #tr tst.machine.EyeOfWood.info.success_chance
-        // # Success Chance
-        // #zh_CN 成功几率
-        ret[origin.length + 2] = TSTUtils.tr("tst.machine.EyeOfWood.info.success_chance") + " : "
-            + EnumChatFormatting.GOLD
-            + getSuccessChance()
-            + " / 10000";
-        // spotless:on
-        return ret;
+        var cfg = settings();
+        return TSTUtils.buildInfoData(super.getInfoData(), info -> {
+            info.add(
+                Message.STORED_WATER.scan(
+                    EnumChatFormatting.BLUE + Integer
+                        .toString(storedWater) + EnumChatFormatting.RESET + "L / " + (cfg.standardWater * 1000) + "L"));
+            info.add(
+                Message.STORED_LAVA.scan(
+                    EnumChatFormatting.RED + Integer
+                        .toString(storedLava) + EnumChatFormatting.RESET + "L / " + (cfg.standardLava * 1000) + "L"));
+            info.add(Message.SUCCESS_CHANCE.scan(getSuccessChance() + " / 10000"));
+        });
     }
 
     private void resetStored() {
@@ -337,14 +389,7 @@ public class TST_EyeOfWood extends GTCM_MultiMachineBase<TST_EyeOfWood> {
         ItemStack tool) {
         if (getBaseMetaTileEntity().isServerSide()) {
             this.enableRender = !enableRender;
-            // #tr tst.machine.EyeOfWood.message.enable_render.false
-            // # Disable Render
-            // #zh_CN 关闭特效渲染
-
-            // #tr tst.machine.EyeOfWood.message.enable_render.true
-            // # Enable Render
-            // #zh_CN 开启特效渲染
-            sendMessageKeyToPlayer(aPlayer, "tst.machine.EyeOfWood.message.enable_render." + this.enableRender);
+            sendMessageKeyToPlayer(aPlayer, (enableRender ? Message.ENABLE_RENDER : Message.DISABLE_RENDER).key());
             if ((!enableRender) && isRendering) {
                 destroyRenderBlock();
                 isRendering = false;
@@ -463,22 +508,23 @@ public class TST_EyeOfWood extends GTCM_MultiMachineBase<TST_EyeOfWood> {
      * S ≈ 1.087
      * </P>
      * <P>
-     * dW, dL 分别为已存储的水量与需求量(256,000L)的差值除以1000和已存储的岩浆量和需求量的差值除以1000, 并向下取整.
+     * dW, dL 分别为已存储的水量与需求量的差值除以1000和已存储的岩浆量和需求量的差值除以1000, 并向下取整.
      * </P>
      */
     private int getSuccessChance() {
-        if (storedWater == STANDARD_WATER_AMOUNT && storedLava == STANDARD_LAVA_AMOUNT) {
+        var cfg = settings();
+        if (storedWater == (cfg.standardWater * 1000) && storedLava == (cfg.standardLava * 1000)) {
             return 7500;
         }
 
-        int waterBucketDifference = Math.abs(storedWater - STANDARD_WATER_AMOUNT) / 1000;
-        int lavaBucketDifference = Math.abs(storedLava - STANDARD_LAVA_AMOUNT) / 1000;
-        if (waterBucketDifference >= STANDARD_WATER_BUCKET || lavaBucketDifference >= STANDARD_LAVA_BUCKET) {
+        int waterBucketDifference = Math.abs(storedWater - (cfg.standardWater * 1000)) / 1000;
+        int lavaBucketDifference = Math.abs(storedLava - (cfg.standardLava * 1000)) / 1000;
+        if (waterBucketDifference >= cfg.standardWater || lavaBucketDifference >= cfg.standardLava) {
             return 1;
         }
 
-        double waterMultiplier = 1d / Math.pow(STANDARD_SUBSTRATE, waterBucketDifference);
-        double lavaMultiplier = 1d / Math.pow(STANDARD_SUBSTRATE, lavaBucketDifference);
+        double waterMultiplier = 1d / Math.pow(cfg.substrate, waterBucketDifference);
+        double lavaMultiplier = 1d / Math.pow(cfg.substrate, lavaBucketDifference);
 
         return (int) (7500 - 7499 * (1d - waterMultiplier * lavaMultiplier));
     }
@@ -567,8 +613,9 @@ public class TST_EyeOfWood extends GTCM_MultiMachineBase<TST_EyeOfWood> {
     }
 
     protected static boolean isWorkableDimension(@NotNull WorldProvider worldProvider) {
-        return (worldProvider.dimensionId == STANDARD_DIMENSION_ID)
-            || (ALLOW_PERSONAL_SPACE && isPersonalSpace(worldProvider));
+        var cfg = settings();
+        return (worldProvider.dimensionId == cfg.standardDimensionId)
+            || (cfg.allowPersonalSpace && isPersonalSpace(worldProvider));
     }
 
     @Override
@@ -639,95 +686,86 @@ public class TST_EyeOfWood extends GTCM_MultiMachineBase<TST_EyeOfWood> {
     // endregion
 
     // region Tooltip
-    private static TSTMultiblockTooltipBuilder tt = null;
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        if (tt == null) {
-            tt = new TSTMultiblockTooltipBuilder();
+        var cfg = settings();
+        return TEXT.tooltip()
             // spotless:off
-            // #tr tst.machine.EyeOfWood.tooltip.machine_type
+            // #tr
             // # Happiness Master
             // #zh_CN Happiness Master
-            tt.addMachineType(TSTUtils.tr("tst.machine.EyeOfWood.tooltip.machine_type"))
-                // #tr tst.machine.EyeOfWood.tooltip.controller
-                // # Controller block for the Eye of Wood
-                // #zh_CN 武德之眼的控制器方块
-                .addInfo(TSTUtils.tr("tst.machine.EyeOfWood.tooltip.controller"))
-                // #tr tst.machine.EyeOfWood.tooltip.info.01
-                // # You'd better to do a sanity check, if you are looking at this.
-                // #zh_CN 如果你在看这个东西的话, 你最好去检查一下你的san值.
-                .addInfo(TSTUtils.tr("tst.machine.EyeOfWood.tooltip.info.01"))
-                // #tr tst.machine.EyeOfWood.tooltip.info.02
-                // # Can only be deployed in the Overworld, otherwise it will have a festive effect.
-                // #zh_CN 仅可部署在主世界, 否则将产生节庆效果.
-                .addInfo(TSTUtils.tr("tst.machine.EyeOfWood.tooltip.info.02"))
-                .beginStructureBlock(SHAPE_MAIN)
-                // #tr tst.machine.EyeOfWood.tooltip.structure.01
-                // # This machine will constantly consume {\BLUE}Water {\GRAY}and {\RED}Lava {\GRAY}in Input Hatches and store it inside the machine, like the Eye of Harmony.
-                // #zh_CN 机器会将输入仓中输入的{\BLUE}水{\GRAY}和{\RED}岩浆{\GRAY}存储于机器内部, 就像鸿蒙之眼一样.
-                .addStructureInfo(TSTUtils.tr("tst.machine.EyeOfWood.tooltip.structure.01"))
-                // #tr tst.machine.EyeOfWood.tooltip.structure.02
-                // # The success rate of processing depends on the amount of water and magma that has been stored inside machine.
-                // #zh_CN 机器运行的成功率取决于已存储的水和岩浆的数量.
-                .addStructureInfo(TSTUtils.tr("tst.machine.EyeOfWood.tooltip.structure.02"))
-                // #tr tst.machine.EyeOfWood.tooltip.structure.03
-                // # Maximum success rate : 75% when the amount of stored water and lava are both equal to 256,000L.
-                // #zh_CN 当已存储的水和岩浆数量都等于256,000L时达到最高成功率: 75%
-                .addStructureInfo(TSTUtils.tr("tst.machine.EyeOfWood.tooltip.structure.03"))
-                .addStructureInfo(TSTSharedLocalization.General.Text_SeparatingLine)
-                // #tr tst.machine.EyeOfWood.tooltip.structure.04
-                // # {\SPACE}{\SPACE}{\SPACE}{\SPACE}{\AQUA}Success Rate{\GRAY} = {\WHITE}{7500 - 7499 * [1 - 1/({\GOLD}S{\WHITE}^{\BLUE}dW{\WHITE} * {\GOLD}S{\WHITE}^{\RED}dL{\WHITE}) ] } / 10000
-                // #zh_CN {\SPACE}{\SPACE}{\SPACE}{\SPACE}{\AQUA}成功率{\GRAY} = {\WHITE}{7500 - 7499 * [1 - 1/({\GOLD}S{\WHITE}^{\BLUE}dW{\WHITE} * {\GOLD}S{\WHITE}^{\RED}dL{\WHITE}) ] } / 10000
-                .addStructureInfo(TSTUtils.tr("tst.machine.EyeOfWood.tooltip.structure.04"))
-                // #tr tst.machine.EyeOfWood.tooltip.structure.05
-                // # Of Which :
-                // #zh_CN 其中 :
-                .addStructureInfo(TSTUtils.tr("tst.machine.EyeOfWood.tooltip.structure.05"))
-                // #tr tst.machine.EyeOfWood.tooltip.structure.06
-                // # Value-specific base {\GOLD}S{\WHITE} ≈ 1.087
-                // #zh_CN 特定值底数 {\GOLD}S{\WHITE} ≈ 1.087
-                .addStructureInfo(TSTUtils.tr("tst.machine.EyeOfWood.tooltip.structure.06"))
-                // #tr tst.machine.EyeOfWood.tooltip.structure.07
-                // # {\BLUE}dW{\GRAY} is the difference between stored water and demand (256,000L) divided by 1000, rounded down, unit L : {\BLUE}dW{\WHITE} = floor( |Stored Water - Demand | / 1000 )
-                // #zh_CN {\BLUE}dW{\GRAY} 为已存储水量和需求量(256,000L)的差值再除以1000向下取整, 单位L : {\BLUE}dW{\WHITE} = floor( |已存储水量 - 需求量| / 1000 )
-                .addStructureInfo(TSTUtils.tr("tst.machine.EyeOfWood.tooltip.structure.07"))
-                // #tr tst.machine.EyeOfWood.tooltip.structure.08
-                // # {\RED}dL{\GRAY} is the difference between stored lava and demand (256,000L) divided by 1000, rounded down, unit L : {\RED}dL{\WHITE} = floor( |Stored Lava - Demand | / 1000 )
-                // #zh_CN {\RED}dL{\GRAY} 为已存储岩浆量和需求量(256,000L)的差值再除以1000向下取整, 单位L : {\RED}dL{\WHITE} = floor( |已存储岩浆量 - 需求量| / 1000 )
-                .addStructureInfo(TSTUtils.tr("tst.machine.EyeOfWood.tooltip.structure.08"))
-                .addStructureInfo(TSTSharedLocalization.General.Text_SeparatingLine)
-                // #tr tst.machine.EyeOfWood.tooltip.structure.09
-                // # The machine takes a constant 60 seconds per run.
-                // #zh_CN 机器每次运行耗时恒定为60秒.
-                .addStructureInfo(TSTUtils.tr("tst.machine.EyeOfWood.tooltip.structure.09"))
-                // #tr tst.machine.EyeOfWood.tooltip.structure.10
-                // # If processing succeed, machine will output lots of ore resource of Overworld.
-                // #zh_CN 如果机器运行成功, 将产出大量主世界矿资源.
-                .addStructureInfo(TSTUtils.tr("tst.machine.EyeOfWood.tooltip.structure.10"))
-                // #tr tst.machine.EyeOfWood.tooltip.structure.11
-                // # If processing fail, machine will output lots of Steam.
-                // #zh_CN 如果机器运行失败, 则产出大量蒸汽.
-                .addStructureInfo(TSTUtils.tr("tst.machine.EyeOfWood.tooltip.structure.11"))
-                // #tr tst.machine.EyeOfWood.tooltip.structure.12
-                // # Amount of steam produced (in L) = Success Rate * 360,000,000L (max. 270,000,000L)
-                // #zh_CN 产出蒸汽数量(单位L) = 成功几率 * 360,000,000L (最多270,000,000L)
-                .addStructureInfo(TSTUtils.tr("tst.machine.EyeOfWood.tooltip.structure.12"))
-                /*
-                 * 成功率 = {7500 - 7499 * [1 - 1/(S^dW * S^dL)]} / 10000
-                 * <P>S ≈ 1.087</P>
-                 * <P>dW, dL 分别为已存储的水量与需求量(256,000L)的差值除以1000和已存储的岩浆量和需求量的差值除以1000, 并向下取整.</P>
-                 */
-                .addStructureInfo(TSTSharedLocalization.General.Text_SeparatingLine)
+            .addMachineType()
+            // #tr
+            // # Controller block for the Eye of Wood
+            // #zh_CN 武德之眼的控制器方块
+            .addControllerInfo()
+            // #tr
+            // # You'd better to do a sanity check, if you are looking at this.
+            // #zh_CN 如果你在看这个东西的话, 你最好去检查一下你的san值.
+            .addInfo(1)
+            // #tr
+            // # Can only be deployed in dimension %s%s, otherwise it will have a festive effect.
+            // #zh_CN 仅可部署在维度%s%s, 否则将产生节庆效果.
+            .addInfo(2, cfg.standardDimensionId, cfg.allowPersonalSpace ? " / " + Message.PERSONAL_SPACE.tr() : "")
+            .beginStructureBlock(SHAPE_MAIN)
+            // #tr
+            // # This machine will constantly consume {\BLUE}Water {\GRAY}and {\RED}Lava {\GRAY}in Input Hatches and store it inside the machine, like the Eye of Harmony.
+            // #zh_CN 机器会将输入仓中输入的{\BLUE}水{\GRAY}和{\RED}岩浆{\GRAY}存储于机器内部, 就像鸿蒙之眼一样.
+            .addStructureInfo(1)
+            // #tr
+            // # The success rate of processing depends on the amount of water and magma that has been stored inside machine.
+            // #zh_CN 机器运行的成功率取决于已存储的水和岩浆的数量.
+            .addStructureInfo(2)
+            // #tr
+            // # Maximum success rate: 75%% at %sL of water and %sL of lava.
+            // #zh_CN 当存储水量为%sL, 岩浆量为%sL时达到最高成功率: 75%%
+            .addStructureInfo(3, cfg.standardWater * 1000, cfg.standardLava * 1000)
+            .addStructureInfo(TSTSharedLocalization.General.Text_SeparatingLine)
+            // #tr
+            // # {\SPACE}{\SPACE}{\SPACE}{\SPACE}{\AQUA}Success Rate{\GRAY} = {\WHITE}{7500 - 7499 * [1 - 1/({\GOLD}S{\WHITE}^{\BLUE}dW{\WHITE} * {\GOLD}S{\WHITE}^{\RED}dL{\WHITE}) ] } / 10000
+            // #zh_CN {\SPACE}{\SPACE}{\SPACE}{\SPACE}{\AQUA}成功率{\GRAY} = {\WHITE}{7500 - 7499 * [1 - 1/({\GOLD}S{\WHITE}^{\BLUE}dW{\WHITE} * {\GOLD}S{\WHITE}^{\RED}dL{\WHITE}) ] } / 10000
+            .addStructureInfo(4)
+            // #tr
+            // # Of Which :
+            // #zh_CN 其中 :
+            .addStructureInfo(5)
+            // #tr
+            // # Value-specific base {\GOLD}S{\WHITE} ≈ %s
+            // #zh_CN 特定值底数 {\GOLD}S{\WHITE} ≈ %s
+            .addStructureInfo(6, String.format(java.util.Locale.ROOT, "%.3f", cfg.substrate))
+            // #tr
+            // # {\BLUE}dW{\GRAY} is the difference between stored water and demand (%sL) divided by 1000, rounded down, unit L : {\BLUE}dW{\WHITE} = floor( |Stored Water - Demand | / 1000 )
+            // #zh_CN {\BLUE}dW{\GRAY} 为已存储水量和需求量(%sL)的差值再除以1000向下取整, 单位L : {\BLUE}dW{\WHITE} = floor( |已存储水量 - 需求量| / 1000 )
+            .addStructureInfo(7, cfg.standardWater * 1000)
+            // #tr
+            // # {\RED}dL{\GRAY} is the difference between stored lava and demand (%sL) divided by 1000, rounded down, unit L : {\RED}dL{\WHITE} = floor( |Stored Lava - Demand | / 1000 )
+            // #zh_CN {\RED}dL{\GRAY} 为已存储岩浆量和需求量(%sL)的差值再除以1000向下取整, 单位L : {\RED}dL{\WHITE} = floor( |已存储岩浆量 - 需求量| / 1000 )
+            .addStructureInfo(8, cfg.standardLava * 1000)
+            .addStructureInfo(TSTSharedLocalization.General.Text_SeparatingLine)
+            // #tr
+            // # The machine takes a constant %s seconds per run.
+            // #zh_CN 机器每次运行耗时恒定为%s秒.
+            .addStructureInfo(9, cfg.secondsPerProcessing)
+            // #tr
+            // # If processing succeed, machine will output lots of ore resource of Overworld.
+            // #zh_CN 如果机器运行成功, 将产出大量主世界矿资源.
+            .addStructureInfo(10)
+            // #tr
+            // # If processing fail, machine will output lots of Steam.
+            // #zh_CN 如果机器运行失败, 则产出大量蒸汽.
+            .addStructureInfo(11)
+            // #tr
+            // # Amount of steam produced (in L) = Success Rate * 360,000,000L (max. 270,000,000L)
+            // #zh_CN 产出蒸汽数量(单位L) = 成功几率 * 360,000,000L (最多270,000,000L)
+            .addStructureInfo(12)
+            .addStructureInfo(TSTSharedLocalization.General.Text_SeparatingLine)
 
-                .addController(TSTSharedLocalization.Structure.textFrontCenter)
-                .addInputBus(TSTSharedLocalization.Structure.textAnyCasing, 2)
-                .addOutputBus(TSTSharedLocalization.Structure.textAnyCasing, 2)
-                .toolTipFinisher();
-            // spotless:on
-        }
-
-        return tt;
+            .addController(TSTSharedLocalization.Structure.textFrontCenter)
+            .addInputBus(TSTSharedLocalization.Structure.textAnyCasing, 2)
+            .addOutputBus(TSTSharedLocalization.Structure.textAnyCasing, 2)
+            .toolTipFinisher();
+        // spotless:on
     }
 
     // endregion

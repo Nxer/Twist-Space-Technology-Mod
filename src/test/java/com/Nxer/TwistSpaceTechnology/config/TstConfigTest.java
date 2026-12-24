@@ -100,24 +100,15 @@ class TstConfigTest {
             .toFile();
         ConfigFiles files = ConfigFiles.open(original, ForgeTestFile::new);
         TstConfig.read(files, "1.0");
-        Config.loadRemainingFields(files);
+        Config.loadSystems(files);
         files.save(original);
         Path folder = dir.resolve("TwistSpaceTechnology");
         assertFalse(original.exists());
-        assertFalse(
-            files.get(Part.LEGACY)
-                .hasCategory("hyperspacetimetransformer"));
-        Configuration remaining = files.get(Part.LEGACY);
-        assertFalse(remaining.hasCategory("intensifychemicaldistorter"));
-        assertFalse(remaining.hasCategory("dimensionally transcendent matter plasma forge prototype mk2"));
-        assertTrue(
-            files.get(Part.MACHINES)
-                .hasKey("dimensionallytranscendentmatterplasmaforgeprototypemk2", "minFuelMultiplier"));
-        assertFalse(remaining.hasCategory("precisehighenergyphotonicquantummaster"));
-        assertFalse(remaining.hasCategory("maxfueldiscount_dtmpfp"));
-        assertFalse(remaining.hasCategory("photoncontrollerupgradecasingspeedincrement"));
-        for (String name : remaining.getCategoryNames()) {
-            for (String key : remaining.getCategory(name)
+        assertFalse(Files.exists(folder.resolve("legacy")));
+        var machines = files.get(Part.MACHINES);
+        assertTrue(machines.hasKey("dimensionallytranscendentmatterplasmaforgeprototypemk2", "minFuelMultiplier"));
+        for (String name : machines.getCategoryNames()) {
+            for (String key : machines.getCategory(name)
                 .keySet()) {
                 assertFalse(key.startsWith("Mode_Default_"), key);
             }
@@ -145,7 +136,7 @@ class TstConfigTest {
             next.get(Part.MACHINES)
                 .hasKey("modularizedmachinestuffs", "SpeedMultiplierOfSpeedController"));
         assertFalse(
-            next.get(Part.LEGACY)
+            next.get(Part.MACHINES)
                 .hasCategory("dsp"));
     }
 
@@ -184,14 +175,14 @@ class TstConfigTest {
             .get("general", "Auto_Reset_Config_Files", true);
         test.get(Part.MACHINES)
             .get("general", "DEFAULT_BATCH_MODE", true);
-        test.get(Part.LEGACY)
-            .get("legacy", "other", 1);
+        test.get(Part.DSP)
+            .get("dsp", "other", 1);
         TstConfig reset = TstConfig.read(test, "1.0-TEST.3");
         assertTrue(reset.general.autoResetTestBuilds);
         assertFalse(reset.machines.general.defaultBatchMode);
         assertFalse(
-            test.get(Part.LEGACY)
-                .hasCategory("legacy"));
+            test.get(Part.DSP)
+                .hasCategory("dsp"));
         ConfigFiles dirty = new ConfigFiles();
         dirty.get(Part.MACHINES)
             .get("general", "DEFAULT_BATCH_MODE", true);

@@ -21,21 +21,21 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.util.EnumChatFormatting;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import org.jetbrains.annotations.NotNull;
 
 import com.Nxer.TwistSpaceTechnology.common.init.TstBlocks;
 import com.Nxer.TwistSpaceTechnology.common.machine.MachineTexture.TSTControllerTextures;
-import com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.TST_GeneratorBase;
-import com.Nxer.TwistSpaceTechnology.config.Config;
+import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
-import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineMessage;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.cleanroommc.modularui.drawable.UITexture;
-import com.google.common.collect.Lists;
 import com.gtnewhorizon.structurelib.alignment.constructable.IConstructable;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IItemSource;
@@ -67,6 +67,146 @@ import tectech.thing.metaTileEntity.hatch.MTEHatchDynamoTunnel;
 @SkipGenerateDescription
 public class GT_TileEntity_MegaEggGenerator extends TST_GeneratorBase<GT_TileEntity_MegaEggGenerator>
     implements IConstructable, ISurvivalConstructable {
+
+    // #tr name
+    // # Tower of Abstraction
+    // #zh_CN 抽象之塔
+    public static final String MACHINE_ID = "MegaEggGenerator";
+    private static final MachineText TEXT = new MachineText(MACHINE_ID);
+
+    public static final class Settings extends MachineSettings {
+
+        public Settings(ConfigReader reader) {
+            super(reader, MACHINE_ID);
+        }
+
+        public final int laserPieces = integer(
+            "laserPieces",
+            16,
+            1,
+            Integer.MAX_VALUE,
+            "Pieces required for laser dynamos | 解锁激光动力仓所需层数");
+        public final int dynamoLimit = integer(
+            "dynamoLimit",
+            1,
+            1,
+            Integer.MAX_VALUE,
+            "Maximum dynamo hatches | 动力仓数量上限");
+        public final long creeperEggEu = longValue(
+            "creeperEggEu",
+            512L,
+            Long.MIN_VALUE,
+            Long.MAX_VALUE,
+            "Creeper egg EU/t | 爬行者蛋发电量 EU/t");
+        public final long dragonEggEu = longValue(
+            "dragonEggEu",
+            2048L,
+            Long.MIN_VALUE,
+            Long.MAX_VALUE,
+            "Dragon egg EU/t | 龙蛋发电量 EU/t");
+        public final long infinityEggEu = longValue(
+            "infinityEggEu",
+            16384L,
+            Long.MIN_VALUE,
+            Long.MAX_VALUE,
+            "Infinity egg EU/t | 无限之蛋发电量 EU/t");
+        public final int piecesEfficiency = integer(
+            "piecesEfficiency",
+            200,
+            0,
+            Integer.MAX_VALUE,
+            "Efficiency bonus per power of two pieces | 层数每翻倍的最大效率加成");
+        public final int infinityEggEfficiency = integer(
+            "infinityEggEfficiency",
+            100,
+            0,
+            Integer.MAX_VALUE,
+            "Efficiency bonus per infinity egg | 每个无限之蛋的最大效率加成");
+        public final int emptyEfficiencyLoss = integer(
+            "emptyEfficiencyLoss",
+            500,
+            0,
+            Integer.MAX_VALUE,
+            "Efficiency loss per empty slot | 每个空位的最大效率损失");
+        public final double overallMultiplier = decimal("overallMultiplier", 1.0D, "Overall EU/t multiplier | 总发电倍率");
+        public final boolean allowRotation = bool("allowRotation", false, "Allow rotation | 允许旋转");
+    }
+
+    public enum Message implements MachineMessage {
+        // #tr
+        // # The number of infinite eggs exceeds the number of pieces.
+        // #zh_CN 无限之蛋数量超过了层数
+        TOO_MANY_INFINITY_EGGS,
+
+        // #tr
+        // # The number of pieces does not meet the requirement for using the laser hatches.
+        // #zh_CN 未达到允许使用激光仓的层数要求
+        LASER_PIECES_REQUIRED,
+
+        // #tr
+        // # Infinity Eggs
+        // #zh_CN 无限之蛋
+        INFINITY_EGGS,
+
+        // #tr
+        // # Dragon Eggs
+        // #zh_CN 龙蛋
+        DRAGON_EGGS,
+
+        // #tr
+        // # Creeper Eggs
+        // #zh_CN 爬行者蛋
+        CREEPER_EGGS,
+
+        // #tr
+        // # Air Voids
+        // #zh_CN 空位
+        AIR_VOIDS,
+
+        // #tr
+        // # Pieces
+        // #zh_CN 层数
+        PIECES,
+
+        // #tr
+        // # Generating Power
+        // #zh_CN 发电功率
+        GENERATING_POWER,
+
+        // #tr
+        // # Efficiency
+        // #zh_CN 效率
+        EFFICIENCY,
+
+        // #tr
+        // # Possibly Generating EUt
+        // #zh_CN 可能发电量 EU/t
+        POSSIBLE_OUTPUT,
+
+        // #tr
+        // # Max
+        // #zh_CN 最大
+        MAX,
+
+        // #tr
+        // # Incr.
+        // #zh_CN 增量
+        INCREMENT,
+
+        // #tr
+        // # Dynamo or TT Dynamo, up to %s
+        // #zh_CN 动力仓或TecTech动力仓,最多%s个
+        DYNAMO_DESCRIPTION,
+
+        // #tr
+        // # Any Magical Casing.
+        // #zh_CN 任何魔法机械外壳
+        DYNAMO_POSITION
+    }
+
+    private static Settings settings() {
+        return TstConfig.machine(Settings.class);
+    }
 
     // region Class Constructor
     public GT_TileEntity_MegaEggGenerator(int aID, String aName, String aNameRegional) {
@@ -212,6 +352,7 @@ public class GT_TileEntity_MegaEggGenerator extends TST_GeneratorBase<GT_TileEnt
 
     @Override
     public void checkMachine(IGregTechTileEntity aBaseMetaTileEntity, ItemStack aStack, List<StructureError> errors) {
+        var cfg = settings();
         // No need for the maintenance hatches!
         repairMachine();
 
@@ -224,22 +365,16 @@ public class GT_TileEntity_MegaEggGenerator extends TST_GeneratorBase<GT_TileEnt
         // Main checks
         if (!checkAllPieces(errors)) return;
         if (!checkInfinityEgg()) {
-            // #tr tst.machine.MegaEggGenerator.structure_error.infinity_egg
-            // # The number of infinite eggs exceeds the number of pieces.
-            // #zh_CN 无限之蛋数量超过了层数
-            errors.add(StructureErrors.of("tst.machine.MegaEggGenerator.structure_error.infinity_egg"));
+            errors.add(StructureErrors.of(Message.TOO_MANY_INFINITY_EGGS.key()));
         }
         int dynamoCount = mDynamoHatches.size() + mExoticDynamoHatches.size();
         if (dynamoCount == 0) {
             errors.add(StructureErrors.hatchCount(ErrorType.TOO_FEW, Dynamo, 0, 1));
-        } else if (dynamoCount > Config.MEG_Dynamo_Limit) {
-            errors.add(StructureErrors.hatchCount(ErrorType.TOO_MANY, Dynamo, dynamoCount, Config.MEG_Dynamo_Limit));
+        } else if (dynamoCount > cfg.dynamoLimit) {
+            errors.add(StructureErrors.hatchCount(ErrorType.TOO_MANY, Dynamo, dynamoCount, cfg.dynamoLimit));
         }
         if (!checkLaser()) {
-            // #tr tst.machine.MegaEggGenerator.structure_error.laser
-            // # The number of pieces does not meet the requirement for using the laser hatches.
-            // #zh_CN 未达到允许使用激光仓的层数要求
-            errors.add(StructureErrors.of("tst.machine.MegaEggGenerator.structure_error.laser"));
+            errors.add(StructureErrors.of(Message.LASER_PIECES_REQUIRED.key()));
         }
 
         initValues();
@@ -324,7 +459,7 @@ public class GT_TileEntity_MegaEggGenerator extends TST_GeneratorBase<GT_TileEnt
      */
     @SuppressWarnings("deprecation")
     private boolean checkLaser() {
-        if (mPieces < ValueEnum.MEG_Laser_Pieces) {
+        if (mPieces < settings().laserPieces) {
             for (MTEHatch tHatch : mExoticDynamoHatches) {
                 if (tHatch instanceof MTEHatchDynamoTunnel) {
                     return false;
@@ -355,11 +490,12 @@ public class GT_TileEntity_MegaEggGenerator extends TST_GeneratorBase<GT_TileEnt
      */
     @SuppressWarnings("deprecation")
     private int getMaxEfficiency() {
+        var cfg = settings();
         return Math.max(
             0,
-            10000 + ValueEnum.MEG_Efficiency_PiecesBuff * (int) (Math.log(mPieces) / Math.log(2))
-                + ValueEnum.MEG_Efficiency_InfinityEggBuff * mInfinityEggs
-                - ValueEnum.MEG_Efficiency_Lost * mAirPosed);
+            10000 + cfg.piecesEfficiency * (int) (Math.log(mPieces) / Math.log(2))
+                + cfg.infinityEggEfficiency * mInfinityEggs
+                - cfg.emptyEfficiencyLoss * mAirPosed);
     }
 
     @Override
@@ -370,7 +506,7 @@ public class GT_TileEntity_MegaEggGenerator extends TST_GeneratorBase<GT_TileEnt
     @SuppressWarnings("deprecation")
     @Override
     public boolean isRotationChangeAllowed() {
-        return ValueEnum.MEG_AllowRotation;
+        return settings().allowRotation;
     }
 
     @Override
@@ -407,9 +543,9 @@ public class GT_TileEntity_MegaEggGenerator extends TST_GeneratorBase<GT_TileEnt
      */
     @SuppressWarnings("deprecation")
     private long getOutputEUt() {
-        return (long) ValueEnum.MEG_Overall_Multiply
-            * (ValueEnum.MEG_CrepperEgg_Gen * mCreeperEggs + ValueEnum.MEG_DragonEgg_Gen * mDragonEggs
-                + ValueEnum.MEG_InfinityEgg_Gen * mInfinityEggs);
+        var cfg = settings();
+        return (long) cfg.overallMultiplier
+            * (cfg.creeperEggEu * mCreeperEggs + cfg.dragonEggEu * mDragonEggs + cfg.infinityEggEu * mInfinityEggs);
     }
 
     /**
@@ -443,50 +579,30 @@ public class GT_TileEntity_MegaEggGenerator extends TST_GeneratorBase<GT_TileEnt
 
     @Override
     public String[] getInfoData() {
-        List<String> info = Lists.newArrayList(super.getInfoData());
-        // basic info
-        info.add(EnumChatFormatting.AQUA + "Infinity Eggs: " + EnumChatFormatting.GOLD + this.mInfinityEggs);
-        info.add(EnumChatFormatting.AQUA + "Dragon Eggs: " + EnumChatFormatting.GOLD + this.mDragonEggs);
-        info.add(EnumChatFormatting.AQUA + "Crepper Eggs: " + EnumChatFormatting.GOLD + this.mCreeperEggs);
-        info.add(EnumChatFormatting.AQUA + "Air Voids: " + EnumChatFormatting.GOLD + this.mAirPosed);
-        info.add(EnumChatFormatting.AQUA + "Pieces: " + EnumChatFormatting.GOLD + this.mPieces);
-        // dynamic info
-        info.add(EnumChatFormatting.BLUE + "Generating Power: " + EnumChatFormatting.GOLD + this.genPower);
-        info.add(
-            EnumChatFormatting.BLUE + "Efficiency: "
-                + EnumChatFormatting.GOLD
-                + this.mEfficiency
-                + EnumChatFormatting.GRAY
-                + " ("
-                + EnumChatFormatting.GREEN
-                + String.format("%.2f%%", (double) this.mEfficiency * 100 / this.getMaxEfficiency())
-                + EnumChatFormatting.GRAY
-                + ", "
-                + EnumChatFormatting.BLUE
-                + "Max: "
-                + EnumChatFormatting.GOLD
-                + this.getMaxEfficiency()
-                + EnumChatFormatting.GRAY
-                + ", "
-                + EnumChatFormatting.BLUE
-                + "Incr.: "
-                + EnumChatFormatting.GOLD
-                + this.efficiencyIncrement
-                + EnumChatFormatting.GRAY
-                + ")");
-        info.add(
-            EnumChatFormatting.BLUE + "Possibly Generating EUt: "
-                + EnumChatFormatting.GOLD
-                + (this.genPower * this.mEfficiency) / 10000
-                + EnumChatFormatting.GRAY
-                + " ("
-                + EnumChatFormatting.BLUE
-                + "Max: "
-                + EnumChatFormatting.GOLD
-                + getOutputEUt()
-                + EnumChatFormatting.GRAY
-                + ")");
-        return info.toArray(new String[0]);
+        return TSTUtils.buildInfoData(super.getInfoData(), info -> {
+            info.add(Message.INFINITY_EGGS.scan(Integer.toString(mInfinityEggs)));
+            info.add(Message.DRAGON_EGGS.scan(Integer.toString(mDragonEggs)));
+            info.add(Message.CREEPER_EGGS.scan(Integer.toString(mCreeperEggs)));
+            info.add(Message.AIR_VOIDS.scan(Integer.toString(mAirPosed)));
+            info.add(Message.PIECES.scan(Integer.toString(mPieces)));
+            info.add(Message.GENERATING_POWER.scan(Long.toString(genPower)));
+            info.add(
+                Message.EFFICIENCY.scan(
+                    mEfficiency + " ("
+                        + String.format("%.2f%%", (double) mEfficiency * 100 / getMaxEfficiency())
+                        + ", "
+                        + Message.MAX.tr()
+                        + ": "
+                        + getMaxEfficiency()
+                        + ", "
+                        + Message.INCREMENT.tr()
+                        + ": "
+                        + efficiencyIncrement
+                        + ")"));
+            info.add(
+                Message.POSSIBLE_OUTPUT
+                    .scan((genPower * mEfficiency) / 10000 + " (" + Message.MAX.tr() + ": " + getOutputEUt() + ")"));
+        });
     }
 
     // endregion
@@ -537,78 +653,69 @@ public class GT_TileEntity_MegaEggGenerator extends TST_GeneratorBase<GT_TileEnt
     @SuppressWarnings("deprecation")
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        final TSTMultiblockTooltipBuilder tt = new TSTMultiblockTooltipBuilder();
-        // spotless:off
-        // #tr tst.machine.MegaEggGenerator.tooltip.machine_type
-        // # Magical Energy Absorber
-        // #zh_CN 魔法能源吸收者
-        tt.addMachineType(TSTUtils.tr("tst.machine.MegaEggGenerator.tooltip.machine_type"))
-            // #tr tst.machine.MegaEggGenerator.tooltip.controller
+        var cfg = settings();
+        return TEXT.tooltip()
+            // spotless:off
+            // #tr
+            // # Magical Energy Absorber
+            // #zh_CN 魔法能源吸收者
+            .addMachineType()
+            // #tr
             // # Controller block for the Tower of Abstraction
             // #zh_CN 抽象之塔的控制器
-            .addInfo(TSTUtils.tr("tst.machine.MegaEggGenerator.tooltip.controller"))
-            // #tr tst.machine.MegaEggGenerator.tooltip.info.01
+            .addControllerInfo()
+            // #tr
             // # This is where the {\RED}ulti{\AQUA}mate{\GOLD} des{\BLUE}tiny{\GRAY} of the Dragon's Children lies.
             // #zh_CN 这是龙之子嗣的{\RED}终{\AQUA}极{\GOLD}宿{\BLUE}命{\GRAY}所在.
-            .addInfo(TSTUtils.tr("tst.machine.MegaEggGenerator.tooltip.info.01"))
-            // #tr tst.machine.MegaEggGenerator.tooltip.info.02
+            .addInfo(1)
+            // #tr
             // # With the help of the Magic Egg, it draws in endless magical power as effortlessly as a soul-sucking sorcerer.
             // #zh_CN 借助魔法之卵，汲取无尽魔力，如同{\GOLD}{\ITALIC}{\BOLD}吸魂巫师{\GRAY}般不费吹灰之力。
-            .addInfo(TSTUtils.tr("tst.machine.MegaEggGenerator.tooltip.info.02"))
-            // #tr tst.machine.MegaEggGenerator.tooltip.info.03
-            // # Every dragon egg generates {\GOLD}1A EV{\GRAY} & every creeper's generates {\GOLD}1A HV{\GRAY}.
-            // #zh_CN 每个龙蛋将产生{\GOLD}1A EV{\GRAY},而爬行者蛋产生{\GOLD}1A HV{\GRAY}.
-            .addInfo(TSTUtils.tr("tst.machine.MegaEggGenerator.tooltip.info.03"))
-            // #tr tst.machine.MegaEggGenerator.tooltip.info.04
-            // # Infinity egg generates {\GOLD}2A IV{\GRAY}, but you can put only one for one each piece you add.
-            // #zh_CN 每个无限之蛋产生{\GOLD}2A IV{\GRAY},但无限之蛋的总数不得多于层数.
-            .addInfo(TSTUtils.tr("tst.machine.MegaEggGenerator.tooltip.info.04"))
-            // #tr tst.machine.MegaEggGenerator.tooltip.info.05
+            .addInfo(2)
+            // #tr
+            // # Every dragon egg generates {\GOLD}%s EU/t{\GRAY} & every creeper's generates {\GOLD}%s EU/t{\GRAY}.
+            // #zh_CN 每个龙蛋将产生{\GOLD}%s EU/t{\GRAY},而爬行者蛋产生{\GOLD}%s EU/t{\GRAY}.
+            .addInfo(3, cfg.dragonEggEu * (long) cfg.overallMultiplier, cfg.creeperEggEu * (long) cfg.overallMultiplier)
+            // #tr
+            // # Infinity egg generates {\GOLD}%s EU/t{\GRAY}, but you can put only one for one each piece you add.
+            // #zh_CN 每个无限之蛋产生{\GOLD}%s EU/t{\GRAY},但无限之蛋的总数不得多于层数.
+            .addInfo(4, cfg.infinityEggEu * (long) cfg.overallMultiplier)
+            // #tr
             // # But quantitative change leads to qualitative change,
             // #zh_CN 数量积累至一定阶段，便能引发{\BOLD}{\ITALIC}{\GOLD}质的飞跃,
-            .addInfo(TSTUtils.tr("tst.machine.MegaEggGenerator.tooltip.info.05"))
-            // #tr tst.machine.MegaEggGenerator.tooltip.info.06
-            // # Every 2^n pieces give {\RED}2%{\GRAY} max efficiency bonus, and every infinity egg gives {\RED}1%{\GRAY}.
-            // #zh_CN 每2^n层提供{\RED}2%{\GRAY}的最大效率加成,而每个无限之蛋提高{\RED}1%{\GRAY}.
-            .addInfo(TSTUtils.tr("tst.machine.MegaEggGenerator.tooltip.info.06"))
-            // #tr tst.machine.MegaEggGenerator.tooltip.info.07
-            // # You can also put nothing on the egg pos, but every empty pos decreases {\RED}5%{\GRAY} max efficiency.
-            // #zh_CN 在这能量的殿堂里，每一个未被诸蛋之力占据的空缺，都将令整体的效率减损{\RED}5%{\GRAY}。
-            .addInfo(TSTUtils.tr("tst.machine.MegaEggGenerator.tooltip.info.07"))
-            // #tr tst.machine.MegaEggGenerator.tooltip.info.08
+            .addInfo(5)
+            // #tr
+            // # Every 2^n pieces give {\RED}%s%%{\GRAY} max efficiency bonus, and every infinity egg gives {\RED}%s%%{\GRAY}.
+            // #zh_CN 每2^n层提供{\RED}%s%%{\GRAY}的最大效率加成,而每个无限之蛋提高{\RED}%s%%{\GRAY}.
+            .addInfo(6, cfg.piecesEfficiency / 100.0, cfg.infinityEggEfficiency / 100.0)
+            // #tr
+            // # You can also put nothing on the egg pos, but every empty pos decreases {\RED}%s%%{\GRAY} max efficiency.
+            // #zh_CN 在这能量的殿堂里，每一个未被诸蛋之力占据的空缺，都将令整体的效率减损{\RED}%s%%{\GRAY}。
+            .addInfo(7, cfg.emptyEfficiencyLoss / 100.0)
+            // #tr
             // # Warm-up process for 0.01% per second as base, each pair of Dragon Eggs add 0.01% but limit for 50 pairs, each Infinity Egg add {\RED}1%{\GRAY} with no limits.
             // #zh_CN 基础预热速度0.01%每秒，一对龙蛋增加0.01%但最多只计算50对，无限之蛋增加{\RED}1%{\GRAY}且无加速上限.
-            .addInfo(TSTUtils.tr("tst.machine.MegaEggGenerator.tooltip.info.08"))
-            // #tr tst.machine.MegaEggGenerator.tooltip.info.09
-            // # The process will take about {\GOLD}3{\GRAY} hours if put Creeper Eggs only, but who really care about?
-            // #zh_CN 如果仅有爬行者蛋，预热将需要大约三小时，只是谁会真的在乎这个?
-            .addInfo(TSTUtils.tr("tst.machine.MegaEggGenerator.tooltip.info.09"))
-            // #tr tst.machine.MegaEggGenerator.tooltip.info.10
+            .addInfo(8)
+            // #tr
+            // # With only Creeper Eggs, warm-up time depends on the maximum efficiency.
+            // #zh_CN 如果仅有爬行者蛋, 预热时间取决于最大效率.
+            .addInfo(9)
+            // #tr
             // # Whether it is the {\DARK_PURPLE} Dragon Egg, {\DARK_GREEN} Creeper Egg, or the {\GOLD}Egg of Infinity, {\GRAY}only their presence can drive the full circulation of power.
             // #zh_CN 无论是{\DARK_PURPLE}龙蛋{\RESET}、{\GREEN}爬行者蛋{\GRAY}，抑或是{\ITALIC}{\GOLD}无尽之蛋{\GRAY}，唯有它们的存在，方能驱动力量的完满流转。
-            .addInfo(TSTUtils.tr("tst.machine.MegaEggGenerator.tooltip.info.10"))
+            .addInfo(10)
             .beginStructureBlock("15x15x(2+2xn)", false)
-            .addOtherStructurePart(
-                // #tr tst.machine.MegaEggGenerator.tooltip.info.11
-                // # Dynamo or TT Dynamo, one only
-                // #zh_CN 动力仓或TecTech动力仓,1个
-                TSTUtils.tr("tst.machine.MegaEggGenerator.tooltip.info.11"),
-                // #tr tst.machine.MegaEggGenerator.tooltip.info.12
-                // # Any Magical Casing.
-                // #zh_CN 任何魔法机械外壳
-                TSTUtils.tr("tst.machine.MegaEggGenerator.tooltip.info.12"),
-                1)
-            // #tr tst.machine.MegaEggGenerator.tooltip.structure.01
-            // # Lasers unlock at >=16 pieces.
-            // #zh_CN 激光在16层及以上解锁.
-            .addStructureInfo(TSTUtils.tr("tst.machine.MegaEggGenerator.tooltip.structure.01"))
-            // #tr tst.machine.MegaEggGenerator.tooltip.structure.02
+            // #tr
+            // # Lasers unlock at >=%s pieces.
+            // #zh_CN 激光在%s层及以上解锁.
+            .addStructureInfo(1, cfg.laserPieces)
+            // #tr
             // # No need for maintenance hatch.
             // #zh_CN 不需要维护仓.
-            .addStructureInfo(TSTUtils.tr("tst.machine.MegaEggGenerator.tooltip.structure.02"))
+            .addStructureInfo(2)
+            .addOtherStructurePart(Message.DYNAMO_DESCRIPTION.tr(cfg.dynamoLimit), Message.DYNAMO_POSITION.tr(), 1)
             .toolTipFinisher();
         // spotless:on
-        return tt;
     }
 
     // endregion

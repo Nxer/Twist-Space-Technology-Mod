@@ -10,7 +10,7 @@ public final class GeneralConfig extends ConfigSection {
     public final boolean autoResetTestBuilds = bool(
         RESET_KEY,
         false,
-        "Restore all other TST settings, including legacy/Machines.cfg, on every test or dirty build.\n"
+        "Restore all other TST settings on every test or dirty build.\n"
             + "Set this to false before tuning machines. This switch stays enabled until you turn it off.");
 
     public GeneralConfig(ConfigReader reader) {

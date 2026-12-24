@@ -34,32 +34,46 @@ import com.Nxer.TwistSpaceTechnology.common.machine.GT_TileEntity_PreciseHighEne
 import com.Nxer.TwistSpaceTechnology.common.machine.GT_TileEntity_Silksong;
 import com.Nxer.TwistSpaceTechnology.common.machine.GT_TileEntity_SpaceScaler;
 import com.Nxer.TwistSpaceTechnology.common.machine.GeneratorMultis.GTCM_LightningSpire;
+import com.Nxer.TwistSpaceTechnology.common.machine.GeneratorMultis.GT_TileEntity_MegaEggGenerator;
+import com.Nxer.TwistSpaceTechnology.common.machine.GeneratorMultis.TST_MegaNqReactor;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_AdvancedMegaOilCracker;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_BallLightning;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_BeeEngineer;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_BloodyHell;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_CleanRoom;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_CoreDeviceOfHumanPowerGenerationFacility;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_DeployedNanoCore;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_EyeOfWood;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_HephaestusAtelier;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_IndistinctTentacle;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_IndustrialMagnetarSeparator;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_IntegratedAssemblyMatrix;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_LaserMeteorMiner;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_ManufacturingCenter;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_MegaCraftingCenter;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_MegaDigester;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_MegaMacerator;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_MicroSpaceTimeFabricatorio;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_MiracleDoor;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_NetherInterface;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_ProcessingArray;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_Scavenger;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_SpaceApiary;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_StarcoreMiner;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_SwelegfyrBlastFurnace;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_SwelegfyrBlastFurnace.Message;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_SwelegfyrBlastFurnace.Settings;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_ThermalEnergyDevourer;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_VacuumFilterExtractor;
+import com.Nxer.TwistSpaceTechnology.common.machine.singleBlock.hatch.GT_MetaTileEntity_Hatch_Air;
+import com.Nxer.TwistSpaceTechnology.common.machine.singleBlock.hatch.TST_AEStorageCellInputBus;
+import com.Nxer.TwistSpaceTechnology.common.machine.singleBlock.hatch.TST_AEStorageCellInputHatch;
+import com.Nxer.TwistSpaceTechnology.common.machine.singleBlock.hatch.TST_BloodOrbHatch;
 import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.MM_DimensionallyTranscendentMatterPlasmaForgePrototypeMK2;
 import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.MM_LargeNeutronOscillator;
 import com.Nxer.TwistSpaceTechnology.config.ConfigFiles.Part;
 import com.Nxer.TwistSpaceTechnology.system.Disassembler.TST_Disassembler;
+import com.Nxer.TwistSpaceTechnology.system.DysonSphereProgram.machines.TST_StrangeMatterAggregator;
 import com.Nxer.TwistSpaceTechnology.util.text.MachineMessage;
 import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
@@ -81,7 +95,10 @@ class MachineConfigTest {
         MM_DimensionallyTranscendentMatterPlasmaForgePrototypeMK2.MACHINE_ID, TST_MicroSpaceTimeFabricatorio.MACHINE_ID,
         TST_DeployedNanoCore.MACHINE_ID, TST_ThermalEnergyDevourer.MACHINE_ID, TST_BallLightning.MACHINE_ID,
         TST_HephaestusAtelier.MACHINE_ID, TST_IntegratedAssemblyMatrix.MACHINE_ID, TST_IndistinctTentacle.MACHINE_ID,
-        TST_MegaCraftingCenter.MACHINE_ID };
+        TST_MegaCraftingCenter.MACHINE_ID, GT_TileEntity_MegaEggGenerator.MACHINE_ID, TST_MegaNqReactor.MACHINE_ID,
+        TST_BeeEngineer.MACHINE_ID, TST_StarcoreMiner.MACHINE_ID, TST_EyeOfWood.MACHINE_ID,
+        TST_LaserMeteorMiner.MACHINE_ID, TST_NetherInterface.MACHINE_ID, TST_StrangeMatterAggregator.MACHINE_ID,
+        TST_BloodyHell.MACHINE_ID, TST_CleanRoom.MACHINE_ID };
 
     @Test
     void registrationUsesTheOriginalCaseSensitiveNameKeys() {
@@ -384,6 +401,60 @@ class MachineConfigTest {
     }
 
     @Test
+    void machineDefaultsIncludeGeneratorsMinersAndBloodMagic() {
+        var machines = TstConfig.read(new ConfigFiles(), "1.0").machines;
+        var tower = machines.get(GT_TileEntity_MegaEggGenerator.Settings.class);
+        assertEquals(16384L, tower.infinityEggEu);
+        assertFalse(tower.allowRotation);
+        assertEquals(1000, machines.get(TST_MegaNqReactor.Settings.class).parallel);
+        assertEquals(0.4d, machines.get(TST_BeeEngineer.Settings.class).chance);
+        assertEquals(24, machines.get(TST_StarcoreMiner.Settings.class).heightLimit);
+        assertEquals(60, machines.get(TST_EyeOfWood.Settings.class).secondsPerProcessing);
+        assertEquals(40, machines.get(TST_LaserMeteorMiner.Settings.class).cycleTicks);
+        assertEquals(1200, machines.get(TST_NetherInterface.Settings.class).cycleTicks);
+        assertEquals(1, machines.get(TST_StrangeMatterAggregator.Settings.class).structureLoopBuildingLimit);
+        var blood = machines.get(TST_BloodyHell.Settings.class);
+        assertTrue(blood.enabled && blood.enableBloodHatch && blood.infiniteDrain);
+        var clean = machines.get(TST_CleanRoom.Settings.class);
+        assertEquals(30, clean.maxReplacementPercentage);
+        assertTrue(clean.allowedBlocks.contains("tile.blockCosmeticOpaque:2"));
+        assertEquals(1d, machines.get(GT_MetaTileEntity_Hatch_Air.Settings.class).fillSeconds);
+        assertEquals(128, machines.get(TST_AEStorageCellInputBus.Settings.class).maxSegments);
+    }
+
+    @Test
+    void cleanroomAndSharedInputSettingsSurviveRestart(@TempDir Path dir) throws IOException {
+        File original = dir.resolve("TwistSpaceTechnology.cfg")
+            .toFile();
+        var files = new ConfigFiles();
+        var cfg = files.get(Part.MACHINES);
+        cfg.get("tstcleanroom", "allowedBlocks", new String[] { "tile.example:2", "tile.test" });
+        cfg.get("tstcleanroom", "maxReplacementPercentage", 65);
+        cfg.get("aestoragecellinputbus", "maxSegments", 512);
+        cfg.get("infiniteairhatch", "fillSeconds", 2.5d);
+        cfg.get("starcoreminer", "heightLimit", 255);
+        cfg.get("bloodyhell", "enableBloodHatch", false);
+        TstConfig.read(files, "1.0");
+        files.save(original);
+        Path folder = dir.resolve("TwistSpaceTechnology");
+        assertFalse(Files.exists(folder.resolve("legacy")));
+        String text = new String(Files.readAllBytes(folder.resolve("Machines.cfg")), StandardCharsets.UTF_8);
+        assertTrue(text.contains("超级存储输入总线(ME)"));
+        assertTrue(text.contains("超级存储输入仓(ME)"));
+        assertEquals(text.indexOf("I:maxSegments="), text.lastIndexOf("I:maxSegments="));
+        var machines = TstConfig.read(ConfigFiles.open(original, ForgeTestFile::new), "1.0").machines;
+        var clean = machines.get(TST_CleanRoom.Settings.class);
+        assertEquals(65, clean.maxReplacementPercentage);
+        assertEquals(2, clean.allowedBlocks.size());
+        assertTrue(clean.allowedBlocks.contains("tile.example:2"));
+        assertFalse(clean.allowedBlocks.contains("BW_GlasBlocks"));
+        assertEquals(512, machines.get(TST_AEStorageCellInputBus.Settings.class).maxSegments);
+        assertEquals(2.5d, machines.get(GT_MetaTileEntity_Hatch_Air.Settings.class).fillSeconds);
+        assertEquals(255, machines.get(TST_StarcoreMiner.Settings.class).heightLimit);
+        assertFalse(machines.get(TST_BloodyHell.Settings.class).enableBloodHatch);
+    }
+
+    @Test
     void generatedStructureScannerAndWailaLinesUseBothLocales() throws IOException {
         for (String locale : new String[] { "en_US", "zh_CN" }) {
             var lang = translations(locale);
@@ -392,6 +463,19 @@ class MachineConfigTest {
                 assertTrue(lang.containsKey(text.key("tooltip.controller")), id);
                 assertTrue(lang.containsKey(text.key("info.01")), id);
             }
+            for (String id : new String[] { GT_MetaTileEntity_Hatch_Air.MACHINE_ID,
+                TST_AEStorageCellInputBus.MACHINE_ID, TST_AEStorageCellInputHatch.MACHINE_ID,
+                TST_BloodOrbHatch.MACHINE_ID }) {
+                var text = new MachineText(id);
+                assertTrue(lang.containsKey(text.key("name")), id);
+                assertTrue(lang.containsKey(text.key("info.01")), id);
+            }
+            assertTrue(lang.containsKey(TST_MegaNqReactor.Message.GUI_RUNTIME_BONUS.key()));
+            assertTrue(
+                lang.getProperty(TST_LaserMeteorMiner.Message.CURRENT_TIER.key())
+                    .contains("%s"));
+            assertScannerReading(lang, TST_BloodyHell.Message.STRUCTURE_TIER, "4");
+            assertScannerReading(lang, TST_StrangeMatterAggregator.Message.INFO_MERGER_TIER, "3");
             assertTrue(lang.containsKey("tst.shared.waila.current_eu_cost"));
             assertScannerReading(lang, TST_HephaestusAtelier.Message.COIL_TIER, "2");
             assertScannerReading(lang, TST_IndistinctTentacle.Message.COMPONENT_TIER, "12");
@@ -474,7 +558,7 @@ class MachineConfigTest {
             .toFile();
         ConfigFiles files = new ConfigFiles();
         TstConfig settings = TstConfig.read(files, "1.0");
-        Config.loadRemainingFields(files);
+        Config.loadSystems(files);
         files.save(original);
 
         Path folder = dir.resolve("TwistSpaceTechnology");
@@ -512,26 +596,14 @@ class MachineConfigTest {
             last = index;
         }
         assertEquals(Integer.MAX_VALUE - 1, settings.machines.get(TST_SpaceApiary.Settings.class).mk4.parallel);
-        var legacy = files.get(Part.LEGACY);
         for (String id : MACHINE_IDS) {
             String category = id.toLowerCase(java.util.Locale.ROOT);
             assertTrue(text.contains("\n" + category + " {"), id);
-            assertFalse(legacy.hasCategory(category), id);
         }
         assertTrue(text.contains("Parallel recipes per piece | 每层并行数"));
         assertTrue(text.contains("Parallel recipes per ring | 每环并行数"));
         assertTrue(text.contains("D:baseSpeedBonus=0.2\n"));
         assertTrue(text.contains("D:absSeconds=25.6\n"));
-        for (String oldName : new String[] { "large neutron oscillator", "disassembler", "lightning spire",
-            "micro spacetime fabricatorio", "ball lightning", "megacraftingcenter" }) {
-            assertFalse(legacy.hasCategory(oldName), oldName);
-        }
-        assertFalse(legacy.hasCategory("advancedmegaoilcracker"));
-        assertFalse(legacy.hasCategory("householdcellfragmentizer"));
-        assertFalse(legacy.hasCategory("vacuumfilterextractor"));
-        assertFalse(legacy.hasCategory("spaceapiary"));
-        assertFalse(legacy.hasCategory("magneticdrivepressureformer"));
-        assertFalse(legacy.hasCategory("swelegfyrblastfurnace"));
     }
 
     @Test
