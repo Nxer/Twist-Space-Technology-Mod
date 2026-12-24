@@ -25,6 +25,44 @@ public class TSTMultiblockTooltipBuilder extends MultiblockTooltipBuilder {
         + EnumChatFormatting.WHITE
         + StatCollector.translateToLocal("GT5U.MBTT.Structure.SeeStructure2");
 
+    private final MachineText text;
+
+    public TSTMultiblockTooltipBuilder() {
+        text = null;
+    }
+
+    public TSTMultiblockTooltipBuilder(MachineText text) {
+        this.text = Objects.requireNonNull(text);
+    }
+
+    private MachineText machineText() {
+        if (text == null)
+            throw new IllegalStateException("Pass MachineText to the tooltip builder to use relative keys");
+        return text;
+    }
+
+    public TSTMultiblockTooltipBuilder addMachineType() {
+        return addMachineType(machineText().tr("tooltip.machine_type"));
+    }
+
+    public TSTMultiblockTooltipBuilder addControllerInfo() {
+        return addInfo(machineText().tr("tooltip.controller"));
+    }
+
+    public TSTMultiblockTooltipBuilder addInfo(int line, Object... values) {
+        return addInfo(machineText().info(line, values));
+    }
+
+    public TSTMultiblockTooltipBuilder addStructureInfo(int line, Object... values) {
+        return addStructureInfo(machineText().structure(line, values));
+    }
+
+    @Override
+    public TSTMultiblockTooltipBuilder addStructureInfo(String info) {
+        super.addStructureInfo(info);
+        return this;
+    }
+
     @Override
     public TSTMultiblockTooltipBuilder addMachineType(String machine) {
         super.addMachineType(machine);

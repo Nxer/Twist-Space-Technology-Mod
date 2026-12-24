@@ -26,7 +26,16 @@ test {
     useJUnitPlatform()
 }
 
+def machineConfigs = tasks.register("generateMachineConfigs", GenerateMachineConfigs) {
+    javaSources = layout.projectDirectory.dir("src/main/java")
+    outputDirectory = layout.buildDirectory.dir("generated/sources/machineConfigs/java")
+    languageIndex = layout.buildDirectory.file("generated/machineConfigs/language-index.txt")
+}
+
+sourceSets.main.java.srcDir(machineConfigs.flatMap { it.outputDirectory })
+
 tasks.register("preprocessLangInJavaFiles", GenerateLanguageTask) {
+    languageIndex = machineConfigs.flatMap { it.languageIndex }
     dependsOn(sourcesJar)
 
     sources = sourceSets.main.allSource

@@ -340,6 +340,13 @@ public class TSTSharedLocalization {
             return TSTUtils.tr("tst.shared.machine_tooltip.oversized_structure_warning");
         }
 
+        public static String upgraded() {
+            // #tr tst.shared.machine_tooltip.upgraded
+            // # Upgraded
+            // #zh_CN 已升级
+            return TSTUtils.tr("tst.shared.machine_tooltip.upgraded");
+        }
+
         public static String temporaryController() {
             // #tr tst.shared.machine_tooltip.temporary_controller
             // # {\RED}Temporary controller; will be removed in the next update!

@@ -2,21 +2,32 @@ package com.Nxer.TwistSpaceTechnology.config;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Properties;
 
+import net.minecraft.util.ChatComponentTranslation;
 import net.minecraftforge.common.config.ForgeTestFile;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_SwelegfyrBlastFurnace;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_SwelegfyrBlastFurnace.Message;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_SwelegfyrBlastFurnace.Settings;
 import com.Nxer.TwistSpaceTechnology.config.ConfigFiles.Part;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
+import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
+
+import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 
 class MachineConfigTest {
 
@@ -25,11 +36,113 @@ class MachineConfigTest {
         ConfigFiles files = new ConfigFiles();
         var machines = TstConfig.read(files, "1.0").machines;
         assertEquals("tst.machine.MagneticDrivePressureFormer.name", machines.pressureFormer.nameKey);
-        assertEquals("tst.machine.SwelegfyrBlastFurnace.name", machines.swelegfyr.nameKey);
+        assertEquals("tst.machine.SwelegfyrBlastFurnace.name", machines.get(Settings.class).nameKey);
         assertEquals("tst.machine.SpaceApiary.tier.1.name", machines.spaceApiary.mk1.nameKey);
         assertEquals("tst.machine.SpaceApiary.tier.2.name", machines.spaceApiary.mk2.nameKey);
         assertEquals("tst.machine.SpaceApiary.tier.3.name", machines.spaceApiary.mk3.nameKey);
         assertEquals("tst.machine.SpaceApiary.tier.4.name", machines.spaceApiary.mk4.nameKey);
+    }
+
+    @Test
+    void discoveredSettingsAndCompanionTranslationsShareTheControllerId() {
+        var machines = TstConfig.read(new ConfigFiles(), "1.0").machines;
+        var settings = machines.get(Settings.class);
+        assertSame(settings, machines.get(Settings.class));
+        var text = new MachineText(TST_SwelegfyrBlastFurnace.MACHINE_ID);
+        assertEquals(settings.nameKey, text.key("name"));
+        assertEquals("tst.machine.SwelegfyrBlastFurnace.message.fill_blaze", text.key("message.fill_blaze"));
+        assertEquals("tst.shared.machine_info.running_mode", text.key("tst.shared.machine_info.running_mode"));
+        assertEquals("390%", text.speed(settings.normal, settings.passive));
+        assertEquals("390%", text.speed(settings.normal));
+        assertEquals("390%", settings.normal.speedPercent());
+        assertEquals("390%", settings.passive.speedPercent());
+    }
+
+    @Test
+    void shortKeysPreserveTheLanguageNamespace() {
+        var text = new MachineText("Example");
+        assertEquals("tst.machine.Example.tooltip.info.06", text.key("info.06"));
+        assertEquals("tst.machine.Example.tooltip.structure.16", text.key("structure.16"));
+        assertEquals("tst.machine.Example.info.capacity_usage", text.key("info.capacity_usage"));
+        assertEquals("tst.machine.Example.mode.0", text.key("mode.0"));
+        assertEquals("tst.machine.Other.name", text.key("tst.machine.Other.name"));
+    }
+
+    @Test
+    void messageConstantsUseTheControllerIdWithoutInitializingTheController() {
+        var text = new MachineText(TST_SwelegfyrBlastFurnace.MACHINE_ID);
+        assertEquals(text.key("message.fill_blaze"), Message.FILL_BLAZE.key());
+        assertEquals(text.key("message.clear_blaze"), Message.CLEAR_BLAZE.key());
+        assertEquals(text.key("message.enable_rapid_heating"), Message.ENABLE_RAPID_HEATING.key());
+        assertEquals(text.key("message.enable_holding_heat"), Message.ENABLE_HOLDING_HEAT.key());
+        assertEquals(text.tr("message.enable_rapid_heating"), Message.ENABLE_RAPID_HEATING.tr());
+        assertEquals(text.tr("message.fill_blaze"), Message.FILL_BLAZE.tr(new Object[0]));
+    }
+
+    @Test
+    void numberedTooltipsUseTheSameKeysAsTheInlineDeclarations() {
+        var text = new MachineText(TST_SwelegfyrBlastFurnace.MACHINE_ID);
+        assertEquals(text.tr("tooltip.info.05"), text.info(5));
+        assertEquals(text.tr("tooltip.info.06", 512, 32), text.info(6, 512, 32));
+        assertEquals(text.tr("tooltip.info.07", "390%"), text.info(7, "390%"));
+        assertEquals(text.tr("tooltip.structure.01"), text.structure(1));
+        assertEquals(text.tr("tooltip.structure.10"), text.structure(10));
+        assertEquals(text.tr("tooltip.structure.16"), text.structure(16));
+        assertThrows(IllegalArgumentException.class, () -> text.info(0));
+    }
+
+    @Test
+    void generatedTranslationsMatchControllerGuiAndRecipeKeys() throws IOException {
+        var text = new MachineText(TST_SwelegfyrBlastFurnace.MACHINE_ID);
+        var furnace = TstConfig.read(new ConfigFiles(), "1.0").machines.get(Settings.class);
+        for (String locale : new String[] { "en_US", "zh_CN" }) {
+            String path = "/assets/gtnhcommunitymod/lang/" + locale + ".lang";
+            Properties lang = new Properties();
+            try (var reader = new InputStreamReader(getClass().getResourceAsStream(path), StandardCharsets.UTF_8)) {
+                lang.load(reader);
+            }
+            for (Message message : Message.values()) assertTrue(lang.containsKey(message.key()), message.name());
+            assertTrue(lang.containsKey(text.key("result.rapid_heating")));
+            assertFalse(lang.containsKey(text.key("waila.recipe_heat")));
+            assertFalse(lang.containsKey(Message.MAX_HEAT.key() + ".scan"));
+            assertScannerReading(lang, Message.RECIPE_HEAT, "3600K");
+            assertScannerReading(lang, Message.CURRENT_HEAT, "3800K§f + [§c5K§f]§r");
+            assertTrue(lang.containsKey(text.key("tooltip.machine_type")));
+            assertTrue(lang.containsKey(text.key("tooltip.controller")));
+            for (int i = 1; i <= 16; i++) {
+                String number = i < 10 ? "0" + i : Integer.toString(i);
+                assertTrue(lang.containsKey(text.key("structure." + number)), locale + " structure " + number);
+                if (i <= 9) assertTrue(lang.containsKey(text.key("info." + number)), locale + " info " + number);
+            }
+            assertFalse(lang.containsKey("info.06"));
+            assertFalse(lang.containsKey("name"));
+            String parallel = String
+                .format(lang.getProperty(text.key("info.06")), furnace.normal.parallel, furnace.passive.parallel);
+            assertTrue(parallel.contains("4096x"));
+            assertTrue(parallel.contains("256x"));
+            String speed = String.format(lang.getProperty(text.key("info.07")), furnace.normal.speedPercent());
+            assertTrue(speed.contains("390%"));
+        }
+    }
+
+    private static void assertScannerReading(Properties lang, Message label, String value) {
+        var component = (ChatComponentTranslation) IGregTechDeviceInformation.toComponent(label.scan(value));
+        assertEquals(label.key() + ".scan", component.getKey());
+        String template = lang.getProperty(component.getKey());
+        String prefix = "§b" + lang.getProperty(label.key()) + lang.getProperty("tst.shared.structure.text_colon");
+        assertEquals(prefix + "%s", template);
+        // Exercise chat's component boundaries without replacing the global language table.
+        var line = new ChatComponentTranslation(template, component.getFormatArgs());
+        assertEquals(prefix + "§6" + value, line.getUnformattedText());
+        assertEquals(prefix + "§r§6" + value + "§r", line.getFormattedText());
+    }
+
+    @Test
+    void wailaKeepsTheLabelAndReadingColorsSeparate() {
+        String value = "3800K§f - [§91K§f]§r";
+        assertEquals(
+            "§e" + Message.CURRENT_HEAT.tr() + TSTSharedLocalization.Structure.textColon + "§f" + value,
+            Message.CURRENT_HEAT.waila(value));
     }
 
     @Test
@@ -104,8 +217,8 @@ class MachineConfigTest {
     @Test
     void defaultSpeedsPreserveProcessingTimes() {
         var machines = TstConfig.read(new ConfigFiles(), "1.0").machines;
-        assertEquals(0.25641024f, 1f / machines.swelegfyr.normal.speedMultiplier);
-        assertEquals(3.9f, machines.swelegfyr.passive.speedMultiplier);
+        assertEquals(0.25641024f, 1f / machines.get(Settings.class).normal.speedMultiplier);
+        assertEquals(3.9f, machines.get(Settings.class).passive.speedMultiplier);
         for (int tier = 0; tier <= 13; tier++) {
             double extruder = 1d / machines.pressureFormer.speedMultiplier(true, tier);
             double other = 1d / machines.pressureFormer.speedMultiplier(false, tier);
@@ -138,11 +251,18 @@ class MachineConfigTest {
         for (int pass = 0; pass < 2; pass++) {
             ConfigFiles files = ConfigFiles.open(original, ForgeTestFile::new);
             var machines = TstConfig.read(files, "1.0").machines;
-            assertFalse(machines.swelegfyr.enabled);
-            assertEquals(3.5f, machines.swelegfyr.normal.speedMultiplier);
-            assertEquals(4096, machines.swelegfyr.normal.parallel);
-            assertEquals(3.9f, machines.swelegfyr.passive.speedMultiplier);
-            assertEquals(99, machines.swelegfyr.passive.parallel);
+            var furnace = machines.get(Settings.class);
+            assertFalse(furnace.enabled);
+            var text = new MachineText(TST_SwelegfyrBlastFurnace.MACHINE_ID);
+            assertEquals(
+                "350% (" + text.tr("mode.0") + ") / 390% (" + text.tr("mode.1") + ")",
+                text.speed(furnace.normal, furnace.passive));
+            assertEquals("350%", furnace.normal.speedPercent());
+            assertEquals("390%", furnace.passive.speedPercent());
+            assertEquals(3.5f, furnace.normal.speedMultiplier);
+            assertEquals(4096, furnace.normal.parallel);
+            assertEquals(3.9f, furnace.passive.speedMultiplier);
+            assertEquals(99, furnace.passive.parallel);
             assertEquals(16, machines.spaceApiary.mk2.dna);
             assertEquals(5, machines.spaceApiary.mk3.dna);
             assertEquals(55, machines.spaceApiary.mk4.parallel);

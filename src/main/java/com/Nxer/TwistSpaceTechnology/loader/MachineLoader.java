@@ -696,21 +696,18 @@ public final class MachineLoader {
                     TSTUtils.tr("tst.machine.AdvCircuitAssemblyLine.name")));
         }
 
-        var swelegfyr = TstConfig.machines().swelegfyr;
+        var swelegfyr = TstConfig.machine(TST_SwelegfyrBlastFurnace.Settings.class);
         if (swelegfyr.enabled) {
-            // #tr tst.machine.SwelegfyrBlastFurnace.name
-            // # Swelegfyr Blast Furnace
-            // #zh_CN 熯焱高炉
             GTCMItemList.SwelegfyrBlastFurnace.set(
                 new TST_SwelegfyrBlastFurnace(
                     19068,
-                    "NameSwelegfyrBlastFurnace",
+                    "Name" + TST_SwelegfyrBlastFurnace.MACHINE_ID,
                     TSTUtils.tr(swelegfyr.nameKey)));
             // TODO: Remove the transitional controller (19298) in the next version.
             GTCMItemList.SwelegfyrBlastFurnaceLegacy.set(
                 new TST_SwelegfyrBlastFurnaceLegacy(
                     19298,
-                    "NameSwelegfyrBlastFurnaceLegacy",
+                    "Name" + TST_SwelegfyrBlastFurnace.MACHINE_ID + "Legacy",
                     TSTUtils.tr(swelegfyr.nameKey)));
         }
 

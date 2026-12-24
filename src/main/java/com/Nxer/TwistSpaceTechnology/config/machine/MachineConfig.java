@@ -6,13 +6,13 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
-import java.util.Locale;
 import java.util.Map;
 
 import com.Nxer.TwistSpaceTechnology.TwistSpaceTechnology;
 import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
 import com.Nxer.TwistSpaceTechnology.config.ConfigSection;
 import com.Nxer.TwistSpaceTechnology.config.ConfigText;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 
 public final class MachineConfig {
 
@@ -20,14 +20,28 @@ public final class MachineConfig {
     public final Controllers controllers;
     public final MagneticDrivePressureFormer pressureFormer;
     public final SpaceApiary spaceApiary;
-    public final SwelegfyrBlastFurnace swelegfyr;
+    private final Map<Class<? extends MachineSettings>, MachineSettings> settings = new HashMap<>();
 
     public MachineConfig(ConfigReader reader) {
         general = new General(reader);
         controllers = new Controllers(reader);
         pressureFormer = new MagneticDrivePressureFormer(reader);
         spaceApiary = new SpaceApiary(reader);
-        swelegfyr = new SwelegfyrBlastFurnace(reader);
+        GeneratedMachineConfigs.load(this, reader);
+    }
+
+    void register(MachineSettings machine) {
+        if (settings.putIfAbsent(machine.getClass(), machine) != null) {
+            throw new IllegalStateException(
+                "Duplicate machine settings " + machine.getClass()
+                    .getName());
+        }
+    }
+
+    public <T extends MachineSettings> T get(Class<T> type) {
+        MachineSettings machine = settings.get(type);
+        if (machine == null) throw new IllegalArgumentException("Unregistered machine settings " + type.getName());
+        return type.cast(machine);
     }
 
     public static final class General extends ConfigSection {
@@ -113,26 +127,6 @@ public final class MachineConfig {
         protected final float power(float fallback) {
             return floating("euMultiplier", fallback, ConfigText.POWER.text);
         }
-
-        protected final Mode mode(ConfigText label, int maxParallel, float speedMultiplier) {
-            String prefix = label.name()
-                .toLowerCase(Locale.ROOT);
-            section(label.text);
-            return new Mode(
-                parallel(prefix + "Parallel", maxParallel, Integer.MAX_VALUE),
-                positiveMultiplier(prefix + "SpeedMultiplier", speedMultiplier, ConfigText.SPEED.text));
-        }
-    }
-
-    public static final class Mode {
-
-        public final int parallel;
-        public final float speedMultiplier;
-
-        private Mode(int parallel, float speedMultiplier) {
-            this.parallel = parallel;
-            this.speedMultiplier = speedMultiplier;
-        }
     }
 
     abstract static class NamedMachine extends Machine {
@@ -141,7 +135,7 @@ public final class MachineConfig {
 
         NamedMachine(ConfigReader reader, String id) {
             super(reader, id);
-            nameKey = "tst.machine." + id + ".name";
+            nameKey = MachineText.key(id, "name");
             title(MachineNames.name(nameKey));
         }
     }
@@ -262,17 +256,6 @@ public final class MachineConfig {
                 this.dna = dna;
             }
         }
-    }
-
-    public static final class SwelegfyrBlastFurnace extends NamedMachine {
-
-        private SwelegfyrBlastFurnace(ConfigReader reader) {
-            super(reader, "SwelegfyrBlastFurnace");
-        }
-
-        public final boolean enabled = enable(true);
-        public final Mode normal = mode(ConfigText.NORMAL, 4096, 3.9f);
-        public final Mode passive = mode(ConfigText.PASSIVE, 256, 3.9f);
     }
 
     /** Config loads before controllers are registered, including on a dedicated server. */

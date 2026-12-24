@@ -15,6 +15,7 @@ import com.Nxer.TwistSpaceTechnology.config.general.DebugConfig;
 import com.Nxer.TwistSpaceTechnology.config.general.GeneralConfig;
 import com.Nxer.TwistSpaceTechnology.config.general.RecipeConfig;
 import com.Nxer.TwistSpaceTechnology.config.machine.MachineConfig;
+import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.config.machine.ThaumcraftConfig;
 import com.Nxer.TwistSpaceTechnology.config.system.SystemConfig;
 
@@ -88,6 +89,10 @@ public final class TstConfig {
 
     public static MachineConfig machines() {
         return current().machines;
+    }
+
+    public static <T extends MachineSettings> T machine(Class<T> type) {
+        return machines().get(type);
     }
 
     public static ThaumcraftConfig thaumcraft() {
