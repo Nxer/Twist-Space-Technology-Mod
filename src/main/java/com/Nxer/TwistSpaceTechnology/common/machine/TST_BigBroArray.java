@@ -52,13 +52,16 @@ import com.Nxer.TwistSpaceTechnology.TwistSpaceTechnology;
 import com.Nxer.TwistSpaceTechnology.common.GTCMItemList;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_MultiMachineBase;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.processingLogics.GTCM_ProcessingLogic;
+import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.network.TST_Network;
 import com.Nxer.TwistSpaceTechnology.util.MathUtils;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
-import com.cleanroommc.modularui.drawable.UITexture;
 import com.dreammaster.item.NHItemList;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
@@ -135,14 +138,33 @@ import tectech.thing.metaTileEntity.hatch.MTEHatchEnergyTunnel;
 @SkipGenerateDescription
 public class TST_BigBroArray extends GTCM_MultiMachineBase<TST_BigBroArray> implements ISurvivalConstructable {
 
+    // #tr name
+    // # MegaArray
+    // #zh_CN 大哥阵列
+    public static final String MACHINE_ID = "BigBroArray";
+    private static final MachineText TEXT = new MachineText(MACHINE_ID);
+
+    public static final class Settings extends MachineSettings {
+
+        public Settings(ConfigReader reader) {
+            super(reader, MACHINE_ID);
+        }
+
+        public final boolean enabled = enable(true);
+    }
+
+    public static boolean isEnabled() {
+        return TstConfig.machine(Settings.class).enabled;
+    }
+
     // region Class Constructor
-    public TST_BigBroArray(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public TST_BigBroArray(int id) {
+        super(id, MACHINE_ID + ".name", TEXT);
         registerTooltipCredits(ID.KO_TORI_MINAMI);
     }
 
     public TST_BigBroArray(String aName) {
-        super(aName);
+        super(aName, TEXT);
     }
 
     @Override
@@ -665,11 +687,6 @@ public class TST_BigBroArray extends GTCM_MultiMachineBase<TST_BigBroArray> impl
             }
         }
         return null;
-    }
-
-    @Override
-    public UITexture[] getMachineModeIcons() {
-        return new UITexture[0];
     }
 
     @Override

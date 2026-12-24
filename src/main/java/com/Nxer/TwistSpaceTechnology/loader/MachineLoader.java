@@ -1,8 +1,5 @@
 package com.Nxer.TwistSpaceTechnology.loader;
 
-import static com.Nxer.TwistSpaceTechnology.config.Config.Enable_GiantVacuumDryingFurnace;
-import static com.Nxer.TwistSpaceTechnology.config.Config.Enable_MegaStoneBreaker;
-
 import net.minecraft.entity.EntityList;
 
 import com.Nxer.TwistSpaceTechnology.common.GTCMItemList;
@@ -134,7 +131,6 @@ public final class MachineLoader {
 
     public static void loadMachines() {
         var controllers = TstConfig.machines().controllers;
-        var tc = TstConfig.thaumcraft();
 
         if (Config.activateMegaSpaceStation) EntityList.addMapping(Ship.class, "Ship", 114);
 
@@ -156,114 +152,75 @@ public final class MachineLoader {
         GTCMItemList.MoleculeDeconstructor.set(new GT_TileEntity_MoleculeDeconstructor(19011));
         GTCMItemList.CrystallineInfinitier.set(new GTCM_CrystallineInfinitier(19012));
 
-        // #tr tst.machine.DSPLauncher.name
-        // # Dyson Sphere Module Launch Site
-        // #zh_CN 戴森球模块发射场
-        GTCMItemList.DSPLauncher.set(new TST_DSPLauncher(19013, "NameDSPLauncher", TSTUtils.tr("tst.machine.DSPLauncher.name")));
+        if (TST_DSPLauncher.isEnabled()) {
+            GTCMItemList.DSPLauncher.set(new TST_DSPLauncher(19013));
+        }
 
-        // #tr tst.machine.DSPReceiver.name
-        // # Dyson Sphere Ray Receiving Station
-        // #zh_CN 戴森球射线接收站
-        GTCMItemList.DSPReceiver.set(new TST_DSPReceiver(19014, "NameDSPReceiver", TSTUtils.tr("tst.machine.DSPReceiver.name")));
+        if (TST_DSPReceiver.isEnabled()) {
+            GTCMItemList.DSPReceiver.set(new TST_DSPReceiver(19014));
+        }
 
-        // #tr tst.machine.ArtificialStar.name
-        // # Artificial Star
-        // #zh_CN 人造恒星
-        GTCMItemList.ArtificialStar
-            .set(new TST_ArtificialStar(19015, "NameArtificialStar", TSTUtils.tr("tst.machine.ArtificialStar.name")));
+        if (TST_ArtificialStar.isEnabled()) {
+            GTCMItemList.ArtificialStar.set(new TST_ArtificialStar(19015));
+        }
 
         GTCMItemList.MiracleDoor.set(new TST_MiracleDoor(19016));
 
-        // #tr tst.machine.OreProcessingFactory.name
-        // # General Ore Processing Factory TST
-        // #zh_CN 通用矿物处理厂TST
-        GTCMItemList.OreProcessingFactory.set(
-            new TST_OreProcessingFactory(19017, "NameOreProcessingFactory", TSTUtils.tr("tst.machine.OreProcessingFactory.name")));
+        if (TST_OreProcessingFactory.isEnabled()) {
+            GTCMItemList.OreProcessingFactory.set(new TST_OreProcessingFactory(19017));
+        }
 
         // #tr tst.machine.MegaUniversalSpaceStation.name
         // # Mega Universal Space Station
         // #zh_CN {\RED}寰 {\AQUA}宇 {\GOLD}空 {\BLUE}间 {\DARK_GRAY}站
 
-        // #tr tst.machine.ElvenWorkshop.name
-        // # ElvenWorkshop
-        // #zh_CN 精灵工坊
-        GTCMItemList.ElvenWorkshop
-            .set(new GTCM_ElvenWorkshop(19018, "NameElvenWorkshop", TSTUtils.tr("tst.machine.ElvenWorkshop.name")));
-        // TODO: Remove the transitional controller (19500) in the next version.
-        GTCMItemList.ElvenWorkshopLegacy
-            .set(new GTCM_ElvenWorkshopLegacy(19500, "NameElvenWorkshopLegacy", TSTUtils.tr("tst.machine.ElvenWorkshop.name")));
+        if (GTCM_ElvenWorkshop.isEnabled()) {
+            GTCMItemList.ElvenWorkshop.set(new GTCM_ElvenWorkshop(19018));
+            // TODO: Remove the transitional controller (19500) in the next version.
+            GTCMItemList.ElvenWorkshopLegacy.set(new GTCM_ElvenWorkshopLegacy(19500));
+        }
 
-        // #tr tst.machine.HyperSpacetimeTransformer.name
-        // # HyperSpacetimeTransformer
-        // #zh_CN 极限时空转换仪
-        GTCMItemList.HyperSpacetimeTransformer.set(
-            new TST_HyperSpacetimeTransformer(
-                19019,
-                "NameHyperSpacetimeTransformer",
-                TSTUtils.tr("tst.machine.HyperSpacetimeTransformer.name")));
+        if (TST_HyperSpacetimeTransformer.isEnabled()) {
+            GTCMItemList.HyperSpacetimeTransformer.set(new TST_HyperSpacetimeTransformer(19019));
+        }
 
-        // #tr tst.machine.CircuitConverter.name
-        // # General Circuit Converter
-        // #zh_CN 通用电路板转换器
-        GTCMItemList.CircuitConverter
-            .set(new TST_CircuitConverter(19020, "NameCircuitConverter", TSTUtils.tr("tst.machine.CircuitConverter.name")));
+        if (TST_CircuitConverter.isEnabled()) {
+            GTCMItemList.CircuitConverter.set(new TST_CircuitConverter(19020));
+        }
 
-        // #tr tst.machine.LargeIndustrialCokingFactory.name
-        // # Large Industrial Coking Factory
-        // #zh_CN 大型工业炼焦厂
-        GTCMItemList.LargeIndustrialCokingFactory.set(
-            new TST_LargeIndustrialCokingFactory(
-                19021,
-                "NameLargeIndustrialCokingFactory",
-                TSTUtils.tr("tst.machine.LargeIndustrialCokingFactory.name")));
+        if (TST_LargeIndustrialCokingFactory.isEnabled()) {
+            GTCMItemList.LargeIndustrialCokingFactory.set(new TST_LargeIndustrialCokingFactory(19021));
+        }
 
-        // #tr tst.machine.MegaBrickedBlastFurnace.name
-        // # Mega Bricked Blast Furnace
-        // #zh_CN 巨型砖高炉
-        GTCMItemList.MegaBrickedBlastFurnace.set(
-            new GT_TileEntity_MegaBrickedBlastFurnace(
-                19022,
-                "NameMegaBrickedBlastFurnace",
-                TSTUtils.tr("tst.machine.MegaBrickedBlastFurnace.name")));
+        if (GT_TileEntity_MegaBrickedBlastFurnace.isEnabled()) {
+            GTCMItemList.MegaBrickedBlastFurnace.set(new GT_TileEntity_MegaBrickedBlastFurnace(19022));
+        }
 
         GTCMItemList.Scavenger.set(new TST_Scavenger(19023));
         GTCMItemList.superCleanRoom.set(new TST_CleanRoom(19024));
 
-        // #tr tst.machine.BiosphereIII.name
-        // # Biosphere III
-        // #zh_CN 生物圈III号
-        GTCMItemList.BiosphereIII.set(new TST_BiosphereIII(19025, "nameBiosphereIII", TSTUtils.tr("tst.machine.BiosphereIII.name")));
+        if (TST_BiosphereIII.isEnabled()) {
+            GTCMItemList.BiosphereIII.set(new TST_BiosphereIII(19025));
+        }
 
         GTCMItemList.MegaEggGenerator.set(new GT_TileEntity_MegaEggGenerator(19026));
         GTCMItemList.AdvancedMegaOilCracker.set(new TST_AdvancedMegaOilCracker(19027));
         GTCMItemList.IndistinctTentacle.set(new TST_IndistinctTentacle(19028));
 
-        // #tr tst.machine.AstralComputingArray.name
-        // # Astral Computing Array
-        // #zh_CN 星规阵列
-        GTCMItemList.AstralComputingArray
-            .set(new TST_Computer(19029, "NameAstralComputingArray", TSTUtils.tr("tst.machine.AstralComputingArray.name")));
+        if (TST_Computer.isEnabled()) {
+            GTCMItemList.AstralComputingArray.set(new TST_Computer(19029));
+        }
 
         GTCMItemList.ThermalEnergyDevourer.set(new TST_ThermalEnergyDevourer(19030));
         GTCMItemList.VacuumFilterExtractor.set(new TST_VacuumFilterExtractor(19031));
 
-        // #tr tst.machine.LargeSteamForgeHammer.name
-        // # Large Steam Forge Hammer
-        // #zh_CN 大型蒸汽锻造锤
-        GTCMItemList.LargeSteamForgeHammer.set(
-            new TST_LargeSteamForgeHammer(
-                19032,
-                "NameLargeSteamForgeHammer",
-                TSTUtils.tr("tst.machine.LargeSteamForgeHammer.name")));
+        if (TST_LargeSteamForgeHammer.isEnabled()) {
+            GTCMItemList.LargeSteamForgeHammer.set(new TST_LargeSteamForgeHammer(19032));
+        }
 
-        // #tr tst.machine.LargeSteamAlloySmelter.name
-        // # Large Steam Alloy Smelter
-        // #zh_CN 大型蒸汽合金炉
-        GTCMItemList.LargeSteamAlloySmelter.set(
-            new TST_LargeSteamAlloySmelter(
-                19033,
-                "NameLargeSteamAlloySmelter",
-                TSTUtils.tr("tst.machine.LargeSteamAlloySmelter.name")));
+        if (TST_LargeSteamAlloySmelter.isEnabled()) {
+            GTCMItemList.LargeSteamAlloySmelter.set(new TST_LargeSteamAlloySmelter(19033));
+        }
 
         GTCMItemList.EyeOfWood.set(new TST_EyeOfWood(19034));
         GTCMItemList.BeeEngineer.set(new TST_BeeEngineer(19035));
@@ -290,46 +247,24 @@ public final class MachineLoader {
             GTCMItemList.BallLightning.set(new TST_BallLightning(19046));
         }
 
-        if (tc.industrialMagicMatrix.enabled) {
-            GTCMItemList.IndustrialMagicMatrix.set(
-                new GT_TileEntity_IndustrialMagicMatrix(
-                    19047,
-                    "IndustrialMagicMatrix",
-                    // #tr tst.machine.IndustrialMagicMatrix.name
-                    // # Industrial Magic Matrix
-                    // #zh_CN 工业注魔矩阵
-                    TSTUtils.tr(tc.industrialMagicMatrix.nameKey)));
+        if (GT_TileEntity_IndustrialMagicMatrix.isEnabled()) {
+            GTCMItemList.IndustrialMagicMatrix.set(new GT_TileEntity_IndustrialMagicMatrix(19047));
         }
 
-        if (Config.Enable_LargeCanner) {
-            GTCMItemList.LargeCanner.set(
-                new TST_LargeCanner(
-                    19048,
-                    "NameLargeCanner",
-                    // #tr tst.machine.LargeCanner.name
-                    // # Large Canner
-                    // #zh_CN 大型装罐机
-                    TSTUtils.tr("tst.machine.LargeCanner.name")));
+        if (TST_LargeCanner.isEnabled()) {
+            GTCMItemList.LargeCanner.set(new TST_LargeCanner(19048));
         }
 
-        // #tr tst.machine.BigBroArray.name
-        // # MegaArray
-        // #zh_CN 大哥阵列
-        GTCMItemList.BigBroArray.set(new TST_BigBroArray(19049, "BigBroArray.name", TSTUtils.tr("tst.machine.BigBroArray.name")));
+        if (TST_BigBroArray.isEnabled()) {
+            GTCMItemList.BigBroArray.set(new TST_BigBroArray(19049));
+        }
 
         if (TST_IndustrialMagnetarSeparator.isEnabled()) {
             GTCMItemList.IndustrialMagnetarSeparator.set(new TST_IndustrialMagnetarSeparator(19050));
         }
 
-        if (Config.Enable_EcoSphereSimulator) {
-            GTCMItemList.EcoSphereSimulator.set(
-                new TST_EcoSphereSimulator(
-                    19051,
-                    "NameEcoSphereSimulator",
-                    // #tr tst.machine.EcoSphereSimulator.name
-                    // # Eco-Sphere Simulator
-                    // #zh_CN 拟似生态圈
-                    TSTUtils.tr("tst.machine.EcoSphereSimulator.name")));
+        if (TST_EcoSphereSimulator.isEnabled()) {
+            GTCMItemList.EcoSphereSimulator.set(new TST_EcoSphereSimulator(19051));
 
             // #tr tst.machine.EcoSphereInputInterface.name
             // # Eco-Sphere Input Interface
@@ -376,24 +311,14 @@ public final class MachineLoader {
             if (TST_IndistinctTentacle.isPrototypeEnabled()) {
                 GTCMItemList.IndistinctTentaclePrototypeMK2.set(new MM_IndistinctTentaclePrototypeMK2(19056));
             }
-
-            // #tr tst.machine.MassFabricatorGenesis.name
-            // # Mass Fabricator : Genesis
-            // #zh_CN 质量发生器 : 创世纪
-            GTCMItemList.MassFabricatorGenesis.set(
-                new MM_MassFabricatorGenesis(
-                    19057,
-                    "NameMassFabricatorGenesis",
-                    TSTUtils.tr("tst.machine.MassFabricatorGenesis.name")));
-
         }
 
-        if (Config.Enable_IncompactCyclotron) {
-            // #tr tst.machine.IncompactCyclotron.name
-            // # PULSAR - Incompact Cyclotron
-            // #zh_CN PULSAR - 非紧凑式回旋加速器
-            GTCMItemList.IncompactCyclotron.set(
-                new TST_IncompactCyclotron(19058, "NameIncompactCyclotron", TSTUtils.tr("tst.machine.IncompactCyclotron.name")));
+        if (MM_MassFabricatorGenesis.isEnabled()) {
+            GTCMItemList.MassFabricatorGenesis.set(new MM_MassFabricatorGenesis(19057));
+        }
+
+        if (TST_IncompactCyclotron.isEnabled()) {
+            GTCMItemList.IncompactCyclotron.set(new TST_IncompactCyclotron(19058));
         }
 
         if (controllers.enabled) {
@@ -410,51 +335,26 @@ public final class MachineLoader {
             GTCMItemList.BloodOrbHatch.set(new TST_BloodOrbHatch(18846));
         }
 
-        if (Enable_MegaStoneBreaker) {
-            // #tr tst.machine.MegaStoneBreaker.name
-            // # Silicon Rock Synthesizer
-            // #zh_CN 硅岩制造机
-            GTCMItemList.MegaStoneBreaker
-                .set(new TST_MegaStoneBreaker(19062, "NameMegaStoneBreaker", TSTUtils.tr("tst.machine.MegaStoneBreaker.name")));
+        if (TST_MegaStoneBreaker.isEnabled()) {
+            GTCMItemList.MegaStoneBreaker.set(new TST_MegaStoneBreaker(19062));
         }
 
         GTCMItemList.ManufacturingCenter.set(new TST_ManufacturingCenter(19063));
 
-        if (tc.industrialAlchemyTower.enabled) {
-            GTCMItemList.IndustrialAlchemyTower.set(
-                new TST_IndustrialAlchemyTower(
-                    // #tr tst.machine.IndustrialAlchemyTower.name
-                    // # Industrial Alchemy Tower
-                    // #zh_CN 工业炼金塔
-                    19064,
-                    "IndustrialAlchemyTower",
-                    TSTUtils.tr(tc.industrialAlchemyTower.nameKey)));
+        if (TST_IndustrialAlchemyTower.isEnabled()) {
+            GTCMItemList.IndustrialAlchemyTower.set(new TST_IndustrialAlchemyTower(19064));
         }
 
-        // #tr tst.machine.GiantVacuumDryingFurnace.name
-        // # Giant Vacuum Drying Furnace
-        // #zh_CN 巨型真空干燥炉
-        if (Enable_GiantVacuumDryingFurnace) {
-            GTCMItemList.GiantVacuumDryingFurnace.set(
-                new TST_GiantVacuumDryingFurnace(
-                    19065,
-                    "GiantVacuumDryingFurnace",
-                    TSTUtils.tr("tst.machine.GiantVacuumDryingFurnace.name")));
+        if (TST_GiantVacuumDryingFurnace.isEnabled()) {
+            GTCMItemList.GiantVacuumDryingFurnace.set(new TST_GiantVacuumDryingFurnace(19065));
         }
 
         if (TST_ProcessingArray.isEnabled()) {
             GTCMItemList.ProcessingArray.set(new TST_ProcessingArray(19066));
         }
 
-        if (Config.Enable_AdvCircuitAssemblyLine) {
-            // #tr tst.machine.AdvCircuitAssemblyLine.name
-            // # Advanced Circuit Assembly Line
-            // #zh_CN 进阶电路装配线
-            GTCMItemList.AdvCircuitAssemblyLine.set(
-                new TST_AdvCircuitAssemblyLine(
-                    19067,
-                    "NameAdvCircuitAssemblyLine",
-                    TSTUtils.tr("tst.machine.AdvCircuitAssemblyLine.name")));
+        if (TST_AdvCircuitAssemblyLine.isEnabled()) {
+            GTCMItemList.AdvCircuitAssemblyLine.set(new TST_AdvCircuitAssemblyLine(19067));
         }
 
         if (TST_SwelegfyrBlastFurnace.isEnabled()) {
@@ -463,109 +363,60 @@ public final class MachineLoader {
             GTCMItemList.SwelegfyrBlastFurnaceLegacy.set(new TST_SwelegfyrBlastFurnaceLegacy(19298));
         }
 
-        if (Config.Enable_HyperThermalConvector) {
-            // #tr tst.machine.HyperThermalConvector.name
-            // # Hyper Thermal Convector
-            // #zh_CN 高能态热对流器
-            GTCMItemList.HyperThermalConvector.set(
-                new TST_HyperThermalConvector(
-                    19069,
-                    "NameHyperThermalConvector",
-                    TSTUtils.tr("tst.machine.HyperThermalConvector.name")));
+        if (TST_HyperThermalConvector.isEnabled()) {
+            GTCMItemList.HyperThermalConvector.set(new TST_HyperThermalConvector(19069));
         }
 
-        if (tc.primordialDisjunctus.enabled) {
-            // #tr tst.machine.PrimordialDisjunctus.name
-            // # Primordial Disjunctus
-            // #zh_CN 初源解离机
-            GTCMItemList.PrimordialDisjunctus.set(
-                new TST_PrimordialDisjunctus(19070, "PrimordialDisjunctus", TSTUtils.tr(tc.primordialDisjunctus.nameKey)));
+        if (TST_PrimordialDisjunctus.isEnabled()) {
+            GTCMItemList.PrimordialDisjunctus.set(new TST_PrimordialDisjunctus(19070));
         }
 
-        if (tc.skypiercerTower.enabled) {
-            // #tr tst.machine.SkypiercerTower.name
-            // # Skypiercer Tower
-            // #zh_CN 穿云尖塔
-            GTCMItemList.SkypiercerTower
-                .set(new TST_SkypiercerTower(19071, "NameSkypiercerTower", TSTUtils.tr(tc.skypiercerTower.nameKey)));
+        if (TST_SkypiercerTower.isEnabled()) {
+            GTCMItemList.SkypiercerTower.set(new TST_SkypiercerTower(19071));
         }
 
         if (TST_LaserMeteorMiner.isEnabled()) {
             GTCMItemList.MeteorMiner.set(new TST_LaserMeteorMiner(19072));
+        }
 
-            // #tr tst.common.machine.StarThatNeverWas.name
-            // # The Star That Never Was
-            // #zh_CN 未曾存在之星
-            GTCMItemList.StarThatNeverWas.set(
-                new TST_StarThatNeverWas(
-                    19084,
-                    "NameStarThatNeverWas",
-                    TSTUtils.tr("tst.common.machine.StarThatNeverWas.name")));
+        if (TST_StarThatNeverWas.isEnabled()) {
+            GTCMItemList.StarThatNeverWas.set(new TST_StarThatNeverWas(19084));
             // TODO: Remove the transitional controller (19804) in the next version.
-            GTCMItemList.StarThatNeverWasLegacy.set(
-                new TST_StarThatNeverWasLegacy(
-                    19804,
-                    "NameStarThatNeverWasLegacy",
-                    TSTUtils.tr("tst.common.machine.StarThatNeverWas.name")));
-
+            GTCMItemList.StarThatNeverWasLegacy.set(new TST_StarThatNeverWasLegacy(19804));
         }
 
-        // #tr tst.machine.SteamBasicGenerator.name
-        // # Basic Steam Generator
-        // #zh_CN 基础蒸汽发电机
-        GTCMItemList.SteamBasicGenerator
-            .set(new TST_SteamBasicGenerator(19073, "NameSteamBasicGenerator", TSTUtils.tr("tst.machine.SteamBasicGenerator.name")));
-
-        // #tr tst.machine.UniversalGenerator.name
-        // # Universal Generator
-        // #zh_CN 通用发电机
-        GTCMItemList.UniversalGenerator
-            .set(new TST_UniversalGenerator(19074, "NameUniversalGenerator", TSTUtils.tr("tst.machine.UniversalGenerator.name")));
-
-        if (tc.infusionMaterialDispenser.enabled) {
-            // #tr tst.machine.InfusionMaterialDispenser.name
-            // # Infusion Material Dispenser
-            // #zh_CN 注魔分配器
-            GTCMItemList.InfusionMaterialDispenser.set(
-                new TST_InfusionMaterialDispenser(
-                    19075,
-                    "NameInfusionMaterialDispenser",
-                    TSTUtils.tr(tc.infusionMaterialDispenser.nameKey)));
+        if (TST_SteamBasicGenerator.isEnabled()) {
+            GTCMItemList.SteamBasicGenerator.set(new TST_SteamBasicGenerator(19073));
         }
 
-        // #tr tst.machine.LargeSolarBoiler.name
-        // # Large Solar Boiler
-        // #zh_CN 大型太阳能锅炉
-        GTCMItemList.LargeSolarBoiler
-            .set(new TST_LargeSolarBoiler(19076, "NameLargeSolarBoiler", TSTUtils.tr("tst.machine.LargeSolarBoiler.name")));
+        if (TST_UniversalGenerator.isEnabled()) {
+            GTCMItemList.UniversalGenerator.set(new TST_UniversalGenerator(19074));
+        }
+
+        if (TST_InfusionMaterialDispenser.isEnabled()) {
+            GTCMItemList.InfusionMaterialDispenser.set(new TST_InfusionMaterialDispenser(19075));
+        }
+
+        if (TST_LargeSolarBoiler.isEnabled()) {
+            GTCMItemList.LargeSolarBoiler.set(new TST_LargeSolarBoiler(19076));
+        }
 
         GTCMItemList.NetherInterface.set(new TST_NetherInterface(19077));
 
-        // #tr tst.machine.SuperWaterPurifier.name
-        // # Super Water Purifier
-        // #zh_CN 超净水生成器
-        GTCMItemList.SuperWaterPurifier
-            .set(new TST_SuperWaterPurifier(19078, "NameSuperWaterPurifier", TSTUtils.tr("tst.machine.SuperWaterPurifier.name")));
+        if (TST_SuperWaterPurifier.isEnabled()) {
+            GTCMItemList.SuperWaterPurifier.set(new TST_SuperWaterPurifier(19078));
+        }
 
         GTCMItemList.IntegratedAssemblyMatrix.set(new TST_IntegratedAssemblyMatrix(19079));
 
-        // #tr tst.machine.MegaSolarPanelFactory.name
-        // # Mega Solar Panel Factory
-        // #zh_CN 巨型太阳能板工厂
-        GTCMItemList.MegaSolarPanelFactory.set(
-            new TST_MegaSolarPanelFactory(
-                19080,
-                "NameMegaSolarPanelFactory",
-                TSTUtils.tr("tst.machine.MegaSolarPanelFactory.name")));
+        if (TST_MegaSolarPanelFactory.isEnabled()) {
+            GTCMItemList.MegaSolarPanelFactory.set(new TST_MegaSolarPanelFactory(19080));
+        }
 
         GTCMItemList.MegaNqReactor.set(new TST_MegaNqReactor(19081));
 
-        if (controllers.enabled) {
-            GTCMItemList.BottledChaos.set(
-                new MM_BottledChaos(
-                    19082,
-                    "NameBottledChaos",
-                    TSTUtils.tr("tst.bottledchaos.recipe.name")));
+        if (MM_BottledChaos.isEnabled()) {
+            GTCMItemList.BottledChaos.set(new MM_BottledChaos(19082));
         }
 
         if (TST_MegaDigester.isEnabled()) {
@@ -959,7 +810,7 @@ public final class MachineLoader {
                 TSTUtils.tr("tst.machine.CircuitImprintHatch.tier.1.name"),
                 5));
 
-        if (controllers.enabled) {
+        if (MM_BottledChaos.isEnabled()) {
             // #tr tst.machine.BottledChaosRecipeTokenHatch.name
             // # Bottled Chaos Credential Hatch
             // #zh_CN 瓶中混沌凭证仓

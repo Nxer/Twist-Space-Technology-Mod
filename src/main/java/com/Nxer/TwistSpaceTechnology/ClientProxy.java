@@ -79,7 +79,7 @@ public class ClientProxy extends CommonProxy {
         new TileArcaneHoleRender();
         new LargeSolarBoilerRender();
         MinecraftForge.EVENT_BUS.register(new CooldownEventHandler());// load cooldown HUD
-        TST_BigBroArray.initializeDefaultTextures();
+        if (TST_BigBroArray.isEnabled()) TST_BigBroArray.initializeDefaultTextures();
     }
 
     @Override

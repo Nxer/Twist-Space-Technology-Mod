@@ -13,6 +13,7 @@ import org.apache.commons.lang3.tuple.Pair;
 import org.jetbrains.annotations.NotNull;
 
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.processingLogics.GTCM_ProcessingLogic;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTTooltipCredit;
 import com.google.common.collect.ImmutableList;
 
@@ -30,8 +31,8 @@ public abstract class TST_SteamMultiMachineBase<T extends TST_SteamMultiMachineB
         super(aName);
     }
 
-    public TST_SteamMultiMachineBase(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    protected TST_SteamMultiMachineBase(int id, MachineText text) {
+        super(id, text.registrationName(), text.tr("name"));
     }
 
     // region Textures

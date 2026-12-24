@@ -44,10 +44,13 @@ import com.Nxer.TwistSpaceTechnology.common.machine.MiscHelper;
 import com.Nxer.TwistSpaceTechnology.common.machine.UI.MUI2.TST_Gui_LargeSolarBoiler;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_MultiMachineBase;
 import com.Nxer.TwistSpaceTechnology.common.tile.TileLargeSolarBoilerRender;
+import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
-import com.cleanroommc.modularui.drawable.UITexture;
 import com.google.common.collect.ImmutableList;
 import com.gtnewhorizon.structurelib.alignment.IAlignmentLimits;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
@@ -75,14 +78,33 @@ import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
 @SkipGenerateDescription
 public class TST_LargeSolarBoiler extends GTCM_MultiMachineBase<TST_LargeSolarBoiler> {
 
+    // #tr name
+    // # Large Solar Boiler
+    // #zh_CN 大型太阳能锅炉
+    public static final String MACHINE_ID = "LargeSolarBoiler";
+    private static final MachineText TEXT = new MachineText(MACHINE_ID);
+
+    public static final class Settings extends MachineSettings {
+
+        public Settings(ConfigReader reader) {
+            super(reader, MACHINE_ID);
+        }
+
+        public final boolean enabled = enable(true);
+    }
+
+    public static boolean isEnabled() {
+        return TstConfig.machine(Settings.class).enabled;
+    }
+
     // region Class Constructor
-    public TST_LargeSolarBoiler(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public TST_LargeSolarBoiler(int id) {
+        super(id, TEXT);
         registerTooltipCredits(ID.FAOTIK);
     }
 
     public TST_LargeSolarBoiler(String aName) {
-        super(aName);
+        super(aName, TEXT);
     }
 
     @Override
@@ -277,11 +299,6 @@ public class TST_LargeSolarBoiler extends GTCM_MultiMachineBase<TST_LargeSolarBo
     private int tierPipeCasing = -1;
     private int tierFireBoxCasing = -1;
     private int tierMachineCasing = -1;
-
-    @Override
-    public UITexture[] getMachineModeIcons() {
-        return new UITexture[0];
-    }
 
     @Override
     protected IAlignmentLimits getInitialAlignmentLimits() {

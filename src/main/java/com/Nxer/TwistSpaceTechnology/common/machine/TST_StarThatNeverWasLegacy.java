@@ -10,8 +10,8 @@ import gregtech.api.util.MultiblockTooltipBuilder;
 @IMetaTileEntity.SkipGenerateDescription
 public class TST_StarThatNeverWasLegacy extends TST_StarThatNeverWas {
 
-    public TST_StarThatNeverWasLegacy(int id, String name, String regionalName) {
-        super(id, name, regionalName);
+    public TST_StarThatNeverWasLegacy(int id) {
+        super(id, TEXT.registrationName() + "Legacy");
     }
 
     public TST_StarThatNeverWasLegacy(String name) {

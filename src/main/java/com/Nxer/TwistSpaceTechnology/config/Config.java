@@ -82,26 +82,16 @@ public class Config {
 
     // endregion
 
-    public static boolean Enable_EcoSphereSimulator = true;
-
     // region Mega Space Station
     public static boolean activateMegaSpaceStation = false;
 
     // endregion
 
-    public static boolean Enable_LargeCanner = true;
-
     // region Incompact Cyclotron
-    public static boolean Enable_IncompactCyclotron =true;
     public static float EuModifier_IncompactCyclotron = 1.6F;
     public static boolean EnablePerfectOverclock_IncompactCyclotron =false;
     public static float SpeedBonus_IncompactCyclotron =0.5F;
     public static int MaxParallel_IncompactCyclotron =256;
-    // endregion
-
-    // region Mega Stone Breaker
-    public static boolean Enable_MegaStoneBreaker=true;
-
     // endregion
 
     // region Modularized Machine Stuffs
@@ -113,17 +103,10 @@ public class Config {
     // endregion
 
     // region GiantVacuumDryingFurnace
-    public static boolean Enable_GiantVacuumDryingFurnace = true;
     public static float SpeedMultiplier_CoilTier_GiantVacuumDryingFurnace = 0.5F;
     public static float SpeedBonus_MultiplyPerVoltageTier_GiantVacuumDryingFurnace = 0.8F;
     public static int Parallel_PerPiece_GiantVacuumDryingFurnace = 32;
     // endregion
-
-    // region Advanced Circuit Assembly Line
-    public static boolean Enable_AdvCircuitAssemblyLine = true;
-    // endregion
-
-    public static boolean Enable_HyperThermalConvector = true;
 
     static void loadSystems(ConfigFiles files) {
         loadBottledChaos(files.get(Part.SYSTEMS));

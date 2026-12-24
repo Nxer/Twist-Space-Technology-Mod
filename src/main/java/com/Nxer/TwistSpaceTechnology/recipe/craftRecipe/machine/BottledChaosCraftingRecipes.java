@@ -8,7 +8,6 @@ import static gregtech.api.util.GTRecipeConstants.SCANNING;
 
 import com.Nxer.TwistSpaceTechnology.common.GTCMItemList;
 import com.Nxer.TwistSpaceTechnology.common.item.ItemBottledChaosCredential;
-import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 import com.dreammaster.item.NHItemList;
 
 import bartworks.system.material.WerkstoffLoader;
@@ -37,87 +36,85 @@ import tectech.thing.CustomItemList;
 public final class BottledChaosCraftingRecipes {
 
     public static void loadRecipes() {
-        if (TstConfig.machines().controllers.enabled) {
-            GTValues.RA.stdBuilder()
-                .itemInputs(
-                    ItemList.Tool_DataStick.get(1),
-                    new Object[] { OrePrefixes.circuit.get(Materials.ZPM), 1 },
-                    ItemList.Circuit_Chip_Ram.get(4),
-                    GTOreDictUnificator.get(OrePrefixes.plate, Materials.Polybenzimidazole, 2))
-                .circuit(1)
-                .fluidInputs(MaterialsAlloy.INDALLOY_140.getFluidStack(144))
-                .itemOutputs(GTCMItemList.BottledChaosEarlyAccess.get(1))
-                .duration(20 * 30)
-                .eut(TierEU.RECIPE_ZPM)
-                .addTo(RecipeMaps.assemblerRecipes);
+        GTValues.RA.stdBuilder()
+            .itemInputs(
+                ItemList.Tool_DataStick.get(1),
+                new Object[] { OrePrefixes.circuit.get(Materials.ZPM), 1 },
+                ItemList.Circuit_Chip_Ram.get(4),
+                GTOreDictUnificator.get(OrePrefixes.plate, Materials.Polybenzimidazole, 2))
+            .circuit(1)
+            .fluidInputs(MaterialsAlloy.INDALLOY_140.getFluidStack(144))
+            .itemOutputs(GTCMItemList.BottledChaosEarlyAccess.get(1))
+            .duration(20 * 30)
+            .eut(TierEU.RECIPE_ZPM)
+            .addTo(RecipeMaps.assemblerRecipes);
 
-            // Controller: UV assembly, reachable with two ZPM energy hatches.
-            GTValues.RA.stdBuilder()
-                .metadata(RESEARCH_ITEM, getModItem(Mods.AppliedEnergistics2.ID, "tile.BlockCraftingMonitor", 1))
-                .metadata(SCANNING, new Scanning(20 * 120, TierEU.RECIPE_ZPM))
-                .itemInputs(
-                    GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.NaquadahAlloy, 8),
-                    ItemList.Machine_Multi_Assemblyline.get(1),
-                    ItemList.Quantum_Chest_MV.get(4),
-                    getModItem(Mods.AppliedEnergistics2.ID, "tile.BlockCraftingUnit", 8, 3), // 16x co-processors.
+        // Controller: UV assembly, reachable with two ZPM energy hatches.
+        GTValues.RA.stdBuilder()
+            .metadata(RESEARCH_ITEM, getModItem(Mods.AppliedEnergistics2.ID, "tile.BlockCraftingMonitor", 1))
+            .metadata(SCANNING, new Scanning(20 * 120, TierEU.RECIPE_ZPM))
+            .itemInputs(
+                GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.NaquadahAlloy, 8),
+                ItemList.Machine_Multi_Assemblyline.get(1),
+                ItemList.Quantum_Chest_MV.get(4),
+                getModItem(Mods.AppliedEnergistics2.ID, "tile.BlockCraftingUnit", 8, 3), // 16x co-processors.
 
-                    getModItem(Mods.AppliedEnergistics2.ID, "tile.BlockWirelessHub", 4),
-                    new Object[] { OrePrefixes.circuit.get(Materials.UV), 8 },
-                    ItemList.Circuit_Parts_Crystal_Chip_Master.get(16),
-                    ItemList.Tool_DataOrb.get(64),
+                getModItem(Mods.AppliedEnergistics2.ID, "tile.BlockWirelessHub", 4),
+                new Object[] { OrePrefixes.circuit.get(Materials.UV), 8 },
+                ItemList.Circuit_Parts_Crystal_Chip_Master.get(16),
+                ItemList.Tool_DataOrb.get(64),
 
-                    ItemList.Field_Generator_ZPM.get(2),
-                    ItemList.Emitter_ZPM.get(4),
-                    ItemList.Sensor_ZPM.get(4),
-                    ItemList.Robot_Arm_ZPM.get(4),
+                ItemList.Field_Generator_ZPM.get(2),
+                ItemList.Emitter_ZPM.get(4),
+                ItemList.Sensor_ZPM.get(4),
+                ItemList.Robot_Arm_ZPM.get(4),
 
-                    ItemList.Conveyor_Module_ZPM.get(8),
-                    GTOreDictUnificator.get(OrePrefixes.wireGt04, Materials.SuperconductorZPM, 16),
-                    MaterialsAlloy.TANTALLOY_61.getBolt(32),
-                    MaterialsAlloy.ZERON_100.getPlateDense(8))
-                .fluidInputs(
-                    MaterialsAlloy.INDALLOY_140.getFluidStack(9216),
-                    Materials.Polybenzimidazole.getMolten(4608),
-                    Materials.SuperCoolant.getFluid(32000),
-                    Materials.UUMatter.getFluid(8000))
-                .itemOutputs(GTCMItemList.BottledChaos.get(1))
-                .duration(20 * 1800)
-                .eut(TierEU.RECIPE_UV)
-                .requireMods(Mods.AppliedEnergistics2)
-                .addTo(GTRecipeConstants.AssemblyLine);
+                ItemList.Conveyor_Module_ZPM.get(8),
+                GTOreDictUnificator.get(OrePrefixes.wireGt04, Materials.SuperconductorZPM, 16),
+                MaterialsAlloy.TANTALLOY_61.getBolt(32),
+                MaterialsAlloy.ZERON_100.getPlateDense(8))
+            .fluidInputs(
+                MaterialsAlloy.INDALLOY_140.getFluidStack(9216),
+                Materials.Polybenzimidazole.getMolten(4608),
+                Materials.SuperCoolant.getFluid(32000),
+                Materials.UUMatter.getFluid(8000))
+            .itemOutputs(GTCMItemList.BottledChaos.get(1))
+            .duration(20 * 1800)
+            .eut(TierEU.RECIPE_UV)
+            .requireMods(Mods.AppliedEnergistics2)
+            .addTo(GTRecipeConstants.AssemblyLine);
 
-            // Credential hatch: data access, persistent storage and local input control.
-            GTValues.RA.stdBuilder()
-                .metadata(RESEARCH_ITEM, ItemList.Hatch_DataAccess_LuV.get(1))
-                .metadata(SCANNING, new Scanning(20 * 30, TierEU.RECIPE_ZPM))
-                .itemInputs(
-                    ItemList.Hatch_Input_Bus_ZPM.get(1),
-                    ItemList.Hatch_DataAccess_LuV.get(1),
-                    getModItem(Mods.AE2FluidCraft.ID, "fluid_interface", 4),
-                    getModItem(Mods.AppliedEnergistics2.ID, "tile.BlockWirelessConnector", 1),
+        // Credential hatch: data access, persistent storage and local input control.
+        GTValues.RA.stdBuilder()
+            .metadata(RESEARCH_ITEM, ItemList.Hatch_DataAccess_LuV.get(1))
+            .metadata(SCANNING, new Scanning(20 * 30, TierEU.RECIPE_ZPM))
+            .itemInputs(
+                ItemList.Hatch_Input_Bus_ZPM.get(1),
+                ItemList.Hatch_DataAccess_LuV.get(1),
+                getModItem(Mods.AE2FluidCraft.ID, "fluid_interface", 4),
+                getModItem(Mods.AppliedEnergistics2.ID, "tile.BlockWirelessConnector", 1),
 
-                    new Object[] { OrePrefixes.circuit.get(Materials.UV), 4 },
-                    getModItem(Mods.OpenComputers.ID, "item", 8, 72), // Component buses, tier 3.
-                    getModItem(Mods.OpenComputers.ID, "item", 32, 28), // Control units.
-                    getModItem(Mods.AppliedEnergistics2.ID, "item.ItemMultiMaterial", 16, 58), // 1024k storage
-                                                                                               // components.
+                new Object[] { OrePrefixes.circuit.get(Materials.UV), 4 },
+                getModItem(Mods.OpenComputers.ID, "item", 8, 72), // Component buses, tier 3.
+                getModItem(Mods.OpenComputers.ID, "item", 32, 28), // Control units.
+                getModItem(Mods.AppliedEnergistics2.ID, "item.ItemMultiMaterial", 16, 58), // 1024k storage
+                                                                                           // components.
 
-                    ItemList.Tool_DataOrb.get(32),
-                    ItemList.Circuit_Chip_Ram.get(64),
-                    ItemList.Circuit_Chip_NAND.get(64),
-                    ItemList.Circuit_Chip_NOR.get(64),
+                ItemList.Tool_DataOrb.get(32),
+                ItemList.Circuit_Chip_Ram.get(64),
+                ItemList.Circuit_Chip_NAND.get(64),
+                ItemList.Circuit_Chip_NOR.get(64),
 
-                    ItemList.Sensor_ZPM.get(2),
-                    ItemList.Robot_Arm_ZPM.get(2),
-                    GTOreDictUnificator.get(OrePrefixes.wireFine, Materials.Osmium, 64),
-                    GTOreDictUnificator.get(OrePrefixes.plate, Materials.Polybenzimidazole, 16))
-                .fluidInputs(MaterialsAlloy.INDALLOY_140.getFluidStack(2304), Materials.RubberSilicone.getMolten(2304))
-                .itemOutputs(GTCMItemList.BottledChaosRecipeTokenHatch.get(1))
-                .duration(20 * 40)
-                .eut(TierEU.RECIPE_ZPM)
-                .requireMods(Mods.AppliedEnergistics2, Mods.AE2FluidCraft, Mods.OpenComputers)
-                .addTo(GTRecipeConstants.AssemblyLine);
-        }
+                ItemList.Sensor_ZPM.get(2),
+                ItemList.Robot_Arm_ZPM.get(2),
+                GTOreDictUnificator.get(OrePrefixes.wireFine, Materials.Osmium, 64),
+                GTOreDictUnificator.get(OrePrefixes.plate, Materials.Polybenzimidazole, 16))
+            .fluidInputs(MaterialsAlloy.INDALLOY_140.getFluidStack(2304), Materials.RubberSilicone.getMolten(2304))
+            .itemOutputs(GTCMItemList.BottledChaosRecipeTokenHatch.get(1))
+            .duration(20 * 40)
+            .eut(TierEU.RECIPE_ZPM)
+            .requireMods(Mods.AppliedEnergistics2, Mods.AE2FluidCraft, Mods.OpenComputers)
+            .addTo(GTRecipeConstants.AssemblyLine);
 
         // Empty structure module: spatial storage with UV control circuits.
         GTValues.RA.stdBuilder()

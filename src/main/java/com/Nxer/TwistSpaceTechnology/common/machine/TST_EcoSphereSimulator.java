@@ -73,7 +73,11 @@ import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.processi
 import com.Nxer.TwistSpaceTechnology.common.machine.singleBlock.hatch.TST_EcoSphereInputInterfaceHatch;
 import com.Nxer.TwistSpaceTechnology.common.machine.singleBlock.hatch.TST_EcoSphereUpgradeInterfaceHatch;
 import com.Nxer.TwistSpaceTechnology.common.misc.CheckRecipeResults.SimpleResultWithText;
+import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.Style;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
 import com.cleanroommc.modularui.drawable.UITexture;
@@ -116,15 +120,34 @@ import gtPlusPlus.xmod.gregtech.common.blocks.textures.TexturesGtBlock;
 public class TST_EcoSphereSimulator extends GTCM_MultiMachineBase<TST_EcoSphereSimulator>
     implements INEIPreviewModifier {
 
+    // #tr name
+    // # Eco-Sphere Simulator
+    // #zh_CN 拟似生态圈
+    public static final String MACHINE_ID = "EcoSphereSimulator";
+    private static final MachineText TEXT = new MachineText(MACHINE_ID);
+
+    public static final class Settings extends MachineSettings {
+
+        public Settings(ConfigReader reader) {
+            super(reader, MACHINE_ID);
+        }
+
+        public final boolean enabled = enable(true);
+    }
+
+    public static boolean isEnabled() {
+        return TstConfig.machine(Settings.class).enabled;
+    }
+
     // region Class Constructor
-    public TST_EcoSphereSimulator(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public TST_EcoSphereSimulator(int id) {
+        super(id, TEXT);
         registerTooltipCredits(ID.GODERIUM);
         setMEOutput(true);
     }
 
     public TST_EcoSphereSimulator(String aName) {
-        super(aName);
+        super(aName, TEXT);
         setMEOutput(true);
     }
 

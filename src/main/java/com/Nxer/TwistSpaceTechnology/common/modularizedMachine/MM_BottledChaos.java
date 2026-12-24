@@ -12,7 +12,11 @@ import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.bottledChaos.Bott
 import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.bottledChaos.BottledChaosPrototypeStructure;
 import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.bottledChaos.BottledChaosStandardStructure;
 import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.bottledChaos.BottledChaosStructure;
+import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.gtnewhorizon.structurelib.alignment.constructable.ChannelDataAccessor;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
@@ -30,6 +34,25 @@ import gregtech.api.util.shutdown.ShutDownReasonRegistry;
 @IMetaTileEntity.SkipGenerateDescription
 public class MM_BottledChaos extends BottledChaosMachineBase<MM_BottledChaos> implements INEIPreviewModifier {
 
+    // #tr name
+    // # Bottled Chaos
+    // #zh_CN 瓶中混沌
+    public static final String MACHINE_ID = "BottledChaos";
+    private static final MachineText TEXT = new MachineText(MACHINE_ID);
+
+    public static final class Settings extends MachineSettings {
+
+        public Settings(ConfigReader reader) {
+            super(reader, MACHINE_ID);
+        }
+
+        public final boolean enabled = enable(true);
+    }
+
+    public static boolean isEnabled() {
+        return TstConfig.machines().controllers.enabled && TstConfig.machine(Settings.class).enabled;
+    }
+
     // #tr tst.machine.BottledChaosPrototype.name
     // # Recipe Chain Validation Prototype
     // #zh_CN 配方链验证原型机
@@ -38,12 +61,12 @@ public class MM_BottledChaos extends BottledChaosMachineBase<MM_BottledChaos> im
     private static final String PROTOTYPE_NBT = "bottledChaosPrototype";
     private BottledChaosStructure structure;
 
-    public MM_BottledChaos(int id, String name, String nameRegional) {
-        super(id, name, nameRegional);
+    public MM_BottledChaos(int id) {
+        super(id, TEXT);
     }
 
     public MM_BottledChaos(String name) {
-        super(name);
+        super(name, TEXT);
     }
 
     @Override

@@ -23,8 +23,12 @@ import org.jetbrains.annotations.NotNull;
 import com.Nxer.TwistSpaceTechnology.common.machine.MachineTexture.ElvenWorkshopTexture;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_MultiMachineBase;
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.GTCMRecipe;
+import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.Style;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
@@ -52,14 +56,37 @@ import vazkii.botania.common.block.ModBlocks;
 @SkipGenerateDescription
 public class GTCM_ElvenWorkshop extends GTCM_MultiMachineBase<GTCM_ElvenWorkshop> {
 
+    // #tr name
+    // # ElvenWorkshop
+    // #zh_CN 精灵工坊
+    public static final String MACHINE_ID = "ElvenWorkshop";
+    protected static final MachineText TEXT = new MachineText(MACHINE_ID);
+
+    public static final class Settings extends MachineSettings {
+
+        public Settings(ConfigReader reader) {
+            super(reader, MACHINE_ID);
+        }
+
+        public final boolean enabled = enable(true);
+    }
+
+    public static boolean isEnabled() {
+        return TstConfig.machine(Settings.class).enabled;
+    }
+
     // region Class Constructor
-    public GTCM_ElvenWorkshop(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public GTCM_ElvenWorkshop(int id) {
+        this(id, TEXT.registrationName());
+    }
+
+    protected GTCM_ElvenWorkshop(int id, String registrationName) {
+        super(id, registrationName, TEXT);
         registerTooltipCredits(ID.THE__FLAMES);
     }
 
     public GTCM_ElvenWorkshop(String aName) {
-        super(aName);
+        super(aName, TEXT);
     }
 
     @Override

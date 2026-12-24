@@ -10,8 +10,8 @@ import gregtech.api.util.MultiblockTooltipBuilder;
 @IMetaTileEntity.SkipGenerateDescription
 public class GTCM_ElvenWorkshopLegacy extends GTCM_ElvenWorkshop {
 
-    public GTCM_ElvenWorkshopLegacy(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public GTCM_ElvenWorkshopLegacy(int id) {
+        super(id, TEXT.registrationName() + "Legacy");
     }
 
     public GTCM_ElvenWorkshopLegacy(String aName) {

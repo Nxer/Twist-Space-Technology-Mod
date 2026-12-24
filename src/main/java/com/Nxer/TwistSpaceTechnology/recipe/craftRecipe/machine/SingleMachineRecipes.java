@@ -8,7 +8,7 @@ import net.minecraftforge.fluids.FluidStack;
 
 import com.Nxer.TwistSpaceTechnology.common.GTCMItemList;
 import com.Nxer.TwistSpaceTechnology.common.api.ModItemHandler;
-import com.Nxer.TwistSpaceTechnology.config.Config;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_HyperThermalConvector;
 
 import goodgenerator.util.ItemRefer;
 import gregtech.api.enums.ItemList;
@@ -22,7 +22,7 @@ public class SingleMachineRecipes {
 
     // spotless:off
     public static void loadRecipes() {
-        if(Config.Enable_HyperThermalConvector) {
+        if (TST_HyperThermalConvector.isEnabled()) {
             TTRecipeAdder.addResearchableAssemblylineRecipe(
                 ItemRefer.Extreme_Heat_Exchanger.get(1),
                 128_000,

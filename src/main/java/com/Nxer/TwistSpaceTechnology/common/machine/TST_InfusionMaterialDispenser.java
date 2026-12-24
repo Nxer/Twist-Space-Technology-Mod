@@ -28,12 +28,13 @@ import net.minecraftforge.common.util.ForgeDirection;
 import org.jetbrains.annotations.NotNull;
 
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_MultiMachineBase;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.recipes.ResultInsufficientPedestals;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.Style;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
-import com.cleanroommc.modularui.drawable.UITexture;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
@@ -58,14 +59,24 @@ import thaumcraft.common.tiles.TilePedestal;
 @SkipGenerateDescription
 public class TST_InfusionMaterialDispenser extends GTCM_MultiMachineBase<TST_InfusionMaterialDispenser> {
 
+    // #tr name
+    // # Infusion Material Dispenser
+    // #zh_CN 注魔分配器
+    public static final String MACHINE_ID = "InfusionMaterialDispenser";
+    private static final MachineText TEXT = new MachineText(MACHINE_ID);
+
+    public static boolean isEnabled() {
+        return TstConfig.thaumcraft().infusionMaterialDispenser.enabled;
+    }
+
     // region Class Constructor
-    public TST_InfusionMaterialDispenser(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public TST_InfusionMaterialDispenser(int id) {
+        super(id, TEXT);
         registerTooltipCredits(ID.AEFHMV);
     }
 
     public TST_InfusionMaterialDispenser(String aName) {
-        super(aName);
+        super(aName, TEXT);
     }
 
     @Override
@@ -144,11 +155,6 @@ public class TST_InfusionMaterialDispenser extends GTCM_MultiMachineBase<TST_Inf
     public static final int STATE_IDLE = 0;
     public static final int STATE_INFUSING = 1;
     public int infusionState = STATE_IDLE;
-
-    @Override
-    public UITexture[] getMachineModeIcons() {
-        return new UITexture[0];
-    }
 
     // logic region
     @Override

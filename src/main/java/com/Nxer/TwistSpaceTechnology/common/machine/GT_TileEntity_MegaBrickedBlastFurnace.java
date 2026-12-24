@@ -28,8 +28,12 @@ import org.jetbrains.annotations.NotNull;
 
 import com.Nxer.TwistSpaceTechnology.common.machine.MachineTexture.TSTControllerTextures;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_MultiMachineBase;
+import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
 import com.cleanroommc.modularui.drawable.UITexture;
 import com.google.common.collect.ImmutableList;
@@ -65,14 +69,33 @@ import gregtech.common.pollution.Pollution;
 public class GT_TileEntity_MegaBrickedBlastFurnace extends GTCM_MultiMachineBase<GT_TileEntity_MegaBrickedBlastFurnace>
     implements ISurvivalConstructable {
 
+    // #tr name
+    // # Mega Bricked Blast Furnace
+    // #zh_CN 巨型砖高炉
+    public static final String MACHINE_ID = "MegaBrickedBlastFurnace";
+    private static final MachineText TEXT = new MachineText(MACHINE_ID);
+
+    public static final class Settings extends MachineSettings {
+
+        public Settings(ConfigReader reader) {
+            super(reader, MACHINE_ID);
+        }
+
+        public final boolean enabled = enable(true);
+    }
+
+    public static boolean isEnabled() {
+        return TstConfig.machine(Settings.class).enabled;
+    }
+
     // region Class Constructor
-    public GT_TileEntity_MegaBrickedBlastFurnace(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public GT_TileEntity_MegaBrickedBlastFurnace(int id) {
+        super(id, TEXT);
         registerTooltipCredits(ID.HOLEFISH);
     }
 
     public GT_TileEntity_MegaBrickedBlastFurnace(String aName) {
-        super(aName);
+        super(aName, TEXT);
     }
 
     @Override

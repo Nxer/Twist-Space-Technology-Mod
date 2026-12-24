@@ -53,6 +53,9 @@ import com.Nxer.TwistSpaceTechnology.common.machine.MachineTexture.TSTController
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_MultiMachineBase;
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.GTCMRecipe;
 import com.Nxer.TwistSpaceTechnology.config.Config;
+import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.system.DysonSphereProgram.logic.DSP_DataCell;
 import com.Nxer.TwistSpaceTechnology.system.DysonSphereProgram.logic.DSP_Galaxy;
 import com.Nxer.TwistSpaceTechnology.system.DysonSphereProgram.logic.DSP_Planet;
@@ -60,6 +63,7 @@ import com.Nxer.TwistSpaceTechnology.system.DysonSphereProgram.logic.DSP_Values;
 import com.Nxer.TwistSpaceTechnology.system.DysonSphereProgram.logic.IDSP_IO;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.Style;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
 import com.cleanroommc.modularui.drawable.UITexture;
@@ -93,14 +97,33 @@ import tectech.thing.block.BlockQuantumGlass;
 public class TST_DSPReceiver extends GTCM_MultiMachineBase<TST_DSPReceiver>
     implements IConstructable, ISurvivalConstructable, IDSP_IO {
 
+    // #tr name
+    // # Dyson Sphere Ray Receiving Station
+    // #zh_CN 戴森球射线接收站
+    public static final String MACHINE_ID = "DSPReceiver";
+    private static final MachineText TEXT = new MachineText(MACHINE_ID);
+
+    public static final class Settings extends MachineSettings {
+
+        public Settings(ConfigReader reader) {
+            super(reader, MACHINE_ID);
+        }
+
+        public final boolean enabled = enable(true);
+    }
+
+    public static boolean isEnabled() {
+        return TstConfig.machine(Settings.class).enabled;
+    }
+
     // region Class Constructor
-    public TST_DSPReceiver(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public TST_DSPReceiver(int id) {
+        super(id, TEXT);
         registerTooltipCredits(ID.NXER);
     }
 
     public TST_DSPReceiver(String aName) {
-        super(aName);
+        super(aName, TEXT);
     }
 
     @Override

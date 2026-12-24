@@ -75,6 +75,7 @@ import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.modularHatches.Mo
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.GTCMRecipe;
 import com.Nxer.TwistSpaceTechnology.recipe.machineRecipe.expanded.BottledChaosRecipes.BottledChaosRecipeProcessor;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.cleanroommc.modularui.drawable.UITexture;
 import com.cleanroommc.modularui.utils.item.ItemStackHandler;
 import com.google.common.collect.ImmutableList;
@@ -264,14 +265,14 @@ public abstract class BottledChaosMachineBase<T extends BottledChaosMachineBase<
     private boolean powerAllocationPending = true;
     private int credentialHatchLimit;
 
-    protected BottledChaosMachineBase(int id, String name, String nameRegional) {
-        super(id, name, nameRegional);
+    protected BottledChaosMachineBase(int id, MachineText text) {
+        super(id, text);
         registerTooltipCredits(ID.GODERIUM);
         initializeThreads();
     }
 
-    protected BottledChaosMachineBase(String name) {
-        super(name);
+    protected BottledChaosMachineBase(String name, MachineText text) {
+        super(name, text);
         initializeThreads();
     }
 

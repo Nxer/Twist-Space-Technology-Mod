@@ -24,10 +24,13 @@ import org.jetbrains.annotations.NotNull;
 
 import com.Nxer.TwistSpaceTechnology.common.machine.MachineTexture.TSTControllerTextures;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_MultiMachineBase;
+import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
-import com.cleanroommc.modularui.drawable.UITexture;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 
@@ -50,14 +53,33 @@ import gregtech.api.util.MultiblockTooltipBuilder;
 @SkipGenerateDescription
 public class TST_CircuitConverter extends GTCM_MultiMachineBase<TST_CircuitConverter> {
 
+    // #tr name
+    // # General Circuit Converter
+    // #zh_CN 通用电路板转换器
+    public static final String MACHINE_ID = "CircuitConverter";
+    private static final MachineText TEXT = new MachineText(MACHINE_ID);
+
+    public static final class Settings extends MachineSettings {
+
+        public Settings(ConfigReader reader) {
+            super(reader, MACHINE_ID);
+        }
+
+        public final boolean enabled = enable(true);
+    }
+
+    public static boolean isEnabled() {
+        return TstConfig.machine(Settings.class).enabled;
+    }
+
     // region Class Constructor
-    public TST_CircuitConverter(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public TST_CircuitConverter(int id) {
+        super(id, TEXT);
         registerTooltipCredits(ID.NXER);
     }
 
     public TST_CircuitConverter(String aName) {
-        super(aName);
+        super(aName, TEXT);
     }
 
     @Override
@@ -129,11 +151,6 @@ public class TST_CircuitConverter extends GTCM_MultiMachineBase<TST_CircuitConve
     // endregion
 
     // region Processing Logic
-
-    @Override
-    public UITexture[] getMachineModeIcons() {
-        return new UITexture[0];
-    }
 
     @Override
     public int getMaxParallelRecipes() {

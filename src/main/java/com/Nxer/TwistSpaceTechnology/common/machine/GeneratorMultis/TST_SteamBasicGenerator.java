@@ -30,11 +30,14 @@ import net.minecraftforge.fluids.FluidStack;
 
 import com.Nxer.TwistSpaceTechnology.common.machine.MachineTexture.TSTControllerTextures;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_MultiMachineBase;
+import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
-import com.cleanroommc.modularui.drawable.UITexture;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
@@ -60,14 +63,33 @@ import gregtech.common.blocks.BlockCasings2;
 @SkipGenerateDescription
 public class TST_SteamBasicGenerator extends GTCM_MultiMachineBase<TST_SteamBasicGenerator> {
 
+    // #tr name
+    // # Basic Steam Generator
+    // #zh_CN 基础蒸汽发电机
+    public static final String MACHINE_ID = "SteamBasicGenerator";
+    private static final MachineText TEXT = new MachineText(MACHINE_ID);
+
+    public static final class Settings extends MachineSettings {
+
+        public Settings(ConfigReader reader) {
+            super(reader, MACHINE_ID);
+        }
+
+        public final boolean enabled = enable(true);
+    }
+
+    public static boolean isEnabled() {
+        return TstConfig.machine(Settings.class).enabled;
+    }
+
     // region Class Constructor
-    public TST_SteamBasicGenerator(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public TST_SteamBasicGenerator(int id) {
+        super(id, TEXT);
         registerTooltipCredits(ID.EVGEN_WAR_GOLD);
     }
 
     public TST_SteamBasicGenerator(String aName) {
-        super(aName);
+        super(aName, TEXT);
     }
 
     @Override
@@ -183,11 +205,6 @@ public class TST_SteamBasicGenerator extends GTCM_MultiMachineBase<TST_SteamBasi
 
     private static long getSteamPerSecond(long eut) {
         return eut * STEAM_PER_SEC_PER_EUT_NUMERATOR / STEAM_PER_SEC_PER_EUT_DENOMINATOR;
-    }
-
-    @Override
-    public UITexture[] getMachineModeIcons() {
-        return new UITexture[0];
     }
 
     @Override

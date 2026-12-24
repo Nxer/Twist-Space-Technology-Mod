@@ -25,11 +25,14 @@ import com.Nxer.TwistSpaceTechnology.common.misc.OverclockType;
 import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.ModularizedMachineLogic.ModularHatchTypes;
 import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.ModularizedMachineLogic.ModularizedMachineSupportAllModuleBase;
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.GTCMRecipe;
+import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
-import com.cleanroommc.modularui.drawable.UITexture;
 import com.google.common.collect.ImmutableList;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
@@ -49,14 +52,33 @@ import tectech.thing.block.BlockQuantumGlass;
 @SkipGenerateDescription
 public class MM_MassFabricatorGenesis extends ModularizedMachineSupportAllModuleBase<MM_MassFabricatorGenesis> {
 
+    // #tr name
+    // # Mass Fabricator : Genesis
+    // #zh_CN 质量发生器 : 创世纪
+    public static final String MACHINE_ID = "MassFabricatorGenesis";
+    private static final MachineText TEXT = new MachineText(MACHINE_ID);
+
+    public static final class Settings extends MachineSettings {
+
+        public Settings(ConfigReader reader) {
+            super(reader, MACHINE_ID);
+        }
+
+        public final boolean enabled = enable(true);
+    }
+
+    public static boolean isEnabled() {
+        return TstConfig.machines().controllers.enabled && TstConfig.machine(Settings.class).enabled;
+    }
+
     // region Class Constructor
-    public MM_MassFabricatorGenesis(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public MM_MassFabricatorGenesis(int id) {
+        super(id, TEXT);
         registerTooltipCredits(ID.NXER);
     }
 
     public MM_MassFabricatorGenesis(String aName) {
-        super(aName);
+        super(aName, TEXT);
     }
 
     @Override
@@ -196,11 +218,6 @@ public class MM_MassFabricatorGenesis extends ModularizedMachineSupportAllModule
     @Override
     public RecipeMap<?> getRecipeMap() {
         return GTCMRecipe.MassFabricatorGenesisRecipeMap;
-    }
-
-    @Override
-    public UITexture[] getMachineModeIcons() {
-        return new UITexture[0];
     }
 
     @Override

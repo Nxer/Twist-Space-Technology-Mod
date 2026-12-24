@@ -41,8 +41,10 @@ import com.Nxer.TwistSpaceTechnology.common.machine.TST_BallLightning;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_BeeEngineer;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_BloodyHell;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_CleanRoom;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_Computer;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_CoreDeviceOfHumanPowerGenerationFacility;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_DeployedNanoCore;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_EcoSphereSimulator;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_EyeOfWood;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_HephaestusAtelier;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_IndistinctTentacle;
@@ -59,6 +61,7 @@ import com.Nxer.TwistSpaceTechnology.common.machine.TST_NetherInterface;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_ProcessingArray;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_Scavenger;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_SpaceApiary;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_StarThatNeverWas;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_StarcoreMiner;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_SwelegfyrBlastFurnace;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_SwelegfyrBlastFurnace.Message;
@@ -69,10 +72,14 @@ import com.Nxer.TwistSpaceTechnology.common.machine.singleBlock.hatch.GT_MetaTil
 import com.Nxer.TwistSpaceTechnology.common.machine.singleBlock.hatch.TST_AEStorageCellInputBus;
 import com.Nxer.TwistSpaceTechnology.common.machine.singleBlock.hatch.TST_AEStorageCellInputHatch;
 import com.Nxer.TwistSpaceTechnology.common.machine.singleBlock.hatch.TST_BloodOrbHatch;
+import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.MM_BottledChaos;
 import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.MM_DimensionallyTranscendentMatterPlasmaForgePrototypeMK2;
 import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.MM_LargeNeutronOscillator;
+import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.MM_MassFabricatorGenesis;
 import com.Nxer.TwistSpaceTechnology.config.ConfigFiles.Part;
 import com.Nxer.TwistSpaceTechnology.system.Disassembler.TST_Disassembler;
+import com.Nxer.TwistSpaceTechnology.system.DysonSphereProgram.machines.TST_DSPLauncher;
+import com.Nxer.TwistSpaceTechnology.system.DysonSphereProgram.machines.TST_DSPReceiver;
 import com.Nxer.TwistSpaceTechnology.system.DysonSphereProgram.machines.TST_StrangeMatterAggregator;
 import com.Nxer.TwistSpaceTechnology.util.text.MachineMessage;
 import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
@@ -357,6 +364,43 @@ class MachineConfigTest {
             12345,
             machines
                 .get(GT_TileEntity_PreciseHighEnergyPhotonicQuantumMaster.Settings.class).upgradeSpeedIncrements[13]);
+    }
+
+    @Test
+    void controllerSwitchesSurviveRestartWithoutOverwritingTheirParents(@TempDir Path dir) throws IOException {
+        File original = dir.resolve("TwistSpaceTechnology.cfg")
+            .toFile();
+        ConfigFiles files = new ConfigFiles();
+        var cfg = files.get(Part.MACHINES);
+        cfg.get("modularizedmachinestuffs", "EnableModularizedMachineSystem", false);
+        cfg.get("massfabricatorgenesis", "enabled", false);
+        cfg.get("starthatneverwas", "enabled", false);
+        cfg.get("ecospheresimulator", "enabled", false);
+        cfg.get("astralcomputingarray", "enabled", false);
+        cfg.get("dsplauncher", "enabled", false);
+        files.get(Part.THAUMCRAFT)
+            .get("industrialmagicmatrix", "enabled", false);
+        TstConfig.read(files, "1.0");
+        files.save(original);
+
+        ConfigFiles loaded = ConfigFiles.open(original, ForgeTestFile::new);
+        var config = TstConfig.read(loaded, "1.0");
+        var machines = config.machines;
+        assertFalse(machines.controllers.enabled);
+        assertFalse(machines.get(MM_MassFabricatorGenesis.Settings.class).enabled);
+        assertTrue(machines.get(MM_BottledChaos.Settings.class).enabled);
+        assertFalse(machines.get(TST_StarThatNeverWas.Settings.class).enabled);
+        assertTrue(machines.get(TST_LaserMeteorMiner.Settings.class).enabled);
+        assertFalse(machines.get(TST_EcoSphereSimulator.Settings.class).enabled);
+        assertFalse(machines.get(TST_Computer.Settings.class).enabled);
+        assertFalse(machines.get(TST_DSPLauncher.Settings.class).enabled);
+        assertTrue(machines.get(TST_DSPReceiver.Settings.class).enabled);
+        assertFalse(config.thaumcraft.industrialMagicMatrix.enabled);
+        var categories = loaded.get(Part.MACHINES)
+            .getCategoryNames();
+        assertFalse(categories.contains("industrialmagicmatrix"));
+        assertFalse(categories.contains("starthatneverwaslegacy"));
+        assertFalse(categories.contains("elvenworkshoplegacy"));
     }
 
     @Test

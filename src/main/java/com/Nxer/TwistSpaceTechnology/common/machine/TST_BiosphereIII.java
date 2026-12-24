@@ -40,8 +40,12 @@ import com.Nxer.TwistSpaceTechnology.common.machine.MachineTexture.TSTController
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_MultiMachineBase;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.processingLogics.GTCM_ProcessingLogic;
 import com.Nxer.TwistSpaceTechnology.common.misc.OverclockType;
+import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
 import com.cleanroommc.modularui.drawable.UITexture;
@@ -80,14 +84,33 @@ import gregtech.api.util.recipe.Sievert;
 @SkipGenerateDescription
 public class TST_BiosphereIII extends GTCM_MultiMachineBase<TST_BiosphereIII> {
 
+    // #tr name
+    // # Biosphere III
+    // #zh_CN 生物圈III号
+    public static final String MACHINE_ID = "BiosphereIII";
+    private static final MachineText TEXT = new MachineText(MACHINE_ID);
+
+    public static final class Settings extends MachineSettings {
+
+        public Settings(ConfigReader reader) {
+            super(reader, MACHINE_ID);
+        }
+
+        public final boolean enabled = enable(true);
+    }
+
+    public static boolean isEnabled() {
+        return TstConfig.machine(Settings.class).enabled;
+    }
+
     // region Class Constructor
-    public TST_BiosphereIII(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public TST_BiosphereIII(int id) {
+        super(id, "name" + MACHINE_ID, TEXT);
         registerTooltipCredits(ID.HOLEFISH);
     }
 
     public TST_BiosphereIII(String aName) {
-        super(aName);
+        super(aName, TEXT);
     }
 
     @Override

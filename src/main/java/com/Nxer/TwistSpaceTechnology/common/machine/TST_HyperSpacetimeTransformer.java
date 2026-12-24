@@ -32,11 +32,14 @@ import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_Mul
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.processingLogics.GTCM_ProcessingLogic;
 import com.Nxer.TwistSpaceTechnology.common.misc.OverclockType;
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.GTCMRecipe;
+import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
-import com.cleanroommc.modularui.drawable.UITexture;
 import com.google.common.collect.ImmutableList;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
@@ -67,14 +70,33 @@ import gtPlusPlus.xmod.gregtech.common.blocks.textures.TexturesGtBlock;
 @SkipGenerateDescription
 public class TST_HyperSpacetimeTransformer extends GTCM_MultiMachineBase<TST_HyperSpacetimeTransformer> {
 
+    // #tr name
+    // # HyperSpacetimeTransformer
+    // #zh_CN 极限时空转换仪
+    public static final String MACHINE_ID = "HyperSpacetimeTransformer";
+    private static final MachineText TEXT = new MachineText(MACHINE_ID);
+
+    public static final class Settings extends MachineSettings {
+
+        public Settings(ConfigReader reader) {
+            super(reader, MACHINE_ID);
+        }
+
+        public final boolean enabled = enable(true);
+    }
+
+    public static boolean isEnabled() {
+        return TstConfig.machine(Settings.class).enabled;
+    }
+
     // region Class Constructor
-    public TST_HyperSpacetimeTransformer(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public TST_HyperSpacetimeTransformer(int id) {
+        super(id, TEXT);
         registerTooltipCredits(ID.GODERIUM);
     }
 
     public TST_HyperSpacetimeTransformer(String aName) {
-        super(aName);
+        super(aName, TEXT);
     }
 
     @Override
@@ -266,11 +288,6 @@ public class TST_HyperSpacetimeTransformer extends GTCM_MultiMachineBase<TST_Hyp
     @Override
     public Collection<RecipeMap<?>> getAvailableRecipeMaps() {
         return Collections.singletonList(getRecipeMap());
-    }
-
-    @Override
-    public UITexture[] getMachineModeIcons() {
-        return new UITexture[0];
     }
 
     @Override

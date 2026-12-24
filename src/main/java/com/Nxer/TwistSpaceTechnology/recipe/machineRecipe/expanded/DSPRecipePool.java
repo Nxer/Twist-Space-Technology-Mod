@@ -63,6 +63,10 @@ import net.minecraftforge.fluids.FluidStack;
 import com.Nxer.TwistSpaceTechnology.common.GTCMItemList;
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.GTCMRecipe;
 import com.Nxer.TwistSpaceTechnology.config.Config;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.system.DysonSphereProgram.machines.TST_ArtificialStar;
+import com.Nxer.TwistSpaceTechnology.system.DysonSphereProgram.machines.TST_DSPLauncher;
+import com.Nxer.TwistSpaceTechnology.system.DysonSphereProgram.machines.TST_DSPReceiver;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.recipes.TST_RecipeBuilder;
 import com.dreammaster.item.NHItemList;
@@ -111,133 +115,143 @@ public class DSPRecipePool {
             : new ItemStack(Blocks.fire);
 
         // DSP Ray Receiving Stationwa
-        GTValues.RA.stdBuilder()
-            .metadata(RESEARCH_ITEM, DSPLauncher.get(1))
-            .metadata(SCANNING, scanningLV(24 * HOURS))
-            .itemInputs(
-                ItemList.ZPM3.get(1),
-                GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.CosmicNeutronium, 64),
-                NHItemList.HighEnergyFlowCircuit.get(64),
-                GTOreDictUnificator.get(OrePrefixes.circuit, Materials.UMV, 64),
+        if (TST_DSPReceiver.isEnabled() && TST_DSPLauncher.isEnabled()) {
+            GTValues.RA.stdBuilder()
+                .metadata(RESEARCH_ITEM, DSPLauncher.get(1))
+                .metadata(SCANNING, scanningLV(24 * HOURS))
+                .itemInputs(
+                    ItemList.ZPM3.get(1),
+                    GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.CosmicNeutronium, 64),
+                    NHItemList.HighEnergyFlowCircuit.get(64),
+                    GTOreDictUnificator.get(OrePrefixes.circuit, Materials.UMV, 64),
 
-                ItemList.Sensor_UEV.get(64),
-                ItemList.Sensor_UEV.get(64),
-                ItemList.Emitter_UEV.get(64),
-                ItemList.Emitter_UEV.get(64),
+                    ItemList.Sensor_UEV.get(64),
+                    ItemList.Sensor_UEV.get(64),
+                    ItemList.Emitter_UEV.get(64),
+                    ItemList.Emitter_UEV.get(64),
 
-                StellarConstructionFrameMaterial.get(64),
-                ItemList.Field_Generator_UEV.get(64),
-                GTOreDictUnificator.get(OrePrefixes.wireGt16, Materials.SuperconductorUEV, 64),
-                Laser_Lens_Special.get(64),
+                    StellarConstructionFrameMaterial.get(64),
+                    ItemList.Field_Generator_UEV.get(64),
+                    GTOreDictUnificator.get(OrePrefixes.wireGt16, Materials.SuperconductorUEV, 64),
+                    Laser_Lens_Special.get(64),
 
-                SpaceWarper.get(64),
-                new ItemStack(sBlockCasingsSE, 64),
-                new ItemStack(sBlockCasingsDyson, 64, 9))
-            .fluidInputs(
-                new FluidStack(solderPlasma, 144 * 8192),
-                Materials.UUMatter.getFluid(1000 * 1024),
-                FluidRegistry.getFluidStack("cryotheum", 1000 * 8192),
-                Materials.CosmicNeutronium.getMolten(144 * 1024))
-            .itemOutputs(DSPReceiver.get(1))
+                    SpaceWarper.get(64),
+                    new ItemStack(sBlockCasingsSE, 64),
+                    new ItemStack(sBlockCasingsDyson, 64, 9))
+                .fluidInputs(
+                    new FluidStack(solderPlasma, 144 * 8192),
+                    Materials.UUMatter.getFluid(1000 * 1024),
+                    FluidRegistry.getFluidStack("cryotheum", 1000 * 8192),
+                    Materials.CosmicNeutronium.getMolten(144 * 1024))
+                .itemOutputs(DSPReceiver.get(1))
 
-            .eut(RECIPE_UIV)
-            .duration(20 * 2400)
-            .addTo(AssemblyLine);
+                .eut(RECIPE_UIV)
+                .duration(20 * 2400)
+                .addTo(AssemblyLine);
+        }
 
         // DSP Launch Site machine
-        GTValues.RA.stdBuilder()
-            .metadata(RESEARCH_ITEM, new ItemStack(GCBlocks.landingPad, 1, 0))
-            .metadata(SCANNING, scanningLV(24 * HOURS))
-            .itemInputs(
-                new ItemStack(GCBlocks.landingPad, 64),
-                GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.CosmicNeutronium, 64),
-                ItemList.Field_Generator_UEV.get(64),
-                GTOreDictUnificator.get(OrePrefixes.circuit, Materials.UMV, 64),
+        if (TST_DSPLauncher.isEnabled()) {
+            GTValues.RA.stdBuilder()
+                .metadata(RESEARCH_ITEM, new ItemStack(GCBlocks.landingPad, 1, 0))
+                .metadata(SCANNING, scanningLV(24 * HOURS))
+                .itemInputs(
+                    new ItemStack(GCBlocks.landingPad, 64),
+                    GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.CosmicNeutronium, 64),
+                    ItemList.Field_Generator_UEV.get(64),
+                    GTOreDictUnificator.get(OrePrefixes.circuit, Materials.UMV, 64),
 
-                ItemList.Electric_Motor_UEV.get(64),
-                ItemList.Electric_Piston_UEV.get(64),
-                ItemList.Robot_Arm_UEV.get(64),
-                ItemList.Sensor_UEV.get(64),
+                    ItemList.Electric_Motor_UEV.get(64),
+                    ItemList.Electric_Piston_UEV.get(64),
+                    ItemList.Robot_Arm_UEV.get(64),
+                    ItemList.Sensor_UEV.get(64),
 
-                StellarConstructionFrameMaterial.get(64),
-                GTOreDictUnificator.get(OrePrefixes.wireGt16, Materials.SuperconductorUEV, 64),
-                GTOreDictUnificator.get(OrePrefixes.gearGt, Materials.Infinity, 16),
-                GTOreDictUnificator.get(OrePrefixes.gearGt, Materials.Infinity, 16),
+                    StellarConstructionFrameMaterial.get(64),
+                    GTOreDictUnificator.get(OrePrefixes.wireGt16, Materials.SuperconductorUEV, 64),
+                    GTOreDictUnificator.get(OrePrefixes.gearGt, Materials.Infinity, 16),
+                    GTOreDictUnificator.get(OrePrefixes.gearGt, Materials.Infinity, 16),
 
-                GTUtility.copyAmountUnsafe(64, LightWeightPlate),
-                eM_Power.get(64),
-                new ItemStack(sBlockCasingsSE, 64),
-                new ItemStack(sBlockCasingsDyson, 64, 9))
-            .fluidInputs(
-                new FluidStack(solderPlasma, 144 * 8192),
-                Materials.UUMatter.getFluid(1000 * 128),
-                Materials.SuperCoolant.getFluid(1000 * 1024),
-                Materials.CosmicNeutronium.getMolten(144 * 1024))
-            .itemOutputs(DSPLauncher.get(1))
+                    GTUtility.copyAmountUnsafe(64, LightWeightPlate),
+                    eM_Power.get(64),
+                    new ItemStack(sBlockCasingsSE, 64),
+                    new ItemStack(sBlockCasingsDyson, 64, 9))
+                .fluidInputs(
+                    new FluidStack(solderPlasma, 144 * 8192),
+                    Materials.UUMatter.getFluid(1000 * 128),
+                    Materials.SuperCoolant.getFluid(1000 * 1024),
+                    Materials.CosmicNeutronium.getMolten(144 * 1024))
+                .itemOutputs(DSPLauncher.get(1))
 
-            .eut(RECIPE_UIV)
-            .duration(20 * 2400)
-            .addTo(AssemblyLine);
+                .eut(RECIPE_UIV)
+                .duration(20 * 2400)
+                .addTo(AssemblyLine);
+        }
 
         // ArtificialStar
-        GTValues.RA.stdBuilder()
-            .metadata(RESEARCH_ITEM, AnnihilationConstrainer.get(1))
-            .metadata(SCANNING, scanningLV(24 * HOURS))
-            .itemInputs(
-                StellarConstructionFrameMaterial.get(64),
-                eM_Spacetime.get(64),
-                eM_Ultimate_Containment_Field.get(64),
-                ItemList.Casing_Dim_Bridge.get(64),
+        if (TST_ArtificialStar.isEnabled()) {
+            GTValues.RA.stdBuilder()
+                .metadata(RESEARCH_ITEM, AnnihilationConstrainer.get(1))
+                .metadata(SCANNING, scanningLV(24 * HOURS))
+                .itemInputs(
+                    StellarConstructionFrameMaterial.get(64),
+                    eM_Spacetime.get(64),
+                    eM_Ultimate_Containment_Field.get(64),
+                    ItemList.Casing_Dim_Bridge.get(64),
 
-                eM_Ultimate_Containment_Advanced.get(64),
-                eM_Coil.get(64),
-                eM_Hollow.get(64),
-                ItemList.Electric_Pump_UMV.get(64),
+                    eM_Ultimate_Containment_Advanced.get(64),
+                    eM_Coil.get(64),
+                    eM_Hollow.get(64),
+                    ItemList.Electric_Pump_UMV.get(64),
 
-                AnnihilationConstrainer.get(64),
-                ItemList.Field_Generator_UMV.get(64),
-                GTOreDictUnificator.get(OrePrefixes.circuit, Materials.UXV, 64),
-                GTOreDictUnificator.get(OrePrefixes.circuit, Materials.UMV, 64),
+                    AnnihilationConstrainer.get(64),
+                    ItemList.Field_Generator_UMV.get(64),
+                    GTOreDictUnificator.get(OrePrefixes.circuit, Materials.UXV, 64),
+                    GTOreDictUnificator.get(OrePrefixes.circuit, Materials.UMV, 64),
 
-                NHItemList.HighEnergyFlowCircuit.get(64),
-                ItemList.Tesseract.get(64),
-                ItemList.EnergisedTesseract.get(64),
-                GTOreDictUnificator.get(OrePrefixes.plateDense, Materials.SpaceTime, 64))
-            .fluidInputs(
-                new FluidStack(solderPlasma, 144 * 8192),
-                Materials.TranscendentMetal.getMolten(144 * 8192),
-                Materials.SpaceTime.getMolten(144 * 8192),
-                Materials.SuperconductorUMVBase.getMolten(144 * 8192))
-            .itemOutputs(ArtificialStar.get(1))
+                    NHItemList.HighEnergyFlowCircuit.get(64),
+                    ItemList.Tesseract.get(64),
+                    ItemList.EnergisedTesseract.get(64),
+                    GTOreDictUnificator.get(OrePrefixes.plateDense, Materials.SpaceTime, 64))
+                .fluidInputs(
+                    new FluidStack(solderPlasma, 144 * 8192),
+                    Materials.TranscendentMetal.getMolten(144 * 8192),
+                    Materials.SpaceTime.getMolten(144 * 8192),
+                    Materials.SuperconductorUMVBase.getMolten(144 * 8192))
+                .itemOutputs(ArtificialStar.get(1))
 
-            .eut(RECIPE_UXV)
-            .duration(20 * 2400)
-            .addTo(AssemblyLine);
+                .eut(RECIPE_UXV)
+                .duration(20 * 2400)
+                .addTo(AssemblyLine);
+        }
 
         // launcher
-        GTValues.RA.stdBuilder()
-            .itemInputs(SolarSail.get(1))
-            .eut(EUTOfLaunchingSolarSail)
-            .duration(ticksOfLaunchingSolarSail)
-            .addTo(DSPLauncherRecipe);
+        if (TST_DSPLauncher.isEnabled()) {
+            GTValues.RA.stdBuilder()
+                .itemInputs(SolarSail.get(1))
+                .eut(EUTOfLaunchingSolarSail)
+                .duration(ticksOfLaunchingSolarSail)
+                .addTo(DSPLauncherRecipe);
 
-        GTValues.RA.stdBuilder()
-            .itemInputs(SmallLaunchVehicle.get(1))
-            .itemOutputs(EmptySmallLaunchVehicle.get(1))
-            .outputChances(9900)
-            .eut(EUTOfLaunchingNode)
-            .duration(ticksOfLaunchingNode)
-            .addTo(DSPLauncherRecipe);
+            GTValues.RA.stdBuilder()
+                .itemInputs(SmallLaunchVehicle.get(1))
+                .itemOutputs(EmptySmallLaunchVehicle.get(1))
+                .outputChances(9900)
+                .eut(EUTOfLaunchingNode)
+                .duration(ticksOfLaunchingNode)
+                .addTo(DSPLauncherRecipe);
+        }
 
         // receiver fake recipe
-        GTValues.RA.stdBuilder()
+        if (TST_DSPReceiver.isEnabled()) {
+            GTValues.RA.stdBuilder()
 
-            .itemOutputs(CriticalPhoton.get(1))
+                .itemOutputs(CriticalPhoton.get(1))
 
-            .specialValue(Integer.MAX_VALUE)
-            .eut(0)
-            .duration(0)
-            .addTo(GTCMRecipe.DSP_ReceiverRecipeMap);
+                .specialValue(Integer.MAX_VALUE)
+                .eut(0)
+                .duration(0)
+                .addTo(GTCMRecipe.DSP_ReceiverRecipeMap);
+        }
 
         // inversion
         GTValues.RA.stdBuilder()
@@ -251,35 +265,37 @@ public class DSPRecipePool {
 
         // Artificial Star Generating
         // spotless:off
-        GTValues.RA.stdBuilder()
-            .itemInputs(AntimatterFuelRod.get(1))
-            .itemOutputs(StellarConstructionFrameMaterial.get(1).setStackDisplayName(
-                // #tr tst.recipe.ArtificialStarGeneratingRecipeMap.recovery_chance
-                // # Chance to recover some raw materials. Probability is affected by module tier.
-                // #zh_CN 有概率回收部分材料. 概率受模块等级影响.
-                TSTUtils.tr("tst.recipe.ArtificialStarGeneratingRecipeMap.recovery_chance")))
-            .specialValue((int) (EUEveryAntimatterFuelRod / Integer.MAX_VALUE))
-            .eut(0)
-            .duration(0)
-            .addTo(GTCMRecipe.ArtificialStarGeneratingRecipeMap);
+        if (TST_ArtificialStar.isEnabled()) {
+            GTValues.RA.stdBuilder()
+                .itemInputs(AntimatterFuelRod.get(1))
+                .itemOutputs(StellarConstructionFrameMaterial.get(1).setStackDisplayName(
+                    // #tr tst.recipe.ArtificialStarGeneratingRecipeMap.recovery_chance
+                    // # Chance to recover some raw materials. Probability is affected by module tier.
+                    // #zh_CN 有概率回收部分材料. 概率受模块等级影响.
+                    TSTUtils.tr("tst.recipe.ArtificialStarGeneratingRecipeMap.recovery_chance")))
+                .specialValue((int) (EUEveryAntimatterFuelRod / Integer.MAX_VALUE))
+                .eut(0)
+                .duration(0)
+                .addTo(GTCMRecipe.ArtificialStarGeneratingRecipeMap);
 
-        GTValues.RA.stdBuilder()
-            .itemInputs(StrangeAnnihilationFuelRod.get(1))
-            .itemOutputs(StellarConstructionFrameMaterial.get(1).setStackDisplayName(
-                TSTUtils.tr("tst.recipe.ArtificialStarGeneratingRecipeMap.recovery_chance")))
-            .specialValue((int) (EUEveryStrangeAnnihilationFuelRod / Integer.MAX_VALUE))
-            .eut(0)
-            .duration(0)
-            .addTo(GTCMRecipe.ArtificialStarGeneratingRecipeMap);
-        // spotless:on
+            GTValues.RA.stdBuilder()
+                .itemInputs(StrangeAnnihilationFuelRod.get(1))
+                .itemOutputs(StellarConstructionFrameMaterial.get(1).setStackDisplayName(
+                    TSTUtils.tr("tst.recipe.ArtificialStarGeneratingRecipeMap.recovery_chance")))
+                .specialValue((int) (EUEveryStrangeAnnihilationFuelRod / Integer.MAX_VALUE))
+                .eut(0)
+                .duration(0)
+                .addTo(GTCMRecipe.ArtificialStarGeneratingRecipeMap);
+            // spotless:on
 
-        GTValues.RA.stdBuilder()
-            .itemInputs(Antimatter.get(1))
+            GTValues.RA.stdBuilder()
+                .itemInputs(Antimatter.get(1))
 
-            .specialValue((int) (EUEveryAntimatter / Integer.MAX_VALUE))
-            .eut(0)
-            .duration(0)
-            .addTo(GTCMRecipe.ArtificialStarGeneratingRecipeMap);
+                .specialValue((int) (EUEveryAntimatter / Integer.MAX_VALUE))
+                .eut(0)
+                .duration(0)
+                .addTo(GTCMRecipe.ArtificialStarGeneratingRecipeMap);
+        }
 
         // Stellar Construction Frame Material
         GTValues.RA.stdBuilder()
@@ -690,7 +706,7 @@ public class DSPRecipePool {
         // region Strange Matter Aggregation
 
         // spotless:off
-        {
+        if (TstConfig.machines().controllers.enabled) {
 
             GTValues.RA.stdBuilder()
                 .itemInputs(
@@ -845,37 +861,38 @@ public class DSPRecipePool {
                 .eut(RECIPE_MAX)
                 .duration(20 * 120)
                 .addTo(GTCMRecipe.StrangeMatterAggregatorRecipeMap);
+
+            // Strange Matter Aggregator Controller
+            TST_RecipeBuilder.builder()
+                .itemInputs(
+                    GTUtility
+                        .copyAmountUnsafe(8192, GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.SpaceTime, 1)),
+                    AntimatterFuelRod.get(512),
+                    AnnihilationConstrainer.get(512),
+                    DysonSphereFrameComponent.get(512),
+
+                    SpaceWarper.get(512),
+                    eM_Spacetime.get(64),
+                    eM_Ultimate_Containment_Field.get(64),
+                    eM_Teleportation.get(64),
+
+                    GTUtility.copyAmountUnsafe(512, ItemList.Field_Generator_UMV.get(1)),
+                    GTUtility.copyAmountUnsafe(512, Materials.TranscendentMetal.getNanite(1)),
+                    GTUtility.copyAmountUnsafe(512, ItemList.Tesseract.get(1)),
+                    GTUtility.copyAmountUnsafe(512, ItemList.EnergisedTesseract.get(1)),
+
+                    GTUtility.copyAmountUnsafe(512, GTOreDictUnificator.get(OrePrefixes.circuit, Materials.UXV, 1)),
+                    ItemList.ZPM.get(1))
+                .fluidInputs(
+                    Materials.Void.getMolten(144 * 131072),
+                    Materials.Space.getMolten(144 * 16384),
+                    Materials.Time.getMolten(144 * 16384),
+                    GGMaterial.shirabon.getMolten(144 * 16384))
+                .itemOutputs(GTCMItemList.StrangeMatterAggregator.get(1))
+                .eut(RECIPE_MAX)
+                .duration(20 * 86400)
+                .addTo(GTCMRecipe.MiracleTopRecipeMap);
         }
-
-        // Strange Matter Aggregator Controller
-        TST_RecipeBuilder.builder()
-            .itemInputs(
-                GTUtility.copyAmountUnsafe(8192, GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.SpaceTime, 1)),
-                AntimatterFuelRod.get(512),
-                AnnihilationConstrainer.get(512),
-                DysonSphereFrameComponent.get(512),
-
-                SpaceWarper.get(512),
-                eM_Spacetime.get(64),
-                eM_Ultimate_Containment_Field.get(64),
-                eM_Teleportation.get(64),
-
-                GTUtility.copyAmountUnsafe(512, ItemList.Field_Generator_UMV.get(1)),
-                GTUtility.copyAmountUnsafe(512, Materials.TranscendentMetal.getNanite(1)),
-                GTUtility.copyAmountUnsafe(512, ItemList.Tesseract.get(1)),
-                GTUtility.copyAmountUnsafe(512, ItemList.EnergisedTesseract.get(1)),
-
-                GTUtility.copyAmountUnsafe(512, GTOreDictUnificator.get(OrePrefixes.circuit, Materials.UXV, 1)),
-                ItemList.ZPM.get(1))
-            .fluidInputs(
-                Materials.Void.getMolten(144 * 131072),
-                Materials.Space.getMolten(144 * 16384),
-                Materials.Time.getMolten(144 * 16384),
-                GGMaterial.shirabon.getMolten(144 * 16384))
-            .itemOutputs(GTCMItemList.StrangeMatterAggregator.get(1))
-            .eut(RECIPE_MAX)
-            .duration(20 * 86400)
-            .addTo(GTCMRecipe.MiracleTopRecipeMap);
 
         // Oscillator T1
         GTValues.RA.stdBuilder()

@@ -8,7 +8,10 @@ import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
 
 import com.Nxer.TwistSpaceTechnology.common.GTCMItemList;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_BigBroArray;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_IndustrialMagnetarSeparator;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_LargeSteamAlloySmelter;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_LargeSteamForgeHammer;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_MegaCraftingCenter;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_ProcessingArray;
 
@@ -26,18 +29,22 @@ public class ShapedCraftRecipePool {
 
     public static void loadRecipes() {
         // Large Steam Forge Hammer
-        addCraftingRecipe(
-            GTCMItemList.LargeSteamForgeHammer.get(1),
-            new Object[] { "ABA", "CDC", "ABA", 'A', ItemList.Casing_BronzePlatedBricks, 'B',
-                new ItemStack(Blocks.anvil, 1, 0), 'C', OreDictNames.craftingPiston, 'D',
-                MaterialsAlloy.TUMBAGA.getFrameBox(1) });
+        if (TST_LargeSteamForgeHammer.isEnabled()) {
+            addCraftingRecipe(
+                GTCMItemList.LargeSteamForgeHammer.get(1),
+                new Object[] { "ABA", "CDC", "ABA", 'A', ItemList.Casing_BronzePlatedBricks, 'B',
+                    new ItemStack(Blocks.anvil, 1, 0), 'C', OreDictNames.craftingPiston, 'D',
+                    MaterialsAlloy.TUMBAGA.getFrameBox(1) });
+        }
 
         // Large Steam MaterialsAlloy Smelter
-        addCraftingRecipe(
-            GTCMItemList.LargeSteamAlloySmelter.get(1),
-            new Object[] { "ABA", "BCB", "ABA", 'A',
-                GTOreDictUnificator.get(OrePrefixes.plateDouble, Materials.Steel, 1), 'B',
-                ItemList.Machine_HP_AlloySmelter.get(1), 'C', MaterialsAlloy.TUMBAGA.getFrameBox(1) });
+        if (TST_LargeSteamAlloySmelter.isEnabled()) {
+            addCraftingRecipe(
+                GTCMItemList.LargeSteamAlloySmelter.get(1),
+                new Object[] { "ABA", "BCB", "ABA", 'A',
+                    GTOreDictUnificator.get(OrePrefixes.plateDouble, Materials.Steel, 1), 'B',
+                    ItemList.Machine_HP_AlloySmelter.get(1), 'C', MaterialsAlloy.TUMBAGA.getFrameBox(1) });
+        }
 
         // Mana Hatch
         addCraftingRecipe(
@@ -79,10 +86,12 @@ public class ShapedCraftRecipePool {
                     OrePrefixes.pipeLarge.get(Materials.StainlessSteel), 'C', OrePrefixes.circuit.get(Materials.IV),
                     'F', ItemList.Robot_Arm_EV, 'T', ItemList.Energy_LapotronicOrb });
 
-            addCraftingRecipe(
-                GTCMItemList.ResearchOnAncientPA.get(1),
-                new Object[] { "X", 'X', GTCMItemList.ProcessingArray.get(1) });
-        } else {
+            if (TST_BigBroArray.isEnabled()) {
+                addCraftingRecipe(
+                    GTCMItemList.ResearchOnAncientPA.get(1),
+                    new Object[] { "X", 'X', GTCMItemList.ProcessingArray.get(1) });
+            }
+        } else if (TST_BigBroArray.isEnabled()) {
             addCraftingRecipe(
                 GTCMItemList.ResearchOnAncientPA.get(1),
                 new Object[] { "CTC", "FMF", "CBC", 'M', ItemList.Hull_IV, 'B',

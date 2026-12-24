@@ -64,10 +64,10 @@ import com.Nxer.TwistSpaceTechnology.util.TSTStructureUtility;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.rewrites.TST_ItemID;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.Style;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
-import com.cleanroommc.modularui.drawable.UITexture;
 import com.google.common.collect.ImmutableList;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
@@ -102,14 +102,24 @@ import thaumicenergistics.common.tiles.TileInfusionProvider;
 public class GT_TileEntity_IndustrialMagicMatrix extends GTCM_MultiMachineBase<GT_TileEntity_IndustrialMagicMatrix>
     implements ISidedInventory {
 
+    // #tr name
+    // # Industrial Magic Matrix
+    // #zh_CN 工业注魔矩阵
+    public static final String MACHINE_ID = "IndustrialMagicMatrix";
+    private static final MachineText TEXT = new MachineText(MACHINE_ID);
+
+    public static boolean isEnabled() {
+        return TstConfig.thaumcraft().industrialMagicMatrix.enabled;
+    }
+
     // region Class Constructor
-    public GT_TileEntity_IndustrialMagicMatrix(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public GT_TileEntity_IndustrialMagicMatrix(int id) {
+        super(id, MACHINE_ID, TEXT);
         registerTooltipCredits(AUTHOR, new ID[] { ID.XIAO_XING_521, ID.GODERIUM }, MAINTAINER, ID.YUE_LENG_M);
     }
 
     public GT_TileEntity_IndustrialMagicMatrix(String aName) {
-        super(aName);
+        super(aName, TEXT);
     }
 
     @Override
@@ -407,11 +417,6 @@ public class GT_TileEntity_IndustrialMagicMatrix extends GTCM_MultiMachineBase<G
     @Override
     public RecipeMap<?> getRecipeMap() {
         return GTCMRecipe.IndustrialMagicMatrixRecipeMap;
-    }
-
-    @Override
-    public UITexture[] getMachineModeIcons() {
-        return new UITexture[0];
     }
 
     @Override

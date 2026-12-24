@@ -6,6 +6,7 @@ import com.Nxer.TwistSpaceTechnology.common.machine.TST_MiracleDoor;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_NetherInterface;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_SuperWaterPurifier;
 import com.Nxer.TwistSpaceTechnology.common.misc.CheckRecipeResults.CheckRecipeResults;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 import com.Nxer.TwistSpaceTechnology.recipe.machineRecipe.expanded.NetherInterfaceVisualRecipePool;
 import com.Nxer.TwistSpaceTechnology.recipe.machineRecipe.expanded.SuperWaterPurifierVisualRecipePool;
 import com.Nxer.TwistSpaceTechnology.system.DysonSphereProgram.machines.TST_ArtificialStar;
@@ -21,16 +22,16 @@ public class LazyStaticsInitLoader {
 
     public static void initStaticsOnCompleteInit() {
         MiscHelper.initStatics();
-        TST_StrangeMatterAggregator.initStatics();
-        TST_ArtificialStar.initStatics();
-        TST_DSPReceiver.initStatics();
-        TST_DSPLauncher.initStatics();
+        if (TstConfig.machines().controllers.enabled) TST_StrangeMatterAggregator.initStatics();
+        if (TST_ArtificialStar.isEnabled()) TST_ArtificialStar.initStatics();
+        if (TST_DSPReceiver.isEnabled()) TST_DSPReceiver.initStatics();
+        if (TST_DSPLauncher.isEnabled()) TST_DSPLauncher.initStatics();
         TST_MicroSpaceTimeFabricatorio.initStatics();
         TST_MiracleDoor.initStatics();
 
         NetherInterfaceVisualRecipePool.loadRecipes();
-        SuperWaterPurifierVisualRecipePool.loadRecipes();
+        if (TST_SuperWaterPurifier.isEnabled()) SuperWaterPurifierVisualRecipePool.loadRecipes();
         TST_NetherInterface.initStatics();
-        TST_SuperWaterPurifier.initStatics();
+        if (TST_SuperWaterPurifier.isEnabled()) TST_SuperWaterPurifier.initStatics();
     }
 }

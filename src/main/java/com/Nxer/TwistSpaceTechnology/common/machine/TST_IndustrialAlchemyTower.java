@@ -76,9 +76,9 @@ import com.Nxer.TwistSpaceTechnology.system.Thaumcraft.TCRecipeTools;
 import com.Nxer.TwistSpaceTechnology.util.TSTStructureUtility;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.Style;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
-import com.cleanroommc.modularui.drawable.UITexture;
 import com.google.common.collect.ImmutableList;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
@@ -116,14 +116,24 @@ import thaumicenergistics.common.tiles.TileInfusionProvider;
 @SkipGenerateDescription
 public class TST_IndustrialAlchemyTower extends GTCM_MultiMachineBase<TST_IndustrialAlchemyTower> {
 
+    // #tr name
+    // # Industrial Alchemy Tower
+    // #zh_CN 工业炼金塔
+    public static final String MACHINE_ID = "IndustrialAlchemyTower";
+    private static final MachineText TEXT = new MachineText(MACHINE_ID);
+
+    public static boolean isEnabled() {
+        return TstConfig.thaumcraft().industrialAlchemyTower.enabled;
+    }
+
     // region Class Constructor
-    public TST_IndustrialAlchemyTower(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public TST_IndustrialAlchemyTower(int id) {
+        super(id, MACHINE_ID, TEXT);
         registerTooltipCredits(AUTHOR, ID.TC_TRAVELER, MAINTAINER, ID.KERIILS);
     }
 
     public TST_IndustrialAlchemyTower(String aName) {
-        super(aName);
+        super(aName, TEXT);
     }
 
     @Override
@@ -295,11 +305,6 @@ public class TST_IndustrialAlchemyTower extends GTCM_MultiMachineBase<TST_Indust
     @Override
     public RecipeMap<?> getRecipeMap() {
         return GTCMRecipe.IndustrialAlchemyTowerRecipeMap;
-    }
-
-    @Override
-    public UITexture[] getMachineModeIcons() {
-        return new UITexture[0];
     }
 
     @Override

@@ -37,9 +37,9 @@ import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_Mul
 import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.Style;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
-import com.cleanroommc.modularui.drawable.UITexture;
 import com.gtnewhorizon.structurelib.alignment.constructable.IConstructable;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
@@ -78,14 +78,24 @@ import thaumicenergistics.common.tiles.TileEssentiaProvider;
 public class TST_PrimordialDisjunctus extends GTCM_MultiMachineBase<TST_PrimordialDisjunctus>
     implements IConstructable, ISurvivalConstructable {
 
+    // #tr name
+    // # Primordial Disjunctus
+    // #zh_CN 初源解离机
+    public static final String MACHINE_ID = "PrimordialDisjunctus";
+    private static final MachineText TEXT = new MachineText(MACHINE_ID);
+
+    public static boolean isEnabled() {
+        return TstConfig.thaumcraft().primordialDisjunctus.enabled;
+    }
+
     // region Class Constructor
-    public TST_PrimordialDisjunctus(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public TST_PrimordialDisjunctus(int id) {
+        super(id, MACHINE_ID, TEXT);
         registerTooltipCredits(AUTHOR, ID.AEFHMV, MAINTAINER, ID.ABLAZING);
     }
 
     public TST_PrimordialDisjunctus(String mName) {
-        super(mName);
+        super(mName, TEXT);
     }
 
     @Override
@@ -226,11 +236,6 @@ public class TST_PrimordialDisjunctus extends GTCM_MultiMachineBase<TST_Primordi
         Aspect.ENTROPY };
 
     private final XSTR xstr = new XSTR();
-
-    @Override
-    public UITexture[] getMachineModeIcons() {
-        return new UITexture[0];
-    }
 
     @Override
     public @NotNull CheckRecipeResult checkProcessing() {

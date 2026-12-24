@@ -32,8 +32,12 @@ import org.jetbrains.annotations.NotNull;
 
 import com.Nxer.TwistSpaceTechnology.common.machine.MachineTexture.TSTControllerTextures;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_MultiMachineBase;
+import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
 import com.cleanroommc.modularui.drawable.UITexture;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
@@ -60,14 +64,33 @@ import gtPlusPlus.core.block.ModBlocks;
 @SkipGenerateDescription
 public class TST_GiantVacuumDryingFurnace extends GTCM_MultiMachineBase<TST_GiantVacuumDryingFurnace> {
 
+    // #tr name
+    // # Giant Vacuum Drying Furnace
+    // #zh_CN 巨型真空干燥炉
+    public static final String MACHINE_ID = "GiantVacuumDryingFurnace";
+    private static final MachineText TEXT = new MachineText(MACHINE_ID);
+
+    public static final class Settings extends MachineSettings {
+
+        public Settings(ConfigReader reader) {
+            super(reader, MACHINE_ID);
+        }
+
+        public final boolean enabled = enable(true);
+    }
+
+    public static boolean isEnabled() {
+        return TstConfig.machine(Settings.class).enabled;
+    }
+
     // region Class Constructor
-    public TST_GiantVacuumDryingFurnace(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public TST_GiantVacuumDryingFurnace(int id) {
+        super(id, MACHINE_ID, TEXT);
         registerTooltipCredits(ID.AEFHMV);
     }
 
     public TST_GiantVacuumDryingFurnace(String aName) {
-        super(aName);
+        super(aName, TEXT);
     }
 
     @Override

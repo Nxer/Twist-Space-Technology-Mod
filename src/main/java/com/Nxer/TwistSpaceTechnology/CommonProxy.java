@@ -14,12 +14,12 @@ import com.Nxer.TwistSpaceTechnology.common.entity.EntityMountableBlock;
 import com.Nxer.TwistSpaceTechnology.common.ic2Crop.CropInfo;
 import com.Nxer.TwistSpaceTechnology.common.machine.EcoSphere.Mode.Handler.DirectedMobClonerRecipeCache;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_BigBroArray;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_EcoSphereSimulator;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_ProcessingArray;
 import com.Nxer.TwistSpaceTechnology.common.machine.singleBlock.hatch.GT_Hatch_RackComputationMonitor;
 import com.Nxer.TwistSpaceTechnology.common.material.BECCondensates;
 import com.Nxer.TwistSpaceTechnology.common.material.MaterialFix;
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.recipeResult.ResultInsufficientTier;
-import com.Nxer.TwistSpaceTechnology.config.Config;
 import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 import com.Nxer.TwistSpaceTechnology.event.ServerEvent;
 import com.Nxer.TwistSpaceTechnology.event.StartServerEvent;
@@ -71,13 +71,14 @@ public class CommonProxy {
         PLAN.run(Phase.ITEMS);
 
         TCLoader.preInit();
-        if (TCLoader.TC_Installed && Config.Enable_EcoSphereSimulator) {
-            FMLCommonHandler.instance()
-                .bus()
-                .register(new TCResearchEventHandler());
+        if (TstConfig.machine(TST_EcoSphereSimulator.Settings.class).enabled) {
+            if (TCLoader.TC_Installed) {
+                FMLCommonHandler.instance()
+                    .bus()
+                    .register(new TCResearchEventHandler());
+            }
+            if (Mods.MobsInfo.isModLoaded()) DirectedMobClonerRecipeCache.init();
         }
-
-        if (Mods.MobsInfo.isModLoaded()) DirectedMobClonerRecipeCache.init();
     }
 
     public void init(FMLInitializationEvent event) {
@@ -127,11 +128,13 @@ public class CommonProxy {
         TST_Network.registryNetwork();
         MaterialFix.load();
         BECCondensates.initializeFluids();
-        TST_BigBroArray.registerUUForArray();
-        TST_BigBroArray.getGeneratorsForArray();
-        TST_BigBroArray.initializeMaterials();
-        TST_BigBroArray.initializeStructure();
-        TST_BigBroArray.addRecipes();
+        if (TST_BigBroArray.isEnabled()) {
+            TST_BigBroArray.registerUUForArray();
+            TST_BigBroArray.getGeneratorsForArray();
+            TST_BigBroArray.initializeMaterials();
+            TST_BigBroArray.initializeStructure();
+            TST_BigBroArray.addRecipes();
+        }
         DimensionSystemInit.init();
 
         if (TST_ProcessingArray.isEnabled()) {

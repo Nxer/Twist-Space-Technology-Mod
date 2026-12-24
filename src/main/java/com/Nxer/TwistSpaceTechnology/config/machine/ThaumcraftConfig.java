@@ -2,6 +2,11 @@ package com.Nxer.TwistSpaceTechnology.config.machine;
 
 import java.util.List;
 
+import com.Nxer.TwistSpaceTechnology.common.machine.GT_TileEntity_IndustrialMagicMatrix;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_IndustrialAlchemyTower;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_InfusionMaterialDispenser;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_PrimordialDisjunctus;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_SkypiercerTower;
 import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
 import com.Nxer.TwistSpaceTechnology.config.ConfigSection;
 import com.Nxer.TwistSpaceTechnology.config.machine.MachineConfig.MachineNames;
@@ -28,14 +33,14 @@ public final class ThaumcraftConfig {
     public static final class IndustrialMagicMatrix extends NodeMachine {
 
         private IndustrialMagicMatrix(ConfigReader reader) {
-            super(reader, "IndustrialMagicMatrix", new int[] { 32, 64, 128, 256 });
+            super(reader, GT_TileEntity_IndustrialMagicMatrix.MACHINE_ID, new int[] { 32, 64, 128, 256 });
         }
     }
 
     public static final class IndustrialAlchemyTower extends NodeMachine {
 
         private IndustrialAlchemyTower(ConfigReader reader) {
-            super(reader, "IndustrialAlchemyTower", new int[] { 1, 32, 243, 1024 });
+            super(reader, TST_IndustrialAlchemyTower.MACHINE_ID, new int[] { 1, 32, 243, 1024 });
         }
     }
 
@@ -63,7 +68,7 @@ public final class ThaumcraftConfig {
     public static final class PrimordialDisjunctus extends NamedMachine {
 
         private PrimordialDisjunctus(ConfigReader reader) {
-            super(reader, "PrimordialDisjunctus");
+            super(reader, TST_PrimordialDisjunctus.MACHINE_ID);
         }
 
         public final boolean enabled = enable(true);
@@ -169,7 +174,7 @@ public final class ThaumcraftConfig {
     public static final class SkypiercerTower extends NamedMachine {
 
         private SkypiercerTower(ConfigReader reader) {
-            super(reader, "SkypiercerTower");
+            super(reader, TST_SkypiercerTower.MACHINE_ID);
         }
 
         public final boolean enabled = enable(true);
@@ -217,7 +222,7 @@ public final class ThaumcraftConfig {
     public static final class InfusionMaterialDispenser extends NamedMachine {
 
         private InfusionMaterialDispenser(ConfigReader reader) {
-            super(reader, "InfusionMaterialDispenser");
+            super(reader, TST_InfusionMaterialDispenser.MACHINE_ID);
         }
 
         public final boolean enabled = enable(true);

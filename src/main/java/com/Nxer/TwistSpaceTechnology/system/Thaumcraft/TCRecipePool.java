@@ -36,9 +36,11 @@ import net.minecraft.nbt.NBTTagList;
 import com.Nxer.TwistSpaceTechnology.common.GTCMItemList;
 import com.Nxer.TwistSpaceTechnology.common.block.BlockEssentiaDiscretizer;
 import com.Nxer.TwistSpaceTechnology.common.init.TstBlocks;
+import com.Nxer.TwistSpaceTechnology.common.machine.GTCM_ElvenWorkshop;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_BloodyHell;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_EcoSphereSimulator;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_LaserMeteorMiner;
-import com.Nxer.TwistSpaceTechnology.config.Config;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_StarThatNeverWas;
 import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 import com.dreammaster.item.NHItemList;
 import com.gtnewhorizon.cropsnh.api.CropsNHItemList;
@@ -116,19 +118,21 @@ public class TCRecipePool {
         // spotless:off
 
         /* Elven Workshop */
-        infusionRecipeElvenWorkshop = addInfusionCraftingRecipeAspectNotNull(
-            "BH_ELVEN_WORKSHOP",
-            GTCMItemList.ElvenWorkshop.get(1, 0),
-            10,
-            (new AspectList()).merge(Aspect.LIFE, 64)
-                .merge(Aspect.EARTH, 64)
-                .merge(Aspect.MAGIC, 64)
-                .merge(Aspect.MECHANISM, 64),
-            new ItemStack(ModBlocks.terraPlate),
-            new ItemStack[] { ItemList.Field_Generator_EV.get(1), ItemList.Casing_IV.get(1),
-                Materials.Steeleaf.getPlates(1), new ItemStack(ModItems.spawnerMover, 1),
-                ItemList.Field_Generator_EV.get(1), ItemList.Casing_IV.get(1), Materials.Steeleaf.getPlates(1),
-                new ItemStack(ModItems.spawnerMover, 1) });
+        if (GTCM_ElvenWorkshop.isEnabled()) {
+            infusionRecipeElvenWorkshop = addInfusionCraftingRecipeAspectNotNull(
+                "BH_ELVEN_WORKSHOP",
+                GTCMItemList.ElvenWorkshop.get(1, 0),
+                10,
+                (new AspectList()).merge(Aspect.LIFE, 64)
+                    .merge(Aspect.EARTH, 64)
+                    .merge(Aspect.MAGIC, 64)
+                    .merge(Aspect.MECHANISM, 64),
+                new ItemStack(ModBlocks.terraPlate),
+                new ItemStack[] { ItemList.Field_Generator_EV.get(1), ItemList.Casing_IV.get(1),
+                    Materials.Steeleaf.getPlates(1), new ItemStack(ModItems.spawnerMover, 1),
+                    ItemList.Field_Generator_EV.get(1), ItemList.Casing_IV.get(1), Materials.Steeleaf.getPlates(1),
+                    new ItemStack(ModItems.spawnerMover, 1) });
+        }
 
         /* INDUSTRIAL_MAGIC_MATRIX */
         if (tc.industrialMagicMatrix.enabled) {
@@ -162,7 +166,7 @@ public class TCRecipePool {
         }
 
         /* ECO_SPHERE_SIMULATOR */
-        if (Config.Enable_EcoSphereSimulator) {
+        if (TST_EcoSphereSimulator.isEnabled()) {
             infusionRecipeEcoSphereSimulator = addInfusionCraftingRecipeAspectNotNull(
                 "ECO_SPHERE_SIMULATOR",
                 GTCMItemList.EcoSphereSimulator.get(1),
@@ -786,47 +790,49 @@ public class TCRecipePool {
                     .add(Aspect.ELDRITCH, 8)
                     .add(NEBRISUM.getAspect(), 4));
 
-            infusionRecipeCondensedStarCore = addInfusionCraftingRecipeAspectNotNull(
-                CONDENSED_STAR_CORE_RESEARCH,
-                GTCMItemList.CondensedStarCore.get(1),
-                8,
-                new AspectList().add(Aspect.CRYSTAL, 128)
-                    .add(Aspect.VOID, 96)
-                    .add(ASTRUM.getAspect(), 64)
-                    .add(Aspect.ORDER, 64)
-                    .add(Aspect.TRAP, 64)
-                    .add(PRIMORDIUM.getAspect(), 32),
-                new ItemStack(ConfigItems.itemEldritchObject, 1, 3),
-                new ItemStack[] { ItemList.Field_Generator_UV.get(1), ItemList.Gravistar.get(1),
-                    GTOreDictUnificator.get(OrePrefixes.plateSuperdense, Materials.Netherite, 1),
-                    GregtechItemList.Laser_Lens_Special.get(1),
+            if (TST_StarThatNeverWas.isEnabled()) {
+                infusionRecipeCondensedStarCore = addInfusionCraftingRecipeAspectNotNull(
+                    CONDENSED_STAR_CORE_RESEARCH,
+                    GTCMItemList.CondensedStarCore.get(1),
+                    8,
+                    new AspectList().add(Aspect.CRYSTAL, 128)
+                        .add(Aspect.VOID, 96)
+                        .add(ASTRUM.getAspect(), 64)
+                        .add(Aspect.ORDER, 64)
+                        .add(Aspect.TRAP, 64)
+                        .add(PRIMORDIUM.getAspect(), 32),
+                    new ItemStack(ConfigItems.itemEldritchObject, 1, 3),
+                    new ItemStack[] { ItemList.Field_Generator_UV.get(1), ItemList.Gravistar.get(1),
+                        GTOreDictUnificator.get(OrePrefixes.plateSuperdense, Materials.Netherite, 1),
+                        GregtechItemList.Laser_Lens_Special.get(1),
 
-                    ItemList.Field_Generator_UV.get(1), new ItemStack(ModItems.blackHoleTalisman),
-                    GTOreDictUnificator.get(OrePrefixes.plateSuperdense, Materials.Netherite, 1),
-                    GTCMItemList.MineralSeedCore.get(1) });
+                        ItemList.Field_Generator_UV.get(1), new ItemStack(ModItems.blackHoleTalisman),
+                        GTOreDictUnificator.get(OrePrefixes.plateSuperdense, Materials.Netherite, 1),
+                        GTCMItemList.MineralSeedCore.get(1) });
 
-            infusionRecipeStarThatNeverWas = addInfusionCraftingRecipeAspectNotNull(
-                STAR_THAT_NEVER_WAS_RESEARCH,
-                GTCMItemList.StarThatNeverWas.get(1),
-                40,
-                new AspectList().add(NEBRISUM.getAspect(), 128)
-                    .add(Aspect.MINE, 128)
-                    .add(Aspect.MIND, 96)
-                    .add(Aspect.LIFE, 96)
-                    .add(Aspect.MECHANISM, 64)
-                    .add(Aspect.CRAFT, 32),
-                GTCMItemList.CondensedStarCore.get(1),
-                new ItemStack[] {
-                    newItemStackWithNBT(
-                        getModItem(Mods.BloodArsenal.ID, "compacted_mrs", 1, 0),
-                        "ritualName",
-                        "AW019FallingTower"),
-                    new ItemStack(WayofTime.alchemicalWizardry.ModItems.activationCrystal, 1, 1),
-                    ItemBlockSpecialFlower.ofType("orechid"), MaterialType.Cell128SpatialPart.stack(1),
+                infusionRecipeStarThatNeverWas = addInfusionCraftingRecipeAspectNotNull(
+                    STAR_THAT_NEVER_WAS_RESEARCH,
+                    GTCMItemList.StarThatNeverWas.get(1),
+                    40,
+                    new AspectList().add(NEBRISUM.getAspect(), 128)
+                        .add(Aspect.MINE, 128)
+                        .add(Aspect.MIND, 96)
+                        .add(Aspect.LIFE, 96)
+                        .add(Aspect.MECHANISM, 64)
+                        .add(Aspect.CRAFT, 32),
+                    GTCMItemList.CondensedStarCore.get(1),
+                    new ItemStack[] {
+                        newItemStackWithNBT(
+                            getModItem(Mods.BloodArsenal.ID, "compacted_mrs", 1, 0),
+                            "ritualName",
+                            "AW019FallingTower"),
+                        new ItemStack(WayofTime.alchemicalWizardry.ModItems.activationCrystal, 1, 1),
+                        ItemBlockSpecialFlower.ofType("orechid"), MaterialType.Cell128SpatialPart.stack(1),
 
-                    new ItemStack(WayofTime.alchemicalWizardry.ModItems.itemRitualDiviner, 1, 2),
-                    getModItem(Mods.Thaumcraft.ID, "FocusPortableHole", 1, 0),
-                    getModItem(Mods.BloodArsenal.ID, "sigil_of_divinity", 1, 0), NHItemList.CircuitUHV.get(1) });
+                        new ItemStack(WayofTime.alchemicalWizardry.ModItems.itemRitualDiviner, 1, 2),
+                        getModItem(Mods.Thaumcraft.ID, "FocusPortableHole", 1, 0),
+                        getModItem(Mods.BloodArsenal.ID, "sigil_of_divinity", 1, 0), NHItemList.CircuitUHV.get(1) });
+            }
         }
     }
 

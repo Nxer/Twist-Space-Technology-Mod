@@ -48,9 +48,11 @@ import net.minecraft.util.ResourceLocation;
 import com.Nxer.TwistSpaceTechnology.common.GTCMItemList;
 import com.Nxer.TwistSpaceTechnology.common.block.BlockEssentiaDiscretizer;
 import com.Nxer.TwistSpaceTechnology.common.init.TstBlocks;
+import com.Nxer.TwistSpaceTechnology.common.machine.GTCM_ElvenWorkshop;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_BloodyHell;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_EcoSphereSimulator;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_LaserMeteorMiner;
-import com.Nxer.TwistSpaceTechnology.config.Config;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_StarThatNeverWas;
 import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 
@@ -130,37 +132,39 @@ public class TCResearches {
                 .setSpecial()
                 .registerResearchItem();
 
-        new ResearchItem(
-            // #tr tc.research_name.BH_ELVEN_WORKSHOP
-            // # Elven Workshop
-            // #zh_CN 精灵工坊
+        if (GTCM_ElvenWorkshop.isEnabled()) {
+            new ResearchItem(
+                // #tr tc.research_name.BH_ELVEN_WORKSHOP
+                // # Elven Workshop
+                // #zh_CN 精灵工坊
 
-            // #tr tc.research_text.BH_ELVEN_WORKSHOP
-            // # First attempt of GT-styled Mana Pool
-            // #zh_CN GT化魔力池的第一次尝试
-            "BH_ELVEN_WORKSHOP",
-            "TST",
-            (new AspectList()).merge(Aspect.EARTH, 1)
-                .merge(Aspect.MECHANISM, 1)
-                .merge(Aspect.MAGIC, 1),
-            5,
-            0,
-            3,
-            GTCMItemList.ElvenWorkshop.get(1, 0)).setParents("BH_GAIA_PYLON")
-                .setPages(
-                    // spotless:off
-                    // #tr tc.research_text.BH_ELVEN_WORKSHOP.1
-                    // # Having mastered the power of Gaia's Spirit, you have finally explored a way to mechanize a facility capable of plant magic. The speed of the mana pool is limited to 1 recipe/t, making it unsuitable for large-scale processing. However, the machine is still unable to execute elven recipes. The elves' control of magic is so precise that it exceeds the machine's accuracy.
-                    // #zh_CN 在掌控了盖亚之魂的力量之后, 你终于探索出一种能够机械化植物魔法的设施的方法. 魔力池的速度被限制在1个配方/t, 使得其不适用于大规模处理. 然而, 这台机器仍然无法执行精灵配方. 精灵们对魔法的掌控过于精准以至于超过了机器的精度.
-                    // spotless:on
-                    new ResearchPage("tc.research_text.BH_ELVEN_WORKSHOP.1"),
-                    // #tr tc.research_text.BH_ELVEN_WORKSHOP.2
-                    // # Forturately, there is always a way out.
-                    // #zh_CN 好在天无绝人之路.
-                    new ResearchPage("tc.research_text.BH_ELVEN_WORKSHOP.2"),
-                    new ResearchPage(infusionRecipeElvenWorkshop))
-                .setParents("TST_WELCOME")
-                .registerResearchItem();
+                // #tr tc.research_text.BH_ELVEN_WORKSHOP
+                // # First attempt of GT-styled Mana Pool
+                // #zh_CN GT化魔力池的第一次尝试
+                "BH_ELVEN_WORKSHOP",
+                "TST",
+                (new AspectList()).merge(Aspect.EARTH, 1)
+                    .merge(Aspect.MECHANISM, 1)
+                    .merge(Aspect.MAGIC, 1),
+                5,
+                0,
+                3,
+                GTCMItemList.ElvenWorkshop.get(1, 0)).setParents("BH_GAIA_PYLON")
+                    .setPages(
+                        // spotless:off
+                        // #tr tc.research_text.BH_ELVEN_WORKSHOP.1
+                        // # Having mastered the power of Gaia's Spirit, you have finally explored a way to mechanize a facility capable of plant magic. The speed of the mana pool is limited to 1 recipe/t, making it unsuitable for large-scale processing. However, the machine is still unable to execute elven recipes. The elves' control of magic is so precise that it exceeds the machine's accuracy.
+                        // #zh_CN 在掌控了盖亚之魂的力量之后, 你终于探索出一种能够机械化植物魔法的设施的方法. 魔力池的速度被限制在1个配方/t, 使得其不适用于大规模处理. 然而, 这台机器仍然无法执行精灵配方. 精灵们对魔法的掌控过于精准以至于超过了机器的精度.
+                        // spotless:on
+                        new ResearchPage("tc.research_text.BH_ELVEN_WORKSHOP.1"),
+                        // #tr tc.research_text.BH_ELVEN_WORKSHOP.2
+                        // # Forturately, there is always a way out.
+                        // #zh_CN 好在天无绝人之路.
+                        new ResearchPage("tc.research_text.BH_ELVEN_WORKSHOP.2"),
+                        new ResearchPage(infusionRecipeElvenWorkshop))
+                    .setParents("TST_WELCOME")
+                    .registerResearchItem();
+        }
 
         if (tc.industrialMagicMatrix.enabled) {
             // spotless:off
@@ -192,7 +196,7 @@ public class TCResearches {
                     .registerResearchItem();
         }
 
-        if (Config.Enable_EcoSphereSimulator) {
+        if (TST_EcoSphereSimulator.isEnabled()) {
             // spotless:off
             // #tr tc.research_name.ECO_SPHERE_SIMULATOR
             // # Eco-Sphere Simulator
@@ -1515,57 +1519,59 @@ public class TCResearches {
                         new ResearchPage(infusionRecipeActiveMineralSeedPowder))
                     .registerResearchItem();
 
-            // spotless:off
-            // #tr tc.research_name.TST_CONDENSED_STAR_CORE
-            // # Condensed Star Core
-            // #zh_CN 凝缩星核
+            if (TST_StarThatNeverWas.isEnabled()) {
+                // spotless:off
+                // #tr tc.research_name.TST_CONDENSED_STAR_CORE
+                // # Condensed Star Core
+                // #zh_CN 凝缩星核
 
-            // #tr tc.research_text.TST_CONDENSED_STAR_CORE
-            // # Somewhere for the plumb line to point.
-            // #zh_CN 给铅锤一个落点.
+                // #tr tc.research_text.TST_CONDENSED_STAR_CORE
+                // # Somewhere for the plumb line to point.
+                // #zh_CN 给铅锤一个落点.
 
-            // #tr tc.research_text.TST_CONDENSED_STAR_CORE.1
-            // # I laid the slices of a fallen star in order. Traced inward, two veins joined within a thumb's breadth. Could a seed be coaxed to grow that way?<BR>All evening I watched a red thread curl inward under the lens, each turn tighter than the last. When the last loop closed, I heard the core tap against the dish. I locked it in a drawer. Across the workshop, every plumb line leaned towards it.
-            // #zh_CN 我把一颗坠星逐层剖开, 将薄片依次排好. 顺着两道铁脉往里追, 不到一指宽, 它们就合在了一处. 能让种核也从外往里长一次吗?<BR>我对着透镜看了一晚. 一缕红丝缓缓往里卷, 一圈比一圈紧. 最后一圈合拢时, 我听见星核在盘底轻轻磕了一声. 我把它锁进抽屉. 隔着半间工坊, 墙上那排铅锤仍斜斜地指向它.
-            // spotless:on
-            new ResearchItem(
-                CONDENSED_STAR_CORE_RESEARCH,
-                "TST",
-                getResearchAspects(infusionRecipeCondensedStarCore),
-                -7,
-                -4,
-                3,
-                GTCMItemList.CondensedStarCore.get(1)).setParents(MINERAL_SEED_RESEARCH)
-                    .setPages(
-                        new ResearchPage("tc.research_text.TST_CONDENSED_STAR_CORE.1"),
-                        new ResearchPage(infusionRecipeCondensedStarCore))
-                    .registerResearchItem();
+                // #tr tc.research_text.TST_CONDENSED_STAR_CORE.1
+                // # I laid the slices of a fallen star in order. Traced inward, two veins joined within a thumb's breadth. Could a seed be coaxed to grow that way?<BR>All evening I watched a red thread curl inward under the lens, each turn tighter than the last. When the last loop closed, I heard the core tap against the dish. I locked it in a drawer. Across the workshop, every plumb line leaned towards it.
+                // #zh_CN 我把一颗坠星逐层剖开, 将薄片依次排好. 顺着两道铁脉往里追, 不到一指宽, 它们就合在了一处. 能让种核也从外往里长一次吗?<BR>我对着透镜看了一晚. 一缕红丝缓缓往里卷, 一圈比一圈紧. 最后一圈合拢时, 我听见星核在盘底轻轻磕了一声. 我把它锁进抽屉. 隔着半间工坊, 墙上那排铅锤仍斜斜地指向它.
+                // spotless:on
+                new ResearchItem(
+                    CONDENSED_STAR_CORE_RESEARCH,
+                    "TST",
+                    getResearchAspects(infusionRecipeCondensedStarCore),
+                    -7,
+                    -4,
+                    3,
+                    GTCMItemList.CondensedStarCore.get(1)).setParents(MINERAL_SEED_RESEARCH)
+                        .setPages(
+                            new ResearchPage("tc.research_text.TST_CONDENSED_STAR_CORE.1"),
+                            new ResearchPage(infusionRecipeCondensedStarCore))
+                        .registerResearchItem();
 
-            // spotless:off
-            // #tr tc.research_name.TST_STAR_THAT_NEVER_WAS
-            // # The Star That Never Was
-            // #zh_CN 未曾存在之星
+                // spotless:off
+                // #tr tc.research_name.TST_STAR_THAT_NEVER_WAS
+                // # The Star That Never Was
+                // #zh_CN 未曾存在之星
 
-            // #tr tc.research_text.TST_STAR_THAT_NEVER_WAS
-            // # A Mineable Lie
-            // #zh_CN 一个可开采的谎言
+                // #tr tc.research_text.TST_STAR_THAT_NEVER_WAS
+                // # A Mineable Lie
+                // #zh_CN 一个可开采的谎言
 
-            // #tr tc.research_text.TST_STAR_THAT_NEVER_WAS.1
-            // # A falling star always shakes the dust off the rim of the shaft. This time the print of my hand was still there, and a virtual star was already turning above it. Could the Meteor Miner cut ore from a star no sky had held?<BR>When the beam struck, I heard iron hit stone. I took the ore from the ME terminal and forged a hinge for the furnace door. Each time I opened it, I heard the ore fall again.<BR>Last night I left the door shut. The ore fell. Far below, someone closed a door.
-            // #zh_CN 往常落星, 井沿的积灰总要震落一些. 这回灰里还留着我的掌印, 井口却已有一颗虚拟星体在转. 把坠星矿机对准一颗从未在天上存在过的星, 它能采出什么?<BR>光束切进矿脉, 井底一声脆响. 我从 ME 终端取出一块铁矿石, 熔了给炉门打了个新铰链. 此后每次开炉, 我都听见那块矿石又落了一次地.<BR>昨夜我没去开炉. 矿石照旧落了地. 过了一会儿, 井底有人轻轻关上了门.
-            // spotless:on
-            new ResearchItem(
-                STAR_THAT_NEVER_WAS_RESEARCH,
-                "TST",
-                getResearchAspects(infusionRecipeStarThatNeverWas),
-                -9,
-                -4,
-                5,
-                GTCMItemList.StarThatNeverWas.get(1)).setParents(CONDENSED_STAR_CORE_RESEARCH)
-                    .setPages(
-                        new ResearchPage("tc.research_text.TST_STAR_THAT_NEVER_WAS.1"),
-                        new ResearchPage(infusionRecipeStarThatNeverWas))
-                    .registerResearchItem();
+                // #tr tc.research_text.TST_STAR_THAT_NEVER_WAS.1
+                // # A falling star always shakes the dust off the rim of the shaft. This time the print of my hand was still there, and a virtual star was already turning above it. Could the Meteor Miner cut ore from a star no sky had held?<BR>When the beam struck, I heard iron hit stone. I took the ore from the ME terminal and forged a hinge for the furnace door. Each time I opened it, I heard the ore fall again.<BR>Last night I left the door shut. The ore fell. Far below, someone closed a door.
+                // #zh_CN 往常落星, 井沿的积灰总要震落一些. 这回灰里还留着我的掌印, 井口却已有一颗虚拟星体在转. 把坠星矿机对准一颗从未在天上存在过的星, 它能采出什么?<BR>光束切进矿脉, 井底一声脆响. 我从 ME 终端取出一块铁矿石, 熔了给炉门打了个新铰链. 此后每次开炉, 我都听见那块矿石又落了一次地.<BR>昨夜我没去开炉. 矿石照旧落了地. 过了一会儿, 井底有人轻轻关上了门.
+                // spotless:on
+                new ResearchItem(
+                    STAR_THAT_NEVER_WAS_RESEARCH,
+                    "TST",
+                    getResearchAspects(infusionRecipeStarThatNeverWas),
+                    -9,
+                    -4,
+                    5,
+                    GTCMItemList.StarThatNeverWas.get(1)).setParents(CONDENSED_STAR_CORE_RESEARCH)
+                        .setPages(
+                            new ResearchPage("tc.research_text.TST_STAR_THAT_NEVER_WAS.1"),
+                            new ResearchPage(infusionRecipeStarThatNeverWas))
+                        .registerResearchItem();
+            }
         }
     }
 }

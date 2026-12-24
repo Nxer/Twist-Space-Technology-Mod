@@ -61,6 +61,7 @@ import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 import com.Nxer.TwistSpaceTechnology.util.TSTStructureUtility;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.Style;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
 import com.cleanroommc.modularui.drawable.UITexture;
@@ -108,14 +109,24 @@ import vazkii.botania.common.block.ModBlocks;
 public class TST_SkypiercerTower extends GTCM_MultiMachineBase<TST_SkypiercerTower>
     implements IConstructable, ISurvivalConstructable {
 
+    // #tr name
+    // # Skypiercer Tower
+    // #zh_CN 穿云尖塔
+    public static final String MACHINE_ID = "SkypiercerTower";
+    private static final MachineText TEXT = new MachineText(MACHINE_ID);
+
+    public static boolean isEnabled() {
+        return TstConfig.thaumcraft().skypiercerTower.enabled;
+    }
+
     // region Class Constructor
-    public TST_SkypiercerTower(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public TST_SkypiercerTower(int id) {
+        super(id, TEXT);
         registerTooltipCredits(AUTHOR, ID.AEFHMV, MAINTAINER, ID.ABLAZING);
     }
 
     public TST_SkypiercerTower(String mName) {
-        super(mName);
+        super(mName, TEXT);
     }
 
     @Override

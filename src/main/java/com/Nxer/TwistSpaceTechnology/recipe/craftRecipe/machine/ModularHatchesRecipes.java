@@ -22,6 +22,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraftforge.fluids.FluidStack;
 
 import com.Nxer.TwistSpaceTechnology.common.GTCMItemList;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_Computer;
 import com.Nxer.TwistSpaceTechnology.common.material.MaterialsTST;
 import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 import com.dreammaster.item.NHItemList;
@@ -133,6 +134,7 @@ public class ModularHatchesRecipes {
             .duration(20 * MINUTES)
             .addTo(AssemblyLine);
 
+        if (!TST_Computer.isEnabled()) return;
         ItemStack singularityStorage = getModItem(
             Mods.AppliedEnergistics2.ID,
             "tile.BlockSingularityCraftingStorage",
