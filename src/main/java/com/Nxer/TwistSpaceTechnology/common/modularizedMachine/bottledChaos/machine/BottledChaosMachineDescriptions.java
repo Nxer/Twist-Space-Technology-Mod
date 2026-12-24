@@ -15,13 +15,14 @@ import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.fluids.FluidStack;
 
-import com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum;
+import com.Nxer.TwistSpaceTechnology.common.machine.GT_TileEntity_HolySeparator;
 import com.Nxer.TwistSpaceTechnology.common.misc.OverclockType;
 import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.bottledChaos.machine.BottledChaosMachineParameters.Machine;
 import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.bottledChaos.machine.BottledChaosMachineParameters.Profile;
 import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.bottledChaos.machine.BottledChaosMachineParameters.Upgrades;
 import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.bottledChaos.machine.BottledChaosStructureCatalog.Structure;
 import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.bottledChaos.processing.BottledChaosOverclock;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 
 import gregtech.api.enums.GTValues;
 import gregtech.api.enums.VoltageIndex;
@@ -203,7 +204,8 @@ public final class BottledChaosMachineDescriptions {
                 variableTime = true;
             }
             case HOLY_SEPARATOR -> {
-                time = number(ValueEnum.SpeedBonus_MultiplyPerTier_HolySeparator) + "^P";
+                time = number(1f / TstConfig.machine(GT_TileEntity_HolySeparator.Settings.class).speedPerVoltageTier)
+                    + "^P";
                 variableTime = true;
             }
             case PHYSICAL_SWITCHER, MOLECULE -> {

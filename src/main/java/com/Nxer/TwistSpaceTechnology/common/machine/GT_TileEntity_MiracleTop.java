@@ -1,8 +1,5 @@
 package com.Nxer.TwistSpaceTechnology.common.machine;
 
-import static com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum.Parallel_PerRing_MiracleTop;
-import static com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum.RingsAmount_EnablePerfectOverclock_MiracleTop;
-import static com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum.SpeedUpMultiplier_PerRing_MiracleTop;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.transpose;
 import static gregtech.api.enums.HatchElement.Energy;
@@ -25,7 +22,6 @@ import java.util.List;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import org.jetbrains.annotations.NotNull;
@@ -33,9 +29,13 @@ import org.jetbrains.annotations.NotNull;
 import com.Nxer.TwistSpaceTechnology.common.machine.MachineTexture.TSTControllerTextures;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_MultiMachineBase;
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.GTCMRecipe;
+import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
-import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineMessage;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
 import com.cleanroommc.modularui.drawable.UITexture;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
@@ -56,6 +56,40 @@ import tectech.thing.block.BlockQuantumGlass;
 
 @SkipGenerateDescription
 public class GT_TileEntity_MiracleTop extends GTCM_MultiMachineBase<GT_TileEntity_MiracleTop> {
+
+    // #tr name
+    // # Miracle Top
+    // #zh_CN 奇迹顶点
+    public static final String MACHINE_ID = "MiracleTop";
+    private static final MachineText TEXT = new MachineText(MACHINE_ID);
+
+    public static final class Settings extends MachineSettings {
+
+        public Settings(ConfigReader reader) {
+            super(reader, MACHINE_ID);
+        }
+
+        public final int parallelPerRing = parallelPerRing(128, 65536);
+        public final int speedPerRing = integer("speedPerRing", 4, 1, 64, "Speed multiplier per ring | 每环速度倍率");
+        public final int perfectOverclockRings = integer(
+            "perfectOverclockRings",
+            8,
+            1,
+            16,
+            "Rings required for perfect overclock | 无损超频所需环数");
+    }
+
+    public enum Message implements MachineMessage {
+
+        // #tr
+        // # Speed up multiplier
+        // #zh_CN 速度倍率
+        SPEED_MULTIPLIER
+    }
+
+    private static Settings settings() {
+        return TstConfig.machine(Settings.class);
+    }
 
     // region Class Constructor
     public GT_TileEntity_MiracleTop(int aID, String aName, String aNameRegional) {
@@ -324,9 +358,9 @@ public class GT_TileEntity_MiracleTop extends GTCM_MultiMachineBase<GT_TileEntit
         this.amountRings++;
 
         // calculate parameters
-        enablePerfectOverclock = amountRings >= RingsAmount_EnablePerfectOverclock_MiracleTop;
-        speedBonus = 1.0F / (amountRings * SpeedUpMultiplier_PerRing_MiracleTop);
-        maxParallel = amountRings * Parallel_PerRing_MiracleTop;
+        enablePerfectOverclock = amountRings >= settings().perfectOverclockRings;
+        speedBonus = 1.0F / (amountRings * settings().speedPerRing);
+        maxParallel = amountRings * settings().parallelPerRing;
 
     }
     // endregion
@@ -364,23 +398,23 @@ public class GT_TileEntity_MiracleTop extends GTCM_MultiMachineBase<GT_TileEntit
 
     @Override
     public String getMachineModeName() {
-        // #tr tst.machine.MiracleTop.mode.0
+        // #tr mode.0
         // # Mode: Miracle Top (Circuit Assembler)
         // #zh_CN 电路装配模式
 
-        // #tr tst.machine.MiracleTop.mode.1
+        // #tr mode.1
         // # Mode: Gravitation Inversion
         // #zh_CN 引力逆变模式
-        return StatCollector.translateToLocal("tst.machine.MiracleTop.mode." + machineMode);
+        return TEXT.tr("mode." + machineMode);
     }
 
     @Override
     public String[] getInfoData() {
-        String[] origin = super.getInfoData();
-        String[] ret = new String[origin.length + 1];
-        System.arraycopy(origin, 0, ret, 0, origin.length);
-        ret[origin.length] = "Speed up multiplier: " + this.amountRings * SpeedUpMultiplier_PerRing_MiracleTop;
-        return ret;
+        return TSTUtils.buildInfoData(
+            super.getInfoData(),
+            info -> {
+                info.add(Message.SPEED_MULTIPLIER.scan(String.valueOf(amountRings * settings().speedPerRing)));
+            });
     }
 
     // endregion
@@ -425,57 +459,57 @@ public class GT_TileEntity_MiracleTop extends GTCM_MultiMachineBase<GT_TileEntit
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        final TSTMultiblockTooltipBuilder tt = new TSTMultiblockTooltipBuilder();
-        // spotless:off
-        // #tr tst.machine.MiracleTop.tooltip.machine_type
-        // # Circuit Assembler/Gravitation Breaker
-        // #zh_CN 电路组装机/引力驱使核心
-        tt.addMachineType(TSTUtils.tr("tst.machine.MiracleTop.tooltip.machine_type"))
-            // #tr tst.machine.MiracleTop.tooltip.info.01
+        var cfg = settings();
+        return TEXT.tooltip()
+            // spotless:off
+            // #tr
+            // # Circuit Assembler/Gravitation Breaker
+            // #zh_CN 电路组装机/引力驱使核心
+            .addMachineType()
+            // #tr
             // # Controller block for the Miracle Top.
             // #zh_CN 奇迹顶点的控制器方块.
-            .addInfo(TSTUtils.tr("tst.machine.MiracleTop.tooltip.info.01"))
-            // #tr tst.machine.MiracleTop.tooltip.info.02
+            .addControllerInfo()
+            // #tr
             // # {\LIGHT_PURPLE}I never think about the future because it will come sooner or later.
             // #zh_CN {\LIGHT_PURPLE}我从不思考未来，因为未来迟早会来.
-            .addInfo(TSTUtils.tr("tst.machine.MiracleTop.tooltip.info.02"))
-            // #tr tst.machine.MiracleTop.tooltip.info.03
+            .addInfo(1)
+            // #tr
             // # For absolute precision and efficiency, please abandon traditional manufacturing methods.
             // #zh_CN 为了绝对的精准和高效，请放弃传统的制造思路.
-            .addInfo(TSTUtils.tr("tst.machine.MiracleTop.tooltip.info.03"))
-            // #tr tst.machine.MiracleTop.tooltip.info.04
+            .addInfo(2)
+            // #tr
             // # The machine consists of a ring section and a conveying section.
             // #zh_CN 整个机器由环部分和传输部分组成.
-            .addInfo(TSTUtils.tr("tst.machine.MiracleTop.tooltip.info.04"))
-            // #tr tst.machine.MiracleTop.tooltip.info.05
+            .addInfo(3)
+            // #tr
             // # The number of rings is variable:{\SPACE}{\SPACE}Maximum {\GOLD}16{\GRAY} rings, Minimum {\GOLD}2{\GRAY} rings(the first and the last).
             // #zh_CN 环的数量是可变的:{\SPACE}{\SPACE}最多{\GOLD}16{\GRAY}环, 最少{\GOLD}2{\GRAY}环(第一个环和最后一个环).
-            .addInfo(TSTUtils.tr("tst.machine.MiracleTop.tooltip.info.05"))
-            // #tr tst.machine.MiracleTop.tooltip.info.06
-            // # Total speed multiplier is equal to {\RED}400%{\GRAY} x num of rings.
-            // #zh_CN 速度倍率 = 环数 x {\RED}400%{\GRAY}.
-            .addInfo(TSTUtils.tr("tst.machine.MiracleTop.tooltip.info.06"))
-            // #tr tst.machine.MiracleTop.tooltip.info.07
-            // # Enable Perfect overclock when num of rings >= {\GOLD}8{\GRAY}.
-            // #zh_CN 环数大于等于{\RED}8{\GRAY}时开启无损超频.
-            .addInfo(TSTUtils.tr("tst.machine.MiracleTop.tooltip.info.07"))
-            // #tr tst.machine.MiracleTop.tooltip.info.08
-            // # {\AQUA}128x{\GRAY} Parallel per Ring.
-            // #zh_CN 每环 {\AQUA}128x{\GRAY} 并行.
-            .addInfo(TSTUtils.tr("tst.machine.MiracleTop.tooltip.info.08"))
+            .addInfo(4)
+            // #tr
+            // # Total speed multiplier is equal to {\RED}%s{\GRAY} x num of rings.
+            // #zh_CN 速度倍率 = 环数 x {\RED}%s{\GRAY}.
+            .addInfo(5, MachineText.percent(cfg.speedPerRing))
+            // #tr
+            // # Enable Perfect overclock when num of rings >= {\GOLD}%s{\GRAY}.
+            // #zh_CN 环数大于等于{\RED}%s{\GRAY}时开启无损超频.
+            .addInfo(6, cfg.perfectOverclockRings)
+            // #tr
+            // # {\AQUA}%sx{\GRAY} Parallel per Ring.
+            // #zh_CN 每环 {\AQUA}%sx{\GRAY} 并行.
+            .addInfo(7, cfg.parallelPerRing)
             .beginStructureBlock("(3+8xn)x21x21", false)
             .addController(TSTSharedLocalization.Structure.textFrontCenter)
-            // #tr tst.machine.MiracleTop.tooltip.structure.01
+            // #tr
             // # Outermost 12 blocks on the ring (outermost 3 on each side).
             // #zh_CN 环上最外侧的12个方块(每侧最外边3个).
-            .addInputHatch(TSTUtils.tr("tst.machine.MiracleTop.tooltip.structure.01"), 2)
-            .addOutputHatch(TSTUtils.tr("tst.machine.MiracleTop.tooltip.structure.01"), 2)
-            .addInputBus(TSTUtils.tr("tst.machine.MiracleTop.tooltip.structure.01"), 2)
-            .addOutputBus(TSTUtils.tr("tst.machine.MiracleTop.tooltip.structure.01"), 2)
-            .addEnergyHatch(TSTUtils.tr("tst.machine.MiracleTop.tooltip.structure.01"), 2)
+            .addInputHatch(TEXT.structure(1), 2)
+            .addOutputHatch(TEXT.structure(1), 2)
+            .addInputBus(TEXT.structure(1), 2)
+            .addOutputBus(TEXT.structure(1), 2)
+            .addEnergyHatch(TEXT.structure(1), 2)
             .toolTipFinisher();
         // spotless:on
-        return tt;
     }
 
     // endregion

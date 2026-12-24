@@ -16,109 +16,6 @@ public final class ValueEnum {
 
     // endregion
 
-    // region Intensify Chemical Distorter
-    /**
-     * The default mode when deploy a machine.
-     * <li>Default 0
-     */
-    public static final int Mode_Default_IntensifyChemicalDistorter = Config.Mode_Default_IntensifyChemicalDistorter < 0
-        || Config.Mode_Default_IntensifyChemicalDistorter > 2 ? 0 : Config.Mode_Default_IntensifyChemicalDistorter;
-    public static final int Parallel_LCRMode_IntensifyChemicalDistorter = Config.Parallel_LCRMode_IntensifyChemicalDistorter;
-    public static final int Parallel_ICDMode_IntensifyChemicalDistorter = Config.Parallel_ICDMode_IntensifyChemicalDistorter;
-    public static final int SpeedUpMultiplier_ICDMode_IntensifyChemicalDistorter = Config.SpeedUpMultiplier_ICDMode_IntensifyChemicalDistorter;
-
-    // endregion
-
-    // region Precise High Energy Photonic Quantum Master
-    public static final int SpeedUpMultiplier_LaserEngraverMode_PreciseHighEnergyPhotonicQuantumMaster = Config.SpeedUpMultiplier_LaserEngraverMode_PreciseHighEnergyPhotonicQuantumMaster;
-    public static final int SpeedUpMultiplier_PhCMode_PreciseHighEnergyPhotonicQuantumMaster = Config.SpeedUpMultiplier_PhCMode_PreciseHighEnergyPhotonicQuantumMaster;
-    public static final int Parallel_LaserEngraverMode_PreciseHighEnergyPhotonicQuantumMaster = Config.Parallel_LaserEngraverMode_PreciseHighEnergyPhotonicQuantumMaster;
-    public static final int Parallel_PhCMode_PreciseHighEnergyPhotonicQuantumMaster = Config.Parallel_PhCMode_PreciseHighEnergyPhotonicQuantumMaster;
-    // endregion
-
-    // region Miracle Top
-    public static final int SpeedUpMultiplier_PerRing_MiracleTop = Config.SpeedUpMultiplier_PerRing_MiracleTop;
-    public static final int Parallel_PerRing_MiracleTop = Config.Parallel_PerRing_MiracleTop;
-    public static final int RingsAmount_EnablePerfectOverclock_MiracleTop = Config.RingsAmount_EnablePerfectOverclock_MiracleTop;
-    // endregion
-
-    // region Physical Form Switcher
-    public static final float SpeedBonus_MultiplyPerTier_PhysicalFormSwitcher = Config.SpeedBonus_MultiplyPerTier_PhysicalFormSwitcher;
-    // endregion
-
-    // region Magnetic Mixer
-    public static final float SpeedBonus_MultiplyPerTier_MagneticMixer = Config.SpeedBonus_MultiplyPerTier_MagneticMixer;
-    // endregion
-
-    // region Magnetic Domain Constructor
-    public static final float SpeedBonus_MultiplyPerTier_MagneticDomainConstructor = Config.SpeedBonus_MultiplyPerTier_MagneticDomainConstructor;
-    public static final int Parallel_PerRing_MagneticDomainConstructor = Config.Parallel_PerRing_MagneticDomainConstructor;
-    // endregion
-
-    // region Silksong
-    // endregion
-
-    // region Holy Separator
-    /**
-     * How many piece to enable perfect overclock.
-     * <li>Default 16
-     */
-    public static final int Piece_EnablePerfectOverclock_HolySeparator = Config.Piece_EnablePerfectOverclock_HolySeparator;
-
-    /**
-     * How many parallel per tier add.
-     * <li>Default 8
-     */
-    public static final int ParallelPerPiece_HolySeparator = Config.ParallelPerPiece_HolySeparator;
-
-    /**
-     * The speed bonus = this ^ tier .
-     * <li>Default 0.9
-     */
-    public static final float SpeedBonus_MultiplyPerTier_HolySeparator = Config.SpeedBonus_MultiplyPerTier_HolySeparator;
-
-    // endregion
-
-    // region Space Scaler
-    public static final int Multiplier_ExtraOutputsPerFieldTier_SpaceScaler = Config.Multiplier_ExtraOutputsPerFieldTier_SpaceScaler;
-    public static final int SpeedMultiplier_Tier1Block_SpaceScaler = Config.SpeedMultiplier_Tier1Block_SpaceScaler;
-    public static final int SpeedMultiplier_BeyondTier2Block_SpaceScaler = Config.SpeedMultiplier_BeyondTier2Block_SpaceScaler;
-    // endregion
-
-    // region Molecule Deconstructor
-    public static final int PieceAmount_EnablePerfectOverclock_MoleculeDeconstructor = Config.PieceAmount_EnablePerfectOverclock_MoleculeDeconstructor;
-    public static final int Parallel_PerPiece_MoleculeDeconstructor = Config.Parallel_PerPiece_MoleculeDeconstructor;
-    public static final float SpeedBonus_MultiplyPerTier_MoleculeDeconstructor = Config.SpeedBonus_MultiplyPerTier_MoleculeDeconstructor;
-    // endregion
-
-    // region Crystalline Infinitier
-    public static final int SpeedMultiplier_AutoclaveMode_CrystallineInfinitier = Config.SpeedMultiplier_AutoclaveMode_CrystallineInfinitier;
-    public static final int SpeedMultiplier_ChemicalBath_CrystallineInfinitier = Config.SpeedMultiplier_ChemicalBath_CrystallineInfinitier;
-    public static final int SpeedMultiplier_CrystallineInfinitierMode_CrystallineInfinitier = Config.SpeedMultiplier_CrystallineInfinitierMode_CrystallineInfinitier;
-    public static final int ParallelMultiplier_CrystallineInfinitier = Config.ParallelMultiplier_CrystallineInfinitier;
-    public static final byte FieldTier_EnablePerfectOverclock_CrystallineInfinitier = Config.FieldTier_EnablePerfectOverclock_CrystallineInfinitier;
-    // endregion
-
-    // region Miracle Door
-    /**
-     * Default ticks of Miracle Door per processing cost in mode ABS.
-     * <li>Default 20 * 25.6
-     */
-    public static final int ticksOfMiracleDoorProcessingTimeABSMode = (int) (20
-        * Config.secondsOfMiracleDoorProcessingTimeABSMode);
-    public static final int ticksOfMiracleDoorProcessingTimeEBFMode = (int) (20
-        * Config.secondsOfMiracleDoorProcessingTimeEBFMode);
-    public static final int multiplierOfMiracleDoorEUCostABSMode = Config.multiplierOfMiracleDoorEUCostABSMode;
-    public static final int multiplierOfMiracleDoorEUCostEBFMode = Config.multiplierOfMiracleDoorEUCostEBFMode;
-
-    // endregion
-
-    // region Scavenger
-    public static final boolean EnablePerfectOverclock_Scavenger = Config.EnablePerfectOverclock_Scavenger;
-    public static final float EuModifier_Scavenger = Config.EuModifier_Scavenger;
-    public static final double SpeedBonus_MultiplyPerTier_Scavenger = Config.SpeedBonus_MultiplyPerTier_Scavenger;
-    // endregion
-
     // region Indistinct Tentacle
     public static final int SpeedMultiplier_AssemblyLine_IndistinctTentacle = Config.SpeedMultiplier_AssemblyLine_IndistinctTentacle;
     public static final int SpeedMultiplier_ComponentAssemblyLine_IndistinctTentacle = Config.SpeedMultiplier_ComponentAssemblyLine_IndistinctTentacle;
@@ -194,12 +91,6 @@ public final class ValueEnum {
     public static final int TicksPerProcessing_EyeOfWood = 20 * Config.SecondsPerProcessing_EyeOfWood;
     public static final int StandardDimensionID_EyeOfWood = Config.StandardDimensionID_EyeOfWood;
     // endregion
-
-    // region Industrial Magnetar Separator
-    public static float SpeedBouns_IndustrialMagnetarSeparator = Config.SpeedBouns_IndustrialMagnetarSeparator;
-    public static float EuModifier_IndustrialMagnetarSeparator = Config.EuModifier_IndustrialMagnetarSeparator;
-    public static int ParallelMultiply_IndustrialMagnetarSeparator = Config.ParallelMultiply_IndustrialMagnetarSeparator;
-    // end region
 
     // region Incompact Cyclotron
     public static float EuModifier_IncompactCyclotron = Config.EuModifier_IncompactCyclotron;

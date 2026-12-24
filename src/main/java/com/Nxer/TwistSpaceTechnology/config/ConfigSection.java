@@ -72,6 +72,14 @@ public abstract class ConfigSection {
         });
     }
 
+    protected final double decimal(String key, double fallback, String comment) {
+        return scalar(key, fallback, Type.DOUBLE, comment, "finite double", raw -> {
+            double value = Double.parseDouble(raw);
+            if (!Double.isFinite(value)) throw new IllegalArgumentException();
+            return value;
+        });
+    }
+
     protected final double decimal(String key, double fallback, double min, double max, String comment) {
         return scalar(key, fallback, Type.DOUBLE, comment, min + " to " + max, raw -> {
             double value = Double.parseDouble(raw);
@@ -84,6 +92,14 @@ public abstract class ConfigSection {
         return scalar(key, fallback, Type.DOUBLE, comment, "finite float", raw -> {
             float value = Float.parseFloat(raw);
             if (!Float.isFinite(value)) throw new IllegalArgumentException();
+            return value;
+        });
+    }
+
+    protected final float nonNegativeFloat(String key, float fallback, String comment) {
+        return scalar(key, fallback, Type.DOUBLE, comment, "a non-negative finite float", raw -> {
+            float value = Float.parseFloat(raw);
+            if (!Float.isFinite(value) || value < 0) throw new IllegalArgumentException();
             return value;
         });
     }

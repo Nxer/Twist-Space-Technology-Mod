@@ -11,10 +11,13 @@ import com.Nxer.TwistSpaceTechnology.common.block.meta.casing.PhotonControllerUp
 import com.Nxer.TwistSpaceTechnology.common.block.meta.multiuse.BlockMultiUseCore;
 import com.Nxer.TwistSpaceTechnology.common.init.TstBlocks;
 import com.Nxer.TwistSpaceTechnology.common.machine.GTCM_CrystallineInfinitier;
+import com.Nxer.TwistSpaceTechnology.common.machine.GT_TileEntity_HolySeparator;
+import com.Nxer.TwistSpaceTechnology.common.machine.GT_TileEntity_IntensifyChemicalDistorter;
 import com.Nxer.TwistSpaceTechnology.common.machine.GT_TileEntity_MagneticDrivePressureFormer;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_BallLightning;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_MegaDigester;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_MegaMacerator;
-import com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_MiracleDoor;
 import com.Nxer.TwistSpaceTechnology.common.misc.OverclockType;
 import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.ModularizedMachineLogic.IModularizedMachine;
 import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.ModularizedMachineLogic.ModularHatchTypes;
@@ -22,7 +25,6 @@ import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.bottledChaos.mach
 import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.bottledChaos.processing.BottledChaosOverclock;
 import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.bottledChaos.result.BottledChaosPoolFailure;
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.GTCMRecipe;
-import com.Nxer.TwistSpaceTechnology.config.Config;
 import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 import com.github.bsideup.jabel.Desugar;
 
@@ -366,11 +368,9 @@ public final class BottledChaosMachineParameters {
             }
             case DISTILLATION_TOWER, DISSOLUTION, VACUUM_FREEZER -> {}
             case HOLY_SEPARATOR -> {
-                value.set(
-                    (long) ValueEnum.ParallelPerPiece_HolySeparator * shape,
-                    1,
-                    Math.pow(ValueEnum.SpeedBonus_MultiplyPerTier_HolySeparator, p));
-                if (shape >= ValueEnum.Piece_EnablePerfectOverclock_HolySeparator) value.timeDivisor = 4;
+                var settings = TstConfig.machine(GT_TileEntity_HolySeparator.Settings.class);
+                value.set((long) settings.parallelPerPiece * shape, 1, Math.pow(1f / settings.speedPerVoltageTier, p));
+                if (shape >= settings.perfectOverclockPieces) value.timeDivisor = 4;
             }
             case PLASMA_FORGE -> value.requiresHeat = true;
             case ALLOY_BLAST -> value.maximumRecipeTier = t;
@@ -403,7 +403,10 @@ public final class BottledChaosMachineParameters {
                         return reject(pool, "heat", value.heat, HeatingCoilLevel.UMV.getHeat());
                     value.casingTier = Integer.MAX_VALUE;
                 } else if (pool != RecipeMaps.multiblockChemicalReactorRecipes) return Evaluation.INVALID;
-                value.set(ValueEnum.Parallel_LCRMode_IntensifyChemicalDistorter, 1, 1d / Math.max(1, c + 1));
+                value.set(
+                    TstConfig.machine(GT_TileEntity_IntensifyChemicalDistorter.Settings.class).lcrParallel,
+                    1,
+                    1d / Math.max(1, c + 1));
                 value.timeDivisor = 4;
             }
             case BENDING -> value.set(6L * t, 1, 1d / 6);
@@ -417,8 +420,9 @@ public final class BottledChaosMachineParameters {
             }
             case MEGA_DIGESTER -> {
                 if (c < 0) return Evaluation.INVALID;
-                value.set(Config.Parallel_MegaDigester, 1, 1F / (c + 1));
-                value.timeDivisor = Config.EnablePerfectOverclock_MegaDigester ? 4 : 2;
+                var settings = TstConfig.machine(TST_MegaDigester.Settings.class);
+                value.set(settings.parallel, 1, 1F / (c + 1));
+                value.timeDivisor = settings.perfectOverclock ? 4 : 2;
                 value.requiresHeat = true;
             }
             case BIO_VAT -> {}
@@ -623,10 +627,9 @@ public final class BottledChaosMachineParameters {
             case STELLAR_FORGE -> {
                 if (pool != GTCMRecipe.StellarForgeRecipeMap && pool != GTCMRecipe.StellarForgeAlloySmelterRecipeMap)
                     return Evaluation.INVALID;
-                value.euMultiplier = Math.max(
-                    1,
-                    pool == GTCMRecipe.StellarForgeRecipeMap ? Config.multiplierOfMiracleDoorEUCostEBFMode
-                        : Config.multiplierOfMiracleDoorEUCostABSMode);
+                var settings = TstConfig.machine(TST_MiracleDoor.Settings.class);
+                value.euMultiplier = pool == GTCMRecipe.StellarForgeRecipeMap ? settings.ebfEuMultiplier
+                    : settings.absEuMultiplier;
                 // Native Miracle Door recipes have no coil-temperature admission limit.
                 value.heat = Integer.MAX_VALUE;
                 value.maximumOverclocks = 0;
@@ -956,8 +959,8 @@ public final class BottledChaosMachineParameters {
                 Integer piston = MTEElectricImplosionCompressor.getTierBlock(block, meta);
                 if (piston != null) pistonTier = piston;
                 if (block == TstBlocks.PhotonControllerUpgrade && meta >= 0
-                    && meta < PhotonControllerUpgradeCasing.speedIncrement.length) {
-                    photonSpeed += (long) PhotonControllerUpgradeCasing.speedIncrement[meta] * stack.stackSize;
+                    && meta < PhotonControllerUpgradeCasing.speedIncrements().length) {
+                    photonSpeed += (long) PhotonControllerUpgradeCasing.speedIncrements()[meta] * stack.stackSize;
                     photonPerfect |= meta >= 11;
                 }
                 if (block == gtPlusPlus.core.block.ModBlocks.blockCasings5Misc && meta >= 7 && meta <= 10)

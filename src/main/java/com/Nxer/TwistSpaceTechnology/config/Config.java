@@ -23,19 +23,6 @@ public class Config {
 
     // region Regions enum
     public static final String DSP = "DSP";
-    public static final String IntensifyChemicalDistorter = "IntensifyChemicalDistorter";
-    public static final String PreciseHighEnergyPhotonicQuantumMaster = "PreciseHighEnergyPhotonicQuantumMaster";
-    public static final String MiracleTop = "MiracleTop";
-    public static final String PhysicalFormSwitcher = "PhysicalFormSwitcher";
-    public static final String MagneticMixer = "MagneticMixer";
-    public static final String HolySeparator = "HolySeparator";
-    public static final String MiracleDoor = "MiracleDoor";
-    public static final String MagneticDomainConstructor = "MagneticDomainConstructor";
-    public static final String Silksong = "Silksong";
-    public static final String SpaceScaler = "SpaceScaler";
-    public static final String MoleculeDeconstructor = "MoleculeDeconstructor";
-    public static final String CrystallineInfinitier = "CrystallineInfinitier";
-    public static final String Scavenger = "Scavenger";
     public static final String IndistinctTentacle = "IndistinctTentacle";
     public static final String ThermalEnergyDevourer = "ThermalEnergyDevourer";
     public static final String MEG = "TowerOFAbstraction";
@@ -50,7 +37,6 @@ public class Config {
     public static final String EOW = "Eye of Wood";
     public static final String SingleBlocks = "SingleBlocks";
     public static final String spaceStation="spaceStation";
-    public static final String IndustrialMagnetarSeparator = "IndustrialMagnetarSeparator";
     public static final String BottledChaos = "BottledChaos";
     public static final String DimensionallyTranscendentMatterPlasmaForgePrototypeMK2 = "Dimensionally Transcendent Matter Plasma Forge Prototype MK2";
     public static final String LargeNeutronOscillator = "Large Neutron Oscillator";
@@ -62,7 +48,6 @@ public class Config {
     public static final String LaserMeteorMiner = "LaserMeteorMiner";
     public static final String NetherInterface = "NetherInterface";
     public static final String IntegratedAssemblyMatrix = "IntegratedAssemblyMatrix";
-    public static final String MegaDigester = "MegaDigester";
     // endregion
 
     // region Network
@@ -121,90 +106,6 @@ public class Config {
 
     // endregion
 
-    // endregion
-
-    // region Miracle Door
-    public static double secondsOfMiracleDoorProcessingTimeABSMode = 25.6;
-    public static double secondsOfMiracleDoorProcessingTimeEBFMode = 64;
-    public static int multiplierOfMiracleDoorEUCostABSMode = 1;
-    public static int multiplierOfMiracleDoorEUCostEBFMode = 2;
-
-    // endregion
-
-    // region Intensify Chemical Distorter
-    public static int Mode_Default_IntensifyChemicalDistorter = 0;
-    public static int Parallel_LCRMode_IntensifyChemicalDistorter = 1024;
-    public static int Parallel_ICDMode_IntensifyChemicalDistorter = 16;
-    public static int SpeedUpMultiplier_ICDMode_IntensifyChemicalDistorter = 1;
-
-    // endregion
-
-    // region Miracle Top
-    public static int SpeedUpMultiplier_PerRing_MiracleTop = 4;
-    public static int Parallel_PerRing_MiracleTop = 128;
-    public static int RingsAmount_EnablePerfectOverclock_MiracleTop = 8;
-    // endregion
-
-    // region Physical Form Switcher
-    public static float SpeedBonus_MultiplyPerTier_PhysicalFormSwitcher = 0.9F;
-    // endregion
-
-    // region Magnetic Mixer
-    public static float SpeedBonus_MultiplyPerTier_MagneticMixer = 0.8F;
-    // endregion
-
-    // region Precise High Energy Photonic Quantum Master
-    public static int SpeedUpMultiplier_LaserEngraverMode_PreciseHighEnergyPhotonicQuantumMaster = 2;
-    public static int SpeedUpMultiplier_PhCMode_PreciseHighEnergyPhotonicQuantumMaster = 1;
-    public static int Parallel_LaserEngraverMode_PreciseHighEnergyPhotonicQuantumMaster = 256;
-    public static int Parallel_PhCMode_PreciseHighEnergyPhotonicQuantumMaster = 16;
-    public static int[] PhotonControllerUpgradeCasingSpeedIncrement = new int[]{ /* LV */100, /* MV */200, /* HV */300, /* EV */400, /* IV */500,
-        /* LuV */1000, /* ZPM */2000, /* UV */4000, /* UHV */7000, /* UEV */10000, /* UIV */14000, /* UMV */19000,
-        /* UXV */25000, /* MAX */32000};
-    // endregion
-
-    // region Magnetic Domain Constructor
-    public static float SpeedBonus_MultiplyPerTier_MagneticDomainConstructor = 0.75F;
-    public static int Parallel_PerRing_MagneticDomainConstructor = 64;
-    // endregion
-
-    // region Silksong
-    public static float SpeedMultiplier_CoilTier_Silksong = 1F;
-    public static float SpeedBonus_MultiplyPerVoltageTier_Silksong = 0.85F;
-    public static int Parallel_PerPiece_Silksong = 32;
-    // endregion
-
-    // region Holy Separator
-    public static int Piece_EnablePerfectOverclock_HolySeparator = 16;
-    public static int ParallelPerPiece_HolySeparator = 8;
-    public static float SpeedBonus_MultiplyPerTier_HolySeparator = 0.9F;
-    // endregion
-
-    // region Space Scaler
-    public static int Multiplier_ExtraOutputsPerFieldTier_SpaceScaler = 4;
-    public static int SpeedMultiplier_Tier1Block_SpaceScaler = 1;
-    public static int SpeedMultiplier_BeyondTier2Block_SpaceScaler = 10;
-    // endregion
-
-    // region Molecule Deconstructor
-    public static int PieceAmount_EnablePerfectOverclock_MoleculeDeconstructor = 16;
-    public static int Parallel_PerPiece_MoleculeDeconstructor = 24;
-    public static float SpeedBonus_MultiplyPerTier_MoleculeDeconstructor = 0.9F;
-    // endregion
-
-    // region Crystalline Infinitier
-    public static int SpeedMultiplier_AutoclaveMode_CrystallineInfinitier = 4;
-    public static int SpeedMultiplier_ChemicalBath_CrystallineInfinitier = 16;
-    public static int SpeedMultiplier_CrystallineInfinitierMode_CrystallineInfinitier = 1;
-    public static int ParallelMultiplier_CrystallineInfinitier = 1;
-    public static byte FieldTier_EnablePerfectOverclock_CrystallineInfinitier = 3;
-    public static boolean PerfectCrystalRecipeNonCyclized = false;
-    // endregion
-
-    // region Scavenger
-    public static boolean EnablePerfectOverclock_Scavenger = false;
-    public static float EuModifier_Scavenger = 0.6F;
-    public static double SpeedBonus_MultiplyPerTier_Scavenger = 0.8D;
     // endregion
 
     // region IndistinctTentacle
@@ -305,14 +206,6 @@ public class Config {
 
     // endregion
 
-    // region Industrial Magnetar Separator
-    public static boolean Enable_IndustrialMagnetarSeparator = true;
-    public static float SpeedBouns_IndustrialMagnetarSeparator = 0.25F;
-    public static float EuModifier_IndustrialMagnetarSeparator = 0.8F;
-    public static int ParallelMultiply_IndustrialMagnetarSeparator = 4;
-
-    // endregion
-
     public static boolean Enable_EcoSphereSimulator = true;
 
     // region Infinite Air Hatch
@@ -359,12 +252,6 @@ public class Config {
     public static int MaxParallel_IncompactCyclotron =256;
     // endregion
 
-    // region Mega Digester
-    public static boolean Enable_MegaDigester = true;
-    public static boolean EnablePerfectOverclock_MegaDigester = true;
-    public static int Parallel_MegaDigester = 2147483640;
-    // endregion
-
     // region Mega Stone Breaker
     public static boolean Enable_MegaStoneBreaker=true;
 
@@ -383,13 +270,6 @@ public class Config {
     public static boolean Enable_BloodHatch = true; // depends on Blood Hell
     /** @see com.Nxer.TwistSpaceTechnology.util.BloodMagicHelper#isCreativeOrb(ItemStack) */
     public static boolean Enable_BloodHatch_Armok_InfiniteDrain = true;
-    // endregion
-
-    // region ManufacturingCenter
-    public static float ManufacturingCenter_SpeedBonus_Base = 0.2F;
-    public static float ManufacturingCenter_SpeedBonus_Tier = 0.5F;
-    public static float ManufacturingCenter_PowerReduction = 0.15F;
-    public static int ManufacturingCenter_MaxParallelModifier = 2;
     // endregion
 
     // region GiantVacuumDryingFurnace
@@ -560,12 +440,6 @@ public class Config {
         Parallel_MegaNqReactor = configuration.getInt("Parallel_MegaNqReactor", MegaNqReactor, Parallel_MegaNqReactor, 1, Integer.MAX_VALUE, "Max parallel of Mega Naquadah Reactor. Type: int");
         // endregion
 
-        // region Mega Digester
-        Enable_MegaDigester = configuration.getBoolean("Enable_MegaDigester", MegaDigester, Enable_MegaDigester, "Enable Mega Digester. Type: boolean");
-        EnablePerfectOverclock_MegaDigester = configuration.getBoolean("EnablePerfectOverclock_MegaDigester", MegaDigester, EnablePerfectOverclock_MegaDigester, "Enable perfect overclock of Mega Digester. Type: boolean");
-        Parallel_MegaDigester = configuration.getInt("Parallel_MegaDigester", MegaDigester, Parallel_MegaDigester, 1, Integer.MAX_VALUE, "Parallel of Mega Digester. Type: int");
-        // endregion
-
         // region IndistinctTentacle
         EnableRecipeRegistry_IndistinctTentacle = configuration.getBoolean("EnableRecipeRegistry_IndistinctTentacle", IndistinctTentacle, EnableRecipeRegistry_IndistinctTentacle, "Enable Indistinct Tentacle Recipe Registry.");
         SpeedMultiplier_AssemblyLine_IndistinctTentacle = configuration.getInt("SpeedMultiplier_AssemblyLine_IndistinctTentacle", IndistinctTentacle, SpeedMultiplier_AssemblyLine_IndistinctTentacle, 1, 256, "Speed Multiplier of Indistinct Tentacle Assembly Line mode. Type: int");
@@ -577,87 +451,6 @@ public class Config {
         ComponentCasingTierLimit_WirelessMode_IndistinctTentacle = (byte) configuration.getInt("ComponentCasingTierLimit_WirelessMode_IndistinctTentacle", IndistinctTentacle, ComponentCasingTierLimit_WirelessMode_IndistinctTentacle, 0, 14, "Component Casing Tier Limit of Indistinct Tentacle Wireless Mode. LV=1; MAX=14; UMV=12. Type: byte");
         GlassTierLimit_WirelessMode_IndistinctTentacle = (byte) configuration.getInt("GlassTierLimit_WirelessMode_IndistinctTentacle", IndistinctTentacle, GlassTierLimit_WirelessMode_IndistinctTentacle, 0, 12, "Glass Tier Limit of Indistinct Tentacle Wireless Mode. Type: byte");
         GlassTierLimit_LaserHatch_IndistinctTentacle = (byte) configuration.getInt("GlassTierLimit_LaserHatch_IndistinctTentacle", IndistinctTentacle, GlassTierLimit_LaserHatch_IndistinctTentacle, 0, 12, "Glass Tier Limit of Indistinct Tentacle Laser Hatch permission. Type: byte");
-        // endregion
-
-        // region Scavenger
-        EnablePerfectOverclock_Scavenger = configuration.getBoolean("EnablePerfectOverclock_Scavenger", Scavenger, EnablePerfectOverclock_Scavenger, "Enable perfect overclock of Scavenger.");
-        EuModifier_Scavenger = Float.parseFloat(configuration.getString("EuModifier_Scavenger", Scavenger, String.valueOf(EuModifier_Scavenger), "EU Modifier of Scavenger. Type: float"));
-        SpeedBonus_MultiplyPerTier_Scavenger = Double.parseDouble(configuration.getString("SpeedBonus_MultiplyPerTier_Scavenger", Scavenger, String.valueOf(SpeedBonus_MultiplyPerTier_Scavenger), "The speed bonus = this ^ tier . Type: double"));
-        // endregion
-
-        // region IntensifyChemicalDistorter
-        Mode_Default_IntensifyChemicalDistorter = configuration.getInt("Mode_Default_IntensifyChemicalDistorter", IntensifyChemicalDistorter, Mode_Default_IntensifyChemicalDistorter, 0, 2, "The default mode when deploy a machine. 0=ICD, 1=LCR, 2=Chemical Plant. Type: int");
-        Parallel_LCRMode_IntensifyChemicalDistorter = configuration.getInt("Parallel_LCRMode_IntensifyChemicalDistorter", IntensifyChemicalDistorter, Parallel_LCRMode_IntensifyChemicalDistorter, 1, 32767, "Parallel of Intensify Chemical Distorter in Large Chemical Reactor and Chemical Plant modes. Type: int");
-        Parallel_ICDMode_IntensifyChemicalDistorter = configuration.getInt("Parallel_ICDMode_IntensifyChemicalDistorter", IntensifyChemicalDistorter, Parallel_ICDMode_IntensifyChemicalDistorter, 1, 32767, "Parallel of Intensify Chemical Distorter in Intensify Chemical Distorter mode. Type: int");
-        SpeedUpMultiplier_ICDMode_IntensifyChemicalDistorter = configuration.getInt("SpeedUpMultiplier_ICDMode_IntensifyChemicalDistorter", IntensifyChemicalDistorter, SpeedUpMultiplier_ICDMode_IntensifyChemicalDistorter, 1, 16, "Speed Multiplier of Intensify Chemical Distorter in Intensify Chemical Distorter. Type: int");
-        // endregion
-
-        // region Precise High Energy Photonic Quantum Master
-        SpeedUpMultiplier_LaserEngraverMode_PreciseHighEnergyPhotonicQuantumMaster = configuration.getInt("SpeedUpMultiplier_LaserEngraverMode_PreciseHighEnergyPhotonicQuantumMaster", PreciseHighEnergyPhotonicQuantumMaster, SpeedUpMultiplier_LaserEngraverMode_PreciseHighEnergyPhotonicQuantumMaster, 1, 256, "Speed Multiplier of Precise High Energy Photonic Quantum Master in Laser Engraver mode. Type: int");
-        SpeedUpMultiplier_PhCMode_PreciseHighEnergyPhotonicQuantumMaster = configuration.getInt("SpeedUpMultiplier_PhCMode_PreciseHighEnergyPhotonicQuantumMaster", PreciseHighEnergyPhotonicQuantumMaster, SpeedUpMultiplier_PhCMode_PreciseHighEnergyPhotonicQuantumMaster, 1, 256, "Speed Multiplier of Precise High Energy Photonic Quantum Master in Photon Controller mode. Type: int");
-        Parallel_LaserEngraverMode_PreciseHighEnergyPhotonicQuantumMaster = configuration.getInt("Parallel_LaserEngraverMode_PreciseHighEnergyPhotonicQuantumMaster", PreciseHighEnergyPhotonicQuantumMaster, Parallel_LaserEngraverMode_PreciseHighEnergyPhotonicQuantumMaster, 1, 65536, "Parallel of Precise High Energy Photonic Quantum Master in Laser Engraver mode. Type: int");
-        Parallel_PhCMode_PreciseHighEnergyPhotonicQuantumMaster = configuration.getInt("Parallel_PhCMode_PreciseHighEnergyPhotonicQuantumMaster", PreciseHighEnergyPhotonicQuantumMaster, Parallel_PhCMode_PreciseHighEnergyPhotonicQuantumMaster, 1, 65536, "Parallel of Precise High Energy Photonic Quantum Master in Photon Controller mode. Type: int");
-        PhotonControllerUpgradeCasingSpeedIncrement = configuration.get(PreciseHighEnergyPhotonicQuantumMaster, "PhotonControllerUpgradeCasingSpeedIncrement", PhotonControllerUpgradeCasingSpeedIncrement, "Photon Controller Upgrade Casing Speed Increment data.")
-            .getIntList();
-        // endregion
-
-        // region Miracle Top
-        SpeedUpMultiplier_PerRing_MiracleTop = configuration.getInt("SpeedUpMultiplier_PerRing_MiracleTop", MiracleTop, SpeedUpMultiplier_PerRing_MiracleTop, 1, 64, "Speed Up amount of per Ring. Type: int");
-        Parallel_PerRing_MiracleTop = configuration.getInt("Parallel_PerRing_MiracleTop", MiracleTop, Parallel_PerRing_MiracleTop, 1, 65536, "Parallel per Ring add. Type: int");
-        RingsAmount_EnablePerfectOverclock_MiracleTop = configuration.getInt("RingsAmount_EnablePerfectOverclock_MiracleTop", MiracleTop, RingsAmount_EnablePerfectOverclock_MiracleTop, 1, 16, "How many Rings can enable Perfect overclock. Type: int");
-        // endregion
-
-        // region Physical Form Switcher
-        SpeedBonus_MultiplyPerTier_PhysicalFormSwitcher = Float.parseFloat(configuration.getString("SpeedBonus_MultiplyPerTier_PhysicalFormSwitcher", PhysicalFormSwitcher, String.valueOf(SpeedBonus_MultiplyPerTier_PhysicalFormSwitcher), "The speed bonus = this ^ tier . Type: float"));
-        // endregion
-
-        // region Magnetic Mixer
-        SpeedBonus_MultiplyPerTier_MagneticMixer = Float.parseFloat(configuration.getString("SpeedBonus_MultiplyPerTier_MagneticMixer", MagneticMixer, String.valueOf(SpeedBonus_MultiplyPerTier_MagneticMixer), "The speed bonus = this ^ tier . Type: float"));
-        // endregion
-
-        // region Magnetic Domain Constructor
-        SpeedBonus_MultiplyPerTier_MagneticDomainConstructor = Float.parseFloat(configuration.getString("SpeedBonus_MultiplyPerTier_MagneticDomainConstructor", MagneticDomainConstructor, String.valueOf(SpeedBonus_MultiplyPerTier_MagneticDomainConstructor), "The speed bonus = this ^ tier . Type: float"));
-        Parallel_PerRing_MagneticDomainConstructor = configuration.getInt("Parallel_PerRing_MagneticDomainConstructor", MagneticDomainConstructor, Parallel_PerRing_MagneticDomainConstructor, 1, 65536, "Parallel per Ring add. Type: int");
-        // endregion
-
-        // region Silksong
-        SpeedMultiplier_CoilTier_Silksong = Float.parseFloat(configuration.getString("SpeedMultiplier_CoilTier_Silksong", Silksong, String.valueOf(SpeedMultiplier_CoilTier_Silksong), "The speed multiplier of Coil tier. Type: float"));
-        SpeedBonus_MultiplyPerVoltageTier_Silksong = Float.parseFloat(configuration.getString("SpeedBonus_MultiplyPerVoltageTier_Silksong", Silksong, String.valueOf(SpeedBonus_MultiplyPerVoltageTier_Silksong), "The speed bonus of every voltage level. Speed bonus from voltage = thisParameter ^ voltageLevel. Type: float"));
-        Parallel_PerPiece_Silksong = configuration.getInt("Parallel_PerPiece_Silksong", Silksong, Parallel_PerPiece_Silksong, 1, 65536, "Parallel per Piece add. Type: int");
-        // endregion
-
-        // region Holy Separator
-        Piece_EnablePerfectOverclock_HolySeparator = configuration.getInt("Piece_EnablePerfectOverclock_HolySeparator", HolySeparator, Piece_EnablePerfectOverclock_HolySeparator, 1, 64, "How many piece to enable perfect overclock. Type: int");
-        ParallelPerPiece_HolySeparator = configuration.getInt("ParallelPerPiece_HolySeparator", HolySeparator, ParallelPerPiece_HolySeparator, 1, 255, "How many parallel per tier add. Type: int");
-        SpeedBonus_MultiplyPerTier_HolySeparator = Float.parseFloat(configuration.getString("SpeedBonus_MultiplyPerTier_HolySeparator", HolySeparator, String.valueOf(SpeedBonus_MultiplyPerTier_HolySeparator), "The speed bonus = this ^ tier . Type: float"));
-        // endregion
-
-        // region Space Scaler
-        Multiplier_ExtraOutputsPerFieldTier_SpaceScaler = configuration.getInt("Multiplier_ExtraOutputsPerFieldTier_SpaceScaler", SpaceScaler, Multiplier_ExtraOutputsPerFieldTier_SpaceScaler, 1, 64, "Extra outputs multiplier of Cyclotron mode, every higher tier of field block bring this value multiplied extra output items and fluids. Type: int");
-        SpeedMultiplier_Tier1Block_SpaceScaler = configuration.getInt("SpeedMultiplier_Tier1Block_SpaceScaler", SpaceScaler, SpeedMultiplier_Tier1Block_SpaceScaler, 1, 64, "Speed Multiplier at Tier 1 field generator block. Type: int");
-        SpeedMultiplier_BeyondTier2Block_SpaceScaler = configuration.getInt("SpeedMultiplier_BeyondTier2Block_SpaceScaler", SpaceScaler, SpeedMultiplier_BeyondTier2Block_SpaceScaler, 1, 64, "Speed Multiplier at beyond Tier 2 field generator block. Type: int");
-        // endregion
-
-        // region Crystalline Infinitier
-        SpeedMultiplier_AutoclaveMode_CrystallineInfinitier = configuration.getInt("SpeedMultiplier_AutoclaveMode_CrystallineInfinitier", CrystallineInfinitier, SpeedMultiplier_AutoclaveMode_CrystallineInfinitier, 1, 64, "Speed Multiplier of Crystalline Infinitier in Autoclave mode. Type: int");
-        SpeedMultiplier_CrystallineInfinitierMode_CrystallineInfinitier = configuration.getInt("SpeedMultiplier_CrystallineInfinitierMode_CrystallineInfinitier", CrystallineInfinitier, SpeedMultiplier_CrystallineInfinitierMode_CrystallineInfinitier, 1, 64, "Speed Multiplier of Crystalline Infinitier in Crystalline Infinitier mode. Type: int");
-        ParallelMultiplier_CrystallineInfinitier = configuration.getInt("ParallelMultiplier_CrystallineInfinitier", CrystallineInfinitier, ParallelMultiplier_CrystallineInfinitier, 1, 256, "Parallel Multiplier of Crystalline Infinitier. The final parallel will be multiplied this value. Type: int");
-        FieldTier_EnablePerfectOverclock_CrystallineInfinitier = (byte) configuration.getInt("FieldTier_EnablePerfectOverclock_CrystallineInfinitier", CrystallineInfinitier, FieldTier_EnablePerfectOverclock_CrystallineInfinitier, 1, 11, "When field generator block tier is beyond this value, machine will enable perfect overclock. 3 is the lowest EOH block. Type: byte");
-        PerfectCrystalRecipeNonCyclized = configuration.getBoolean("PerfectCrystalRecipeNonCyclized", CrystallineInfinitier, PerfectCrystalRecipeNonCyclized, "Generate direct recipe of Perfect Lapotron Crystal and Perfect Energy Crystal.");
-        // endregion
-
-        // region Molecule Deconstructor
-        PieceAmount_EnablePerfectOverclock_MoleculeDeconstructor = configuration.getInt("PieceAmount_EnablePerfectOverclock_MoleculeDeconstructor", MoleculeDeconstructor, PieceAmount_EnablePerfectOverclock_MoleculeDeconstructor, 1, 64, "How many piece can enable perfect overclock. Type: int");
-        Parallel_PerPiece_MoleculeDeconstructor = configuration.getInt("Parallel_PerPiece_MoleculeDeconstructor", MoleculeDeconstructor, Parallel_PerPiece_MoleculeDeconstructor, 1, 65536, "Parallel per piece add. Type: int");
-        SpeedBonus_MultiplyPerTier_MoleculeDeconstructor = Float.parseFloat(configuration.getString("SpeedBonus_MultiplyPerTier_MoleculeDeconstructor", MoleculeDeconstructor, String.valueOf(SpeedBonus_MultiplyPerTier_MoleculeDeconstructor), "The speed bonus = this ^ tier . Type: float"));
-        // endregion
-
-        // region Miracle Door
-        secondsOfMiracleDoorProcessingTimeABSMode = Double.parseDouble(configuration.getString("secondsOfMiracleDoorProcessingTimeABSMode", MiracleDoor, String.valueOf(secondsOfMiracleDoorProcessingTimeABSMode), "Seconds of Miracle Door Default Progress Time in Alloy Blast Smelter mode. Type: double"));
-        secondsOfMiracleDoorProcessingTimeEBFMode = Double.parseDouble(configuration.getString("secondsOfMiracleDoorProcessingTimeEBFMode", MiracleDoor, String.valueOf(secondsOfMiracleDoorProcessingTimeEBFMode), "Seconds of Miracle Door Default Progress Time in Electric Blast Furnace mode. Type: double"));
-        multiplierOfMiracleDoorEUCostABSMode = configuration.getInt("multiplierOfMiracleDoorEUCostABSMode", MiracleDoor, multiplierOfMiracleDoorEUCostABSMode, 1, Integer.MAX_VALUE, "Miracle Door EU Cost multiplier in Alloy Blast Smelter mode. Type: int");
-        multiplierOfMiracleDoorEUCostEBFMode = configuration.getInt("multiplierOfMiracleDoorEUCostEBFMode", MiracleDoor, multiplierOfMiracleDoorEUCostEBFMode, 1, Integer.MAX_VALUE, "Miracle Door EU Cost multiplier in Electric Blast Furnace mode. Type: int");
-
         // endregion
 
         // region Single Blocks
@@ -700,13 +493,6 @@ public class Config {
         WirelessModeTickEveryProcess_BallLightning = configuration.getInt("WirelessModeTickEveryProcess_BallLightning", BallLightning, WirelessModeTickEveryProcess_BallLightning, 1, 2147483646, "Wireless Mode Work Ticks. Type: int");
         // end region
 
-        // region Industrial Magnetar Separator
-        Enable_IndustrialMagnetarSeparator = configuration.getBoolean("EnableIndustrialMagnetarSeparator",IndustrialMagnetarSeparator, Enable_IndustrialMagnetarSeparator, "Enable Industrial Magnetar Separator.");;
-        SpeedBouns_IndustrialMagnetarSeparator = Float.parseFloat(configuration.getString("SpeedBonus_IndustrialMagnetarSeparator", IndustrialMagnetarSeparator, String.valueOf(SpeedBouns_IndustrialMagnetarSeparator), "Speed Bonus of Industrial Magnetar Separator. Type: float"));
-        EuModifier_IndustrialMagnetarSeparator = Float.parseFloat(configuration.getString("EuModifier_IndustrialMagnetarSeparator", IndustrialMagnetarSeparator, String.valueOf(EuModifier_IndustrialMagnetarSeparator), "Eu Modifier of Industrial Magnetar Separator. Type: float"));
-        ParallelMultiply_IndustrialMagnetarSeparator = configuration.getInt("ParallelMultiply_IndustrialMagnetarSeparator", IndustrialMagnetarSeparator, ParallelMultiply_IndustrialMagnetarSeparator, 1, 2147483646, "Parallel Multiply of Industrial Magnetar Separator. Type: int");;
-        // endregion
-
         // region Mega Tree Farm
 
         // endregion
@@ -717,12 +503,6 @@ public class Config {
         Enable_BloodHatch_Armok_InfiniteDrain = configuration.getBoolean("Enable Blood Hatch Armok Infinite Drain", BloodHell, Enable_BloodHatch_Armok_InfiniteDrain, "Enable Blood Hatch Drains Armok Orb Infinitely");
         // endregion
 
-        // region ManufacturingCenter
-        ManufacturingCenter_SpeedBonus_Base = configuration.getFloat("Speed Bonus Base", "ManufacturingCenter", ManufacturingCenter_SpeedBonus_Base, 0.0F, Float.MAX_VALUE, "The Base Speed Bonus");
-        ManufacturingCenter_SpeedBonus_Tier = configuration.getFloat("Speed Bonus Tier", "ManufacturingCenter", ManufacturingCenter_SpeedBonus_Tier, 0.0F, Float.MAX_VALUE, "The Speed Bonus for each tier over the lowest tier (not included)");
-        ManufacturingCenter_PowerReduction = configuration.getFloat("Power Reduction", "ManufacturingCenter", ManufacturingCenter_PowerReduction, 0.0F, Float.MAX_VALUE, "The Power Reduction for each tier over the lowest tier (not included)");
-        ManufacturingCenter_MaxParallelModifier = configuration.getInt("Max Parallel Modifier", "ManufacturingCenter", ManufacturingCenter_MaxParallelModifier, 1, Integer.MAX_VALUE, "The maximum parallel modifier");
-        // endregion
     }
 
     private static void loadBottledChaos(Configuration configuration) {

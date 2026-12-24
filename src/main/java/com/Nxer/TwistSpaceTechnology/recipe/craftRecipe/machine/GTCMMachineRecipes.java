@@ -172,6 +172,8 @@ import com.Nxer.TwistSpaceTechnology.TwistSpaceTechnology;
 import com.Nxer.TwistSpaceTechnology.common.GTCMItemList;
 import com.Nxer.TwistSpaceTechnology.common.api.ModItemHandler;
 import com.Nxer.TwistSpaceTechnology.common.block.meta.multiuse.BlockMultiUseCore;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_IndustrialMagnetarSeparator;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_MegaDigester;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_SpaceApiary;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_SwelegfyrBlastFurnace;
 import com.Nxer.TwistSpaceTechnology.common.material.MaterialPool;
@@ -842,7 +844,7 @@ public class GTCMMachineRecipes {
         GTValues.RA.stdBuilder()
             .itemInputs(
                 GTUtility.getIntegratedCircuit(10),
-                Config.Enable_IndustrialMagnetarSeparator ?
+                TstConfig.machine(TST_IndustrialMagnetarSeparator.Settings.class).enabled ?
                     IndustrialMagnetarSeparator.get(64):
                     GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.CosmicNeutronium, 16),
                 ElectromagneticSeparatorUHV.get(16),
@@ -3727,7 +3729,7 @@ public class GTCMMachineRecipes {
         // endregion
 
         // region Mega Digester
-        if (Config.Enable_MegaDigester) {
+        if (TstConfig.machine(TST_MegaDigester.Settings.class).enabled) {
             GTValues.RA.stdBuilder()
                 .metadata(RESEARCH_ITEM, GTUtility.copyAmount(1, LanthItemList.DIGESTER))
                 .metadata(SCANNING, new Scanning(25_600 * SECONDS, RECIPE_IV))

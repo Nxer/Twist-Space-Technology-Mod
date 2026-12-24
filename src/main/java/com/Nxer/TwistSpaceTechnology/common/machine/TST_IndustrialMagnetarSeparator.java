@@ -1,9 +1,6 @@
 package com.Nxer.TwistSpaceTechnology.common.machine;
 
 import static com.Nxer.TwistSpaceTechnology.common.init.TstBlocks.MetaBlockCasing01;
-import static com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum.EuModifier_IndustrialMagnetarSeparator;
-import static com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum.ParallelMultiply_IndustrialMagnetarSeparator;
-import static com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum.SpeedBouns_IndustrialMagnetarSeparator;
 import static com.Nxer.TwistSpaceTechnology.common.misc.StructureErrorDefs.SimpleStructureErrors.multi_Amp_hatch_incompatible;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.Structure.textAnyCasing;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.Structure.textFrontCenter;
@@ -29,9 +26,11 @@ import net.minecraftforge.common.util.ForgeDirection;
 import com.Nxer.TwistSpaceTechnology.common.init.TstBlocks;
 import com.Nxer.TwistSpaceTechnology.common.machine.MachineTexture.TSTControllerTextures;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_MultiMachineBase;
-import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
+import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
-import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.cleanroommc.modularui.drawable.UITexture;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
@@ -50,6 +49,33 @@ import gregtech.api.util.MultiblockTooltipBuilder;
 
 @SkipGenerateDescription
 public class TST_IndustrialMagnetarSeparator extends GTCM_MultiMachineBase<TST_IndustrialMagnetarSeparator> {
+
+    // #tr name
+    // # Industrial Magnetar Separator
+    // #zh_CN 工业电磁离析机
+    public static final String MACHINE_ID = "IndustrialMagnetarSeparator";
+    private static final MachineText TEXT = new MachineText(MACHINE_ID);
+
+    public static final class Settings extends MachineSettings {
+
+        public Settings(ConfigReader reader) {
+            super(reader, MACHINE_ID);
+        }
+
+        public final boolean enabled = enable(true);
+        public final int parallelMultiplier = integer(
+            "parallelMultiplier",
+            4,
+            1,
+            Integer.MAX_VALUE - 1,
+            "Parallel multiplier | 并行倍率");
+        public final float speedMultiplier = speed(4f);
+        public final float euMultiplier = power(0.8f);
+    }
+
+    private static Settings settings() {
+        return TstConfig.machine(Settings.class);
+    }
 
     // region Class Constructor
     public TST_IndustrialMagnetarSeparator(int aID, String aName, String aNameRegional) {
@@ -146,17 +172,17 @@ public class TST_IndustrialMagnetarSeparator extends GTCM_MultiMachineBase<TST_I
 
     @Override
     public int getMaxParallelRecipes() {
-        return ParallelMultiply_IndustrialMagnetarSeparator * GTUtility.getTier(this.getMaxInputVoltage());
+        return settings().parallelMultiplier * GTUtility.getTier(this.getMaxInputVoltage());
     }
 
     @Override
     protected float getEuModifier() {
-        return EuModifier_IndustrialMagnetarSeparator;
+        return settings().euMultiplier;
     }
 
     @Override
     protected float getSpeedBonus() {
-        return SpeedBouns_IndustrialMagnetarSeparator;
+        return 1f / settings().speedMultiplier;
     }
 
     @Override
@@ -198,43 +224,43 @@ public class TST_IndustrialMagnetarSeparator extends GTCM_MultiMachineBase<TST_I
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        final TSTMultiblockTooltipBuilder tt = new TSTMultiblockTooltipBuilder();
-        // spotless:off
-        // #tr tst.machine.IndustrialMagnetarSeparator.tooltip.machine_type
-        // # Electromagnetic Separator
-        // #zh_CN 电磁离析机
-        tt.addMachineType(TSTUtils.tr("tst.machine.IndustrialMagnetarSeparator.tooltip.machine_type"))
-            // #tr tst.machine.IndustrialMagnetarSeparator.tooltip.controller
+        var cfg = settings();
+        return TEXT.tooltip()
+            // spotless:off
+            // #tr
+            // # Electromagnetic Separator
+            // #zh_CN 电磁离析机
+            .addMachineType()
+            // #tr
             // # Controller block for the Industrial Magnetar Separator
             // #zh_CN 工业电磁离析机的控制方块
-            .addInfo(TSTUtils.tr("tst.machine.IndustrialMagnetarSeparator.tooltip.controller"))
-            // #tr tst.machine.IndustrialMagnetarSeparator.tooltip.info.01
-            // # 300% faster than using single block machines of the same voltage
-            // #zh_CN 比相同电压的单方块机器快300%
-            .addInfo(TSTUtils.tr("tst.machine.IndustrialMagnetarSeparator.tooltip.info.01"))
-            // #tr tst.machine.IndustrialMagnetarSeparator.tooltip.info.02
-            // # Only uses 80% of the EU/t normally required
-            // #zh_CN 只需要使用配方要求功率的80%
-            .addInfo(TSTUtils.tr("tst.machine.IndustrialMagnetarSeparator.tooltip.info.02"))
-            // #tr tst.machine.IndustrialMagnetarSeparator.tooltip.info.03
-            // # Processes 4 items per voltage tier
-            // #zh_CN 每提升一个电压等级，每次运行可以多处理4个物品
-            .addInfo(TSTUtils.tr("tst.machine.IndustrialMagnetarSeparator.tooltip.info.03"))
+            .addControllerInfo()
+            // #tr
+            // # %s faster than using single block machines of the same voltage
+            // #zh_CN 比相同电压的单方块机器快%s
+            .addInfo(1, MachineText.percent(cfg.speedMultiplier - 1f))
+            // #tr
+            // # Only uses %s of the EU/t normally required
+            // #zh_CN 只需要使用配方要求功率的%s
+            .addInfo(2, MachineText.percent(cfg.euMultiplier))
+            // #tr
+            // # Processes %s items per voltage tier
+            // #zh_CN 每提升一个电压等级，每次运行可以多处理%s个物品
+            .addInfo(3, cfg.parallelMultiplier)
             .addPollutionAmount(300)
             .beginStructureBlock(STRUCTURE)
-            .addController(textFrontCenter)
-            // #tr tst.machine.IndustrialMagnetarSeparator.tooltip.structure.01
+            // #tr
             // # §69x §7Anti-Magnetic Casing (minimum)
             // #zh_CN 剩余方块为§7抗磁机械方块§r(至少§69§r个！)
-            .addStructureInfo(TSTUtils.tr("tst.machine.IndustrialMagnetarSeparator.tooltip.structure.01"))
+            .addStructureInfo(1)
+            .addController(textFrontCenter)
             .addInputBus(textAnyCasing, 1)
             .addOutputBus(textAnyCasing, 1)
             .addEnergyHatch(textAnyCasing, 1)
             .addMaintenanceHatch(textAnyCasing, 1)
-            .addMufflerHatch(textAnyCasing,1)
+            .addMufflerHatch(textAnyCasing, 1)
             .toolTipFinisher();
         // spotless:on
-        return tt;
     }
 
     // endregion

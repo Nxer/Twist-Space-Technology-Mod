@@ -8,7 +8,9 @@ import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
 
 import com.Nxer.TwistSpaceTechnology.common.GTCMItemList;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_IndustrialMagnetarSeparator;
 import com.Nxer.TwistSpaceTechnology.config.Config;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 
 import appeng.api.AEApi;
 import ggfab.GGItemList;
@@ -44,7 +46,7 @@ public class ShapedCraftRecipePool {
                 GTOreDictUnificator.get(OrePrefixes.plate, Materials.ElvenElementium, 1), 'B', new ItemStack(spark),
                 'C', ItemList.Hatch_Input_HV.get(1), 'D', new ItemStack(rune, 1, 0) });
 
-        if (Config.Enable_IndustrialMagnetarSeparator) {
+        if (TstConfig.machine(TST_IndustrialMagnetarSeparator.Settings.class).enabled) {
             // Industrial Magnetar Separator
             addCraftingRecipe(
                 GTCMItemList.IndustrialMagnetarSeparator.get(1),

@@ -1,7 +1,5 @@
 package com.Nxer.TwistSpaceTechnology.common.machine;
 
-import static com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum.ticksOfMiracleDoorProcessingTimeABSMode;
-import static com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum.ticksOfMiracleDoorProcessingTimeEBFMode;
 import static com.Nxer.TwistSpaceTechnology.common.misc.MachineShutDownReasons.SimpleShutDownReasons.NoCriticalPhotonInput;
 import static com.Nxer.TwistSpaceTechnology.recipe.machineRecipe.expanded.StellarForgeRecipePool.MoltenToIngot;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.General.Text_SeparatingLine;
@@ -30,7 +28,6 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.Fluid;
@@ -44,10 +41,12 @@ import com.Nxer.TwistSpaceTechnology.common.machine.MachineTexture.TSTController
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.WirelessEnergyMultiMachineBase;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.processingLogics.GTCM_ProcessingLogic;
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.GTCMRecipe;
-import com.Nxer.TwistSpaceTechnology.config.Config;
-import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
+import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
-import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineMessage;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.cleanroommc.modularui.drawable.UITexture;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
@@ -77,6 +76,52 @@ import tectech.thing.block.BlockQuantumGlass;
 
 @SkipGenerateDescription
 public class TST_MiracleDoor extends WirelessEnergyMultiMachineBase<TST_MiracleDoor> {
+
+    // #tr name
+    // # Miracle Door
+    // #zh_CN 奇迹之门
+    public static final String MACHINE_ID = "MiracleDoor";
+    private static final MachineText TEXT = new MachineText(MACHINE_ID);
+
+    public static final class Settings extends MachineSettings {
+
+        public Settings(ConfigReader reader) {
+            super(reader, MACHINE_ID);
+        }
+
+        public final double absSeconds = decimal(
+            "absSeconds",
+            25.6,
+            "Alloy smelter processing time (seconds) | 合金冶炼模式耗时（秒）");
+        public final int absEuMultiplier = integer(
+            "absEuMultiplier",
+            1,
+            1,
+            Integer.MAX_VALUE,
+            "Alloy smelter EU multiplier | 合金冶炼模式功耗倍率");
+        public final double ebfSeconds = decimal(
+            "ebfSeconds",
+            64,
+            "Stellar forge processing time (seconds) | 恒星锻炉模式耗时（秒）");
+        public final int ebfEuMultiplier = integer(
+            "ebfEuMultiplier",
+            2,
+            1,
+            Integer.MAX_VALUE,
+            "Stellar forge EU multiplier | 恒星锻炉模式功耗倍率");
+    }
+
+    public enum Message implements MachineMessage {
+
+        // #tr
+        // # Current Overclock Parameter
+        // #zh_CN 当前额外超频系数
+        CURRENT_OVERCLOCK_PARAMETER
+    }
+
+    private static Settings settings() {
+        return TstConfig.machine(Settings.class);
+    }
 
     // region Class Constructor
     public TST_MiracleDoor(int aID, String aName, String aNameRegional) {
@@ -322,14 +367,14 @@ public class TST_MiracleDoor extends WirelessEnergyMultiMachineBase<TST_MiracleD
 
     @Override
     public String getMachineModeName() {
-        // #tr tst.machine.MiracleDoor.mode.0
+        // #tr mode.0
         // # Mode: Stellar Forge : Alloy Smelter
         // #zh_CN 恒星锻炉: 合金冶炼模式
 
-        // #tr tst.machine.MiracleDoor.mode.1
+        // #tr mode.1
         // # Mode: Stellar Forge
         // #zh_CN 恒星锻炉模式
-        return StatCollector.translateToLocal("tst.machine.MiracleDoor.mode." + machineMode);
+        return TEXT.tr("mode." + machineMode);
     }
 
     @Override
@@ -417,13 +462,8 @@ public class TST_MiracleDoor extends WirelessEnergyMultiMachineBase<TST_MiracleD
         super.getWailaBody(itemStack, currentTip, accessor, config);
         final NBTTagCompound tag = accessor.getNBTData();
         if (tag.getBoolean("isActive")) {
-            // #tr tst.machine.MiracleDoor.waila.current_overclock_parameter
-            // # {\AQUA}Current Overclock Parameter{\RESET}: {\GOLD}%s
-            // #zh_CN {\AQUA}当前额外超频系数{\RESET}: {\GOLD}%s
-            currentTip.add(
-                TSTUtils.tr(
-                    "tst.machine.MiracleDoor.waila.current_overclock_parameter",
-                    tag.getLong("overclockParameter")));
+            currentTip
+                .add(Message.CURRENT_OVERCLOCK_PARAMETER.waila(Integer.toString(tag.getInteger("overclockParameter"))));
         }
     }
 
@@ -450,15 +490,14 @@ public class TST_MiracleDoor extends WirelessEnergyMultiMachineBase<TST_MiracleD
 
     @Override
     public int getExtraEUCostMultiplier() {
-        return overclockParameter * (machineMode == 1 ? Config.multiplierOfMiracleDoorEUCostEBFMode
-            : Config.multiplierOfMiracleDoorEUCostABSMode);
+        return overclockParameter * (machineMode == 1 ? settings().ebfEuMultiplier : settings().absEuMultiplier);
     }
 
     @Override
     public int getWirelessModeProcessingTime() {
         return Math.max(
             1,
-            (machineMode == 1 ? ticksOfMiracleDoorProcessingTimeEBFMode : ticksOfMiracleDoorProcessingTimeABSMode)
+            (machineMode == 1 ? (int) (20 * settings().ebfSeconds) : (int) (20 * settings().absSeconds))
                 / this.overclockParameter);
     }
 
@@ -562,74 +601,75 @@ public class TST_MiracleDoor extends WirelessEnergyMultiMachineBase<TST_MiracleD
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        final TSTMultiblockTooltipBuilder tt = new TSTMultiblockTooltipBuilder();
+        var cfg = settings();
+        var tt = TEXT.tooltip();
         // spotless:off
-        // #tr tst.machine.MiracleDoor.tooltip.machine_type
+        // #tr
         // # Stellar Forge | Stellar Forge : Alloy Smelter
         // #zh_CN 恒星锻炉 | 恒星锻炉:合金冶炼
-        tt.addMachineType(TSTUtils.tr("tst.machine.MiracleDoor.tooltip.machine_type"))
-            // #tr tst.machine.MiracleDoor.tooltip.controller
+        tt.addMachineType()
+            // #tr
             // # Controller block for the Miracle Door
             // #zh_CN 奇迹之门的控制器方块
-            .addInfo(TSTUtils.tr("tst.machine.MiracleDoor.tooltip.controller"))
-            // #tr tst.machine.MiracleDoor.tooltip.info.01
+            .addControllerInfo()
+            // #tr
             // # {\GOLD}{\BOLD}Mere mortals can't even begin to understand the progress we've made.
             // #zh_CN {\GOLD}{\BOLD}凡夫俗子根本无法理解我们的进步.
-            .addInfo(TSTUtils.tr("tst.machine.MiracleDoor.tooltip.info.01"))
-            // #tr tst.machine.MiracleDoor.tooltip.info.02
+            .addInfo(1)
+            // #tr
             // # Enslaving Stellaris to work for us.
             // #zh_CN 奴役群星为我们工作.
-            .addInfo(TSTUtils.tr("tst.machine.MiracleDoor.tooltip.info.02"))
-            // #tr tst.machine.MiracleDoor.tooltip.info.03
+            .addInfo(2)
+            // #tr
             // # No matter how large the workload, it can be done in one time.
             // #zh_CN 无论多大的工作量, 都能一次完成.
-            .addInfo(TSTUtils.tr("tst.machine.MiracleDoor.tooltip.info.03"))
-            // #tr tst.machine.MiracleDoor.tooltip.info.04
+            .addInfo(3)
+            // #tr
             // # No matter how large the workload, it need one Critical Photon to start.
             // #zh_CN 无论多大的工作量, 都需要临界光子启动.
-            .addInfo(TSTUtils.tr("tst.machine.MiracleDoor.tooltip.info.04"))
-            // #tr tst.machine.MiracleDoor.tooltip.info.05
-            // # Power consumption: Alloy Smelter {\RED}100%{\GRAY} | Stellar Forge {\RED}200%{\GRAY}
-            // #zh_CN 能量消耗: {\RESET}合金冶炼模式 {\RED}{\BOLD}100% {\GRAY}| {\RESET}恒星锻炉模式 {\RED}{\BOLD}200%
-            .addInfo(TSTUtils.tr("tst.machine.MiracleDoor.tooltip.info.05"))
-            // #tr tst.machine.MiracleDoor.tooltip.info.06
+            .addInfo(4)
+            // #tr
+            // # Power consumption: Alloy Smelter {\RED}%s{\GRAY} | Stellar Forge {\RED}%s{\GRAY}
+            // #zh_CN 能量消耗: {\RESET}合金冶炼模式 {\RED}{\BOLD}%s {\GRAY}| {\RESET}恒星锻炉模式 {\RED}{\BOLD}%s
+            .addInfo(5, MachineText.percent(cfg.absEuMultiplier), MachineText.percent(cfg.ebfEuMultiplier))
+            // #tr
             // # Directly get EU from the Wireless EU Net.
             // #zh_CN 直接从无线EU网络获取能量.
-            .addInfo(TSTUtils.tr("tst.machine.MiracleDoor.tooltip.info.06"))
-            // #tr tst.machine.MiracleDoor.tooltip.info.07
+            .addInfo(6)
+            // #tr
             // # Warning! If trying to start machine when Wireless EU Net has not enough EU,
             // #zh_CN 警告! 如果尝试在网络内能量不足时启动机器,
-            .addInfo(TSTUtils.tr("tst.machine.MiracleDoor.tooltip.info.07"))
-            // #tr tst.machine.MiracleDoor.tooltip.info.08
+            .addInfo(7)
+            // #tr
             // # the materials will fade.
             // #zh_CN 输入的原料将直接寂灭.
-            .addInfo(TSTUtils.tr("tst.machine.MiracleDoor.tooltip.info.08"))
-            // #tr tst.machine.MiracleDoor.tooltip.info.09
+            .addInfo(8)
+            // #tr
             // # Put Integrated Circuit into Controller block to decrease process time interval.
             // #zh_CN 在控制器方块内放置编程电路以减少处理时间间隔.
-            .addInfo(TSTUtils.tr("tst.machine.MiracleDoor.tooltip.info.09"))
+            .addInfo(9)
             .beginStructureBlock(shapeMain)
             .addStructureInfo(Tooltip_Details)
-            // #tr tst.machine.MiracleDoor.tooltip.structure.01
-            // # Each run takes the same amount of time, (ABS) 25.6s | (EBF) 64s default.
-            // #zh_CN 每次运行消耗相同的时间, 默认 (恒星锻炉) 64s | (合金冶炼) 25.6s .
-            .addStructureInfo(TSTUtils.tr("tst.machine.MiracleDoor.tooltip.structure.01"))
-            // #tr tst.machine.MiracleDoor.tooltip.structure.02
+            // #tr
+            // # Base time: Alloy Smelter %ss | Stellar Forge %ss.
+            // #zh_CN 基础耗时: 合金冶炼 %ss | 恒星锻炉 %ss.
+            .addStructureInfo(1, cfg.absSeconds, cfg.ebfSeconds)
+            // #tr
             // # If putting Integrated Circuit into Controller block slot,
             // #zh_CN 如果在控制器方块输入槽放置编程电路,
-            .addStructureInfo(TSTUtils.tr("tst.machine.MiracleDoor.tooltip.structure.02"))
-            // #tr tst.machine.MiracleDoor.tooltip.structure.03
+            .addStructureInfo(2)
+            // #tr
             // # actual progress time = default / (Integrated Circuit Number * Stack Size)
             // #zh_CN 实际处理时间 = 默认耗时 / (编号 * 物品数量)
-            .addStructureInfo(TSTUtils.tr("tst.machine.MiracleDoor.tooltip.structure.03"))
-            // #tr tst.machine.MiracleDoor.tooltip.structure.04
+            .addStructureInfo(3)
+            // #tr
             // # Actual cost EU = recipe value * 16 * (Integrated Circuit Number * Stack Size)
             // #zh_CN 实际消耗 EU = 配方数值 * (编号 * 物品数量) * (恒星锻炉) 2 (合金冶炼) 1
-            .addStructureInfo(TSTUtils.tr("tst.machine.MiracleDoor.tooltip.structure.04"))
-            // #tr tst.machine.MiracleDoor.tooltip.structure.05
+            .addStructureInfo(4)
+            // #tr
             // # Each run cost number of OverClock Times Critical Photon to start(Default 1).
             // #zh_CN 每次运行需要消耗超频次数颗临界光子(默认为1).
-            .addStructureInfo(TSTUtils.tr("tst.machine.MiracleDoor.tooltip.structure.05"))
+            .addStructureInfo(5)
             .addStructureInfo(Text_SeparatingLine)
             .addStructureInfo(Tooltip_DoNotNeedMaintenance)
             .addStructureInfo(Tooltip_DoNotNeedEnergyHatch)

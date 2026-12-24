@@ -1,8 +1,5 @@
 package com.Nxer.TwistSpaceTechnology.common.machine;
 
-import static com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum.Parallel_PerPiece_MoleculeDeconstructor;
-import static com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum.PieceAmount_EnablePerfectOverclock_MoleculeDeconstructor;
-import static com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum.SpeedBonus_MultiplyPerTier_MoleculeDeconstructor;
 import static com.Nxer.TwistSpaceTechnology.common.misc.StructureErrorDefs.SimpleStructureErrors.internal_structure_issue;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.MachineTooltip.textScrewdriverChangeMode;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.Structure.textFrontBottom;
@@ -31,17 +28,19 @@ import java.util.List;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.util.EnumChatFormatting;
-import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import org.jetbrains.annotations.NotNull;
 
 import com.Nxer.TwistSpaceTechnology.common.machine.MachineTexture.TSTControllerTextures;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_MultiMachineBase;
+import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
-import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineMessage;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.cleanroommc.modularui.drawable.UITexture;
 import com.gtnewhorizon.structurelib.alignment.constructable.IConstructable;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
@@ -67,6 +66,40 @@ import gregtech.api.util.MultiblockTooltipBuilder;
 @SkipGenerateDescription
 public class GT_TileEntity_MoleculeDeconstructor extends GTCM_MultiMachineBase<GT_TileEntity_MoleculeDeconstructor>
     implements IConstructable, ISurvivalConstructable {
+
+    // #tr name
+    // # Molecule Deconstructor
+    // #zh_CN 分子解构器
+    public static final String MACHINE_ID = "MoleculeDeconstructor";
+    private static final MachineText TEXT = new MachineText(MACHINE_ID);
+
+    public static final class Settings extends MachineSettings {
+
+        public Settings(ConfigReader reader) {
+            super(reader, MACHINE_ID);
+        }
+
+        public final int parallelPerPiece = parallelPerPiece(24, 65536);
+        public final int perfectOverclockPieces = perfectOverclockPieces(16, 64);
+        public final float speedPerVoltageTier = speedPerVoltageTier(1f / 0.9f);
+    }
+
+    public enum Message implements MachineMessage {
+
+        // #tr
+        // # Parallels
+        // #zh_CN 并行
+        PARALLELS,
+
+        // #tr
+        // # Duration multiplier
+        // #zh_CN 配方耗时倍率
+        DURATION_MULTIPLIER
+    }
+
+    private static Settings settings() {
+        return TstConfig.machine(Settings.class);
+    }
 
     // region Class Constructor
     public GT_TileEntity_MoleculeDeconstructor(int aID, String aName, String aNameRegional) {
@@ -285,7 +318,7 @@ public class GT_TileEntity_MoleculeDeconstructor extends GTCM_MultiMachineBase<G
             }
         }
 
-        speedBonus = (float) (Math.pow(SpeedBonus_MultiplyPerTier_MoleculeDeconstructor, getTotalPowerTier()));
+        speedBonus = (float) Math.pow(1f / settings().speedPerVoltageTier, getTotalPowerTier());
 
     }
     // endregion
@@ -327,18 +360,18 @@ public class GT_TileEntity_MoleculeDeconstructor extends GTCM_MultiMachineBase<G
 
     @Override
     public String getMachineModeName() {
-        // #tr tst.machine.MoleculeDeconstructor.mode.0
+        // #tr mode.0
         // # Mode: Electrolyzer
         // #zh_CN 电解机模式
 
-        // #tr tst.machine.MoleculeDeconstructor.mode.1
+        // #tr mode.1
         // # Mode: Centrifuge
         // #zh_CN 离心机模式
-        return StatCollector.translateToLocal("tst.machine.MoleculeDeconstructor.mode." + machineMode);
+        return TEXT.tr("mode." + machineMode);
     }
 
     public int getMaxParallelRecipes() {
-        return Parallel_PerPiece_MoleculeDeconstructor * this.piece;
+        return settings().parallelPerPiece * this.piece;
     }
 
     protected float getSpeedBonus() {
@@ -347,22 +380,15 @@ public class GT_TileEntity_MoleculeDeconstructor extends GTCM_MultiMachineBase<G
 
     @Override
     protected boolean isEnablePerfectOverclock() {
-        return piece >= PieceAmount_EnablePerfectOverclock_MoleculeDeconstructor;
+        return piece >= settings().perfectOverclockPieces;
     }
 
     @Override
     public String[] getInfoData() {
-        String[] origin = super.getInfoData();
-        String[] ret = new String[origin.length + 3];
-        System.arraycopy(origin, 0, ret, 0, origin.length);
-        ret[origin.length] = EnumChatFormatting.AQUA + "Parallels: "
-            + EnumChatFormatting.GOLD
-            + this.getMaxParallelRecipes();
-        ret[origin.length + 1] = EnumChatFormatting.AQUA + "Speed multiplier: "
-            + EnumChatFormatting.GOLD
-            + this.getSpeedBonus();
-        ret[origin.length + 2] = EnumChatFormatting.AQUA + "Pieces: " + EnumChatFormatting.GOLD + this.piece;
-        return ret;
+        return TSTUtils.buildInfoData(super.getInfoData(), info -> {
+            info.add(Message.PARALLELS.scan(Integer.toString(getMaxParallelRecipes())));
+            info.add(Message.DURATION_MULTIPLIER.scan(Float.toString(getSpeedBonus())));
+        });
     }
 
     // endregion
@@ -409,36 +435,37 @@ public class GT_TileEntity_MoleculeDeconstructor extends GTCM_MultiMachineBase<G
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        final TSTMultiblockTooltipBuilder tt = new TSTMultiblockTooltipBuilder();
+        var cfg = settings();
+        var tt = TEXT.tooltip();
         // spotless:off
-        // #tr tst.machine.MoleculeDeconstructor.tooltip.machine_type
+        // #tr
         // # Electrolyzer | Centrifuge
         // #zh_CN 电解机 | 离心机
-        tt.addMachineType(TSTUtils.tr("tst.machine.MoleculeDeconstructor.tooltip.machine_type"))
-            // #tr tst.machine.MoleculeDeconstructor.tooltip.info.01
+        tt.addMachineType()
+            // #tr
             // # Controller block for the Molecule Deconstructor
             // #zh_CN 分子解构器的控制器方块
-            .addInfo(TSTUtils.tr("tst.machine.MoleculeDeconstructor.tooltip.info.01"))
-            // #tr tst.machine.MoleculeDeconstructor.tooltip.info.02
+            .addControllerInfo()
+            // #tr
             // # {\AQUA}The lightning seemed to roll down a ladder.
             // #zh_CN {\AQUA}雷电好像从一架梯子上滚下来.
-            .addInfo(TSTUtils.tr("tst.machine.MoleculeDeconstructor.tooltip.info.02"))
-            // #tr tst.machine.MoleculeDeconstructor.tooltip.info.03
+            .addInfo(1)
+            // #tr
             // # Separate the molecules one by one with tweezers.
             // #zh_CN 用镊子将分子一个一个一个分开.
-            .addInfo(TSTUtils.tr("tst.machine.MoleculeDeconstructor.tooltip.info.03"))
-            // #tr tst.machine.MoleculeDeconstructor.tooltip.info.04
-            // # Extra {\AQUA}24x{\GRAY} Parallel per Piece. {\GOLD}16{\GRAY} Piece enable Perfect Overclock.
-            // #zh_CN 每层提供{\AQUA}24x{\GRAY}并行. {\GOLD}16{\GRAY}层启用无损超频.
-            .addInfo(TSTUtils.tr("tst.machine.MoleculeDeconstructor.tooltip.info.04"))
-            // #tr tst.machine.MoleculeDeconstructor.tooltip.info.05
-            // # Additional {\RED}10%{\GRAY} reduction in time per Voltage Tier, multiplication calculus.
-            // #zh_CN 电压每提高1级, 额外降低{\RED}10%{\GRAY}配方耗时, 叠乘计算.
-            .addInfo(TSTUtils.tr("tst.machine.MoleculeDeconstructor.tooltip.info.05"))
-            // #tr tst.machine.MoleculeDeconstructor.tooltip.info.06
+            .addInfo(2)
+            // #tr
+            // # Extra {\AQUA}%sx{\GRAY} Parallel per Piece. {\GOLD}%s{\GRAY} Piece enable Perfect Overclock.
+            // #zh_CN 每层提供{\AQUA}%sx{\GRAY}并行. {\GOLD}%s{\GRAY}层启用无损超频.
+            .addInfo(3, cfg.parallelPerPiece, cfg.perfectOverclockPieces)
+            // #tr
+            // # Additional {\RED}%s{\GRAY} reduction in time per Voltage Tier, multiplication calculus.
+            // #zh_CN 电压每提高1级, 额外降低{\RED}%s{\GRAY}配方耗时, 叠乘计算.
+            .addInfo(4, MachineText.durationReduction(cfg.speedPerVoltageTier))
+            // #tr
             // # The Glass Tier limit the Energy hatch voltage Tier.
             // #zh_CN 玻璃等级限制能源仓等级.
-            .addInfo(TSTUtils.tr("tst.machine.MoleculeDeconstructor.tooltip.info.06"))
+            .addInfo(5)
             .addInfo(textScrewdriverChangeMode)
             .beginStructureBlock("(1+4xn)x15x10", false)
             .addController(textFrontBottom)

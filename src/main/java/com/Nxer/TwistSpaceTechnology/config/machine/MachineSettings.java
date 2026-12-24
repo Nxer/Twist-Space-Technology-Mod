@@ -22,8 +22,24 @@ public abstract class MachineSettings extends MachineConfig.NamedMachine {
         return key;
     }
 
+    protected final int parallelPerRing(int fallback, int max) {
+        return integer("parallelPerRing", fallback, 1, max, ConfigText.PARALLEL_PER_RING.text);
+    }
+
+    protected final int parallelPerPiece(int fallback, int max) {
+        return integer("parallelPerPiece", fallback, 1, max, ConfigText.PARALLEL_PER_PIECE.text);
+    }
+
+    protected final int perfectOverclockPieces(int fallback, int max) {
+        return integer("perfectOverclockPieces", fallback, 1, max, ConfigText.PERFECT_OVERCLOCK_PIECES.text);
+    }
+
     protected final float speed(float fallback) {
         return positiveMultiplier("speedMultiplier", fallback, ConfigText.SPEED.text);
+    }
+
+    protected final float speedPerVoltageTier(float fallback) {
+        return positiveMultiplier("speedPerVoltageTier", fallback, ConfigText.SPEED_PER_VOLTAGE_TIER.text);
     }
 
     protected final boolean perfectOverclock(boolean fallback) {

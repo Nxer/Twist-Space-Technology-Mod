@@ -1,7 +1,6 @@
 package com.Nxer.TwistSpaceTechnology.loader;
 
 import static com.Nxer.TwistSpaceTechnology.config.Config.Enable_GiantVacuumDryingFurnace;
-import static com.Nxer.TwistSpaceTechnology.config.Config.Enable_MegaDigester;
 import static com.Nxer.TwistSpaceTechnology.config.Config.Enable_MegaStoneBreaker;
 
 import net.minecraft.entity.EntityList;
@@ -144,29 +143,26 @@ public final class MachineLoader {
 
         // region multi Machine controller
 
-        // #tr tst.machine.IntensifyChemicalDistorter.name
-        // # Intensify Chemical Distorter
-        // #zh_CN 深度化学扭曲仪
+        var intensifyChemicalDistorter = TstConfig.machine(GT_TileEntity_IntensifyChemicalDistorter.Settings.class);
         GTCMItemList.IntensifyChemicalDistorter.set(
             new GT_TileEntity_IntensifyChemicalDistorter(
                 19001,
-                "NameIntensifyChemicalDistorter",
-                TSTUtils.tr("tst.machine.IntensifyChemicalDistorter.name")));
+                "Name" + GT_TileEntity_IntensifyChemicalDistorter.MACHINE_ID,
+                TSTUtils.tr(intensifyChemicalDistorter.nameKey)));
 
-        // #tr tst.machine.PreciseHighEnergyPhotonicQuantumMaster.name
-        // # Precise High-Energy Photonic Quantum Master
-        // #zh_CN 精密高能光量子掌控者
+        var photonMaster = TstConfig.machine(GT_TileEntity_PreciseHighEnergyPhotonicQuantumMaster.Settings.class);
         GTCMItemList.PreciseHighEnergyPhotonicQuantumMaster.set(
             new GT_TileEntity_PreciseHighEnergyPhotonicQuantumMaster(
                 19002,
-                "NamePreciseHighEnergyPhotonicQuantumMaster",
-                TSTUtils.tr("tst.machine.PreciseHighEnergyPhotonicQuantumMaster.name")));
+                "Name" + GT_TileEntity_PreciseHighEnergyPhotonicQuantumMaster.MACHINE_ID,
+                TSTUtils.tr(photonMaster.nameKey)));
 
-        // #tr tst.machine.MiracleTop.name
-        // # Miracle Top
-        // #zh_CN 奇迹顶点
-        GTCMItemList.MiracleTop
-            .set(new GT_TileEntity_MiracleTop(19003, "NameMiracleTop", TSTUtils.tr("tst.machine.MiracleTop.name")));
+        var miracleTop = TstConfig.machine(GT_TileEntity_MiracleTop.Settings.class);
+        GTCMItemList.MiracleTop.set(
+            new GT_TileEntity_MiracleTop(
+                19003,
+                "Name" + GT_TileEntity_MiracleTop.MACHINE_ID,
+                TSTUtils.tr(miracleTop.nameKey)));
 
         var pressureFormer = TstConfig.machine(GT_TileEntity_MagneticDrivePressureFormer.Settings.class);
         GTCMItemList.MagneticDrivePressureFormer.set(
@@ -175,64 +171,61 @@ public final class MachineLoader {
                 "Name" + GT_TileEntity_MagneticDrivePressureFormer.MACHINE_ID,
                 TSTUtils.tr(pressureFormer.nameKey)));
 
-        // #tr tst.machine.PhysicalFormSwitcher.name
-        // # Physical Form Switcher
-        // #zh_CN 物质形态转换器
+        var physicalFormSwitcher = TstConfig.machine(GT_TileEntity_PhysicalFormSwitcher.Settings.class);
         GTCMItemList.PhysicalFormSwitcher.set(
             new GT_TileEntity_PhysicalFormSwitcher(
                 19005,
-                "NamePhysicalFormSwitcher",
-                TSTUtils.tr("tst.machine.PhysicalFormSwitcher.name")));
+                "Name" + GT_TileEntity_PhysicalFormSwitcher.MACHINE_ID,
+                TSTUtils.tr(physicalFormSwitcher.nameKey)));
 
-        // #tr tst.machine.MagneticMixer.name
-        // # "Mini" Magnetic Mixer
-        // #zh_CN "小型"磁力搅拌机
-        GTCMItemList.MagneticMixer
-            .set(new GT_TileEntity_MagneticMixer(19006, "NameMagneticMixer", TSTUtils.tr("tst.machine.MagneticMixer.name")));
+        var magneticMixer = TstConfig.machine(GT_TileEntity_MagneticMixer.Settings.class);
+        GTCMItemList.MagneticMixer.set(
+            new GT_TileEntity_MagneticMixer(
+                19006,
+                "Name" + GT_TileEntity_MagneticMixer.MACHINE_ID,
+                TSTUtils.tr(magneticMixer.nameKey)));
 
-        // #tr tst.machine.MagneticDomainConstructor.name
-        // # Magnetic Domain Constructor
-        // #zh_CN 磁畴构建器
+        var magneticDomainConstructor = TstConfig.machine(GT_TileEntity_MagneticDomainConstructor.Settings.class);
         GTCMItemList.MagneticDomainConstructor.set(
             new GT_TileEntity_MagneticDomainConstructor(
                 19007,
-                "NameMagneticDomainConstructor",
-                TSTUtils.tr("tst.machine.MagneticDomainConstructor.name")));
+                "Name" + GT_TileEntity_MagneticDomainConstructor.MACHINE_ID,
+                TSTUtils.tr(magneticDomainConstructor.nameKey)));
 
-        // #tr tst.machine.Silksong.name
-        // # Silksong
-        // #zh_CN 丝之歌
-        GTCMItemList.Silksong.set(new GT_TileEntity_Silksong(19008, "NameSilksong", TSTUtils.tr("tst.machine.Silksong.name")));
+        var silksong = TstConfig.machine(GT_TileEntity_Silksong.Settings.class);
+        GTCMItemList.Silksong.set(
+            new GT_TileEntity_Silksong(
+                19008,
+                "Name" + GT_TileEntity_Silksong.MACHINE_ID,
+                TSTUtils.tr(silksong.nameKey)));
 
-        // #tr tst.machine.HolySeparator.name
-        // # Holy Separator
-        // #zh_CN 神圣分离者
-        GTCMItemList.HolySeparator
-            .set(new GT_TileEntity_HolySeparator(19009, "NameHolySeparator", TSTUtils.tr("tst.machine.HolySeparator.name")));
+        var holySeparator = TstConfig.machine(GT_TileEntity_HolySeparator.Settings.class);
+        GTCMItemList.HolySeparator.set(
+            new GT_TileEntity_HolySeparator(
+                19009,
+                "Name" + GT_TileEntity_HolySeparator.MACHINE_ID,
+                TSTUtils.tr(holySeparator.nameKey)));
 
-        // #tr tst.machine.SpaceScaler.name
-        // # Space Scaler
-        // #zh_CN 空间缩放仪
-        GTCMItemList.SpaceScaler
-            .set(new GT_TileEntity_SpaceScaler(19010, "NameSpaceScaler", TSTUtils.tr("tst.machine.SpaceScaler.name")));
+        var spaceScaler = TstConfig.machine(GT_TileEntity_SpaceScaler.Settings.class);
+        GTCMItemList.SpaceScaler.set(
+            new GT_TileEntity_SpaceScaler(
+                19010,
+                "Name" + GT_TileEntity_SpaceScaler.MACHINE_ID,
+                TSTUtils.tr(spaceScaler.nameKey)));
 
-        // #tr tst.machine.MoleculeDeconstructor.name
-        // # Molecule Deconstructor
-        // #zh_CN 分子解构器
+        var moleculeDeconstructor = TstConfig.machine(GT_TileEntity_MoleculeDeconstructor.Settings.class);
         GTCMItemList.MoleculeDeconstructor.set(
             new GT_TileEntity_MoleculeDeconstructor(
                 19011,
-                "NameMoleculeDeconstructor",
-                TSTUtils.tr("tst.machine.MoleculeDeconstructor.name")));
+                "Name" + GT_TileEntity_MoleculeDeconstructor.MACHINE_ID,
+                TSTUtils.tr(moleculeDeconstructor.nameKey)));
 
-        // #tr tst.machine.CrystallineInfinitier.name
-        // # Crystalline Infinitier
-        // #zh_CN 无限晶胞
+        var crystallineInfinitier = TstConfig.machine(GTCM_CrystallineInfinitier.Settings.class);
         GTCMItemList.CrystallineInfinitier.set(
             new GTCM_CrystallineInfinitier(
                 19012,
-                "NameCrystallineInfinitier",
-                TSTUtils.tr("tst.machine.CrystallineInfinitier.name")));
+                "Name" + GTCM_CrystallineInfinitier.MACHINE_ID,
+                TSTUtils.tr(crystallineInfinitier.nameKey)));
 
         // #tr tst.machine.DSPLauncher.name
         // # Dyson Sphere Module Launch Site
@@ -250,10 +243,12 @@ public final class MachineLoader {
         GTCMItemList.ArtificialStar
             .set(new TST_ArtificialStar(19015, "NameArtificialStar", TSTUtils.tr("tst.machine.ArtificialStar.name")));
 
-        // #tr tst.machine.MiracleDoor.name
-        // # Miracle Door
-        // #zh_CN 奇迹之门
-        GTCMItemList.MiracleDoor.set(new TST_MiracleDoor(19016, "NameMiracleDoor", TSTUtils.tr("tst.machine.MiracleDoor.name")));
+        var miracleDoor = TstConfig.machine(TST_MiracleDoor.Settings.class);
+        GTCMItemList.MiracleDoor.set(
+            new TST_MiracleDoor(
+                19016,
+                "Name" + TST_MiracleDoor.MACHINE_ID,
+                TSTUtils.tr(miracleDoor.nameKey)));
 
         // #tr tst.machine.OreProcessingFactory.name
         // # General Ore Processing Factory TST
@@ -307,10 +302,12 @@ public final class MachineLoader {
                 "NameMegaBrickedBlastFurnace",
                 TSTUtils.tr("tst.machine.MegaBrickedBlastFurnace.name")));
 
-        // #tr tst.machine.Scavenger.name
-        // # Scavenger
-        // #zh_CN 拾荒者
-        GTCMItemList.Scavenger.set(new TST_Scavenger(19023, "NameScavenger", TSTUtils.tr("tst.machine.Scavenger.name")));
+        var scavenger = TstConfig.machine(TST_Scavenger.Settings.class);
+        GTCMItemList.Scavenger.set(
+            new TST_Scavenger(
+                19023,
+                "Name" + TST_Scavenger.MACHINE_ID,
+                TSTUtils.tr(scavenger.nameKey)));
 
         // #tr tst.machine.TSTcleanroom.name
         // # CleanRoom
@@ -481,15 +478,13 @@ public final class MachineLoader {
         // #zh_CN 大哥阵列
         GTCMItemList.BigBroArray.set(new TST_BigBroArray(19049, "BigBroArray.name", TSTUtils.tr("tst.machine.BigBroArray.name")));
 
-        if (Config.Enable_IndustrialMagnetarSeparator) {
+        var industrialMagnetarSeparator = TstConfig.machine(TST_IndustrialMagnetarSeparator.Settings.class);
+        if (industrialMagnetarSeparator.enabled) {
             GTCMItemList.IndustrialMagnetarSeparator.set(
                 new TST_IndustrialMagnetarSeparator(
                     19050,
-                    "NameIndustrialMagnetarSeparator",
-                    // #tr tst.machine.IndustrialMagnetarSeparator.name
-                    // # Industrial Magnetar Separator
-                    // #zh_CN 工业电磁离析机
-                    TSTUtils.tr("tst.machine.IndustrialMagnetarSeparator.name")));
+                    "Name" + TST_IndustrialMagnetarSeparator.MACHINE_ID,
+                    TSTUtils.tr(industrialMagnetarSeparator.nameKey)));
         }
 
         if (Config.Enable_EcoSphereSimulator) {
@@ -644,11 +639,12 @@ public final class MachineLoader {
                 .set(new TST_MegaStoneBreaker(19062, "NameMegaStoneBreaker", TSTUtils.tr("tst.machine.MegaStoneBreaker.name")));
         }
 
-        // #tr tst.machine.ManufacturingCenter.name
-        // # Manufacturing Center
-        // #zh_CN 加工中心
-        GTCMItemList.ManufacturingCenter
-            .set(new TST_ManufacturingCenter(19063, "NameManufacturingCenter", TSTUtils.tr("tst.machine.ManufacturingCenter.name")));
+        var manufacturingCenter = TstConfig.machine(TST_ManufacturingCenter.Settings.class);
+        GTCMItemList.ManufacturingCenter.set(
+            new TST_ManufacturingCenter(
+                19063,
+                "Name" + TST_ManufacturingCenter.MACHINE_ID,
+                TSTUtils.tr(manufacturingCenter.nameKey)));
 
         if (tc.industrialAlchemyTower.enabled) {
             GTCMItemList.IndustrialAlchemyTower.set(
@@ -830,12 +826,13 @@ public final class MachineLoader {
                     TSTUtils.tr("tst.bottledchaos.recipe.name")));
         }
 
-        if (Enable_MegaDigester) {
-            // #tr tst.machine.MegaDigester.name
-            // # Mega Digester
-            // #zh_CN 巨型煮解池
-            GTCMItemList.MegaDigester
-                .set(new TST_MegaDigester(19083, "NameMegaDigester", TSTUtils.tr("tst.machine.MegaDigester.name")));
+        var megaDigester = TstConfig.machine(TST_MegaDigester.Settings.class);
+        if (megaDigester.enabled) {
+            GTCMItemList.MegaDigester.set(
+                new TST_MegaDigester(
+                    19083,
+                    "Name" + TST_MegaDigester.MACHINE_ID,
+                    TSTUtils.tr(megaDigester.nameKey)));
         }
 
         // endregion

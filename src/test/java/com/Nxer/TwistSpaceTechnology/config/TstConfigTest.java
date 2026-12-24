@@ -108,17 +108,16 @@ class TstConfigTest {
             files.get(Part.LEGACY)
                 .hasCategory("hyperspacetimetransformer"));
         Configuration remaining = files.get(Part.LEGACY);
-        assertTrue(remaining.hasKey("intensifychemicaldistorter", "Mode_Default_IntensifyChemicalDistorter"));
+        assertFalse(remaining.hasCategory("intensifychemicaldistorter"));
         assertTrue(
             remaining.hasKey("dimensionally transcendent matter plasma forge prototype mk2", "MaxFuelDiscount_DTMPFP"));
-        assertTrue(
-            remaining.hasKey("precisehighenergyphotonicquantummaster", "PhotonControllerUpgradeCasingSpeedIncrement"));
+        assertFalse(remaining.hasCategory("precisehighenergyphotonicquantummaster"));
         assertFalse(remaining.hasCategory("maxfueldiscount_dtmpfp"));
         assertFalse(remaining.hasCategory("photoncontrollerupgradecasingspeedincrement"));
         for (String name : remaining.getCategoryNames()) {
             for (String key : remaining.getCategory(name)
                 .keySet()) {
-                if (key.startsWith("Mode_Default_")) assertEquals("Mode_Default_IntensifyChemicalDistorter", key);
+                assertFalse(key.startsWith("Mode_Default_"), key);
             }
         }
         assertFalse(Files.exists(folder.resolve("legacy/.imported")));

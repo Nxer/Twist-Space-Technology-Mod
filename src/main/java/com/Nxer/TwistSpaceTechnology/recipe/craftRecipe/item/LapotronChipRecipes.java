@@ -9,9 +9,10 @@ import net.minecraftforge.oredict.OreDictionary;
 
 import com.Nxer.TwistSpaceTechnology.common.GTCMItemList;
 import com.Nxer.TwistSpaceTechnology.common.api.ModItemHandler;
+import com.Nxer.TwistSpaceTechnology.common.machine.GTCM_CrystallineInfinitier;
 import com.Nxer.TwistSpaceTechnology.common.material.MaterialPool;
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.GTCMRecipe;
-import com.Nxer.TwistSpaceTechnology.config.Config;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 import com.Nxer.TwistSpaceTechnology.util.recipes.TST_RecipeBuilder;
 import com.dreammaster.item.NHItemList;
 
@@ -73,7 +74,7 @@ public class LapotronChipRecipes {
             .addTo(GTCMRecipe.CrystallineInfinitierRecipeMap);
 
         // Growth
-        if (Config.PerfectCrystalRecipeNonCyclized) {
+        if (TstConfig.machine(GTCM_CrystallineInfinitier.Settings.class).perfectCrystalRecipeNonCyclized) {
             // Energy Crystal
             GTValues.RA.stdBuilder()
                 .itemInputs(GTCMItemList.EnergyCrystalShard.get(1), ItemList.IC2_Energium_Dust.get(64))

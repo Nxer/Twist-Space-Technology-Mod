@@ -1,5 +1,6 @@
 package com.Nxer.TwistSpaceTechnology.config;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -20,9 +21,25 @@ import net.minecraftforge.common.config.ForgeTestFile;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import com.Nxer.TwistSpaceTechnology.common.machine.GTCM_CrystallineInfinitier;
+import com.Nxer.TwistSpaceTechnology.common.machine.GT_TileEntity_HolySeparator;
+import com.Nxer.TwistSpaceTechnology.common.machine.GT_TileEntity_IntensifyChemicalDistorter;
+import com.Nxer.TwistSpaceTechnology.common.machine.GT_TileEntity_MagneticDomainConstructor;
 import com.Nxer.TwistSpaceTechnology.common.machine.GT_TileEntity_MagneticDrivePressureFormer;
+import com.Nxer.TwistSpaceTechnology.common.machine.GT_TileEntity_MagneticMixer;
+import com.Nxer.TwistSpaceTechnology.common.machine.GT_TileEntity_MiracleTop;
+import com.Nxer.TwistSpaceTechnology.common.machine.GT_TileEntity_MoleculeDeconstructor;
+import com.Nxer.TwistSpaceTechnology.common.machine.GT_TileEntity_PhysicalFormSwitcher;
+import com.Nxer.TwistSpaceTechnology.common.machine.GT_TileEntity_PreciseHighEnergyPhotonicQuantumMaster;
+import com.Nxer.TwistSpaceTechnology.common.machine.GT_TileEntity_Silksong;
+import com.Nxer.TwistSpaceTechnology.common.machine.GT_TileEntity_SpaceScaler;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_AdvancedMegaOilCracker;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_IndustrialMagnetarSeparator;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_ManufacturingCenter;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_MegaDigester;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_MegaMacerator;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_MiracleDoor;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_Scavenger;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_SpaceApiary;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_SwelegfyrBlastFurnace;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_SwelegfyrBlastFurnace.Message;
@@ -36,6 +53,15 @@ import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
 import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 
 class MachineConfigTest {
+
+    private static final String[] MACHINE_IDS = new String[] { GT_TileEntity_PhysicalFormSwitcher.MACHINE_ID,
+        GT_TileEntity_MagneticMixer.MACHINE_ID, GT_TileEntity_MagneticDomainConstructor.MACHINE_ID,
+        TST_Scavenger.MACHINE_ID, GT_TileEntity_MoleculeDeconstructor.MACHINE_ID,
+        GT_TileEntity_HolySeparator.MACHINE_ID, GT_TileEntity_Silksong.MACHINE_ID, GT_TileEntity_MiracleTop.MACHINE_ID,
+        GT_TileEntity_SpaceScaler.MACHINE_ID, TST_ManufacturingCenter.MACHINE_ID,
+        GT_TileEntity_PreciseHighEnergyPhotonicQuantumMaster.MACHINE_ID,
+        GT_TileEntity_IntensifyChemicalDistorter.MACHINE_ID, GTCM_CrystallineInfinitier.MACHINE_ID,
+        TST_MiracleDoor.MACHINE_ID, TST_MegaDigester.MACHINE_ID, TST_IndustrialMagnetarSeparator.MACHINE_ID };
 
     @Test
     void registrationUsesTheOriginalCaseSensitiveNameKeys() {
@@ -213,6 +239,119 @@ class MachineConfigTest {
         }
     }
 
+    @Test
+    void voltageTierSpeedsPreserveTheOriginalDurationFactors() {
+        var machines = TstConfig.read(new ConfigFiles(), "1.0").machines;
+        assertTierDuration(
+            0.9f,
+            machines.get(GT_TileEntity_PhysicalFormSwitcher.Settings.class).speedPerVoltageTier,
+            "10%");
+        assertTierDuration(0.8f, machines.get(GT_TileEntity_MagneticMixer.Settings.class).speedPerVoltageTier, "20%");
+        assertTierDuration(
+            0.75f,
+            machines.get(GT_TileEntity_MagneticDomainConstructor.Settings.class).speedPerVoltageTier,
+            "25%");
+        assertTierDuration(0.9f, machines.get(GT_TileEntity_HolySeparator.Settings.class).speedPerVoltageTier, "10%");
+        assertTierDuration(
+            0.9f,
+            machines.get(GT_TileEntity_MoleculeDeconstructor.Settings.class).speedPerVoltageTier,
+            "10%");
+        assertTierDuration(0.85f, machines.get(GT_TileEntity_Silksong.Settings.class).speedPerVoltageTier, "15%");
+        assertEquals(0.8d, 1d / machines.get(TST_Scavenger.Settings.class).speedPerVoltageTier);
+    }
+
+    private static void assertTierDuration(float duration, float speed, String reduction) {
+        assertEquals(duration, 1f / speed);
+        assertEquals(reduction, MachineText.durationReduction(speed));
+    }
+
+    @Test
+    void machinesKeepTheirTierTablesAndIndependentModeValues() {
+        var machines = TstConfig.read(new ConfigFiles(), "1.0").machines;
+        var photon = machines.get(GT_TileEntity_PreciseHighEnergyPhotonicQuantumMaster.Settings.class);
+        assertEquals(256, photon.laserParallel);
+        assertEquals(16, photon.photonParallel);
+        assertEquals(2, photon.laserSpeedMultiplier);
+        assertEquals(1, photon.photonSpeedMultiplier);
+        assertArrayEquals(
+            new int[] { 100, 200, 300, 400, 500, 1000, 2000, 4000, 7000, 10000, 14000, 19000, 25000, 32000 },
+            photon.upgradeSpeedIncrements);
+        var chemical = machines.get(GT_TileEntity_IntensifyChemicalDistorter.Settings.class);
+        assertEquals(0, chemical.defaultMode);
+        assertEquals(16, chemical.icdParallel);
+        assertEquals(1024, chemical.lcrParallel);
+        var center = machines.get(TST_ManufacturingCenter.Settings.class);
+        assertEquals((double) 0.2f, center.baseSpeedBonus);
+        assertEquals((double) 0.15f, center.powerReductionPerCoreTier);
+        assertEquals(4, machines.get(GT_TileEntity_MiracleTop.Settings.class).speedPerRing);
+        assertEquals(10, machines.get(GT_TileEntity_SpaceScaler.Settings.class).higherTierSpeed);
+        var door = machines.get(TST_MiracleDoor.Settings.class);
+        assertEquals(512, (int) (20 * door.absSeconds));
+        assertEquals(1280, (int) (20 * door.ebfSeconds));
+        assertEquals(1, door.absEuMultiplier);
+        assertEquals(2, door.ebfEuMultiplier);
+        assertTrue(machines.get(TST_MegaDigester.Settings.class).enabled);
+        assertTrue(machines.get(TST_IndustrialMagnetarSeparator.Settings.class).enabled);
+        assertFalse(machines.get(GTCM_CrystallineInfinitier.Settings.class).perfectCrystalRecipeNonCyclized);
+    }
+
+    @Test
+    void customValuesReachRecipeSwitchesAndUpgradeBlocks() {
+        var files = new ConfigFiles();
+        var cfg = files.get(Part.MACHINES);
+        cfg.get("megadigester", "enabled", false);
+        cfg.get("industrialmagnetarseparator", "enabled", false);
+        cfg.get("crystallineinfinitier", "perfectCrystalRecipeNonCyclized", true);
+        cfg.get("holyseparator", "speedPerVoltageTier", 2.5);
+        cfg.get("intensifychemicaldistorter", "lcrParallel", 252);
+        cfg.get("miracledoor", "ebfEuMultiplier", 7);
+        int[] upgrades = new int[14];
+        upgrades[13] = 12345;
+        cfg.get("precisehighenergyphotonicquantummaster", "upgradeSpeedIncrements", upgrades);
+        var machines = TstConfig.read(files, "1.0").machines;
+        assertFalse(machines.get(TST_MegaDigester.Settings.class).enabled);
+        assertFalse(machines.get(TST_IndustrialMagnetarSeparator.Settings.class).enabled);
+        assertTrue(machines.get(GTCM_CrystallineInfinitier.Settings.class).perfectCrystalRecipeNonCyclized);
+        assertEquals(2.5f, machines.get(GT_TileEntity_HolySeparator.Settings.class).speedPerVoltageTier);
+        assertEquals(252, machines.get(GT_TileEntity_IntensifyChemicalDistorter.Settings.class).lcrParallel);
+        assertEquals(7, machines.get(TST_MiracleDoor.Settings.class).ebfEuMultiplier);
+        assertEquals(
+            12345,
+            machines
+                .get(GT_TileEntity_PreciseHighEnergyPhotonicQuantumMaster.Settings.class).upgradeSpeedIncrements[13]);
+    }
+
+    @Test
+    void generatedStructureScannerAndWailaLinesUseBothLocales() throws IOException {
+        for (String locale : new String[] { "en_US", "zh_CN" }) {
+            var lang = translations(locale);
+            for (String id : MACHINE_IDS) {
+                var text = new MachineText(id);
+                assertTrue(lang.containsKey(text.key("tooltip.controller")), id);
+                assertTrue(lang.containsKey(text.key("info.01")), id);
+            }
+            assertScannerReading(lang, GT_TileEntity_HolySeparator.Message.DURATION_MULTIPLIER, "0.9");
+            assertScannerReading(
+                lang,
+                GT_TileEntity_PreciseHighEnergyPhotonicQuantumMaster.Message.TOTAL_SPEED_INCREMENT,
+                "32000");
+            assertScannerReading(lang, TST_ManufacturingCenter.Message.CORE_TIER, "UV");
+            assertTrue(lang.containsKey("tst.machine.Silksong.tooltip.structure.01"));
+            assertTrue(lang.containsKey("tst.machine.IndustrialMagnetarSeparator.tooltip.structure.01"));
+            var overclock = TST_MiracleDoor.Message.CURRENT_OVERCLOCK_PARAMETER;
+            assertTrue(lang.containsKey(overclock.key()));
+            assertFalse(
+                lang.getProperty(overclock.key())
+                    .contains("%s"));
+            assertEquals(
+                "§e" + overclock.tr() + TSTSharedLocalization.Structure.textColon + "§f42",
+                overclock.waila("42"));
+            String chemical = String
+                .format(lang.getProperty("tst.machine.IntensifyChemicalDistorter.tooltip.info.03"), 42, "200%");
+            assertTrue(chemical.contains("42x") && chemical.contains("200%"));
+        }
+    }
+
     private static Properties translations(String locale) throws IOException {
         String path = "/assets/gtnhcommunitymod/lang/" + locale + ".lang";
         Properties lang = new Properties();
@@ -307,6 +446,15 @@ class MachineConfigTest {
         }
         assertEquals(Integer.MAX_VALUE - 1, settings.machines.get(TST_SpaceApiary.Settings.class).mk4.parallel);
         var legacy = files.get(Part.LEGACY);
+        for (String id : MACHINE_IDS) {
+            String category = id.toLowerCase(java.util.Locale.ROOT);
+            assertTrue(text.contains("\n" + category + " {"), id);
+            assertFalse(legacy.hasCategory(category), id);
+        }
+        assertTrue(text.contains("Parallel recipes per piece | 每层并行数"));
+        assertTrue(text.contains("Parallel recipes per ring | 每环并行数"));
+        assertTrue(text.contains("D:baseSpeedBonus=0.2\n"));
+        assertTrue(text.contains("D:absSeconds=25.6\n"));
         assertFalse(legacy.hasCategory("advancedmegaoilcracker"));
         assertFalse(legacy.hasCategory("householdcellfragmentizer"));
         assertFalse(legacy.hasCategory("vacuumfilterextractor"));
@@ -468,10 +616,14 @@ class MachineConfigTest {
         files.get(Part.MACHINES)
             .get("magneticdrivepressureformer", "laserGlassTier", 13);
         var cfg = files.get(Part.MACHINES);
+        cfg.get("precisehighenergyphotonicquantummaster", "upgradeSpeedIncrements", new int[13]);
+        cfg.get("physicalformswitcher", "speedPerVoltageTier", 0.0);
         cfg.get("advancedmegaoilcracker", "parallel", 65537);
         cfg.get("megamacerator", "tier2Parallel", Integer.MAX_VALUE);
         cfg.get("megamacerator", "speedMultiplier", 0.0);
         String message = assertThrows(IllegalArgumentException.class, () -> TstConfig.read(files, "1")).getMessage();
+        assertTrue(message.contains("precisehighenergyphotonicquantummaster.upgradeSpeedIncrements"));
+        assertTrue(message.contains("physicalformswitcher.speedPerVoltageTier"));
         assertTrue(message.contains("advancedmegaoilcracker.parallel"));
         assertTrue(message.contains("megamacerator.tier2Parallel"));
         assertTrue(message.contains("megamacerator.speedMultiplier"));

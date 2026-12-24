@@ -54,7 +54,15 @@ public final class MachineText {
     }
 
     public static String percent(float multiplier) {
-        return new BigDecimal(Float.toString(multiplier)).movePointRight(2)
+        return percent(new BigDecimal(Float.toString(multiplier)));
+    }
+
+    public static String durationReduction(float speedMultiplier) {
+        return percent(BigDecimal.ONE.subtract(new BigDecimal(Float.toString(1f / speedMultiplier))));
+    }
+
+    private static String percent(BigDecimal multiplier) {
+        return multiplier.movePointRight(2)
             .stripTrailingZeros()
             .toPlainString() + "%";
     }

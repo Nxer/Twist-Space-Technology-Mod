@@ -1,10 +1,5 @@
 package com.Nxer.TwistSpaceTechnology.common.machine;
 
-import static com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum.FieldTier_EnablePerfectOverclock_CrystallineInfinitier;
-import static com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum.ParallelMultiplier_CrystallineInfinitier;
-import static com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum.SpeedMultiplier_AutoclaveMode_CrystallineInfinitier;
-import static com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum.SpeedMultiplier_ChemicalBath_CrystallineInfinitier;
-import static com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum.SpeedMultiplier_CrystallineInfinitierMode_CrystallineInfinitier;
 import static com.Nxer.TwistSpaceTechnology.common.misc.StructureErrorDefs.SimpleStructureErrors.internal_structure_issue;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlocksTiered;
@@ -32,7 +27,6 @@ import java.util.List;
 import net.minecraft.block.Block;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import org.apache.commons.lang3.tuple.Pair;
@@ -43,9 +37,11 @@ import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_Mul
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.processingLogics.GTCM_ProcessingLogic;
 import com.Nxer.TwistSpaceTechnology.common.misc.OverclockType;
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.GTCMRecipe;
-import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
+import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
-import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
 import com.cleanroommc.modularui.drawable.UITexture;
 import com.google.common.collect.ImmutableList;
@@ -77,6 +73,49 @@ import gregtech.common.blocks.BlockCasings8;
 
 @SkipGenerateDescription
 public class GTCM_CrystallineInfinitier extends GTCM_MultiMachineBase<GTCM_CrystallineInfinitier> {
+
+    // #tr name
+    // # Crystalline Infinitier
+    // #zh_CN 无限晶胞
+    public static final String MACHINE_ID = "CrystallineInfinitier";
+    private static final MachineText TEXT = new MachineText(MACHINE_ID);
+
+    private static final int CHEMICAL_BATH_SPEED = 16;
+
+    public static final class Settings extends MachineSettings {
+
+        public Settings(ConfigReader reader) {
+            super(reader, MACHINE_ID);
+        }
+
+        public final int autoclaveSpeedMultiplier = integer(
+            "autoclaveSpeedMultiplier",
+            4,
+            1,
+            64,
+            "Autoclave speed multiplier | 高压釜速度倍率");
+        public final int crystalSpeedMultiplier = integer(
+            "crystalSpeedMultiplier",
+            1,
+            1,
+            64,
+            "Crystalline Infinitier speed multiplier | 晶胞模式速度倍率");
+        public final boolean perfectCrystalRecipeNonCyclized = bool(
+            "perfectCrystalRecipeNonCyclized",
+            false,
+            "Generate direct perfect crystal recipes | 生成完美晶体直接配方");
+        public final int parallelMultiplier = integer("parallelMultiplier", 1, 1, 256, "Parallel multiplier | 并行倍率");
+        public final int perfectOverclockFieldTier = integer(
+            "perfectOverclockFieldTier",
+            3,
+            1,
+            11,
+            "Field tier required for perfect overclocking | 无损超频所需力场等级");
+    }
+
+    private static Settings settings() {
+        return TstConfig.machine(Settings.class);
+    }
 
     // region Class Constructor
     public GTCM_CrystallineInfinitier(int aID, String aName, String aNameRegional) {
@@ -236,8 +275,8 @@ public class GTCM_CrystallineInfinitier extends GTCM_MultiMachineBase<GTCM_Cryst
         euModifier = 1.0F / Math.max(fieldGeneratorTier, 1);
         maxParallel = (int) Math.min(
             Integer.MAX_VALUE,
-            (long) glassTier * fieldGeneratorTier * getTotalPowerTier() * ParallelMultiplier_CrystallineInfinitier);
-        enablePerfectOverclock = fieldGeneratorTier >= FieldTier_EnablePerfectOverclock_CrystallineInfinitier;
+            (long) glassTier * fieldGeneratorTier * getTotalPowerTier() * settings().parallelMultiplier);
+        enablePerfectOverclock = fieldGeneratorTier >= settings().perfectOverclockFieldTier;
 
     }
     // endregion
@@ -282,9 +321,9 @@ public class GTCM_CrystallineInfinitier extends GTCM_MultiMachineBase<GTCM_Cryst
     public void setMachineMode(int index) {
         super.setMachineMode(index);
         this.speedBonus = switch (machineMode) {
-            case 0 -> 1F / SpeedMultiplier_AutoclaveMode_CrystallineInfinitier;
-            case 2 -> 1F / SpeedMultiplier_ChemicalBath_CrystallineInfinitier;
-            default -> 1F / SpeedMultiplier_CrystallineInfinitierMode_CrystallineInfinitier;
+            case 0 -> 1F / settings().autoclaveSpeedMultiplier;
+            case 2 -> 1F / CHEMICAL_BATH_SPEED;
+            default -> 1F / settings().crystalSpeedMultiplier;
         };
     }
 
@@ -295,18 +334,18 @@ public class GTCM_CrystallineInfinitier extends GTCM_MultiMachineBase<GTCM_Cryst
 
     @Override
     public String getMachineModeName() {
-        // #tr tst.machine.CrystallineInfinitier.mode.0
+        // #tr mode.0
         // # Mode: Autoclave
         // #zh_CN 高压釜模式
 
-        // #tr tst.machine.CrystallineInfinitier.mode.1
+        // #tr mode.1
         // # Mode: Crystalline Forge
         // #zh_CN 晶胞铸造器模式
 
-        // #tr tst.machine.CrystallineInfinitier.mode.2
+        // #tr mode.2
         // # Mode: Chemical Bath
         // #zh_CN 化学浸洗机模式
-        return StatCollector.translateToLocal("tst.machine.CrystallineInfinitier.mode." + machineMode);
+        return TEXT.tr("mode." + machineMode);
     }
 
     @Override
@@ -396,40 +435,48 @@ public class GTCM_CrystallineInfinitier extends GTCM_MultiMachineBase<GTCM_Cryst
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        final TSTMultiblockTooltipBuilder tt = new TSTMultiblockTooltipBuilder();
+        var cfg = settings();
+        var tt = TEXT.tooltip();
         // spotless:off
-        // #tr tst.machine.CrystallineInfinitier.tooltip.machine_type
+        // #tr
         // # Autoclave | Crystalline Infinitier | Chemical Bath
         // #zh_CN 高压釜 | 晶胞铸造器 | 化学浸洗机
-        tt.addMachineType(TSTUtils.tr("tst.machine.CrystallineInfinitier.tooltip.machine_type"))
-            // #tr tst.machine.CrystallineInfinitier.tooltip.info.01
+        tt.addMachineType()
+            // #tr
             // # Controller block for the Crystalline Infinitier
             // #zh_CN 无限晶胞的控制器方块
-            .addInfo(TSTUtils.tr("tst.machine.CrystallineInfinitier.tooltip.info.01"))
-            // #tr tst.machine.CrystallineInfinitier.tooltip.info.02
+            .addControllerInfo()
+            // #tr
             // # {\GREEN}They're here. Grow and multiply without end.
             // #zh_CN {\GREEN}它在这里. 生生不息.
-            .addInfo(TSTUtils.tr("tst.machine.CrystallineInfinitier.tooltip.info.02"))
-            // #tr tst.machine.CrystallineInfinitier.tooltip.info.03
+            .addInfo(1)
+            // #tr
             // # With Gravitation Tech as a medium, we can control growth of crystalline cells more conveniently.
             // #zh_CN 有了引力科技作为媒介, 我们可以更方便的控制晶胞的生长.
-            .addInfo(TSTUtils.tr("tst.machine.CrystallineInfinitier.tooltip.info.03"))
-            // #tr tst.machine.CrystallineInfinitier.tooltip.info.04
+            .addInfo(2)
+            // #tr
             // # Higher glass tier, higher field generator tier, higher voltage tier means higher value of parallel.
             // #zh_CN 更高的玻璃等级, 力场发生器等级, 电压等级意味着更多的并行数.
-            .addInfo(TSTUtils.tr("tst.machine.CrystallineInfinitier.tooltip.info.04"))
-            // #tr tst.machine.CrystallineInfinitier.tooltip.info.05
+            .addInfo(3)
+            // #tr
             // # And higher field generator tier means lower Energy cost.
             // #zh_CN 同时更高的力场发生器等级让耗电变得更低.
-            .addInfo(TSTUtils.tr("tst.machine.CrystallineInfinitier.tooltip.info.05"))
-            // #tr tst.machine.CrystallineInfinitier.tooltip.info.06
+            .addInfo(4);
+        if (cfg.perfectOverclockFieldTier == 3) {
+            // #tr
             // # Crude Stabilisation Field Generator enable Perfect Overclock.
             // #zh_CN 粗制稳定力场发生器等级+启用无损超频.
-            .addInfo(TSTUtils.tr("tst.machine.CrystallineInfinitier.tooltip.info.06"))
-            // #tr tst.machine.CrystallineInfinitier.tooltip.info.07
-            // # Extra {\RED}+300%{\GRAY} speed in Autoclave mode. Extra {\RED}+1500%{\GRAY} speed in Chemical Bath mode.
-            // #zh_CN 高压釜模式额外加速{\RED}300%{\GRAY}. 化学浸洗机模式额外加速{\RED}1500%{\GRAY}.
-            .addInfo(TSTUtils.tr("tst.machine.CrystallineInfinitier.tooltip.info.07"))
+            tt.addInfo(5);
+        } else {
+            // #tr
+            // # Field generator tier %d enables Perfect Overclock.
+            // #zh_CN 力场发生器等级 %d 启用无损超频.
+            tt.addInfo(7, cfg.perfectOverclockFieldTier);
+        }
+        // #tr
+        // # Speed: Autoclave {\RED}%s{\GRAY} | Crystalline Infinitier {\RED}%s{\GRAY} | Chemical Bath {\RED}%s{\GRAY}.
+        // #zh_CN 速度: 高压釜 {\RED}%s{\GRAY} | 晶胞铸造器 {\RED}%s{\GRAY} | 化学浸洗机 {\RED}%s{\GRAY}.
+        tt.addInfo(6, MachineText.percent(cfg.autoclaveSpeedMultiplier), MachineText.percent(cfg.crystalSpeedMultiplier), MachineText.percent(CHEMICAL_BATH_SPEED))
             .addInfo(TSTSharedLocalization.MachineTooltip.Tooltip_GlassTierLimitEnergyHatchTier)
             .addInfo(TSTSharedLocalization.MachineTooltip.textScrewdriverChangeMode)
             .beginStructureBlock(shape)
