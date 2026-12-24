@@ -310,7 +310,8 @@ public class GTCMRecipe {
         .of("tst.recipe.IndustrialMagicMatrixRecipeMap.name")
         .maxIO(25, 1, 0, 0)
         .neiHandlerInfo(builder -> {
-            if (GTCMItemList.IndustrialMagicMatrix.hasBeenSet()) builder.setDisplayStack(GTCMItemList.IndustrialMagicMatrix.get(1));
+            if (GTCMItemList.IndustrialMagicMatrix.hasBeenSet())
+                builder.setDisplayStack(GTCMItemList.IndustrialMagicMatrix.get(1));
             return builder;
         })
         .neiTransferRect(73, 10, 28, 30)
@@ -742,7 +743,8 @@ public class GTCMRecipe {
         .of("tst.recipe.IndustrialAlchemyTowerRecipeMap.name")
         .maxIO(2, 1, 0, 0)
         .neiHandlerInfo(builder -> {
-            if (GTCMItemList.IndustrialAlchemyTower.hasBeenSet()) builder.setDisplayStack(GTCMItemList.IndustrialAlchemyTower.get(1));
+            if (GTCMItemList.IndustrialAlchemyTower.hasBeenSet())
+                builder.setDisplayStack(GTCMItemList.IndustrialAlchemyTower.get(1));
             return builder;
         })
         .useSpecialSlot()
@@ -753,21 +755,21 @@ public class GTCMRecipe {
     // #tr tst.recipe.AdvCircuitAssemblyLineRecipeMap.name
     // # Adv Circuit Assembly Line (Actual recipe pool at runtime)
     // #zh_CN 进阶电路装配线(运行时实际配方池)
-    public static final RecipeMap<RecipeMapBackend> AdvCircuitAssemblyLineRecipeMap = TstConfig.debug().showAssemblyLineRecipe
-        ? RecipeMapBuilder.of("tst.recipe.AdvCircuitAssemblyLineRecipeMap.name")
+    public static final RecipeMap<RecipeMapBackend> AdvCircuitAssemblyLineRecipeMap = TstConfig
+        .debug().showAssemblyLineRecipe ? RecipeMapBuilder.of("tst.recipe.AdvCircuitAssemblyLineRecipeMap.name")
             .frontend(TST_RecipeMapFrontend::new)
             .maxIO(6, 1, 1, 0)
             .minInputs(1, 1)
             .neiHandlerInfo(builder -> builder.setDisplayStack(GTCMItemList.AdvCircuitAssemblyLine.get(1)))
             .progressBar(GTUITextures.PROGRESSBAR_CIRCUIT_ASSEMBLER)
             .build()
-        : RecipeMapBuilder.of("tst.recipe.AdvCircuitAssemblyLineRecipeMap.name")
-            .frontend(TST_RecipeMapFrontend::new)
-            .maxIO(6, 1, 1, 0)
-            .minInputs(1, 1)
-            .disableRegisterNEI()
-            .progressBar(GTUITextures.PROGRESSBAR_CIRCUIT_ASSEMBLER)
-            .build();
+            : RecipeMapBuilder.of("tst.recipe.AdvCircuitAssemblyLineRecipeMap.name")
+                .frontend(TST_RecipeMapFrontend::new)
+                .maxIO(6, 1, 1, 0)
+                .minInputs(1, 1)
+                .disableRegisterNEI()
+                .progressBar(GTUITextures.PROGRESSBAR_CIRCUIT_ASSEMBLER)
+                .build();
 
     // #tr tst.recipe.RapidHeatExchangeRecipeMap.name
     // # Rapid Heat Exchange

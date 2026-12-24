@@ -389,7 +389,8 @@ public class TST_PrimordialDisjunctus extends GTCM_MultiMachineBase<TST_Primordi
                 .max(0, this.nodePurificationEfficiency - settings.purificationReduction);
             if (this.nodePurificationEfficiency < 100 && settings.purificationDrainLimitCV > 0) {
                 int orderCV = VisNetHandler.drainVis(WORLD, x, y, z, Aspect.ORDER, settings.purificationDrainLimitCV);
-                this.nodePurificationEfficiency = settings.applyPurificationGain(this.nodePurificationEfficiency, orderCV);
+                this.nodePurificationEfficiency = settings
+                    .applyPurificationGain(this.nodePurificationEfficiency, orderCV);
             }
 
             int entropyCV = settings.boostDrainLimitCV == 0 ? 0
