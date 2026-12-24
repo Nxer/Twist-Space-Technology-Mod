@@ -75,10 +75,6 @@ public class TST_IndustrialMagnetarSeparator extends GTCM_MultiMachineBase<TST_I
         return TstConfig.machine(Settings.class);
     }
 
-    public static boolean isEnabled() {
-        return settings().enabled;
-    }
-
     // region Class Constructor
     public TST_IndustrialMagnetarSeparator(int id) {
         super(id, TEXT);

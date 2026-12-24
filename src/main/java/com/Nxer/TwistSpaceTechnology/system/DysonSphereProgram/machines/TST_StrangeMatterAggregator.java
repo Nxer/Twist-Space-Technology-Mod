@@ -50,6 +50,7 @@ import com.Nxer.TwistSpaceTechnology.common.recipeMap.GTCMRecipe;
 import com.Nxer.TwistSpaceTechnology.config.Config;
 import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
 import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.config.machine.MachineConfig;
 import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.rewrites.TST_ItemID;
@@ -127,6 +128,11 @@ public class TST_StrangeMatterAggregator extends ModularizedMachineSupportAllMod
             1,
             64,
             "Extra hologram projector stack limit | 自动搭建投影器堆叠额外限制");
+
+        @Override
+        protected boolean isEnabled(MachineConfig machines) {
+            return super.isEnabled(machines) && machines.dysonSphere.enabled && machines.controllers.enabled;
+        }
     }
 
     public enum Message implements MachineMessage {
@@ -211,11 +217,6 @@ public class TST_StrangeMatterAggregator extends ModularizedMachineSupportAllMod
 
     private static Settings settings() {
         return TstConfig.machine(Settings.class);
-    }
-
-    public static boolean isEnabled() {
-        return TstConfig.systems().dysonSphere.enabled && TstConfig.machines().controllers.enabled
-            && settings().enabled;
     }
 
     // region Class Constructor

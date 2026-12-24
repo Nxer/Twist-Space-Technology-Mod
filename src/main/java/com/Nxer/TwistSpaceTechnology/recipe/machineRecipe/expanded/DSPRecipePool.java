@@ -19,6 +19,7 @@ import static com.Nxer.TwistSpaceTechnology.common.GTCMItemList.StellarConstruct
 import static com.Nxer.TwistSpaceTechnology.common.GTCMItemList.StrangeAnnihilationFuelRod;
 import static com.Nxer.TwistSpaceTechnology.common.machine.MiscHelper.scanningLV;
 import static com.Nxer.TwistSpaceTechnology.config.Config.EUEveryStrangeAnnihilationFuelRod;
+import static com.Nxer.TwistSpaceTechnology.config.TstConfig.isEnabled;
 import static com.Nxer.TwistSpaceTechnology.system.DysonSphereProgram.logic.DSP_Values.EUEveryAntimatter;
 import static com.Nxer.TwistSpaceTechnology.system.DysonSphereProgram.logic.DSP_Values.EUEveryAntimatterFuelRod;
 import static com.Nxer.TwistSpaceTechnology.system.DysonSphereProgram.logic.DSP_Values.EUTOfLaunchingNode;
@@ -115,7 +116,7 @@ public class DSPRecipePool {
             : new ItemStack(Blocks.fire);
 
         // DSP Ray Receiving Stationwa
-        if (TST_DSPReceiver.isEnabled() && TST_DSPLauncher.isEnabled()) {
+        if (isEnabled(TST_DSPReceiver.class) && isEnabled(TST_DSPLauncher.class)) {
             GTValues.RA.stdBuilder()
                 .metadata(RESEARCH_ITEM, DSPLauncher.get(1))
                 .metadata(SCANNING, scanningLV(24 * HOURS))
@@ -151,7 +152,7 @@ public class DSPRecipePool {
         }
 
         // DSP Launch Site machine
-        if (TST_DSPLauncher.isEnabled()) {
+        if (isEnabled(TST_DSPLauncher.class)) {
             GTValues.RA.stdBuilder()
                 .metadata(RESEARCH_ITEM, new ItemStack(GCBlocks.landingPad, 1, 0))
                 .metadata(SCANNING, scanningLV(24 * HOURS))
@@ -188,7 +189,7 @@ public class DSPRecipePool {
         }
 
         // ArtificialStar
-        if (TST_ArtificialStar.isEnabled()) {
+        if (isEnabled(TST_ArtificialStar.class)) {
             GTValues.RA.stdBuilder()
                 .metadata(RESEARCH_ITEM, AnnihilationConstrainer.get(1))
                 .metadata(SCANNING, scanningLV(24 * HOURS))
@@ -225,7 +226,7 @@ public class DSPRecipePool {
         }
 
         // launcher
-        if (TST_DSPLauncher.isEnabled()) {
+        if (isEnabled(TST_DSPLauncher.class)) {
             GTValues.RA.stdBuilder()
                 .itemInputs(SolarSail.get(1))
                 .eut(EUTOfLaunchingSolarSail)
@@ -242,7 +243,7 @@ public class DSPRecipePool {
         }
 
         // receiver fake recipe
-        if (TST_DSPReceiver.isEnabled()) {
+        if (isEnabled(TST_DSPReceiver.class)) {
             GTValues.RA.stdBuilder()
 
                 .itemOutputs(CriticalPhoton.get(1))
@@ -265,7 +266,7 @@ public class DSPRecipePool {
 
         // Artificial Star Generating
         // spotless:off
-        if (TST_ArtificialStar.isEnabled()) {
+        if (isEnabled(TST_ArtificialStar.class)) {
             GTValues.RA.stdBuilder()
                 .itemInputs(AntimatterFuelRod.get(1))
                 .itemOutputs(StellarConstructionFrameMaterial.get(1).setStackDisplayName(
@@ -370,7 +371,7 @@ public class DSPRecipePool {
             .duration(20 * 24)
             .addTo(SpaceAssembler);
 
-        if (TST_DSPLauncher.isEnabled()) {
+        if (isEnabled(TST_DSPLauncher.class)) {
             // Empty Small Launch Vehicle
             GTValues.RA.stdBuilder()
                 .itemInputs(
@@ -708,7 +709,7 @@ public class DSPRecipePool {
         // region Strange Matter Aggregation
 
         // spotless:off
-        if (TST_StrangeMatterAggregator.isEnabled()) {
+        if (isEnabled(TST_StrangeMatterAggregator.class)) {
 
             GTValues.RA.stdBuilder()
                 .itemInputs(

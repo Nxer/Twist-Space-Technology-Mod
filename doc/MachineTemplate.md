@@ -4,7 +4,7 @@
 
 1. 全局替换文件名和类内的 `PatternMachineClass`（包括 `MACHINE_ID`）。例如替换为 `TrialSmelter` 后，文件名为 `TST_TrialSmelter.java`，ID 为 `TrialSmelter`。ID 只用英文字母、数字和下划线，忽略大小写后仍需唯一。保留内部类名 `Settings` 和 `Message`。
 2. 修改 `#tr name`、模式名、参数和 Tooltip。示例用两套并行与速度参数处理同一张合金炉配方表。按实际机器调整结构、控制器偏移、仓位、贴图、配方表与署名。
-3. 按[主机注册](#主机注册)示例注册控制器。主机和相关配方共用 `TST_TrialSmelter.isEnabled()`。
+3. 按[主机注册](#主机注册)示例注册控制器。主机和相关配方静态导入 `TstConfig.isEnabled`，共用 `isEnabled(TST_TrialSmelter.class)`。
 4. 运行 `./gradlew compileJava processResources test`。构建会生成配置注册表和中英文语言文件。首次启动后在 `config/TwistSpaceTechnology/Machines.cfg` 搜索机器名。
 
 ## 主机注册
@@ -12,12 +12,12 @@
 在 [GTCMItemList](../src/main/java/com/Nxer/TwistSpaceTechnology/common/GTCMItemList.java) 枚举中加入 `TrialSmelter,`，然后在 [MachineLoader.loadMachines()](../src/main/java/com/Nxer/TwistSpaceTechnology/loader/MachineLoader.java) 中注册主机。
 
 ```java
-if (TST_TrialSmelter.isEnabled()) {
+if (isEnabled(TST_TrialSmelter.class)) {
     GTCMItemList.TrialSmelter.set(new TST_TrialSmelter(19998)); // 示例编号，请换成未占用的 MetaTileEntity ID
 }
 ```
 
-`super(id, TEXT)` 生成注册名并读取 `#tr name`，放置时用 `super(name, TEXT)` 沿用注册名和文本。`MachineSettings` 默认生成 `enabled=true`，默认关闭时传入 `Registration.DISABLED`。专属仓室与配方跟随主机。迁移旧机器时沿用原编号和注册名。
+`super(id, TEXT)` 生成注册名并读取 `#tr name`，放置时用 `super(name, TEXT)` 沿用注册名和文本。`MachineSettings` 默认生成 `enabled=true`，默认关闭时传入 `Registration.DISABLED`。有额外依赖时在 `Settings` 内重写 `isEnabled(MachineConfig machines)`，参见[奇异物质聚合器](../src/main/java/com/Nxer/TwistSpaceTechnology/system/DysonSphereProgram/machines/TST_StrangeMatterAggregator.java)。专属仓室与配方跟随主机。迁移旧机器时沿用原编号和注册名。
 
 ## 按需调整
 

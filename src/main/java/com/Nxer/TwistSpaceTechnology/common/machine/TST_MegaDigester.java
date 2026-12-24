@@ -81,10 +81,6 @@ public class TST_MegaDigester extends GTCM_MultiMachineBase<TST_MegaDigester> {
         return TstConfig.machine(Settings.class);
     }
 
-    public static boolean isEnabled() {
-        return settings().enabled;
-    }
-
     // region Class Constructor
     public TST_MegaDigester(int id) {
         super(id, TEXT);

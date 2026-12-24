@@ -171,10 +171,6 @@ public class TST_SwelegfyrBlastFurnace extends GTCM_MultiMachineBase<TST_Swelegf
         return TstConfig.machine(Settings.class);
     }
 
-    public static boolean isEnabled() {
-        return settings().enabled;
-    }
-
     // region Class Constructor
     public TST_SwelegfyrBlastFurnace(int id) {
         super(id, TEXT);

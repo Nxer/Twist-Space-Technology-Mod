@@ -91,10 +91,6 @@ public class GT_TileEntity_MiracleTop extends GTCM_MultiMachineBase<GT_TileEntit
         return TstConfig.machine(Settings.class);
     }
 
-    public static boolean isEnabled() {
-        return settings().enabled;
-    }
-
     // region Class Constructor
     public GT_TileEntity_MiracleTop(int id) {
         super(id, TEXT);

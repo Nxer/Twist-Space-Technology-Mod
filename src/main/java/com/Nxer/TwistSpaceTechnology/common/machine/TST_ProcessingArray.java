@@ -31,7 +31,6 @@ import com.Nxer.TwistSpaceTechnology.common.machine.MachineTexture.TSTController
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_MultiMachineBase;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.processingLogics.GTCM_ProcessingLogic;
 import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
-import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.system.ProcessingArrayBackend.PAHelper;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
@@ -93,14 +92,6 @@ public class TST_ProcessingArray extends GTCM_MultiMachineBase<TST_ProcessingArr
         // # Machine
         // #zh_CN 机器类型
         MACHINE
-    }
-
-    private static Settings settings() {
-        return TstConfig.machine(Settings.class);
-    }
-
-    public static boolean isEnabled() {
-        return settings().enabled;
     }
 
     // region Class Constructor

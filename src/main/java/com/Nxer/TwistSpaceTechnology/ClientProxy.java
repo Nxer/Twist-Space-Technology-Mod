@@ -1,5 +1,7 @@
 package com.Nxer.TwistSpaceTechnology;
 
+import static com.Nxer.TwistSpaceTechnology.config.TstConfig.isEnabled;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.util.MovingObjectPosition;
@@ -79,7 +81,7 @@ public class ClientProxy extends CommonProxy {
         new TileArcaneHoleRender();
         new LargeSolarBoilerRender();
         MinecraftForge.EVENT_BUS.register(new CooldownEventHandler());// load cooldown HUD
-        if (TST_BigBroArray.isEnabled()) TST_BigBroArray.initializeDefaultTextures();
+        if (isEnabled(TST_BigBroArray.class)) TST_BigBroArray.initializeDefaultTextures();
     }
 
     @Override

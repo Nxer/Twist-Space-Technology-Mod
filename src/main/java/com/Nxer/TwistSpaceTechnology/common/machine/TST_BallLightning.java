@@ -186,10 +186,6 @@ public class TST_BallLightning extends GTCM_MultiMachineBase<TST_BallLightning> 
         return TstConfig.machine(Settings.class);
     }
 
-    public static boolean isEnabled() {
-        return settings().enabled;
-    }
-
     // region Class Constructor
     public TST_BallLightning(int id) {
         super(id, TEXT);

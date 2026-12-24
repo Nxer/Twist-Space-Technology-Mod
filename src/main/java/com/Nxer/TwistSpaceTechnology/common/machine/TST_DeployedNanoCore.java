@@ -79,10 +79,6 @@ public class TST_DeployedNanoCore extends WirelessEnergyMultiMachineBase<TST_Dep
         return TstConfig.machine(Settings.class);
     }
 
-    public static boolean isEnabled() {
-        return settings().enabled;
-    }
-
     // region Class Constructor
     public TST_DeployedNanoCore(int id) {
         super(id, TEXT);

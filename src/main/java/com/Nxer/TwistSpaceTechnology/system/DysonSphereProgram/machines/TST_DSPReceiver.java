@@ -54,7 +54,7 @@ import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_Mul
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.GTCMRecipe;
 import com.Nxer.TwistSpaceTechnology.config.Config;
 import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
-import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.config.machine.MachineConfig;
 import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.system.DysonSphereProgram.logic.DSP_DataCell;
 import com.Nxer.TwistSpaceTechnology.system.DysonSphereProgram.logic.DSP_Galaxy;
@@ -108,10 +108,11 @@ public class TST_DSPReceiver extends GTCM_MultiMachineBase<TST_DSPReceiver>
         public Settings(ConfigReader reader) {
             super(reader, MACHINE_ID);
         }
-    }
 
-    public static boolean isEnabled() {
-        return TstConfig.systems().dysonSphere.enabled && TstConfig.machine(Settings.class).enabled;
+        @Override
+        protected boolean isEnabled(MachineConfig machines) {
+            return super.isEnabled(machines) && machines.dysonSphere.enabled;
+        }
     }
 
     // region Class Constructor

@@ -120,10 +120,6 @@ public class TST_ManufacturingCenter extends GTPPMultiBlockBase<TST_Manufacturin
         return TstConfig.machine(Settings.class);
     }
 
-    public static boolean isEnabled() {
-        return settings().enabled;
-    }
-
     // region Class Constructor
     public TST_ManufacturingCenter(int id) {
         this(id, "Name" + MACHINE_ID, TEXT.tr("name"));

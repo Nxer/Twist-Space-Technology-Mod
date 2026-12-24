@@ -38,12 +38,12 @@ public final class TstConfig {
     private TstConfig(ConfigFiles files, GeneralConfig general) {
         this.general = general;
         compatibility = new CompatibilityConfig(files.reader(Part.GENERAL));
-        machines = new MachineConfig(files.reader(Part.MACHINES));
-        thaumcraft = new ThaumcraftConfig(files.reader(Part.THAUMCRAFT));
+        systems = new SystemConfig(files.reader(Part.SYSTEMS), files.reader(Part.DSP));
+        machines = new MachineConfig(files.reader(Part.MACHINES), systems.dysonSphere);
+        thaumcraft = new ThaumcraftConfig(files.reader(Part.THAUMCRAFT), machines);
         recipes = new RecipeConfig(files.reader(Part.GENERAL));
         debug = new DebugConfig(files.reader(Part.GENERAL));
         client = new ClientConfig(files.reader(Part.GENERAL));
-        systems = new SystemConfig(files.reader(Part.SYSTEMS), files.reader(Part.DSP));
     }
 
     public static void load(File original) {
@@ -89,6 +89,10 @@ public final class TstConfig {
 
     public static MachineConfig machines() {
         return current().machines;
+    }
+
+    public static boolean isEnabled(Class<?> controller) {
+        return machines().isEnabled(controller);
     }
 
     public static <T extends MachineSettings> T machine(Class<T> type) {

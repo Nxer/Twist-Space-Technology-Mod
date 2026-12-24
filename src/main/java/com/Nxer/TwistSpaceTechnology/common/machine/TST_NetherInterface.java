@@ -100,10 +100,6 @@ public class TST_NetherInterface extends GTCM_MultiMachineBase<TST_NetherInterfa
         return TstConfig.machine(Settings.class);
     }
 
-    public static boolean isEnabled() {
-        return settings().enabled;
-    }
-
     // region Class Constructor
     public TST_NetherInterface(int id) {
         super(id, TEXT);

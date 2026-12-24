@@ -42,7 +42,6 @@ import com.Nxer.TwistSpaceTechnology.common.machine.MachineTexture.TSTController
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.TT_MultiMachineBase_EM;
 import com.Nxer.TwistSpaceTechnology.common.machine.singleBlock.hatch.GT_Hatch_RackComputationMonitor;
 import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
-import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.system.WirelessDataNetWork.WirelessDataPacket;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
@@ -95,10 +94,6 @@ public class TST_Computer extends TT_MultiMachineBase_EM implements ISurvivalCon
         public Settings(ConfigReader reader) {
             super(reader, MACHINE_ID);
         }
-    }
-
-    public static boolean isEnabled() {
-        return TstConfig.machine(Settings.class).enabled;
     }
 
     // region Class Constructor

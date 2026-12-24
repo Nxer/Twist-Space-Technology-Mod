@@ -28,7 +28,6 @@ import net.minecraftforge.common.util.ForgeDirection;
 import org.jetbrains.annotations.NotNull;
 
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_MultiMachineBase;
-import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.recipes.ResultInsufficientPedestals;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
@@ -64,10 +63,6 @@ public class TST_InfusionMaterialDispenser extends GTCM_MultiMachineBase<TST_Inf
     // #zh_CN 注魔分配器
     public static final String MACHINE_ID = "InfusionMaterialDispenser";
     private static final MachineText TEXT = new MachineText(MACHINE_ID);
-
-    public static boolean isEnabled() {
-        return TstConfig.thaumcraft().infusionMaterialDispenser.enabled;
-    }
 
     // region Class Constructor
     public TST_InfusionMaterialDispenser(int id) {

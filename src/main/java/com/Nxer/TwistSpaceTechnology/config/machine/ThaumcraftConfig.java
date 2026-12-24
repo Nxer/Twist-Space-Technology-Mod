@@ -21,12 +21,15 @@ public final class ThaumcraftConfig {
     public final InfusionMaterialDispenser infusionMaterialDispenser;
     public final EssentiaDiscretizer essentiaDiscretizer;
 
-    public ThaumcraftConfig(ConfigReader reader) {
-        industrialMagicMatrix = new IndustrialMagicMatrix(reader);
-        industrialAlchemyTower = new IndustrialAlchemyTower(reader);
-        primordialDisjunctus = new PrimordialDisjunctus(reader);
-        skypiercerTower = new SkypiercerTower(reader);
-        infusionMaterialDispenser = new InfusionMaterialDispenser(reader);
+    public ThaumcraftConfig(ConfigReader reader, MachineConfig machines) {
+        industrialMagicMatrix = machines
+            .register(GT_TileEntity_IndustrialMagicMatrix.class, new IndustrialMagicMatrix(reader));
+        industrialAlchemyTower = machines
+            .register(TST_IndustrialAlchemyTower.class, new IndustrialAlchemyTower(reader));
+        primordialDisjunctus = machines.register(TST_PrimordialDisjunctus.class, new PrimordialDisjunctus(reader));
+        skypiercerTower = machines.register(TST_SkypiercerTower.class, new SkypiercerTower(reader));
+        infusionMaterialDispenser = machines
+            .register(TST_InfusionMaterialDispenser.class, new InfusionMaterialDispenser(reader));
         essentiaDiscretizer = new EssentiaDiscretizer(reader);
     }
 
@@ -46,7 +49,6 @@ public final class ThaumcraftConfig {
 
     private abstract static class NodeMachine extends NamedMachine {
 
-        public final boolean enabled = enable(true);
         public final List<Integer> parallelByTier;
         public final double maxNodeSpeedMultiplier;
 
@@ -71,7 +73,6 @@ public final class ThaumcraftConfig {
             super(reader, TST_PrimordialDisjunctus.MACHINE_ID);
         }
 
-        public final boolean enabled = enable(true);
         public final int baseRecipeSeconds = seconds(
             "baseRecipeSeconds",
             20,
@@ -177,8 +178,6 @@ public final class ThaumcraftConfig {
             super(reader, TST_SkypiercerTower.MACHINE_ID);
         }
 
-        public final boolean enabled = enable(true);
-
         {
             section("Parallel per ring | 每环并行数");
         }
@@ -224,8 +223,6 @@ public final class ThaumcraftConfig {
         private InfusionMaterialDispenser(ConfigReader reader) {
             super(reader, TST_InfusionMaterialDispenser.MACHINE_ID);
         }
-
-        public final boolean enabled = enable(true);
     }
 
     public static final class EssentiaDiscretizer extends ConfigSection {

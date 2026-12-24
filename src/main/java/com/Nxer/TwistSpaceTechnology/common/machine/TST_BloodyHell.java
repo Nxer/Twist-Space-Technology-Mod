@@ -52,7 +52,6 @@ import com.Nxer.TwistSpaceTechnology.common.recipeMap.metadata.BloodyHellAlchemi
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.metadata.BloodyHellTierKey;
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.recipeResult.ResultInsufficientTier;
 import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
-import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.BloodMagicHelper;
 import com.Nxer.TwistSpaceTechnology.util.TSTStructureUtility;
@@ -149,14 +148,6 @@ public class TST_BloodyHell extends GTCM_MultiMachineBase<TST_BloodyHell>
         // # Speed Bonus from Rune
         // #zh_CN 符文提供的速度加成
         SPEED_BONUS_FROM_RUNE
-    }
-
-    private static Settings settings() {
-        return TstConfig.machine(Settings.class);
-    }
-
-    public static boolean isEnabled() {
-        return settings().enabled;
     }
 
     // region Class Constructor

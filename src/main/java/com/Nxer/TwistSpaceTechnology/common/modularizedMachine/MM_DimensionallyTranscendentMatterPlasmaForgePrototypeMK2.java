@@ -35,6 +35,7 @@ import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.ModularizedMachin
 import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.modularHatches.ExecutionCores.IExecutionCore;
 import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
 import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.config.machine.MachineConfig;
 import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
@@ -85,6 +86,11 @@ public class MM_DimensionallyTranscendentMatterPlasmaForgePrototypeMK2
             "minFuelMultiplier",
             0.25d,
             "Minimum fuel consumption multiplier | 最低燃料消耗倍率");
+
+        @Override
+        protected boolean isEnabled(MachineConfig machines) {
+            return super.isEnabled(machines) && machines.controllers.enabled;
+        }
     }
 
     public enum Message implements MachineMessage {
@@ -102,10 +108,6 @@ public class MM_DimensionallyTranscendentMatterPlasmaForgePrototypeMK2
 
     private static Settings settings() {
         return TstConfig.machine(Settings.class);
-    }
-
-    public static boolean isEnabled() {
-        return settings().enabled;
     }
 
     // region Class Constructor

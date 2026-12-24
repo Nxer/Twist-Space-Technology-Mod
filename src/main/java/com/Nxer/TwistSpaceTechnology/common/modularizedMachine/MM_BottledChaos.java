@@ -14,6 +14,7 @@ import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.bottledChaos.Bott
 import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.bottledChaos.BottledChaosStructure;
 import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
 import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.config.machine.MachineConfig;
 import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
@@ -73,14 +74,15 @@ public class MM_BottledChaos extends BottledChaosMachineBase<MM_BottledChaos> im
             2,
             6,
             "Minimum overclock time and fixed wireless duration (seconds) | 超频最短耗时与无线固定耗时（秒）");
+
+        @Override
+        protected boolean isEnabled(MachineConfig machines) {
+            return super.isEnabled(machines) && machines.controllers.enabled;
+        }
     }
 
     public static Settings settings() {
         return TstConfig.machine(Settings.class);
-    }
-
-    public static boolean isEnabled() {
-        return TstConfig.machines().controllers.enabled && settings().enabled;
     }
 
     // #tr tst.machine.BottledChaosPrototype.name

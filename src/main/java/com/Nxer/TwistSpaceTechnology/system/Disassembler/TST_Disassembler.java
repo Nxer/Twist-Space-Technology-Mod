@@ -94,10 +94,6 @@ public class TST_Disassembler extends GTCM_MultiMachineBase<TST_Disassembler> {
         return TstConfig.machine(Settings.class);
     }
 
-    public static boolean isEnabled() {
-        return settings().enabled;
-    }
-
     // region Class Constructor
     public TST_Disassembler(int id) {
         super(id, TEXT);

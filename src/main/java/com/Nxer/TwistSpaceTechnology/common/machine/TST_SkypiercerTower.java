@@ -115,10 +115,6 @@ public class TST_SkypiercerTower extends GTCM_MultiMachineBase<TST_SkypiercerTow
     public static final String MACHINE_ID = "SkypiercerTower";
     private static final MachineText TEXT = new MachineText(MACHINE_ID);
 
-    public static boolean isEnabled() {
-        return TstConfig.thaumcraft().skypiercerTower.enabled;
-    }
-
     // region Class Constructor
     public TST_SkypiercerTower(int id) {
         super(id, TEXT);

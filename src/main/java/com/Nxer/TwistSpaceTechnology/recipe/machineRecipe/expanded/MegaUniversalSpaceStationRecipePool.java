@@ -1,6 +1,7 @@
 package com.Nxer.TwistSpaceTechnology.recipe.machineRecipe.expanded;
 
 import static com.Nxer.TwistSpaceTechnology.common.GTCMItemList.MiracleTop;
+import static com.Nxer.TwistSpaceTechnology.config.TstConfig.isEnabled;
 import static com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_MAX;
 import static com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_UMV;
 import static gregtech.api.enums.TierEU.RECIPE_UXV;
@@ -586,7 +587,7 @@ public class MegaUniversalSpaceStationRecipePool {
     // this method loads recipe for recipe that not use MUSS but related to MUSS, eg, structure blocks and controller
     // blocks recipes.
     public static void loadOriginalRecipeForConstruct() {
-        if (GT_TileEntity_MiracleTop.isEnabled()) {
+        if (isEnabled(GT_TileEntity_MiracleTop.class)) {
             GTValues.RA.stdBuilder()
                 .itemInputs(
                     ItemList.Circuit_OpticalMainframe.get(64),

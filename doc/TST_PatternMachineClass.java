@@ -97,10 +97,6 @@ public class TST_PatternMachineClass extends GTCM_MultiMachineBase<TST_PatternMa
         return TstConfig.machine(Settings.class);
     }
 
-    public static boolean isEnabled() {
-        return settings().enabled;
-    }
-
     // region Class Constructor
     public TST_PatternMachineClass(int id) {
         super(id, TEXT);

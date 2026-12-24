@@ -1,6 +1,7 @@
 package com.Nxer.TwistSpaceTechnology.recipe.machineRecipe.expanded.MiracleTopRecipe;
 
 import static com.Nxer.TwistSpaceTechnology.common.api.ModItemHandler.ModItem.getModItem;
+import static com.Nxer.TwistSpaceTechnology.config.TstConfig.isEnabled;
 import static com.Nxer.TwistSpaceTechnology.recipe.machineRecipe.expanded.MiracleTopRecipe.MiracleTopRecipeCommon.clearMTRecipeCache;
 import static com.Nxer.TwistSpaceTechnology.recipe.machineRecipe.expanded.MiracleTopRecipe.MiracleTopRecipeCommon.flushMTRecipeCache;
 import static com.Nxer.TwistSpaceTechnology.util.TSTUtils.setStackSize;
@@ -56,7 +57,7 @@ public class MiracleTopRecipePool {
         final ItemStack irisUpgrade = getModItem("SGCraft", "sgIrisUpgrade", 1, 0);
 
         // region Proof Of Heroes
-        if (TST_IndistinctTentacle.isEnabled()) {
+        if (isEnabled(TST_IndistinctTentacle.class)) {
             GTValues.RA.stdBuilder()
                 .itemInputs(
                     GTCMItemList.SpaceWarper.get(64),

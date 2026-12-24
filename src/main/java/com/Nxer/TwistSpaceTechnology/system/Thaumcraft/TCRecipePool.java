@@ -4,6 +4,7 @@ import static com.Nxer.TwistSpaceTechnology.common.api.ModItemHandler.BloodArsen
 import static com.Nxer.TwistSpaceTechnology.common.api.ModItemHandler.ModItem.getModItem;
 import static com.Nxer.TwistSpaceTechnology.common.api.ThaumcraftRecipeHandler.addInfusionCraftingRecipeAspectNotNull;
 import static com.Nxer.TwistSpaceTechnology.common.api.ThaumcraftRecipeHandler.getAspect;
+import static com.Nxer.TwistSpaceTechnology.config.TstConfig.isEnabled;
 import static com.Nxer.TwistSpaceTechnology.system.Thaumcraft.TCBasic.EVOLUTION;
 import static com.Nxer.TwistSpaceTechnology.system.Thaumcraft.TCResearches.CONDENSED_STAR_CORE_RESEARCH;
 import static com.Nxer.TwistSpaceTechnology.system.Thaumcraft.TCResearches.METEOR_MINER_RESEARCH;
@@ -37,10 +38,15 @@ import com.Nxer.TwistSpaceTechnology.common.GTCMItemList;
 import com.Nxer.TwistSpaceTechnology.common.block.BlockEssentiaDiscretizer;
 import com.Nxer.TwistSpaceTechnology.common.init.TstBlocks;
 import com.Nxer.TwistSpaceTechnology.common.machine.GTCM_ElvenWorkshop;
+import com.Nxer.TwistSpaceTechnology.common.machine.GT_TileEntity_IndustrialMagicMatrix;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_BloodyHell;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_EcoSphereSimulator;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_IndustrialAlchemyTower;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_InfusionMaterialDispenser;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_LaserMeteorMiner;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_MegaMacerator;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_PrimordialDisjunctus;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_SkypiercerTower;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_StarThatNeverWas;
 import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 import com.dreammaster.item.NHItemList;
@@ -119,7 +125,7 @@ public class TCRecipePool {
         // spotless:off
 
         /* Elven Workshop */
-        if (GTCM_ElvenWorkshop.isEnabled()) {
+        if (isEnabled(GTCM_ElvenWorkshop.class)) {
             infusionRecipeElvenWorkshop = addInfusionCraftingRecipeAspectNotNull(
                 "BH_ELVEN_WORKSHOP",
                 GTCMItemList.ElvenWorkshop.get(1, 0),
@@ -136,7 +142,7 @@ public class TCRecipePool {
         }
 
         /* INDUSTRIAL_MAGIC_MATRIX */
-        if (tc.industrialMagicMatrix.enabled) {
+        if (isEnabled(GT_TileEntity_IndustrialMagicMatrix.class)) {
             infusionRecipeIndustrialMagicMatrix = addInfusionCraftingRecipeAspectNotNull(
                 "INDUSTRIAL_MAGIC_MATRIX",
                 GTCMItemList.IndustrialMagicMatrix.get(1, 0),
@@ -167,7 +173,7 @@ public class TCRecipePool {
         }
 
         /* ECO_SPHERE_SIMULATOR */
-        if (TST_EcoSphereSimulator.isEnabled()) {
+        if (isEnabled(TST_EcoSphereSimulator.class)) {
             infusionRecipeEcoSphereSimulator = addInfusionCraftingRecipeAspectNotNull(
                 "ECO_SPHERE_SIMULATOR",
                 GTCMItemList.EcoSphereSimulator.get(1),
@@ -511,7 +517,7 @@ public class TCRecipePool {
                     getEnchantedCapacitor(),
                     ItemList.Field_Generator_UIV.get(1) });
 
-            if (TST_BloodyHell.isEnabled()) {
+            if (isEnabled(TST_BloodyHell.class)) {
                 infusionRecipeEcoSphereUpgrade5 = addInfusionCraftingRecipeAspectNotNull(
                     "ECO_SPHERE_UPGRADE_5",
                     GTCMItemList.EcoSphereUpgrade5.get(1),
@@ -549,7 +555,7 @@ public class TCRecipePool {
                     getModItem("Genetics", "database", 1, 0),
                     ItemList.Field_Generator_UEV.get(1)});
 
-            if (TST_MegaMacerator.isEnabled()) {
+            if (isEnabled(TST_MegaMacerator.class)) {
                 infusionRecipeEcoSphereUpgrade7 = addInfusionCraftingRecipeAspectNotNull(
                     "ECO_SPHERE_UPGRADE_7",
                     GTCMItemList.EcoSphereUpgrade7.get(1),
@@ -588,7 +594,7 @@ public class TCRecipePool {
                     GTCMItemList.OffSpring.get(1), GTCMItemList.OffSpring.get(1), GTCMItemList.OffSpring.get(1) });
         }
 
-        if (TST_BloodyHell.isEnabled()) {
+        if (isEnabled(TST_BloodyHell.class)) {
             infusionRecipeBloodyHell = addInfusionCraftingRecipeAspectNotNull(
                 "BLOODY_HELL",
                 GTCMItemList.BloodyHell.get(1, 0),
@@ -655,7 +661,7 @@ public class TCRecipePool {
                     new ItemStack(WayofTime.alchemicalWizardry.ModBlocks.bloodRune, 1, 5), // Rune of Acceleration
                     new ItemStack(WayofTime.alchemicalWizardry.ModBlocks.bloodRune, 1, 5) });
         }
-        if (tc.industrialAlchemyTower.enabled) {
+        if (isEnabled(TST_IndustrialAlchemyTower.class)) {
             infusionRecipeIndustrialAlchemyTower = addInfusionCraftingRecipeAspectNotNull(
                 "INDUSTRIAL_ALCHEMY_TOWER",
                 GTCMItemList.IndustrialAlchemyTower.get(1),
@@ -683,7 +689,7 @@ public class TCRecipePool {
                     .merge(Aspect.DARKNESS, 8)
                     .merge(Aspect.SENSES, 8));
         }
-        if (tc.primordialDisjunctus.enabled) {
+        if (isEnabled(TST_PrimordialDisjunctus.class)) {
             infusionRecipePrimordialDisjunctus = addInfusionCraftingRecipeAspectNotNull(
                 "PRIMORDIAL_DISJUNCTUS",
                 GTCMItemList.PrimordialDisjunctus.get(1),
@@ -702,7 +708,7 @@ public class TCRecipePool {
                     new ItemStack(ConfigBlocks.blockCrystal, 1, 1),
                     GTOreDictUnificator.get(OrePrefixes.circuit, Materials.IV, 1L) });
         }
-        if (tc.skypiercerTower.enabled) {
+        if (isEnabled(TST_SkypiercerTower.class)) {
             infusionRecipeSkypiercerTower = addInfusionCraftingRecipeAspectNotNull(
                 "SKYPIERCER_TOWER",
                 GTCMItemList.SkypiercerTower.get(1),
@@ -718,7 +724,7 @@ public class TCRecipePool {
                     GTOreDictUnificator.get(OrePrefixes.circuit, Materials.IV, 1L), new ItemStack(huiCircuit, 1, 0),
                     GTOreDictUnificator.get(OrePrefixes.circuit, Materials.IV, 1L) });
         }
-        if (tc.infusionMaterialDispenser.enabled) {
+        if (isEnabled(TST_InfusionMaterialDispenser.class)) {
             infusionRecipeInfusionMaterialDispenser = addInfusionCraftingRecipeAspectNotNull(
                 "INFUSION_MATERIAL_DISPENSER",
                 GTCMItemList.InfusionMaterialDispenser.get(1),
@@ -746,7 +752,7 @@ public class TCRecipePool {
         }
         //spotless:on
 
-        if (TST_LaserMeteorMiner.isEnabled()) {
+        if (isEnabled(TST_LaserMeteorMiner.class)) {
             infusionRecipeMeteorMiner = addInfusionCraftingRecipeAspectNotNull(
                 METEOR_MINER_RESEARCH,
                 GTCMItemList.MeteorMiner.get(1),
@@ -791,7 +797,7 @@ public class TCRecipePool {
                     .add(Aspect.ELDRITCH, 8)
                     .add(NEBRISUM.getAspect(), 4));
 
-            if (TST_StarThatNeverWas.isEnabled()) {
+            if (isEnabled(TST_StarThatNeverWas.class)) {
                 infusionRecipeCondensedStarCore = addInfusionCraftingRecipeAspectNotNull(
                     CONDENSED_STAR_CORE_RESEARCH,
                     GTCMItemList.CondensedStarCore.get(1),

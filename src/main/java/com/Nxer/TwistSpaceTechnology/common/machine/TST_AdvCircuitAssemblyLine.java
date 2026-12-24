@@ -92,10 +92,6 @@ public class TST_AdvCircuitAssemblyLine extends GTCM_MultiMachineBase<TST_AdvCir
         }
     }
 
-    public static boolean isEnabled() {
-        return TstConfig.machine(Settings.class).enabled;
-    }
-
     // region Class Constructor
     public TST_AdvCircuitAssemblyLine(int id) {
         super(id, TEXT);

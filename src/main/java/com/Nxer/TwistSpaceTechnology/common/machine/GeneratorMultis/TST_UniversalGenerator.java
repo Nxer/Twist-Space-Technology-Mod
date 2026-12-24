@@ -34,7 +34,6 @@ import org.jetbrains.annotations.NotNull;
 import com.Nxer.TwistSpaceTechnology.common.machine.MachineTexture.TSTControllerTextures;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_MultiMachineBase;
 import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
-import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
@@ -80,10 +79,6 @@ public class TST_UniversalGenerator extends GTCM_MultiMachineBase<TST_UniversalG
         public Settings(ConfigReader reader) {
             super(reader, MACHINE_ID);
         }
-    }
-
-    public static boolean isEnabled() {
-        return TstConfig.machine(Settings.class).enabled;
     }
 
     // region Class Constructor

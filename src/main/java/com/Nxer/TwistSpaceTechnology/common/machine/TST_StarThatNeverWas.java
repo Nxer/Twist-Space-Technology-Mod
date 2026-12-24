@@ -35,7 +35,7 @@ import com.Nxer.TwistSpaceTechnology.common.machine.starthatneverwas.StarStructu
 import com.Nxer.TwistSpaceTechnology.common.misc.CheckRecipeResults.SimpleResultWithText;
 import com.Nxer.TwistSpaceTechnology.common.tile.TileStarContainment;
 import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
-import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.config.machine.MachineConfig;
 import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
 import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
@@ -83,10 +83,11 @@ public class TST_StarThatNeverWas extends GTCM_MultiMachineBase<TST_StarThatNeve
         public Settings(ConfigReader reader) {
             super(reader, MACHINE_ID);
         }
-    }
 
-    public static boolean isEnabled() {
-        return TST_LaserMeteorMiner.isEnabled() && TstConfig.machine(Settings.class).enabled;
+        @Override
+        protected boolean isEnabled(MachineConfig machines) {
+            return super.isEnabled(machines) && machines.isEnabled(TST_LaserMeteorMiner.class);
+        }
     }
 
     private static final int METEOR_INTERVAL_TICKS = 2 * 20;

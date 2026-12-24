@@ -23,6 +23,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 import com.Nxer.TwistSpaceTechnology.common.machine.GTCM_CrystallineInfinitier;
 import com.Nxer.TwistSpaceTechnology.common.machine.GT_TileEntity_HolySeparator;
+import com.Nxer.TwistSpaceTechnology.common.machine.GT_TileEntity_IndustrialMagicMatrix;
 import com.Nxer.TwistSpaceTechnology.common.machine.GT_TileEntity_IntensifyChemicalDistorter;
 import com.Nxer.TwistSpaceTechnology.common.machine.GT_TileEntity_MagneticDomainConstructor;
 import com.Nxer.TwistSpaceTechnology.common.machine.GT_TileEntity_MagneticDrivePressureFormer;
@@ -61,6 +62,7 @@ import com.Nxer.TwistSpaceTechnology.common.machine.TST_MiracleDoor;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_NetherInterface;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_ProcessingArray;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_Scavenger;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_SkypiercerTower;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_SpaceApiary;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_StarThatNeverWas;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_StarcoreMiner;
@@ -79,6 +81,7 @@ import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.MM_LargeNeutronOs
 import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.MM_MassFabricatorGenesis;
 import com.Nxer.TwistSpaceTechnology.config.ConfigFiles.Part;
 import com.Nxer.TwistSpaceTechnology.system.Disassembler.TST_Disassembler;
+import com.Nxer.TwistSpaceTechnology.system.DysonSphereProgram.machines.TST_ArtificialStar;
 import com.Nxer.TwistSpaceTechnology.system.DysonSphereProgram.machines.TST_DSPLauncher;
 import com.Nxer.TwistSpaceTechnology.system.DysonSphereProgram.machines.TST_DSPReceiver;
 import com.Nxer.TwistSpaceTechnology.system.DysonSphereProgram.machines.TST_StrangeMatterAggregator;
@@ -368,6 +371,63 @@ class MachineConfigTest {
     }
 
     @Test
+    void controllerLookupUsesTheRegisteredSettingsAndRejectsUnknownClasses() {
+        var files = new ConfigFiles();
+        files.get(Part.MACHINES)
+            .get("megaegggenerator", "enabled", false);
+        files.get(Part.THAUMCRAFT)
+            .get("industrialmagicmatrix", "enabled", false);
+        var machines = TstConfig.read(files, "1.0").machines;
+
+        assertFalse(machines.isEnabled(GT_TileEntity_MegaEggGenerator.class));
+        assertTrue(machines.isEnabled(GT_TileEntity_MiracleTop.class));
+        assertFalse(machines.isEnabled(TST_NetherInterface.class));
+        assertFalse(machines.isEnabled(GT_TileEntity_IndustrialMagicMatrix.class));
+        assertTrue(machines.isEnabled(TST_SkypiercerTower.class));
+        assertThrows(IllegalArgumentException.class, () -> machines.isEnabled(MachineConfigTest.class));
+    }
+
+    @Test
+    void controllerLookupCombinesLocalAndSystemSwitches() {
+        for (int mask = 0; mask < 8; mask++) {
+            boolean dsp = (mask & 1) != 0;
+            boolean modular = (mask & 2) != 0;
+            boolean local = (mask & 4) != 0;
+            var files = new ConfigFiles();
+            files.get(Part.DSP)
+                .get("dsp", "enabled", dsp);
+            var cfg = files.get(Part.MACHINES);
+            cfg.get("modularizedmachinestuffs", "EnableModularizedMachineSystem", modular);
+            cfg.get("strangematteraggregator", "enabled", local);
+            cfg.get("bottledchaos", "enabled", local);
+            cfg.get("dsplauncher", "enabled", local);
+            var machines = TstConfig.read(files, "1.0").machines;
+
+            assertEquals(local, machines.get(TST_StrangeMatterAggregator.Settings.class).enabled);
+            assertEquals(local && dsp && modular, machines.isEnabled(TST_StrangeMatterAggregator.class));
+            assertEquals(local && dsp, machines.isEnabled(TST_DSPLauncher.class));
+            assertEquals(dsp, machines.isEnabled(TST_DSPReceiver.class));
+            assertEquals(dsp, machines.isEnabled(TST_ArtificialStar.class));
+            assertEquals(local && modular, machines.isEnabled(MM_BottledChaos.class));
+            assertEquals(modular, machines.isEnabled(MM_MassFabricatorGenesis.class));
+            assertEquals(modular, machines.isEnabled(MM_LargeNeutronOscillator.class));
+            assertEquals(modular, machines.isEnabled(MM_DimensionallyTranscendentMatterPlasmaForgePrototypeMK2.class));
+        }
+    }
+
+    @Test
+    void starRequiresTheMeteorMinerInTheSameConfiguration() {
+        var files = new ConfigFiles();
+        files.get(Part.MACHINES)
+            .get("meteorminer", "enabled", false);
+        var disabled = TstConfig.read(files, "1.0").machines;
+        var defaults = TstConfig.read(new ConfigFiles(), "1.0").machines;
+        assertTrue(defaults.isEnabled(TST_StarThatNeverWas.class));
+        assertTrue(disabled.get(TST_StarThatNeverWas.Settings.class).enabled);
+        assertFalse(disabled.isEnabled(TST_StarThatNeverWas.class));
+    }
+
+    @Test
     void controllerDefaultsAndCompanionHatches() {
         var files = new ConfigFiles();
         var config = TstConfig.read(files, "1.0");
@@ -448,7 +508,7 @@ class MachineConfigTest {
         assertFalse(machines.controllers.enabled);
         assertFalse(machines.get(MM_MassFabricatorGenesis.Settings.class).enabled);
         assertTrue(machines.get(MM_BottledChaos.Settings.class).enabled);
-        assertFalse(machines.get(TST_StarThatNeverWas.Settings.class).enabled);
+        assertFalse(machines.isEnabled(TST_StarThatNeverWas.class));
         assertTrue(machines.get(TST_LaserMeteorMiner.Settings.class).enabled);
         assertFalse(machines.get(TST_EcoSphereSimulator.Settings.class).enabled);
         assertFalse(machines.get(TST_Computer.Settings.class).enabled);

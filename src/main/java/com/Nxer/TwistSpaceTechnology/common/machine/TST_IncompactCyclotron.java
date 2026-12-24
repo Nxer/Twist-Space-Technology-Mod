@@ -69,10 +69,6 @@ public class TST_IncompactCyclotron extends GTCM_MultiMachineBase<TST_IncompactC
         public final boolean perfectOverclock = perfectOverclock(false);
     }
 
-    public static boolean isEnabled() {
-        return TstConfig.machine(Settings.class).enabled;
-    }
-
     // region Class Constructor
     public TST_IncompactCyclotron(int id) {
         super(id, TEXT);

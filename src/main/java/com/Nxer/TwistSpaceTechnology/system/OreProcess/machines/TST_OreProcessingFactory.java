@@ -48,7 +48,6 @@ import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_Mul
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.processingLogics.GTCM_ProcessingLogic;
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.GTCMRecipe;
 import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
-import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.system.OreProcess.logic.OP_Logic;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
@@ -92,10 +91,6 @@ public class TST_OreProcessingFactory extends GTCM_MultiMachineBase<TST_OreProce
         public Settings(ConfigReader reader) {
             super(reader, MACHINE_ID);
         }
-    }
-
-    public static boolean isEnabled() {
-        return TstConfig.machine(Settings.class).enabled;
     }
 
     // region Class Constructor

@@ -1,5 +1,7 @@
 package com.Nxer.TwistSpaceTechnology.loader;
 
+import static com.Nxer.TwistSpaceTechnology.config.TstConfig.isEnabled;
+
 import com.Nxer.TwistSpaceTechnology.common.machine.MiscHelper;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_MicroSpaceTimeFabricatorio;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_MiracleDoor;
@@ -21,16 +23,16 @@ public class LazyStaticsInitLoader {
 
     public static void initStaticsOnCompleteInit() {
         MiscHelper.initStatics();
-        if (TST_StrangeMatterAggregator.isEnabled()) TST_StrangeMatterAggregator.initStatics();
-        if (TST_ArtificialStar.isEnabled()) TST_ArtificialStar.initStatics();
-        if (TST_DSPReceiver.isEnabled()) TST_DSPReceiver.initStatics();
-        if (TST_DSPLauncher.isEnabled()) TST_DSPLauncher.initStatics();
-        if (TST_MicroSpaceTimeFabricatorio.isEnabled()) TST_MicroSpaceTimeFabricatorio.initStatics();
-        if (TST_MiracleDoor.isEnabled()) TST_MiracleDoor.initStatics();
+        if (isEnabled(TST_StrangeMatterAggregator.class)) TST_StrangeMatterAggregator.initStatics();
+        if (isEnabled(TST_ArtificialStar.class)) TST_ArtificialStar.initStatics();
+        if (isEnabled(TST_DSPReceiver.class)) TST_DSPReceiver.initStatics();
+        if (isEnabled(TST_DSPLauncher.class)) TST_DSPLauncher.initStatics();
+        if (isEnabled(TST_MicroSpaceTimeFabricatorio.class)) TST_MicroSpaceTimeFabricatorio.initStatics();
+        if (isEnabled(TST_MiracleDoor.class)) TST_MiracleDoor.initStatics();
 
-        if (TST_NetherInterface.isEnabled()) NetherInterfaceVisualRecipePool.loadRecipes();
-        if (TST_SuperWaterPurifier.isEnabled()) SuperWaterPurifierVisualRecipePool.loadRecipes();
-        if (TST_NetherInterface.isEnabled()) TST_NetherInterface.initStatics();
-        if (TST_SuperWaterPurifier.isEnabled()) TST_SuperWaterPurifier.initStatics();
+        if (isEnabled(TST_NetherInterface.class)) NetherInterfaceVisualRecipePool.loadRecipes();
+        if (isEnabled(TST_SuperWaterPurifier.class)) SuperWaterPurifierVisualRecipePool.loadRecipes();
+        if (isEnabled(TST_NetherInterface.class)) TST_NetherInterface.initStatics();
+        if (isEnabled(TST_SuperWaterPurifier.class)) TST_SuperWaterPurifier.initStatics();
     }
 }

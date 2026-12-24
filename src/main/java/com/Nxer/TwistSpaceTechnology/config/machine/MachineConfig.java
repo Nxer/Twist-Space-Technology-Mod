@@ -12,30 +12,44 @@ import com.Nxer.TwistSpaceTechnology.TwistSpaceTechnology;
 import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
 import com.Nxer.TwistSpaceTechnology.config.ConfigSection;
 import com.Nxer.TwistSpaceTechnology.config.ConfigText;
+import com.Nxer.TwistSpaceTechnology.config.system.SystemConfig;
 import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 
 public final class MachineConfig {
 
     public final General general;
     public final Controllers controllers;
-    private final Map<Class<? extends MachineSettings>, MachineSettings> settings = new HashMap<>();
+    public final SystemConfig.DysonSphere dysonSphere;
+    private final Map<Class<?>, NamedMachine> byController = new HashMap<>();
+    private final Map<Class<?>, NamedMachine> bySettings = new HashMap<>();
 
-    public MachineConfig(ConfigReader reader) {
+    public MachineConfig(ConfigReader reader, SystemConfig.DysonSphere dysonSphere) {
+        this.dysonSphere = dysonSphere;
         general = new General(reader);
         controllers = new Controllers(reader);
         GeneratedMachineConfigs.load(this, reader);
     }
 
-    void register(MachineSettings machine) {
-        if (settings.putIfAbsent(machine.getClass(), machine) != null) {
+    <T extends NamedMachine> T register(Class<?> controller, T machine) {
+        if (byController.putIfAbsent(controller, machine) != null) {
+            throw new IllegalStateException("Duplicate controller " + controller.getName());
+        }
+        if (bySettings.putIfAbsent(machine.getClass(), machine) != null) {
             throw new IllegalStateException(
                 "Duplicate machine settings " + machine.getClass()
                     .getName());
         }
+        return machine;
+    }
+
+    public boolean isEnabled(Class<?> controller) {
+        NamedMachine machine = byController.get(controller);
+        if (machine == null) throw new IllegalArgumentException("Unregistered controller " + controller.getName());
+        return machine.isEnabled(this);
     }
 
     public <T extends MachineSettings> T get(Class<T> type) {
-        MachineSettings machine = settings.get(type);
+        NamedMachine machine = bySettings.get(type);
         if (machine == null) throw new IllegalArgumentException("Unregistered machine settings " + type.getName());
         return type.cast(machine);
     }
@@ -108,16 +122,30 @@ public final class MachineConfig {
 
     abstract static class NamedMachine extends ConfigSection {
 
+        protected enum Registration {
+            ENABLED,
+            DISABLED,
+            ALWAYS
+        }
+
         public final String nameKey;
+        public final boolean enabled;
 
         NamedMachine(ConfigReader reader, String id) {
+            this(reader, id, Registration.ENABLED);
+        }
+
+        NamedMachine(ConfigReader reader, String id, Registration registration) {
             super(reader, id, "");
             nameKey = MachineText.key(id, "name");
             title(MachineNames.name(nameKey));
+            enabled = registration == Registration.ALWAYS
+                || bool("enabled", registration == Registration.ENABLED, ConfigText.ENABLE.text);
         }
 
-        protected final boolean enable(boolean fallback) {
-            return bool("enabled", fallback, ConfigText.ENABLE.text);
+        /** Apply dependencies without overwriting the player's own switch. */
+        protected boolean isEnabled(MachineConfig machines) {
+            return enabled;
         }
 
         protected final int parallel(String key, int fallback, int max) {

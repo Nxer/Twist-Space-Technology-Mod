@@ -122,10 +122,6 @@ public class TST_IndustrialAlchemyTower extends GTCM_MultiMachineBase<TST_Indust
     public static final String MACHINE_ID = "IndustrialAlchemyTower";
     private static final MachineText TEXT = new MachineText(MACHINE_ID);
 
-    public static boolean isEnabled() {
-        return TstConfig.thaumcraft().industrialAlchemyTower.enabled;
-    }
-
     // region Class Constructor
     public TST_IndustrialAlchemyTower(int id) {
         super(id, MACHINE_ID, TEXT);

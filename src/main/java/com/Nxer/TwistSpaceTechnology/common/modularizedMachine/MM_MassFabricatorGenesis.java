@@ -26,7 +26,7 @@ import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.ModularizedMachin
 import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.ModularizedMachineLogic.ModularizedMachineSupportAllModuleBase;
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.GTCMRecipe;
 import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
-import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.config.machine.MachineConfig;
 import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
@@ -63,10 +63,11 @@ public class MM_MassFabricatorGenesis extends ModularizedMachineSupportAllModule
         public Settings(ConfigReader reader) {
             super(reader, MACHINE_ID);
         }
-    }
 
-    public static boolean isEnabled() {
-        return TstConfig.machines().controllers.enabled && TstConfig.machine(Settings.class).enabled;
+        @Override
+        protected boolean isEnabled(MachineConfig machines) {
+            return super.isEnabled(machines) && machines.controllers.enabled;
+        }
     }
 
     // region Class Constructor

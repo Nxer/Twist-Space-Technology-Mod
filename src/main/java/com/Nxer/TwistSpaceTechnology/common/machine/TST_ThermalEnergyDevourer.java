@@ -100,10 +100,6 @@ public class TST_ThermalEnergyDevourer extends WirelessEnergyMultiMachineBase<TS
         return TstConfig.machine(Settings.class);
     }
 
-    public static boolean isEnabled() {
-        return settings().enabled;
-    }
-
     // region Class Constructor
     public TST_ThermalEnergyDevourer(int id) {
         super(id, TEXT);

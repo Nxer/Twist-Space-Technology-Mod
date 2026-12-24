@@ -25,7 +25,6 @@ import net.minecraftforge.common.util.ForgeDirection;
 import com.Nxer.TwistSpaceTechnology.common.machine.MachineTexture.TSTControllerTextures;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_MultiMachineBase;
 import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
-import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.enums.TierName;
@@ -76,14 +75,6 @@ public class TST_CoreDeviceOfHumanPowerGenerationFacility
         // # Glass Tier
         // #zh_CN 玻璃等级
         GLASS_TIER
-    }
-
-    private static Settings settings() {
-        return TstConfig.machine(Settings.class);
-    }
-
-    public static boolean isEnabled() {
-        return settings().enabled;
     }
 
     // region Class Constructor

@@ -128,7 +128,7 @@ abstract class GenerateMachineConfigs @Inject constructor(layout: ProjectLayout)
             writer.appendLine("final class GeneratedMachineConfigs {")
             writer.appendLine("    static void load(MachineConfig config, ConfigReader reader) {")
             for (owner in configs.values) {
-                writer.appendLine("        config.register(new $owner.Settings(reader));")
+                writer.appendLine("        config.register($owner.class, new $owner.Settings(reader));")
             }
             writer.appendLine("    }")
             writer.appendLine("}")

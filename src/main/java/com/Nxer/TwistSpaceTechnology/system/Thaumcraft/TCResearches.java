@@ -1,5 +1,6 @@
 package com.Nxer.TwistSpaceTechnology.system.Thaumcraft;
 
+import static com.Nxer.TwistSpaceTechnology.config.TstConfig.isEnabled;
 import static com.Nxer.TwistSpaceTechnology.system.Thaumcraft.TCBasic.EVOLUTION;
 import static com.Nxer.TwistSpaceTechnology.system.Thaumcraft.TCRecipePool.crucibleRecipeActiveMineralSeed;
 import static com.Nxer.TwistSpaceTechnology.system.Thaumcraft.TCRecipePool.crucibleRecipeArcaneHole;
@@ -49,10 +50,15 @@ import com.Nxer.TwistSpaceTechnology.common.GTCMItemList;
 import com.Nxer.TwistSpaceTechnology.common.block.BlockEssentiaDiscretizer;
 import com.Nxer.TwistSpaceTechnology.common.init.TstBlocks;
 import com.Nxer.TwistSpaceTechnology.common.machine.GTCM_ElvenWorkshop;
+import com.Nxer.TwistSpaceTechnology.common.machine.GT_TileEntity_IndustrialMagicMatrix;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_BloodyHell;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_EcoSphereSimulator;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_IndustrialAlchemyTower;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_InfusionMaterialDispenser;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_LaserMeteorMiner;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_MegaMacerator;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_PrimordialDisjunctus;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_SkypiercerTower;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_StarThatNeverWas;
 import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
@@ -133,7 +139,7 @@ public class TCResearches {
                 .setSpecial()
                 .registerResearchItem();
 
-        if (GTCM_ElvenWorkshop.isEnabled()) {
+        if (isEnabled(GTCM_ElvenWorkshop.class)) {
             new ResearchItem(
                 // #tr tc.research_name.BH_ELVEN_WORKSHOP
                 // # Elven Workshop
@@ -167,7 +173,7 @@ public class TCResearches {
                     .registerResearchItem();
         }
 
-        if (tc.industrialMagicMatrix.enabled) {
+        if (isEnabled(GT_TileEntity_IndustrialMagicMatrix.class)) {
             // spotless:off
             // #tr tc.research_text.INDUSTRIAL_MAGIC_MATRIX.1
             // # Death, Evil, Abomination, Grievance, Murderous Intent, Curse of Misfortune, Hell, Ethics, Fool, Tyrant, Sinner, Cunning, Thief, Despicable, Evil, Poison, Hunger, Epidemic, Earthquake, Heavenly Change, Alien, Human, Calamity Forever, Time, Spirit, Root, Fiction, Darkness, Innocence, Life, or Something Called Fear.
@@ -197,7 +203,7 @@ public class TCResearches {
                     .registerResearchItem();
         }
 
-        if (TST_EcoSphereSimulator.isEnabled()) {
+        if (isEnabled(TST_EcoSphereSimulator.class)) {
             // spotless:off
             // #tr tc.research_name.ECO_SPHERE_SIMULATOR
             // # Eco-Sphere Simulator
@@ -1004,7 +1010,7 @@ public class TCResearches {
                     .setConcealed()
                     .registerResearchItem();
             ThaumcraftApi.addWarpToResearch("ECO_SPHERE_UPGRADE_4", 2);
-            if (TST_BloodyHell.isEnabled()) {
+            if (isEnabled(TST_BloodyHell.class)) {
                 // spotless:off
                 // #tr tc.research_name.ECO_SPHERE_UPGRADE_5
                 // # Eco-Sphere Upgrade: Blood Orb
@@ -1082,7 +1088,7 @@ public class TCResearches {
                     .setConcealed()
                     .registerResearchItem();
             ThaumcraftApi.addWarpToResearch("ECO_SPHERE_UPGRADE_6", 3);
-            if (TST_MegaMacerator.isEnabled()) {
+            if (isEnabled(TST_MegaMacerator.class)) {
                 // spotless:off
                 // #tr tc.research_name.ECO_SPHERE_UPGRADE_7
                 // # Eco-Sphere Upgrade: Output Pulverization
@@ -1154,7 +1160,7 @@ public class TCResearches {
                         .registerResearchItem();
         }
 
-        if (TST_BloodyHell.isEnabled()) {
+        if (isEnabled(TST_BloodyHell.class)) {
             // spotless:off
             // #tr tc.research_name.BLOODY_HELL
             // # Bloody Hell
@@ -1245,7 +1251,7 @@ public class TCResearches {
                     .registerResearchItem();
         }
 
-        if (tc.industrialAlchemyTower.enabled) {
+        if (isEnabled(TST_IndustrialAlchemyTower.class)) {
             // spotless:off
             // #tr tc.research_name.INDUSTRIAL_ALCHEMY_TOWER
             // # Industrial Alchemy Tower
@@ -1306,7 +1312,7 @@ public class TCResearches {
                     .setSecondary()
                     .registerResearchItem();
         }
-        if (tc.primordialDisjunctus.enabled) {
+        if (isEnabled(TST_PrimordialDisjunctus.class)) {
             // spotless:off
             // #tr tc.research_name.PRIMORDIAL_DISJUNCTUS
             // # Primordial Disjunctus
@@ -1337,7 +1343,7 @@ public class TCResearches {
                     .setParents(essentiaParent)
                     .registerResearchItem();
         }
-        if (tc.skypiercerTower.enabled) {
+        if (isEnabled(TST_SkypiercerTower.class)) {
             // spotless:off
             // #tr tc.research_name.SKYPIERCER_TOWER
             // # Skypiercer Tower
@@ -1380,7 +1386,7 @@ public class TCResearches {
                     .setParents(essentiaParent)
                     .registerResearchItem();
         }
-        if (tc.infusionMaterialDispenser.enabled) {
+        if (isEnabled(TST_InfusionMaterialDispenser.class)) {
             // spotless:off
             // #tr tc.research_name.INFUSION_MATERIAL_DISPENSER
             // # Infusion Material Dispenser
@@ -1457,7 +1463,7 @@ public class TCResearches {
                     .registerResearchItem();
         }
 
-        if (TST_LaserMeteorMiner.isEnabled()) {
+        if (isEnabled(TST_LaserMeteorMiner.class)) {
             // spotless:off
             // #tr tc.research_name.TST_METEOR_MINER
             // # Laser Meteor Miner
@@ -1520,7 +1526,7 @@ public class TCResearches {
                         new ResearchPage(infusionRecipeActiveMineralSeedPowder))
                     .registerResearchItem();
 
-            if (TST_StarThatNeverWas.isEnabled()) {
+            if (isEnabled(TST_StarThatNeverWas.class)) {
                 // spotless:off
                 // #tr tc.research_name.TST_CONDENSED_STAR_CORE
                 // # Condensed Star Core

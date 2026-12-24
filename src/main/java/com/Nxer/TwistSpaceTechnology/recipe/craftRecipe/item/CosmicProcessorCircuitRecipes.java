@@ -8,6 +8,7 @@ import static com.Nxer.TwistSpaceTechnology.common.GTCMItemList.ParticleTrapTime
 import static com.Nxer.TwistSpaceTechnology.common.GTCMItemList.SeedsSpaceTime;
 import static com.Nxer.TwistSpaceTechnology.common.GTCMItemList.SpaceTimeSuperconductingInlaidMotherboard;
 import static com.Nxer.TwistSpaceTechnology.common.machine.MiscHelper.scanningLV;
+import static com.Nxer.TwistSpaceTechnology.config.TstConfig.isEnabled;
 import static com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_UEV;
 import static com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_UIV;
 import static com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_UMV;
@@ -426,7 +427,7 @@ public class CosmicProcessorCircuitRecipes {
             .addTo(GTCMRecipe.MicroSpaceTimeFabricatorioRecipeMap);
 
         // MicroSpaceTimeFabricatorio
-        if (TST_MicroSpaceTimeFabricatorio.isEnabled()) {
+        if (isEnabled(TST_MicroSpaceTimeFabricatorio.class)) {
             GTValues.RA.stdBuilder()
                 .metadata(
                     RESEARCH_ITEM,

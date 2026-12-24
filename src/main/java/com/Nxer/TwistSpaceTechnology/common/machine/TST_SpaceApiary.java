@@ -135,10 +135,6 @@ public abstract class TST_SpaceApiary extends TileEntityModuleBase implements TS
         return TstConfig.machine(Settings.class);
     }
 
-    public static boolean isEnabled() {
-        return settings().enabled;
-    }
-
     // region Class Constructor
     public TST_SpaceApiary(int aID, String aName, String aNameRegional, int tTier, int tModuleTier, int tMinMotorTier,
         int bufferSizeMultiplier) {

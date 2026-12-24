@@ -108,10 +108,6 @@ public class GT_TileEntity_IndustrialMagicMatrix extends GTCM_MultiMachineBase<G
     public static final String MACHINE_ID = "IndustrialMagicMatrix";
     private static final MachineText TEXT = new MachineText(MACHINE_ID);
 
-    public static boolean isEnabled() {
-        return TstConfig.thaumcraft().industrialMagicMatrix.enabled;
-    }
-
     // region Class Constructor
     public GT_TileEntity_IndustrialMagicMatrix(int id) {
         super(id, MACHINE_ID, TEXT);

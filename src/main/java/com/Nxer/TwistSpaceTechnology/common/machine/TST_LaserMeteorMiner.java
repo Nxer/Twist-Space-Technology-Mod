@@ -211,10 +211,6 @@ public class TST_LaserMeteorMiner extends MTEExtendedPowerMultiBlockBase<TST_Las
         return TstConfig.machine(Settings.class);
     }
 
-    public static boolean isEnabled() {
-        return settings().enabled;
-    }
-
     // region Class Constructor
     public TST_LaserMeteorMiner(int id) {
         this(id, "Name" + MACHINE_ID, TEXT.tr("name"));

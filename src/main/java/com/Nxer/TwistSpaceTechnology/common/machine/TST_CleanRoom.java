@@ -125,10 +125,6 @@ public class TST_CleanRoom extends MTEExtendedPowerMultiBlockBase<TST_CleanRoom>
         return TstConfig.machine(Settings.class);
     }
 
-    public static boolean isEnabled() {
-        return settings().enabled;
-    }
-
     // region Class Constructor
     public TST_CleanRoom(int id) {
         this(id, "Name" + MACHINE_ID, TEXT.tr("name"));

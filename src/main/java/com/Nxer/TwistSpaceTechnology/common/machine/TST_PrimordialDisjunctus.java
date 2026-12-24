@@ -84,10 +84,6 @@ public class TST_PrimordialDisjunctus extends GTCM_MultiMachineBase<TST_Primordi
     public static final String MACHINE_ID = "PrimordialDisjunctus";
     private static final MachineText TEXT = new MachineText(MACHINE_ID);
 
-    public static boolean isEnabled() {
-        return TstConfig.thaumcraft().primordialDisjunctus.enabled;
-    }
-
     // region Class Constructor
     public TST_PrimordialDisjunctus(int id) {
         super(id, MACHINE_ID, TEXT);

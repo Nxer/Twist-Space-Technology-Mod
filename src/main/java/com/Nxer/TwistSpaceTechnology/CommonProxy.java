@@ -1,5 +1,6 @@
 package com.Nxer.TwistSpaceTechnology;
 
+import static com.Nxer.TwistSpaceTechnology.config.TstConfig.isEnabled;
 import static com.Nxer.TwistSpaceTechnology.loader.FeatureRegistration.PLAN;
 import static com.Nxer.TwistSpaceTechnology.loader.RecipeLoader.loadRecipesServerStarted;
 
@@ -72,7 +73,7 @@ public class CommonProxy {
         PLAN.run(Phase.ITEMS);
 
         TCLoader.preInit();
-        if (TstConfig.machine(TST_EcoSphereSimulator.Settings.class).enabled) {
+        if (isEnabled(TST_EcoSphereSimulator.class)) {
             if (TCLoader.TC_Installed) {
                 FMLCommonHandler.instance()
                     .bus()
@@ -112,7 +113,7 @@ public class CommonProxy {
         LazyStaticsInitLoader.initStaticsOnInit();
         MachineLoader.loadMachines();
         PLAN.run(Phase.MACHINES);
-        if (TST_Computer.isEnabled()) GT_Hatch_RackComputationMonitor.run();
+        if (isEnabled(TST_Computer.class)) GT_Hatch_RackComputationMonitor.run();
         EntityRegistry.registerModEntity(
             EntityMountableBlock.class,
             "TST:EntityMountableBlock",
@@ -129,7 +130,7 @@ public class CommonProxy {
         TST_Network.registryNetwork();
         MaterialFix.load();
         BECCondensates.initializeFluids();
-        if (TST_BigBroArray.isEnabled()) {
+        if (isEnabled(TST_BigBroArray.class)) {
             TST_BigBroArray.registerUUForArray();
             TST_BigBroArray.getGeneratorsForArray();
             TST_BigBroArray.initializeMaterials();
@@ -138,7 +139,7 @@ public class CommonProxy {
         }
         DimensionSystemInit.init();
 
-        if (TST_ProcessingArray.isEnabled()) {
+        if (isEnabled(TST_ProcessingArray.class)) {
             PAHelper.initStatics();
         }
 
