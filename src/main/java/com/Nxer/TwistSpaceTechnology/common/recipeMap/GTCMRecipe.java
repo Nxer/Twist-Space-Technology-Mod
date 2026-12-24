@@ -64,7 +64,11 @@ import gtnhlanth.common.register.LanthItemList;
 public class GTCMRecipe {
 
     private static UnaryOperator<HandlerInfo.Builder> displayMachine(GTCMItemList machine) {
-        return builder -> machine.hasBeenSet() ? builder.setDisplayStack(machine.get(1)) : builder;
+        return builder -> displayMachine(builder, machine);
+    }
+
+    private static HandlerInfo.Builder displayMachine(HandlerInfo.Builder builder, GTCMItemList machine) {
+        return machine.hasBeenSet() ? builder.setDisplayStack(machine.get(1)) : builder;
     }
 
     // #tr tst.recipe.IntensifyChemicalDistorterRecipeMap.name
@@ -81,7 +85,7 @@ public class GTCMRecipe {
         .progressBar(GTUITextures.PROGRESSBAR_ARROW_MULTIPLE)
         .frontend(TST_GeneralFrontend::new)
         .neiHandlerInfo(
-            builder -> builder.setDisplayStack(GTCMItemList.IntensifyChemicalDistorter.get(1))
+            builder -> displayMachine(builder, GTCMItemList.IntensifyChemicalDistorter)
                 .setMultipleWidgetsAllowed(false))
         .build();
 
@@ -94,7 +98,7 @@ public class GTCMRecipe {
         .progressBar(GTUITextures.PROGRESSBAR_ARROW_MULTIPLE)
         .frontend(TST_GeneralFrontend::new)
         .neiHandlerInfo(
-            builder -> builder.setDisplayStack(GTCMItemList.PreciseHighEnergyPhotonicQuantumMaster.get(1))
+            builder -> displayMachine(builder, GTCMItemList.PreciseHighEnergyPhotonicQuantumMaster)
                 .setMultipleWidgetsAllowed(false))
         .build();
 
@@ -108,9 +112,7 @@ public class GTCMRecipe {
         .addSpecialTexture(83, 116, 10, 16, UITexture.fullImage(GTPlusPlus.ID, "gui/picture/arrow_white_down"))
         .neiTransferRect(78, 114, 20, 20)
         .frontend(TST_MiracleTopFrontend::new)
-        .neiHandlerInfo(
-            builder -> builder.setDisplayStack(GTCMItemList.MiracleTop.get(1))
-                .setMultipleWidgetsAllowed(false))
+        .neiHandlerInfo(builder -> displayMachine(builder, GTCMItemList.MiracleTop).setMultipleWidgetsAllowed(false))
         .build();
 
     // #tr tst.recipe.MiracleTopNACRecipeCategory.name
@@ -120,8 +122,7 @@ public class GTCMRecipe {
         "tst.recipe.MiracleTopNACRecipeCategory.name",
         MiracleTopRecipeMap,
         RecipeCategorySetting::getDefault,
-        builder -> builder.setDisplayStack(GTCMItemList.MiracleTop.get(1))
-            .setMultipleWidgetsAllowed(false));
+        builder -> displayMachine(builder, GTCMItemList.MiracleTop).setMultipleWidgetsAllowed(false));
 
     // #tr tst.recipe.QuantumInversionRecipeMap.name
     // # Quantum Inversion
@@ -131,7 +132,7 @@ public class GTCMRecipe {
         .frontend(TST_RecipeMapFrontend::new)
         .maxIO(4, 4, 2, 2)
         .progressBar(GTUITextures.PROGRESSBAR_ARROW_MULTIPLE)
-        .neiHandlerInfo(builder -> builder.setDisplayStack(GTCMItemList.MiracleTop.get(1)))
+        .neiHandlerInfo(displayMachine(GTCMItemList.MiracleTop))
         .build();
 
     // #tr tst.recipe.CrystallineInfinitierRecipeMap.name
@@ -142,7 +143,7 @@ public class GTCMRecipe {
         .maxIO(4, 4, 4, 1)
         .progressBar(GTUITextures.PROGRESSBAR_ARROW_MULTIPLE)
         .frontend(TST_GeneralFrontend::new)
-        .neiHandlerInfo(builder -> builder.setDisplayStack(GTCMItemList.CrystallineInfinitier.get(1)))
+        .neiHandlerInfo(displayMachine(GTCMItemList.CrystallineInfinitier))
         .neiSpecialInfoFormatter(new SimpleSpecialValueFormatter("GT5U.nei.tier"))
         .build();
 
@@ -210,7 +211,7 @@ public class GTCMRecipe {
         .maxIO(16, 4, 16, 1)
         .progressBar(GTUITextures.PROGRESSBAR_ARROW_MULTIPLE)
         .frontend(TST_GeneralFrontend::new)
-        .neiHandlerInfo(builder -> builder.setDisplayStack(GTCMItemList.MiracleTop.get(1)))
+        .neiHandlerInfo(displayMachine(GTCMItemList.MiracleTop))
         .build();
 
     // #tr tst.recipe.OreProcessingVisualRecipeMap.name
@@ -241,7 +242,7 @@ public class GTCMRecipe {
         .of("tst.recipe.StellarForgeRecipeMap.name")
         .maxIO(6, 6, 1, 2)
         .progressBar(GTUITextures.PROGRESSBAR_ARROW_MULTIPLE)
-        .neiHandlerInfo(builder -> builder.setDisplayStack(GTCMItemList.MiracleDoor.get(1)))
+        .neiHandlerInfo(displayMachine(GTCMItemList.MiracleDoor))
         .frontend(TST_StellarForgeFrontend::new)
         .useSpecialSlot()
         .build();
@@ -253,7 +254,7 @@ public class GTCMRecipe {
         .of("tst.recipe.StellarForgeAlloySmelterRecipeMap.name")
         .maxIO(9, 9, 3, 3)
         .progressBar(GTUITextures.PROGRESSBAR_ARROW_MULTIPLE)
-        .neiHandlerInfo(builder -> builder.setDisplayStack(GTCMItemList.MiracleDoor.get(1)))
+        .neiHandlerInfo(displayMachine(GTCMItemList.MiracleDoor))
         .frontend(TST_StellarForgeFrontend::new)
         .useSpecialSlot()
         .build();
@@ -280,7 +281,7 @@ public class GTCMRecipe {
         .neiTransferRect(88, 8, 18, 72)
         .neiTransferRect(124, 8, 18, 72)
         .neiTransferRect(142, 26, 18, 18)
-        .neiHandlerInfo(builder -> builder.setDisplayStack(GTCMItemList.IndistinctTentacle.get(1)))
+        .neiHandlerInfo(displayMachine(GTCMItemList.IndistinctTentacle))
         .frontend(TST_AssemblyLineFrontend::new)
         .build();
 
@@ -292,7 +293,7 @@ public class GTCMRecipe {
         .frontend(TST_RecipeMapFrontend::new)
         .maxIO(1, 1, 1, 1)
         .progressBar(GTUITextures.PROGRESSBAR_ARROW_MULTIPLE)
-        .neiHandlerInfo(builder -> builder.setDisplayStack(GTCMItemList.MiracleDoor.get(1)))
+        .neiHandlerInfo(displayMachine(GTCMItemList.MiracleDoor))
         .build();
 
     // #tr tst.recipe.StarKernelGeneratorRecipeMap.name
@@ -654,7 +655,7 @@ public class GTCMRecipe {
         .of("tst.recipe.MicroSpaceTimeFabricatorioRecipeMap.name", TST_RecipeMapBackend::new)
         .frontend(TST_RecipeMapFrontend::new)
         .maxIO(6, 2, 3, 1)
-        .neiHandlerInfo(builder -> builder.setDisplayStack(GTCMItemList.MicroSpaceTimeFabricatorio.get(1)))
+        .neiHandlerInfo(displayMachine(GTCMItemList.MicroSpaceTimeFabricatorio))
         .build();
 
     private static final Comparator<ItemStack> COMPARE_ITEMSTACK_BY_DAMAGE = Comparator
@@ -725,9 +726,7 @@ public class GTCMRecipe {
         .maxIO(16, 1, 0, 0)
         .progressBar(GTUITextures.PROGRESSBAR_ARROW_MULTIPLE)
         .frontend(TST_GeneralFrontend::new)
-        .neiHandlerInfo(
-            builder -> builder.setDisplayStack(GTCMItemList.ExtremeCraftCenter.get(1))
-                .setMaxRecipesPerPage(1))
+        .neiHandlerInfo(builder -> displayMachine(builder, GTCMItemList.ExtremeCraftCenter).setMaxRecipesPerPage(1))
         .build();
 
     // #tr tst.recipe.IndustrialAlchemyTowerRecipeMap.name
@@ -803,7 +802,7 @@ public class GTCMRecipe {
         .of("tst.recipe.NetherInterfaceVisualRecipeMap.name", TST_RecipeMapBackend::new)
         .frontend(TST_RecipeMapFrontend::new)
         .maxIO(0, 6, 1, 2)
-        .neiHandlerInfo(builder -> builder.setDisplayStack(GTCMItemList.NetherInterface.get(1)))
+        .neiHandlerInfo(displayMachine(GTCMItemList.NetherInterface))
         .progressBar(GTUITextures.PROGRESSBAR_ARROW_MULTIPLE)
         .build();
 

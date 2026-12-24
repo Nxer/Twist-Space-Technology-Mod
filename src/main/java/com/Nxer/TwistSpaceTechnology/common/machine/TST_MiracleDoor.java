@@ -123,6 +123,10 @@ public class TST_MiracleDoor extends WirelessEnergyMultiMachineBase<TST_MiracleD
         return TstConfig.machine(Settings.class);
     }
 
+    public static boolean isEnabled() {
+        return settings().enabled;
+    }
+
     // region Class Constructor
     public TST_MiracleDoor(int id) {
         super(id, TEXT);

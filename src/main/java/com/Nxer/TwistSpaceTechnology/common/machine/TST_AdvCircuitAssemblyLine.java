@@ -90,8 +90,6 @@ public class TST_AdvCircuitAssemblyLine extends GTCM_MultiMachineBase<TST_AdvCir
         public Settings(ConfigReader reader) {
             super(reader, MACHINE_ID);
         }
-
-        public final boolean enabled = enable(true);
     }
 
     public static boolean isEnabled() {

@@ -65,8 +65,6 @@ public class MM_LargeNeutronOscillator
         public Settings(ConfigReader reader) {
             super(reader, MACHINE_ID);
         }
-
-        public final boolean enabled = enable(true);
     }
 
     private static Settings settings() {

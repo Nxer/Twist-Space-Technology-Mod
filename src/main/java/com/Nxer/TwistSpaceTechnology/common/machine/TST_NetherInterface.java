@@ -70,7 +70,7 @@ public class TST_NetherInterface extends GTCM_MultiMachineBase<TST_NetherInterfa
     public static final class Settings extends MachineSettings {
 
         public Settings(ConfigReader reader) {
-            super(reader, MACHINE_ID);
+            super(reader, MACHINE_ID, Registration.DISABLED);
         }
 
         public final int cycleTicks = ticks("cycleTicks", 1200, 1, Integer.MAX_VALUE, "Processing cycle | 处理周期");
@@ -98,6 +98,10 @@ public class TST_NetherInterface extends GTCM_MultiMachineBase<TST_NetherInterfa
 
     private static Settings settings() {
         return TstConfig.machine(Settings.class);
+    }
+
+    public static boolean isEnabled() {
+        return settings().enabled;
     }
 
     // region Class Constructor

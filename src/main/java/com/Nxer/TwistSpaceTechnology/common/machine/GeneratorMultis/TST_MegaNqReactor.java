@@ -178,6 +178,10 @@ public class TST_MegaNqReactor extends TST_GeneratorBase<TST_MegaNqReactor>
         return TstConfig.machine(Settings.class);
     }
 
+    public static boolean isEnabled() {
+        return settings().enabled;
+    }
+
     // region Class Constructor
     public TST_MegaNqReactor(int id) {
         super(id, TEXT);

@@ -54,8 +54,6 @@ public class TST_LargeSteamForgeHammer extends TST_SteamMultiMachineBase<TST_Lar
         public Settings(ConfigReader reader) {
             super(reader, MACHINE_ID);
         }
-
-        public final boolean enabled = enable(true);
     }
 
     public static boolean isEnabled() {

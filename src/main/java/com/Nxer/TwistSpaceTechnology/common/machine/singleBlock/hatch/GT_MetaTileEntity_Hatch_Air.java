@@ -31,7 +31,7 @@ public class GT_MetaTileEntity_Hatch_Air extends MTEHatchFluidGenerator implemen
     public static final class Settings extends MachineSettings {
 
         public Settings(ConfigReader reader) {
-            super(reader, MACHINE_ID);
+            super(reader, MACHINE_ID, Registration.ALWAYS);
         }
 
         public final double fillSeconds = decimal("fillSeconds", 1d, "Time to fill the hatch (seconds) | 充满进气仓的时间（秒）");

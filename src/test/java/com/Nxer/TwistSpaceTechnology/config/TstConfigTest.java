@@ -122,16 +122,22 @@ class TstConfigTest {
         assertTrue(dsp.indexOf("secondsOfLaunchingSolarSail") < dsp.indexOf("EUTOfLaunchingSolarSail"));
         ConfigFiles next = ConfigFiles.open(original, ForgeTestFile::new);
         assertEquals(
-            19,
+            20,
             next.get(Part.DSP)
                 .getCategory("dsp")
                 .size());
         assertTrue(
             next.get(Part.SYSTEMS)
                 .hasKey("spacestation", "activateMegaSpaceStation"));
-        assertTrue(
+        assertFalse(
             next.get(Part.SYSTEMS)
+                .hasCategory("bottledchaos"));
+        assertTrue(
+            next.get(Part.MACHINES)
                 .hasKey("bottledchaos", "CycleRecipes"));
+        assertTrue(
+            next.get(Part.DSP)
+                .hasKey("dsp", "enabled"));
         assertTrue(
             next.get(Part.MACHINES)
                 .hasKey("modularizedmachinestuffs", "SpeedMultiplierOfSpeedController"));
@@ -182,7 +188,8 @@ class TstConfigTest {
         assertFalse(reset.machines.general.defaultBatchMode);
         assertFalse(
             test.get(Part.DSP)
-                .hasCategory("dsp"));
+                .hasKey("dsp", "other"));
+        assertTrue(reset.systems.dysonSphere.enabled);
         ConfigFiles dirty = new ConfigFiles();
         dirty.get(Part.MACHINES)
             .get("general", "DEFAULT_BATCH_MODE", true);

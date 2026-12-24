@@ -14,6 +14,7 @@ import com.Nxer.TwistSpaceTechnology.common.entity.EntityMountableBlock;
 import com.Nxer.TwistSpaceTechnology.common.ic2Crop.CropInfo;
 import com.Nxer.TwistSpaceTechnology.common.machine.EcoSphere.Mode.Handler.DirectedMobClonerRecipeCache;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_BigBroArray;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_Computer;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_EcoSphereSimulator;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_ProcessingArray;
 import com.Nxer.TwistSpaceTechnology.common.machine.singleBlock.hatch.GT_Hatch_RackComputationMonitor;
@@ -111,7 +112,7 @@ public class CommonProxy {
         LazyStaticsInitLoader.initStaticsOnInit();
         MachineLoader.loadMachines();
         PLAN.run(Phase.MACHINES);
-        GT_Hatch_RackComputationMonitor.run();
+        if (TST_Computer.isEnabled()) GT_Hatch_RackComputationMonitor.run();
         EntityRegistry.registerModEntity(
             EntityMountableBlock.class,
             "TST:EntityMountableBlock",

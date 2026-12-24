@@ -139,18 +139,42 @@ public final class MachineLoader {
 
         // region multi Machine controller
 
-        GTCMItemList.IntensifyChemicalDistorter.set(new GT_TileEntity_IntensifyChemicalDistorter(19001));
-        GTCMItemList.PreciseHighEnergyPhotonicQuantumMaster.set(new GT_TileEntity_PreciseHighEnergyPhotonicQuantumMaster(19002));
-        GTCMItemList.MiracleTop.set(new GT_TileEntity_MiracleTop(19003));
-        GTCMItemList.MagneticDrivePressureFormer.set(new GT_TileEntity_MagneticDrivePressureFormer(19004));
-        GTCMItemList.PhysicalFormSwitcher.set(new GT_TileEntity_PhysicalFormSwitcher(19005));
-        GTCMItemList.MagneticMixer.set(new GT_TileEntity_MagneticMixer(19006));
-        GTCMItemList.MagneticDomainConstructor.set(new GT_TileEntity_MagneticDomainConstructor(19007));
-        GTCMItemList.Silksong.set(new GT_TileEntity_Silksong(19008));
-        GTCMItemList.HolySeparator.set(new GT_TileEntity_HolySeparator(19009));
-        GTCMItemList.SpaceScaler.set(new GT_TileEntity_SpaceScaler(19010));
-        GTCMItemList.MoleculeDeconstructor.set(new GT_TileEntity_MoleculeDeconstructor(19011));
-        GTCMItemList.CrystallineInfinitier.set(new GTCM_CrystallineInfinitier(19012));
+        if (GT_TileEntity_IntensifyChemicalDistorter.isEnabled()) {
+            GTCMItemList.IntensifyChemicalDistorter.set(new GT_TileEntity_IntensifyChemicalDistorter(19001));
+        }
+        if (GT_TileEntity_PreciseHighEnergyPhotonicQuantumMaster.isEnabled()) {
+            GTCMItemList.PreciseHighEnergyPhotonicQuantumMaster.set(new GT_TileEntity_PreciseHighEnergyPhotonicQuantumMaster(19002));
+        }
+        if (GT_TileEntity_MiracleTop.isEnabled()) {
+            GTCMItemList.MiracleTop.set(new GT_TileEntity_MiracleTop(19003));
+        }
+        if (GT_TileEntity_MagneticDrivePressureFormer.isEnabled()) {
+            GTCMItemList.MagneticDrivePressureFormer.set(new GT_TileEntity_MagneticDrivePressureFormer(19004));
+        }
+        if (GT_TileEntity_PhysicalFormSwitcher.isEnabled()) {
+            GTCMItemList.PhysicalFormSwitcher.set(new GT_TileEntity_PhysicalFormSwitcher(19005));
+        }
+        if (GT_TileEntity_MagneticMixer.isEnabled()) {
+            GTCMItemList.MagneticMixer.set(new GT_TileEntity_MagneticMixer(19006));
+        }
+        if (GT_TileEntity_MagneticDomainConstructor.isEnabled()) {
+            GTCMItemList.MagneticDomainConstructor.set(new GT_TileEntity_MagneticDomainConstructor(19007));
+        }
+        if (GT_TileEntity_Silksong.isEnabled()) {
+            GTCMItemList.Silksong.set(new GT_TileEntity_Silksong(19008));
+        }
+        if (GT_TileEntity_HolySeparator.isEnabled()) {
+            GTCMItemList.HolySeparator.set(new GT_TileEntity_HolySeparator(19009));
+        }
+        if (GT_TileEntity_SpaceScaler.isEnabled()) {
+            GTCMItemList.SpaceScaler.set(new GT_TileEntity_SpaceScaler(19010));
+        }
+        if (GT_TileEntity_MoleculeDeconstructor.isEnabled()) {
+            GTCMItemList.MoleculeDeconstructor.set(new GT_TileEntity_MoleculeDeconstructor(19011));
+        }
+        if (GTCM_CrystallineInfinitier.isEnabled()) {
+            GTCMItemList.CrystallineInfinitier.set(new GTCM_CrystallineInfinitier(19012));
+        }
 
         if (TST_DSPLauncher.isEnabled()) {
             GTCMItemList.DSPLauncher.set(new TST_DSPLauncher(19013));
@@ -164,7 +188,9 @@ public final class MachineLoader {
             GTCMItemList.ArtificialStar.set(new TST_ArtificialStar(19015));
         }
 
-        GTCMItemList.MiracleDoor.set(new TST_MiracleDoor(19016));
+        if (TST_MiracleDoor.isEnabled()) {
+            GTCMItemList.MiracleDoor.set(new TST_MiracleDoor(19016));
+        }
 
         if (TST_OreProcessingFactory.isEnabled()) {
             GTCMItemList.OreProcessingFactory.set(new TST_OreProcessingFactory(19017));
@@ -196,23 +222,37 @@ public final class MachineLoader {
             GTCMItemList.MegaBrickedBlastFurnace.set(new GT_TileEntity_MegaBrickedBlastFurnace(19022));
         }
 
-        GTCMItemList.Scavenger.set(new TST_Scavenger(19023));
-        GTCMItemList.superCleanRoom.set(new TST_CleanRoom(19024));
+        if (TST_Scavenger.isEnabled()) {
+            GTCMItemList.Scavenger.set(new TST_Scavenger(19023));
+        }
+        if (TST_CleanRoom.isEnabled()) {
+            GTCMItemList.superCleanRoom.set(new TST_CleanRoom(19024));
+        }
 
         if (TST_BiosphereIII.isEnabled()) {
             GTCMItemList.BiosphereIII.set(new TST_BiosphereIII(19025));
         }
 
-        GTCMItemList.MegaEggGenerator.set(new GT_TileEntity_MegaEggGenerator(19026));
-        GTCMItemList.AdvancedMegaOilCracker.set(new TST_AdvancedMegaOilCracker(19027));
-        GTCMItemList.IndistinctTentacle.set(new TST_IndistinctTentacle(19028));
+        if (GT_TileEntity_MegaEggGenerator.isEnabled()) {
+            GTCMItemList.MegaEggGenerator.set(new GT_TileEntity_MegaEggGenerator(19026));
+        }
+        if (TST_AdvancedMegaOilCracker.isEnabled()) {
+            GTCMItemList.AdvancedMegaOilCracker.set(new TST_AdvancedMegaOilCracker(19027));
+        }
+        if (TST_IndistinctTentacle.isEnabled()) {
+            GTCMItemList.IndistinctTentacle.set(new TST_IndistinctTentacle(19028));
+        }
 
         if (TST_Computer.isEnabled()) {
             GTCMItemList.AstralComputingArray.set(new TST_Computer(19029));
         }
 
-        GTCMItemList.ThermalEnergyDevourer.set(new TST_ThermalEnergyDevourer(19030));
-        GTCMItemList.VacuumFilterExtractor.set(new TST_VacuumFilterExtractor(19031));
+        if (TST_ThermalEnergyDevourer.isEnabled()) {
+            GTCMItemList.ThermalEnergyDevourer.set(new TST_ThermalEnergyDevourer(19030));
+        }
+        if (TST_VacuumFilterExtractor.isEnabled()) {
+            GTCMItemList.VacuumFilterExtractor.set(new TST_VacuumFilterExtractor(19031));
+        }
 
         if (TST_LargeSteamForgeHammer.isEnabled()) {
             GTCMItemList.LargeSteamForgeHammer.set(new TST_LargeSteamForgeHammer(19032));
@@ -222,10 +262,18 @@ public final class MachineLoader {
             GTCMItemList.LargeSteamAlloySmelter.set(new TST_LargeSteamAlloySmelter(19033));
         }
 
-        GTCMItemList.EyeOfWood.set(new TST_EyeOfWood(19034));
-        GTCMItemList.BeeEngineer.set(new TST_BeeEngineer(19035));
-        GTCMItemList.MegaMacerator.set(new TST_MegaMacerator(19036));
-        GTCMItemList.HephaestusAtelier.set(new TST_HephaestusAtelier(19037));
+        if (TST_EyeOfWood.isEnabled()) {
+            GTCMItemList.EyeOfWood.set(new TST_EyeOfWood(19034));
+        }
+        if (TST_BeeEngineer.isEnabled()) {
+            GTCMItemList.BeeEngineer.set(new TST_BeeEngineer(19035));
+        }
+        if (TST_MegaMacerator.isEnabled()) {
+            GTCMItemList.MegaMacerator.set(new TST_MegaMacerator(19036));
+        }
+        if (TST_HephaestusAtelier.isEnabled()) {
+            GTCMItemList.HephaestusAtelier.set(new TST_HephaestusAtelier(19037));
+        }
 
         if (TST_DeployedNanoCore.isEnabled()) {
             GTCMItemList.DeployedNanoCore.set(new TST_DeployedNanoCore(19038));
@@ -287,13 +335,15 @@ public final class MachineLoader {
                     10));
         }
 
-        GTCMItemList.ExtremeCraftCenter.set(new TST_MegaCraftingCenter(19052));
+        if (TST_MegaCraftingCenter.isEnabled()) {
+            GTCMItemList.ExtremeCraftCenter.set(new TST_MegaCraftingCenter(19052));
 
-        // #tr tst.machine.PatternAccessHatch.name
-        // # Pattern Access Hatch
-        // #zh_CN 样板访问仓
-        GTCMItemList.PatternAccessHatch
-            .set(new TST_PatternAccessHatch(18847, "NamePatternAccessHatch", TSTUtils.tr("tst.machine.PatternAccessHatch.name"), 9));
+            // #tr tst.machine.PatternAccessHatch.name
+            // # Pattern Access Hatch
+            // #zh_CN 样板访问仓
+            GTCMItemList.PatternAccessHatch
+                .set(new TST_PatternAccessHatch(18847, "NamePatternAccessHatch", TSTUtils.tr("tst.machine.PatternAccessHatch.name"), 9));
+        }
 
         if (GTCM_LightningSpire.isEnabled()) {
             GTCMItemList.LightningSpire.set(new GTCM_LightningSpire(19053));
@@ -321,17 +371,16 @@ public final class MachineLoader {
             GTCMItemList.IncompactCyclotron.set(new TST_IncompactCyclotron(19058));
         }
 
-        if (controllers.enabled) {
+        if (TST_StrangeMatterAggregator.isEnabled()) {
             GTCMItemList.StrangeMatterAggregator.set(new TST_StrangeMatterAggregator(19059));
         }
 
-        GTCMItemList.MicroSpaceTimeFabricatorio.set(new TST_MicroSpaceTimeFabricatorio(19060));
+        if (TST_MicroSpaceTimeFabricatorio.isEnabled()) {
+            GTCMItemList.MicroSpaceTimeFabricatorio.set(new TST_MicroSpaceTimeFabricatorio(19060));
+        }
 
         if (TST_BloodyHell.isEnabled()) {
             GTCMItemList.BloodyHell.set(new TST_BloodyHell(19061));
-        }
-
-        if (TST_BloodyHell.isBloodHatchEnabled()) {
             GTCMItemList.BloodOrbHatch.set(new TST_BloodOrbHatch(18846));
         }
 
@@ -339,7 +388,9 @@ public final class MachineLoader {
             GTCMItemList.MegaStoneBreaker.set(new TST_MegaStoneBreaker(19062));
         }
 
-        GTCMItemList.ManufacturingCenter.set(new TST_ManufacturingCenter(19063));
+        if (TST_ManufacturingCenter.isEnabled()) {
+            GTCMItemList.ManufacturingCenter.set(new TST_ManufacturingCenter(19063));
+        }
 
         if (TST_IndustrialAlchemyTower.isEnabled()) {
             GTCMItemList.IndustrialAlchemyTower.set(new TST_IndustrialAlchemyTower(19064));
@@ -401,19 +452,25 @@ public final class MachineLoader {
             GTCMItemList.LargeSolarBoiler.set(new TST_LargeSolarBoiler(19076));
         }
 
-        GTCMItemList.NetherInterface.set(new TST_NetherInterface(19077));
+        if (TST_NetherInterface.isEnabled()) {
+            GTCMItemList.NetherInterface.set(new TST_NetherInterface(19077));
+        }
 
         if (TST_SuperWaterPurifier.isEnabled()) {
             GTCMItemList.SuperWaterPurifier.set(new TST_SuperWaterPurifier(19078));
         }
 
-        GTCMItemList.IntegratedAssemblyMatrix.set(new TST_IntegratedAssemblyMatrix(19079));
+        if (TST_IntegratedAssemblyMatrix.isEnabled()) {
+            GTCMItemList.IntegratedAssemblyMatrix.set(new TST_IntegratedAssemblyMatrix(19079));
+        }
 
         if (TST_MegaSolarPanelFactory.isEnabled()) {
             GTCMItemList.MegaSolarPanelFactory.set(new TST_MegaSolarPanelFactory(19080));
         }
 
-        GTCMItemList.MegaNqReactor.set(new TST_MegaNqReactor(19081));
+        if (TST_MegaNqReactor.isEnabled()) {
+            GTCMItemList.MegaNqReactor.set(new TST_MegaNqReactor(19081));
+        }
 
         if (MM_BottledChaos.isEnabled()) {
             GTCMItemList.BottledChaos.set(new MM_BottledChaos(19082));
@@ -684,27 +741,29 @@ public final class MachineLoader {
                 TSTUtils.tr("tst.machine.LaserFocusedSmartNode.name")));
         // endregion
 
-        // #tr tst.machine.FackRackHatch.name
-        // # rack simulation hack
-        // #zh_CN 机箱模拟器
-        GTCMItemList.FackRackHatch.set(
-            new GT_Hatch_RackComputationMonitor(
-                18959,
-                "NameFackRackHatch",
-                TSTUtils.tr("tst.machine.FackRackHatch.name"),
-                12,
-                false));
+        if (TST_Computer.isEnabled()) {
+            // #tr tst.machine.FackRackHatch.name
+            // # rack simulation hack
+            // #zh_CN 机箱模拟器
+            GTCMItemList.FackRackHatch.set(
+                new GT_Hatch_RackComputationMonitor(
+                    18959,
+                    "NameFackRackHatch",
+                    TSTUtils.tr("tst.machine.FackRackHatch.name"),
+                    12,
+                    false));
 
-        // #tr tst.machine.RealRackHatch.name
-        // # rack simulation controller hack
-        // #zh_CN 机箱控制器
-        GTCMItemList.RealRackHatch.set(
-            new GT_Hatch_RackComputationMonitor(
-                18958,
-                "NameRealRackHatch",
-                TSTUtils.tr("tst.machine.RealRackHatch.name"),
-                12,
-                true));
+            // #tr tst.machine.RealRackHatch.name
+            // # rack simulation controller hack
+            // #zh_CN 机箱控制器
+            GTCMItemList.RealRackHatch.set(
+                new GT_Hatch_RackComputationMonitor(
+                    18958,
+                    "NameRealRackHatch",
+                    TSTUtils.tr("tst.machine.RealRackHatch.name"),
+                    12,
+                    true));
+        }
 
         // #tr tst.machine.WirelessDataInputHatch.name
         // # Wireless Optical Slave Connector
@@ -790,25 +849,27 @@ public final class MachineLoader {
         GTCMItemList.SolidifyHatch_IV.set(
             new GT_MetaTileEntity_Hatch_Solidify(18793, "NameSolidifyHatchIV", TSTUtils.tr("tst.machine.SolidifyHatch.tier.iv.name"), 5));
 
-        // #tr tst.machine.CircuitImprintHatch.tier.2.name
-        // # Imprint Circuit Hatch T2
-        // #zh_CN 压印电路仓T2
-        GTCMItemList.CircuitImprintHatchT2.set(
-            new TST_CircuitImprintHatch(
-                18792,
-                "NameCircuitImprintHatchT2",
-                TSTUtils.tr("tst.machine.CircuitImprintHatch.tier.2.name"),
-                8));
+        if (TST_AdvCircuitAssemblyLine.isEnabled()) {
+            // #tr tst.machine.CircuitImprintHatch.tier.2.name
+            // # Imprint Circuit Hatch T2
+            // #zh_CN 压印电路仓T2
+            GTCMItemList.CircuitImprintHatchT2.set(
+                new TST_CircuitImprintHatch(
+                    18792,
+                    "NameCircuitImprintHatchT2",
+                    TSTUtils.tr("tst.machine.CircuitImprintHatch.tier.2.name"),
+                    8));
 
-        // #tr tst.machine.CircuitImprintHatch.tier.1.name
-        // # Imprint Circuit Hatch T1
-        // #zh_CN 压印电路仓T1
-        GTCMItemList.CircuitImprintHatchT1.set(
-            new TST_CircuitImprintHatch(
-                18791,
-                "NameCircuitImprintHatchT1",
-                TSTUtils.tr("tst.machine.CircuitImprintHatch.tier.1.name"),
-                5));
+            // #tr tst.machine.CircuitImprintHatch.tier.1.name
+            // # Imprint Circuit Hatch T1
+            // #zh_CN 压印电路仓T1
+            GTCMItemList.CircuitImprintHatchT1.set(
+                new TST_CircuitImprintHatch(
+                    18791,
+                    "NameCircuitImprintHatchT1",
+                    TSTUtils.tr("tst.machine.CircuitImprintHatch.tier.1.name"),
+                    5));
+        }
 
         if (MM_BottledChaos.isEnabled()) {
             // #tr tst.machine.BottledChaosRecipeTokenHatch.name
@@ -1344,7 +1405,7 @@ public final class MachineLoader {
 
         // endregion
 
-        if (TST_BloodyHell.isBloodHatchEnabled()) {
+        if (TST_BloodyHell.isEnabled()) {
             GTCMItemList.BloodOrbHatchDebug.set(new TST_BloodOrbHatch.TST_Debug_BloodHatch(18848));
         }
     }

@@ -75,7 +75,6 @@ public abstract class TST_SpaceApiary extends TileEntityModuleBase implements TS
             super(reader, MACHINE_ID);
         }
 
-        public final boolean enabled = enable(true);
         public final int cycleTicks = ticks("cycleTicks", 100, 1, LIMIT, "Processing time per cycle | 每轮处理时间");
         public final boolean consumeDna = bool("consumeDna", true, "Consume liquid DNA | 消耗液态 DNA");
         public final boolean showOutput = bool("showOutput", true, "Show output in the controller | 在控制器中显示产出");

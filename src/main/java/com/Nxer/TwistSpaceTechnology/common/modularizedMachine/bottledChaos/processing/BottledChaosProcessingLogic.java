@@ -18,10 +18,10 @@ import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_Mul
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_MultiMachineBase.ItemStackLong;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.processingLogics.GTCM_ProcessingLogic;
 import com.Nxer.TwistSpaceTechnology.common.misc.CheckRecipeResults.SimpleResultWithText;
+import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.MM_BottledChaos;
 import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.bottledChaos.machine.BottledChaosSourceParameters;
 import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.bottledChaos.material.BottledChaosMaterialCache;
 import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.bottledChaos.result.BottledChaosMissingCategoriesResult;
-import com.Nxer.TwistSpaceTechnology.config.Config;
 import com.Nxer.TwistSpaceTechnology.recipe.machineRecipe.expanded.BottledChaosRecipes.BottledChaosRecipeProcessor;
 import com.Nxer.TwistSpaceTechnology.recipe.machineRecipe.expanded.BottledChaosRecipes.BottledChaosRecipeProcessor.PreparedPlan;
 
@@ -148,8 +148,9 @@ public final class BottledChaosProcessingLogic extends GTCM_ProcessingLogic {
                 // 2. Extend selected goals from present stock once, then estimate/halve complete-line targets.
                 PreparedPlan fallback = baseline;
                 PreparedPlan chosen = planner.fitDownstream(baseline, batchDurationLimit(baseline), fitsWork);
-                if (chosen.durationTicks() <= batchDurationLimit(chosen) * Config.BottledChaosMinimumOverclockSeconds
-                    / Config.BottledChaosChainedProcessingSeconds) {
+                if (chosen.durationTicks()
+                    <= batchDurationLimit(chosen) * MM_BottledChaos.settings().minimumOverclockSeconds
+                        / MM_BottledChaos.settings().chainedProcessingSeconds) {
                     chosen = planner.refineShortPlan(chosen, fitsWork);
                 }
                 diagnostics.fitted();
@@ -322,7 +323,7 @@ public final class BottledChaosProcessingLogic extends GTCM_ProcessingLogic {
             voltage,
             key -> Math.min(
                 Double.MAX_VALUE,
-                Config.BottledChaosChainedProcessingSeconds * 20.0
+                MM_BottledChaos.settings().chainedProcessingSeconds * 20.0
                     * BottledChaosOverclock.maximumSpeed(
                         key * euModifier,
                         availableVoltage,

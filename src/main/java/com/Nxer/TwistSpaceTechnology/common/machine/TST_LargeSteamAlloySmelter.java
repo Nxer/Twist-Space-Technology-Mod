@@ -58,8 +58,6 @@ public class TST_LargeSteamAlloySmelter extends TST_SteamMultiMachineBase<TST_La
         public Settings(ConfigReader reader) {
             super(reader, MACHINE_ID);
         }
-
-        public final boolean enabled = enable(true);
     }
 
     public static boolean isEnabled() {

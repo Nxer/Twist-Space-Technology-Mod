@@ -85,8 +85,6 @@ public class TST_ProcessingArray extends GTCM_MultiMachineBase<TST_ProcessingArr
         public Settings(ConfigReader reader) {
             super(reader, MACHINE_ID);
         }
-
-        public final boolean enabled = enable(true);
     }
 
     public enum Message implements MachineMessage {

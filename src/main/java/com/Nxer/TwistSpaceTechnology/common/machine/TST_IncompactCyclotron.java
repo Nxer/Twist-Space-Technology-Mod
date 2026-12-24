@@ -1,7 +1,6 @@
 package com.Nxer.TwistSpaceTechnology.common.machine;
 
 import static com.Nxer.TwistSpaceTechnology.common.init.TstBlocks.MetaBlockCasing01;
-import static com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum.EnablePerfectOverclock_IncompactCyclotron;
 import static com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum.EuModifier_IncompactCyclotron;
 import static com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum.MaxParallel_IncompactCyclotron;
 import static com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum.SpeedBouns_IncompactCyclotron;
@@ -67,7 +66,7 @@ public class TST_IncompactCyclotron extends GTCM_MultiMachineBase<TST_IncompactC
             super(reader, MACHINE_ID);
         }
 
-        public final boolean enabled = enable(true);
+        public final boolean perfectOverclock = perfectOverclock(false);
     }
 
     public static boolean isEnabled() {
@@ -189,7 +188,7 @@ public class TST_IncompactCyclotron extends GTCM_MultiMachineBase<TST_IncompactC
 
     @Override
     protected boolean isEnablePerfectOverclock() {
-        return EnablePerfectOverclock_IncompactCyclotron;
+        return TstConfig.machine(Settings.class).perfectOverclock;
     }
 
     // endregion

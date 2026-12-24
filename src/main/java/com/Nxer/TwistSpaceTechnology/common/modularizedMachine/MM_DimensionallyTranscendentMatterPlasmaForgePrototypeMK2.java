@@ -81,7 +81,6 @@ public class MM_DimensionallyTranscendentMatterPlasmaForgePrototypeMK2
             super(reader, MACHINE_ID);
         }
 
-        public final boolean enabled = enable(true);
         public final double minFuelMultiplier = decimal(
             "minFuelMultiplier",
             0.25d,

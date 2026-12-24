@@ -43,7 +43,7 @@ public final class TstConfig {
         recipes = new RecipeConfig(files.reader(Part.GENERAL));
         debug = new DebugConfig(files.reader(Part.GENERAL));
         client = new ClientConfig(files.reader(Part.GENERAL));
-        systems = new SystemConfig(files.reader(Part.SYSTEMS));
+        systems = new SystemConfig(files.reader(Part.SYSTEMS), files.reader(Part.DSP));
     }
 
     public static void load(File original) {

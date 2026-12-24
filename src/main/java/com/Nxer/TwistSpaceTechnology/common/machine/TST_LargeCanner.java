@@ -61,8 +61,6 @@ public class TST_LargeCanner extends GTCM_MultiMachineBase<TST_LargeCanner> {
         public Settings(ConfigReader reader) {
             super(reader, MACHINE_ID);
         }
-
-        public final boolean enabled = enable(true);
     }
 
     public static boolean isEnabled() {

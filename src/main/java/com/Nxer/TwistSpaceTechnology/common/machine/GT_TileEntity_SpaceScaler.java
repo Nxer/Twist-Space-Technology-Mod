@@ -118,6 +118,10 @@ public class GT_TileEntity_SpaceScaler extends GTCM_MultiMachineBase<GT_TileEnti
         return TstConfig.machine(Settings.class);
     }
 
+    public static boolean isEnabled() {
+        return settings().enabled;
+    }
+
     // region Class Constructor
     public GT_TileEntity_SpaceScaler(int id) {
         super(id, TEXT);

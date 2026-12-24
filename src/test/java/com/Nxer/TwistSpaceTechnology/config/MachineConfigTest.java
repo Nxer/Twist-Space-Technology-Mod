@@ -47,6 +47,7 @@ import com.Nxer.TwistSpaceTechnology.common.machine.TST_DeployedNanoCore;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_EcoSphereSimulator;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_EyeOfWood;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_HephaestusAtelier;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_IncompactCyclotron;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_IndistinctTentacle;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_IndustrialMagnetarSeparator;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_IntegratedAssemblyMatrix;
@@ -367,6 +368,64 @@ class MachineConfigTest {
     }
 
     @Test
+    void controllerDefaultsAndCompanionHatches() {
+        var files = new ConfigFiles();
+        var config = TstConfig.read(files, "1.0");
+        var machines = config.machines;
+        assertTrue(config.systems.dysonSphere.enabled);
+        assertTrue(machines.get(GT_TileEntity_MiracleTop.Settings.class).enabled);
+        assertTrue(machines.get(TST_StrangeMatterAggregator.Settings.class).enabled);
+        assertTrue(machines.get(TST_MegaCraftingCenter.Settings.class).enabled);
+        assertFalse(machines.get(TST_NetherInterface.Settings.class).enabled);
+        assertFalse(machines.get(TST_IncompactCyclotron.Settings.class).perfectOverclock);
+        assertFalse(
+            files.get(Part.MACHINES)
+                .hasKey("bloodyhell", "enableBloodHatch"));
+        assertFalse(
+            files.get(Part.MACHINES)
+                .hasKey("aestoragecellinputbus", "enabled"));
+        assertFalse(
+            files.get(Part.MACHINES)
+                .hasKey("infiniteairhatch", "enabled"));
+        var chaos = machines.get(MM_BottledChaos.Settings.class);
+        assertFalse(chaos.easySkip || chaos.cycleRecipes || chaos.oneStep);
+        assertEquals(20, chaos.chainedProcessingSeconds);
+        assertEquals(5, chaos.minimumOverclockSeconds);
+    }
+
+    @Test
+    void machineOptionsSurviveDisabledSystems(@TempDir Path dir) throws IOException {
+        var files = new ConfigFiles();
+        File original = dir.resolve("TwistSpaceTechnology.cfg")
+            .toFile();
+        files.get(Part.DSP)
+            .get("dsp", "enabled", false);
+        var cfg = files.get(Part.MACHINES);
+        cfg.get("modularizedmachinestuffs", "EnableModularizedMachineSystem", false);
+        cfg.get("netherinterface", "enabled", true);
+        cfg.get("incompactcyclotron", "perfectOverclock", true);
+        cfg.get("bottledchaos", "EasySkip", true);
+        cfg.get("bottledchaos", "CycleRecipes", true);
+        cfg.get("bottledchaos", "OneStep", true);
+        cfg.get("bottledchaos", "BottledChaosChainedProcessingSeconds", 27);
+        cfg.get("bottledchaos", "BottledChaosMinimumOverclockSeconds", 4);
+        TstConfig.read(files, "1.0");
+        Config.loadSystems(files);
+        files.save(original);
+
+        var config = TstConfig.read(ConfigFiles.open(original, ForgeTestFile::new), "1.0");
+        assertFalse(config.systems.dysonSphere.enabled);
+        assertFalse(config.machines.controllers.enabled);
+        assertTrue(config.machines.get(TST_StrangeMatterAggregator.Settings.class).enabled);
+        assertTrue(config.machines.get(TST_NetherInterface.Settings.class).enabled);
+        assertTrue(config.machines.get(TST_IncompactCyclotron.Settings.class).perfectOverclock);
+        var chaos = config.machines.get(MM_BottledChaos.Settings.class);
+        assertTrue(chaos.enabled && chaos.easySkip && chaos.cycleRecipes && chaos.oneStep);
+        assertEquals(27, chaos.chainedProcessingSeconds);
+        assertEquals(4, chaos.minimumOverclockSeconds);
+    }
+
+    @Test
     void controllerSwitchesSurviveRestartWithoutOverwritingTheirParents(@TempDir Path dir) throws IOException {
         File original = dir.resolve("TwistSpaceTechnology.cfg")
             .toFile();
@@ -478,7 +537,7 @@ class MachineConfigTest {
         assertEquals(1200, machines.get(TST_NetherInterface.Settings.class).cycleTicks);
         assertEquals(1, machines.get(TST_StrangeMatterAggregator.Settings.class).structureLoopBuildingLimit);
         var blood = machines.get(TST_BloodyHell.Settings.class);
-        assertTrue(blood.enabled && blood.enableBloodHatch && blood.infiniteDrain);
+        assertTrue(blood.enabled && blood.infiniteDrain);
         var clean = machines.get(TST_CleanRoom.Settings.class);
         assertEquals(30, clean.maxReplacementPercentage);
         assertTrue(clean.allowedBlocks.contains("tile.blockCosmeticOpaque:2"));
@@ -497,7 +556,7 @@ class MachineConfigTest {
         cfg.get("aestoragecellinputbus", "maxSegments", 512);
         cfg.get("infiniteairhatch", "fillSeconds", 2.5d);
         cfg.get("starcoreminer", "heightLimit", 255);
-        cfg.get("bloodyhell", "enableBloodHatch", false);
+        cfg.get("bloodyhell", "enabled", false);
         TstConfig.read(files, "1.0");
         files.save(original);
         Path folder = dir.resolve("TwistSpaceTechnology");
@@ -515,7 +574,7 @@ class MachineConfigTest {
         assertEquals(512, machines.get(TST_AEStorageCellInputBus.Settings.class).maxSegments);
         assertEquals(2.5d, machines.get(GT_MetaTileEntity_Hatch_Air.Settings.class).fillSeconds);
         assertEquals(255, machines.get(TST_StarcoreMiner.Settings.class).heightLimit);
-        assertFalse(machines.get(TST_BloodyHell.Settings.class).enableBloodHatch);
+        assertFalse(machines.get(TST_BloodyHell.Settings.class).enabled);
     }
 
     @Test

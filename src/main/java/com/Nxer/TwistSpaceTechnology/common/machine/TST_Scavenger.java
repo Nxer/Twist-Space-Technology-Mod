@@ -74,6 +74,10 @@ public class TST_Scavenger extends GTCM_MultiMachineBase<TST_Scavenger> {
         return TstConfig.machine(Settings.class);
     }
 
+    public static boolean isEnabled() {
+        return settings().enabled;
+    }
+
     // region Class Constructor
     public TST_Scavenger(int id) {
         super(id, TEXT);

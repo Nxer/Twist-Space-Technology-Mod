@@ -149,6 +149,10 @@ public class TST_IndistinctTentacle extends WirelessEnergyMultiMachineBase<TST_I
         return TstConfig.machine(Settings.class);
     }
 
+    public static boolean isEnabled() {
+        return settings().enabled;
+    }
+
     public static boolean isPrototypeEnabled() {
         return settings().enablePrototype;
     }

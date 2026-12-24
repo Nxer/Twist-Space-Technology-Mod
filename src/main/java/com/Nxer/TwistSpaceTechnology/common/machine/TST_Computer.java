@@ -95,8 +95,6 @@ public class TST_Computer extends TT_MultiMachineBase_EM implements ISurvivalCon
         public Settings(ConfigReader reader) {
             super(reader, MACHINE_ID);
         }
-
-        public final boolean enabled = enable(true);
     }
 
     public static boolean isEnabled() {

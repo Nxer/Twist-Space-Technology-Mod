@@ -78,7 +78,6 @@ public class TST_PatternMachineClass extends GTCM_MultiMachineBase<TST_PatternMa
             super(reader, MACHINE_ID);
         }
 
-        public final boolean enabled = enable(true);
         public final float euMultiplier = power(0.8f);
         public final int maxInputBuses = integer("maxInputBuses", 4, 1, 23, "Input bus limit | 输入总线上限");
 

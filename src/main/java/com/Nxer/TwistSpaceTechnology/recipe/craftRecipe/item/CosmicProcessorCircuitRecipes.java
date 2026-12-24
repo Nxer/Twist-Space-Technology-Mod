@@ -30,6 +30,7 @@ import static gtPlusPlus.xmod.gregtech.api.enums.GregtechItemList.SpaceTimeBendi
 import net.minecraft.item.ItemStack;
 
 import com.Nxer.TwistSpaceTechnology.common.GTCMItemList;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_MicroSpaceTimeFabricatorio;
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.GTCMRecipe;
 import com.Nxer.TwistSpaceTechnology.util.recipes.TST_RecipeBuilder;
 import com.dreammaster.item.NHItemList;
@@ -425,36 +426,40 @@ public class CosmicProcessorCircuitRecipes {
             .addTo(GTCMRecipe.MicroSpaceTimeFabricatorioRecipeMap);
 
         // MicroSpaceTimeFabricatorio
-        GTValues.RA.stdBuilder()
-            .metadata(RESEARCH_ITEM, GTOreDictUnificator.get(OrePrefixes.itemCasing, Materials.TranscendentMetal, 1))
-            .metadata(SCANNING, scanningLV(24 * HOURS))
-            .itemInputs(
-                GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.TranscendentMetal, 16),
-                GTCMItemList.SpaceWarper.get(16),
-                GTCMItemList.GravitationalLens.get(16),
-                GTOreDictUnificator.get(OrePrefixes.circuit, Materials.UMV, 16),
+        if (TST_MicroSpaceTimeFabricatorio.isEnabled()) {
+            GTValues.RA.stdBuilder()
+                .metadata(
+                    RESEARCH_ITEM,
+                    GTOreDictUnificator.get(OrePrefixes.itemCasing, Materials.TranscendentMetal, 1))
+                .metadata(SCANNING, scanningLV(24 * HOURS))
+                .itemInputs(
+                    GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.TranscendentMetal, 16),
+                    GTCMItemList.SpaceWarper.get(16),
+                    GTCMItemList.GravitationalLens.get(16),
+                    GTOreDictUnificator.get(OrePrefixes.circuit, Materials.UMV, 16),
 
-                EnergyFluctuationSelfHarmonizer.get(16),
-                PacketInformationTranslationArray.get(16),
-                GTUtility.copyAmountUnsafe(16, eternal_singularity),
-                ItemList.EnergisedTesseract.get(16),
+                    EnergyFluctuationSelfHarmonizer.get(16),
+                    PacketInformationTranslationArray.get(16),
+                    GTUtility.copyAmountUnsafe(16, eternal_singularity),
+                    ItemList.EnergisedTesseract.get(16),
 
-                ItemList.Field_Generator_UIV.get(16),
-                ItemList.Emitter_UIV.get(16),
-                ItemList.Sensor_UIV.get(16),
-                NHItemList.HighEnergyFlowCircuit.get(16),
+                    ItemList.Field_Generator_UIV.get(16),
+                    ItemList.Emitter_UIV.get(16),
+                    ItemList.Sensor_UIV.get(16),
+                    NHItemList.HighEnergyFlowCircuit.get(16),
 
-                GTOreDictUnificator.get(OrePrefixes.itemCasing, Materials.TranscendentMetal, 64),
-                GTOreDictUnificator.get(OrePrefixes.wireGt16, Materials.SuperconductorUIV, 48))
-            .fluidInputs(
-                MUTATED_LIVING_SOLDER.getFluidStack(144 * 128),
-                Materials.Hydrogen.getPlasma(1000 * 64),
-                Materials.UUMatter.getFluid(1000 * 64),
-                Materials.Quantium.getMolten(144 * 128))
-            .itemOutputs(GTCMItemList.MicroSpaceTimeFabricatorio.get(1))
-            .eut(RECIPE_UMV)
-            .duration(20 * 900)
-            .addTo(GTRecipeConstants.AssemblyLine);
+                    GTOreDictUnificator.get(OrePrefixes.itemCasing, Materials.TranscendentMetal, 64),
+                    GTOreDictUnificator.get(OrePrefixes.wireGt16, Materials.SuperconductorUIV, 48))
+                .fluidInputs(
+                    MUTATED_LIVING_SOLDER.getFluidStack(144 * 128),
+                    Materials.Hydrogen.getPlasma(1000 * 64),
+                    Materials.UUMatter.getFluid(1000 * 64),
+                    Materials.Quantium.getMolten(144 * 128))
+                .itemOutputs(GTCMItemList.MicroSpaceTimeFabricatorio.get(1))
+                .eut(RECIPE_UMV)
+                .duration(20 * 900)
+                .addTo(GTRecipeConstants.AssemblyLine);
+        }
 
         // AE Singularity
         GTValues.RA.stdBuilder()

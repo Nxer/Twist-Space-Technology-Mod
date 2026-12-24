@@ -46,11 +46,41 @@ public class MM_BottledChaos extends BottledChaosMachineBase<MM_BottledChaos> im
             super(reader, MACHINE_ID);
         }
 
-        public final boolean enabled = enable(true);
+        {
+            section("Recipe options | 配方选项");
+        }
+
+        public final boolean easySkip = bool("EasySkip", false, "Allow single-marker credential injection | 允许单标记凭证注入");
+        public final boolean cycleRecipes = bool("CycleRecipes", false, "Enable cycle elimination recipes | 启用消环配方");
+        public final boolean oneStep = bool(
+            "OneStep",
+            false,
+            "Fully expand the three tesseract recipes with CycleRecipes | 启用消环时完整展开三种超立方体配方");
+
+        {
+            section("Processing time | 处理时间");
+        }
+
+        public final int chainedProcessingSeconds = integer(
+            "BottledChaosChainedProcessingSeconds",
+            20,
+            10,
+            30,
+            "Wired chain time budget (seconds) | 有线连锁处理时间上限（秒）");
+        public final int minimumOverclockSeconds = integer(
+            "BottledChaosMinimumOverclockSeconds",
+            5,
+            2,
+            6,
+            "Minimum overclock time and fixed wireless duration (seconds) | 超频最短耗时与无线固定耗时（秒）");
+    }
+
+    public static Settings settings() {
+        return TstConfig.machine(Settings.class);
     }
 
     public static boolean isEnabled() {
-        return TstConfig.machines().controllers.enabled && TstConfig.machine(Settings.class).enabled;
+        return TstConfig.machines().controllers.enabled && settings().enabled;
     }
 
     // #tr tst.machine.BottledChaosPrototype.name

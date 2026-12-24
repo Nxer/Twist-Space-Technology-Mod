@@ -121,7 +121,6 @@ public class TST_LaserMeteorMiner extends MTEExtendedPowerMultiBlockBase<TST_Las
             super(reader, MACHINE_ID);
         }
 
-        public final boolean enabled = enable(true);
         public final int cycleTicks = ticks("cycleTicks", 40, 1, 1280, "Base mining cycle | 基础采矿周期");
     }
 

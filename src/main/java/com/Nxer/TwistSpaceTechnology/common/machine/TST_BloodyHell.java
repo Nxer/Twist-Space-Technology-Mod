@@ -120,8 +120,6 @@ public class TST_BloodyHell extends GTCM_MultiMachineBase<TST_BloodyHell>
             super(reader, MACHINE_ID);
         }
 
-        public final boolean enabled = enable(true);
-        public final boolean enableBloodHatch = bool("enableBloodHatch", true, "Enable blood hatch | 启用血液仓");
         public final boolean infiniteDrain = bool("infiniteDrain", true, "Drain Armok orb infinitely | 无限抽取阿蒙克宝珠");
     }
 
@@ -159,10 +157,6 @@ public class TST_BloodyHell extends GTCM_MultiMachineBase<TST_BloodyHell>
 
     public static boolean isEnabled() {
         return settings().enabled;
-    }
-
-    public static boolean isBloodHatchEnabled() {
-        return isEnabled() && settings().enableBloodHatch;
     }
 
     // region Class Constructor

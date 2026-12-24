@@ -5,13 +5,13 @@ import java.math.BigInteger;
 import java.math.RoundingMode;
 
 import com.Nxer.TwistSpaceTechnology.common.misc.OverclockType;
-import com.Nxer.TwistSpaceTechnology.config.Config;
+import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.MM_BottledChaos;
 
 /** Shared source normalization and final execution overclocks. Only final execution uses the configured time target. */
 public final class BottledChaosOverclock {
 
     public static int minimumOverclockTicks() {
-        return Config.BottledChaosMinimumOverclockSeconds * 20;
+        return MM_BottledChaos.settings().minimumOverclockSeconds * 20;
     }
 
     /** Compare speed at equal power growth; keep the stronger native step on equal efficiency. */

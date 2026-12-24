@@ -68,8 +68,6 @@ public class TST_CoreDeviceOfHumanPowerGenerationFacility
         public Settings(ConfigReader reader) {
             super(reader, MACHINE_ID);
         }
-
-        public final boolean enabled = enable(true);
     }
 
     public enum Message implements MachineMessage {

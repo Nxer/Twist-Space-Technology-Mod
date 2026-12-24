@@ -101,12 +101,10 @@ public class TST_DSPLauncher extends GTCM_MultiMachineBase<TST_DSPLauncher>
         public Settings(ConfigReader reader) {
             super(reader, MACHINE_ID);
         }
-
-        public final boolean enabled = enable(true);
     }
 
     public static boolean isEnabled() {
-        return TstConfig.machine(Settings.class).enabled;
+        return TstConfig.systems().dysonSphere.enabled && TstConfig.machine(Settings.class).enabled;
     }
 
     // region Class Constructor

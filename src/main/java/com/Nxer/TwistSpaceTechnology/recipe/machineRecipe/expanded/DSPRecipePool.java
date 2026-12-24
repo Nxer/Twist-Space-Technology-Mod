@@ -63,10 +63,10 @@ import net.minecraftforge.fluids.FluidStack;
 import com.Nxer.TwistSpaceTechnology.common.GTCMItemList;
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.GTCMRecipe;
 import com.Nxer.TwistSpaceTechnology.config.Config;
-import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 import com.Nxer.TwistSpaceTechnology.system.DysonSphereProgram.machines.TST_ArtificialStar;
 import com.Nxer.TwistSpaceTechnology.system.DysonSphereProgram.machines.TST_DSPLauncher;
 import com.Nxer.TwistSpaceTechnology.system.DysonSphereProgram.machines.TST_DSPReceiver;
+import com.Nxer.TwistSpaceTechnology.system.DysonSphereProgram.machines.TST_StrangeMatterAggregator;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.recipes.TST_RecipeBuilder;
 import com.dreammaster.item.NHItemList;
@@ -370,42 +370,44 @@ public class DSPRecipePool {
             .duration(20 * 24)
             .addTo(SpaceAssembler);
 
-        // Empty Small Launch Vehicle
-        GTValues.RA.stdBuilder()
-            .itemInputs(
-                GTUtility.copyAmountUnsafe(1, ShuttleNoseCone),
-                GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.TranscendentMetal, 16),
-                SpaceWarper.get(16),
-                GTOreDictUnificator.get(OrePrefixes.circuit, Materials.UMV, 32),
+        if (TST_DSPLauncher.isEnabled()) {
+            // Empty Small Launch Vehicle
+            GTValues.RA.stdBuilder()
+                .itemInputs(
+                    GTUtility.copyAmountUnsafe(1, ShuttleNoseCone),
+                    GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.TranscendentMetal, 16),
+                    SpaceWarper.get(16),
+                    GTOreDictUnificator.get(OrePrefixes.circuit, Materials.UMV, 32),
 
-                StellarConstructionFrameMaterial.get(32),
-                GTUtility.copyAmountUnsafe(32, LightWeightPlate),
-                GTUtility.copyAmountUnsafe(4, IonThrusterJet))
-            .fluidInputs(
-                new FluidStack(solderPlasma, 144 * 4),
-                RadoxPolymer.getMolten(144 * 4),
-                Materials.Infinity.getMolten(144 * 128),
-                Materials.UUMatter.getFluid(1000 * 256))
-            .itemOutputs(EmptySmallLaunchVehicle.get(1))
-            .specialValue(2)
-            .eut(RECIPE_UEV)
-            .duration(20 * 1200)
-            .addTo(SpaceAssembler);
+                    StellarConstructionFrameMaterial.get(32),
+                    GTUtility.copyAmountUnsafe(32, LightWeightPlate),
+                    GTUtility.copyAmountUnsafe(4, IonThrusterJet))
+                .fluidInputs(
+                    new FluidStack(solderPlasma, 144 * 4),
+                    RadoxPolymer.getMolten(144 * 4),
+                    Materials.Infinity.getMolten(144 * 128),
+                    Materials.UUMatter.getFluid(1000 * 256))
+                .itemOutputs(EmptySmallLaunchVehicle.get(1))
+                .specialValue(2)
+                .eut(RECIPE_UEV)
+                .duration(20 * 1200)
+                .addTo(SpaceAssembler);
 
-        // Small Launch Vehicle
-        GTValues.RA.stdBuilder()
-            .itemInputs(
-                EmptySmallLaunchVehicle.get(1),
-                SpaceWarper.get(1),
-                DysonSphereFrameComponent.get(24),
-                ItemList.NuclearStar.get(16),
-                ItemList.StableBosonContainmentUnit.get(32),
-                GTOreDictUnificator.get(OrePrefixes.circuit, Materials.UXV, 1))
-            .fluidInputs(Materials.Hydrogen.getPlasma(1000 * 16))
-            .itemOutputs(SmallLaunchVehicle.get(1))
-            .eut(RECIPE_UEV)
-            .duration(20 * 600)
-            .addTo(Assembler);
+            // Small Launch Vehicle
+            GTValues.RA.stdBuilder()
+                .itemInputs(
+                    EmptySmallLaunchVehicle.get(1),
+                    SpaceWarper.get(1),
+                    DysonSphereFrameComponent.get(24),
+                    ItemList.NuclearStar.get(16),
+                    ItemList.StableBosonContainmentUnit.get(32),
+                    GTOreDictUnificator.get(OrePrefixes.circuit, Materials.UXV, 1))
+                .fluidInputs(Materials.Hydrogen.getPlasma(1000 * 16))
+                .itemOutputs(SmallLaunchVehicle.get(1))
+                .eut(RECIPE_UEV)
+                .duration(20 * 600)
+                .addTo(Assembler);
+        }
 
         // Dyson Sphere Frame Component
         GTValues.RA.stdBuilder()
@@ -706,7 +708,7 @@ public class DSPRecipePool {
         // region Strange Matter Aggregation
 
         // spotless:off
-        if (TstConfig.machines().controllers.enabled) {
+        if (TST_StrangeMatterAggregator.isEnabled()) {
 
             GTValues.RA.stdBuilder()
                 .itemInputs(
@@ -892,214 +894,214 @@ public class DSPRecipePool {
                 .eut(RECIPE_MAX)
                 .duration(20 * 86400)
                 .addTo(GTCMRecipe.MiracleTopRecipeMap);
+
+            // Oscillator T1
+            GTValues.RA.stdBuilder()
+                .metadata(RESEARCH_ITEM, AntimatterFuelRod.get(1))
+                .metadata(SCANNING, scanningLV(24 * HOURS))
+                .itemInputs(
+                    eM_Ultimate_Containment_Field.get(1),
+                    GregtechItemList.SpaceTimeContinuumRipper.get(1),
+                    GregtechItemList.SpaceTimeBendingCore.get(1),
+                    EOH_Infinite_Energy_Casing.get(1),
+
+                    AntimatterFuelRod.get(64),
+                    ItemList.Emitter_UMV.get(32),
+                    SpaceWarper.get(32),
+                    StellarConstructionFrameMaterial.get(64))
+                .fluidInputs(
+                    Materials.Void.getMolten(144 * 16384),
+                    GGMaterial.shirabon.getMolten(144 * 128),
+                    Materials.Time.getMolten(144 * 256))
+                .itemOutputs(GTCMItemList.SpaceTimeOscillatorT1.get(1))
+                .eut(RECIPE_UXV)
+                .duration(20 * 2400)
+                .addTo(AssemblyLine);
+
+            // Oscillator T2
+            GTValues.RA.stdBuilder()
+                .metadata(RESEARCH_ITEM, GTCMItemList.SpaceTimeOscillatorT1.get(1))
+                .metadata(SCANNING, scanningLV(24 * HOURS))
+                .itemInputs(
+                    eM_Ultimate_Containment_Field.get(4),
+                    GregtechItemList.SpaceTimeContinuumRipper.get(4),
+                    GregtechItemList.SpaceTimeBendingCore.get(4),
+                    EOH_Infinite_Energy_Casing.get(4),
+
+                    StrangeAnnihilationFuelRod.get(64),
+                    ItemList.Emitter_UXV.get(32),
+                    SpaceWarper.get(32),
+                    StellarConstructionFrameMaterial.get(64))
+                .fluidInputs(
+                    Materials.Void.getMolten(144 * 131072),
+                    GGMaterial.shirabon.getMolten(144 * 1024),
+                    Materials.Time.getMolten(144 * 2048))
+                .itemOutputs(GTCMItemList.SpaceTimeOscillatorT2.get(1))
+                .eut(RECIPE_MAX)
+                .duration(20 * 2400)
+                .addTo(AssemblyLine);
+
+            // Oscillator T3
+            GTValues.RA.stdBuilder()
+                .metadata(RESEARCH_ITEM, GTCMItemList.SpaceTimeOscillatorT2.get(1))
+                .metadata(SCANNING, scanningLV(24 * HOURS))
+                .itemInputs(
+                    eM_Ultimate_Containment_Field.get(16),
+                    GregtechItemList.SpaceTimeContinuumRipper.get(16),
+                    GregtechItemList.SpaceTimeBendingCore.get(16),
+                    EOH_Infinite_Energy_Casing.get(16),
+
+                    CoreElement.get(64),
+                    ItemList.Emitter_MAX.get(32),
+                    SpaceWarper.get(32),
+                    StellarConstructionFrameMaterial.get(64))
+                .fluidInputs(
+                    Materials.Void.getMolten(144 * 2097152),
+                    GGMaterial.shirabon.getMolten(144 * 16384),
+                    Materials.Time.getMolten(144 * 32768))
+                .itemOutputs(GTCMItemList.SpaceTimeOscillatorT3.get(1))
+                .eut(RECIPE_MAX)
+                .duration(20 * 3600 * 24)
+                .addTo(AssemblyLine);
+
+            // Constraintor T1
+            GTValues.RA.stdBuilder()
+                .metadata(RESEARCH_ITEM, ParticleTrapTimeSpaceShield.get(1))
+                .metadata(SCANNING, scanningLV(24 * HOURS))
+                .itemInputs(
+                    eM_Teleportation.get(1),
+                    GregtechItemList.SpaceTimeContinuumRipper.get(1),
+                    GregtechItemList.SpaceTimeBendingCore.get(1),
+                    EOH_Infinite_Energy_Casing.get(1),
+
+                    AntimatterFuelRod.get(64),
+                    ItemList.Field_Generator_UMV.get(16),
+                    SpaceWarper.get(32),
+                    StellarConstructionFrameMaterial.get(64))
+                .fluidInputs(
+                    Materials.Void.getMolten(144 * 16384),
+                    GGMaterial.shirabon.getMolten(144 * 128),
+                    Materials.Space.getMolten(144 * 256))
+                .itemOutputs(GTCMItemList.SpaceTimeConstraintorT1.get(1))
+                .eut(RECIPE_UXV)
+                .duration(20 * 2400)
+                .addTo(AssemblyLine);
+
+            // Constraintor T2
+            GTValues.RA.stdBuilder()
+                .metadata(RESEARCH_ITEM, GTCMItemList.SpaceTimeConstraintorT1.get(1))
+                .metadata(SCANNING, scanningLV(24 * HOURS))
+                .itemInputs(
+                    eM_Teleportation.get(4),
+                    GregtechItemList.SpaceTimeContinuumRipper.get(4),
+                    GregtechItemList.SpaceTimeBendingCore.get(4),
+                    EOH_Infinite_Energy_Casing.get(4),
+
+                    StrangeAnnihilationFuelRod.get(64),
+                    ItemList.Field_Generator_UXV.get(16),
+                    SpaceWarper.get(32),
+                    StellarConstructionFrameMaterial.get(64))
+                .fluidInputs(
+                    Materials.Void.getMolten(144 * 131072),
+                    GGMaterial.shirabon.getMolten(144 * 1024),
+                    Materials.Space.getMolten(144 * 2048))
+                .itemOutputs(GTCMItemList.SpaceTimeConstraintorT2.get(1))
+                .eut(RECIPE_MAX)
+                .duration(20 * 2400)
+                .addTo(AssemblyLine);
+
+            // Constraintor T3
+            GTValues.RA.stdBuilder()
+                .metadata(RESEARCH_ITEM, GTCMItemList.SpaceTimeConstraintorT2.get(1))
+                .metadata(SCANNING, scanningLV(24 * HOURS))
+                .itemInputs(
+                    eM_Teleportation.get(16),
+                    GregtechItemList.SpaceTimeContinuumRipper.get(16),
+                    GregtechItemList.SpaceTimeBendingCore.get(16),
+                    EOH_Infinite_Energy_Casing.get(16),
+
+                    CoreElement.get(64),
+                    ItemList.Field_Generator_MAX.get(16),
+                    SpaceWarper.get(32),
+                    StellarConstructionFrameMaterial.get(64))
+                .fluidInputs(
+                    Materials.Void.getMolten(144 * 2097152),
+                    GGMaterial.shirabon.getMolten(144 * 16384),
+                    Materials.Space.getMolten(144 * 32768))
+                .itemOutputs(GTCMItemList.SpaceTimeConstraintorT3.get(1))
+                .eut(RECIPE_MAX)
+                .duration(20 * 3600 * 24)
+                .addTo(AssemblyLine);
+
+            // Merger T1
+            GTValues.RA.stdBuilder()
+                .metadata(RESEARCH_ITEM, Antimatter.get(1))
+                .metadata(SCANNING, scanningLV(24 * HOURS))
+                .itemInputs(
+                    eM_Spacetime.get(4),
+                    GregtechItemList.SpaceTimeContinuumRipper.get(1),
+                    GregtechItemList.SpaceTimeBendingCore.get(1),
+                    EOH_Infinite_Energy_Casing.get(1),
+
+                    AntimatterFuelRod.get(64),
+                    ItemList.Sensor_UMV.get(32),
+                    SpaceWarper.get(32),
+                    StellarConstructionFrameMaterial.get(64))
+                .fluidInputs(
+                    Materials.Void.getMolten(144 * 16384),
+                    GGMaterial.shirabon.getMolten(144 * 128),
+                    Materials.PrimordialMatter.getFluid(1000 * 64))
+                .itemOutputs(GTCMItemList.SpaceTimeMergerT1.get(1))
+                .eut(RECIPE_UXV)
+                .duration(20 * 2400)
+                .addTo(AssemblyLine);
+
+            // Merger T2
+            GTValues.RA.stdBuilder()
+                .metadata(RESEARCH_ITEM, GTCMItemList.SpaceTimeMergerT1.get(1))
+                .metadata(SCANNING, scanningLV(24 * HOURS))
+                .itemInputs(
+                    eM_Spacetime.get(16),
+                    GregtechItemList.SpaceTimeContinuumRipper.get(4),
+                    GregtechItemList.SpaceTimeBendingCore.get(4),
+                    EOH_Infinite_Energy_Casing.get(4),
+
+                    StrangeAnnihilationFuelRod.get(64),
+                    ItemList.Sensor_UXV.get(32),
+                    SpaceWarper.get(32),
+                    StellarConstructionFrameMaterial.get(64))
+                .fluidInputs(
+                    Materials.Void.getMolten(144 * 131072),
+                    GGMaterial.shirabon.getMolten(144 * 1024),
+                    Materials.PrimordialMatter.getFluid(1000 * 512))
+                .itemOutputs(GTCMItemList.SpaceTimeMergerT2.get(1))
+                .eut(RECIPE_MAX)
+                .duration(20 * 2400)
+                .addTo(AssemblyLine);
+
+            // Merger T3
+            GTValues.RA.stdBuilder()
+                .metadata(RESEARCH_ITEM, GTCMItemList.SpaceTimeMergerT2.get(1))
+                .metadata(SCANNING, scanningLV(24 * HOURS))
+                .itemInputs(
+                    eM_Spacetime.get(64),
+                    GregtechItemList.SpaceTimeContinuumRipper.get(16),
+                    GregtechItemList.SpaceTimeBendingCore.get(16),
+                    EOH_Infinite_Energy_Casing.get(16),
+
+                    CoreElement.get(64),
+                    ItemList.Sensor_MAX.get(32),
+                    SpaceWarper.get(32),
+                    StellarConstructionFrameMaterial.get(64))
+                .fluidInputs(
+                    Materials.Void.getMolten(144 * 2097152),
+                    GGMaterial.shirabon.getMolten(144 * 16384),
+                    Materials.PrimordialMatter.getFluid(1000 * 8192))
+                .itemOutputs(GTCMItemList.SpaceTimeMergerT3.get(1))
+                .eut(RECIPE_MAX)
+                .duration(20 * 3600 * 24)
+                .addTo(AssemblyLine);
         }
-
-        // Oscillator T1
-        GTValues.RA.stdBuilder()
-            .metadata(RESEARCH_ITEM, AntimatterFuelRod.get(1))
-            .metadata(SCANNING, scanningLV(24 * HOURS))
-            .itemInputs(
-                eM_Ultimate_Containment_Field.get(1),
-                GregtechItemList.SpaceTimeContinuumRipper.get(1),
-                GregtechItemList.SpaceTimeBendingCore.get(1),
-                EOH_Infinite_Energy_Casing.get(1),
-
-                AntimatterFuelRod.get(64),
-                ItemList.Emitter_UMV.get(32),
-                SpaceWarper.get(32),
-                StellarConstructionFrameMaterial.get(64))
-            .fluidInputs(
-                Materials.Void.getMolten(144 * 16384),
-                GGMaterial.shirabon.getMolten(144 * 128),
-                Materials.Time.getMolten(144 * 256))
-            .itemOutputs(GTCMItemList.SpaceTimeOscillatorT1.get(1))
-            .eut(RECIPE_UXV)
-            .duration(20 * 2400)
-            .addTo(AssemblyLine);
-
-        // Oscillator T2
-        GTValues.RA.stdBuilder()
-            .metadata(RESEARCH_ITEM, GTCMItemList.SpaceTimeOscillatorT1.get(1))
-            .metadata(SCANNING, scanningLV(24 * HOURS))
-            .itemInputs(
-                eM_Ultimate_Containment_Field.get(4),
-                GregtechItemList.SpaceTimeContinuumRipper.get(4),
-                GregtechItemList.SpaceTimeBendingCore.get(4),
-                EOH_Infinite_Energy_Casing.get(4),
-
-                StrangeAnnihilationFuelRod.get(64),
-                ItemList.Emitter_UXV.get(32),
-                SpaceWarper.get(32),
-                StellarConstructionFrameMaterial.get(64))
-            .fluidInputs(
-                Materials.Void.getMolten(144 * 131072),
-                GGMaterial.shirabon.getMolten(144 * 1024),
-                Materials.Time.getMolten(144 * 2048))
-            .itemOutputs(GTCMItemList.SpaceTimeOscillatorT2.get(1))
-            .eut(RECIPE_MAX)
-            .duration(20 * 2400)
-            .addTo(AssemblyLine);
-
-        // Oscillator T3
-        GTValues.RA.stdBuilder()
-            .metadata(RESEARCH_ITEM, GTCMItemList.SpaceTimeOscillatorT2.get(1))
-            .metadata(SCANNING, scanningLV(24 * HOURS))
-            .itemInputs(
-                eM_Ultimate_Containment_Field.get(16),
-                GregtechItemList.SpaceTimeContinuumRipper.get(16),
-                GregtechItemList.SpaceTimeBendingCore.get(16),
-                EOH_Infinite_Energy_Casing.get(16),
-
-                CoreElement.get(64),
-                ItemList.Emitter_MAX.get(32),
-                SpaceWarper.get(32),
-                StellarConstructionFrameMaterial.get(64))
-            .fluidInputs(
-                Materials.Void.getMolten(144 * 2097152),
-                GGMaterial.shirabon.getMolten(144 * 16384),
-                Materials.Time.getMolten(144 * 32768))
-            .itemOutputs(GTCMItemList.SpaceTimeOscillatorT3.get(1))
-            .eut(RECIPE_MAX)
-            .duration(20 * 3600 * 24)
-            .addTo(AssemblyLine);
-
-        // Constraintor T1
-        GTValues.RA.stdBuilder()
-            .metadata(RESEARCH_ITEM, ParticleTrapTimeSpaceShield.get(1))
-            .metadata(SCANNING, scanningLV(24 * HOURS))
-            .itemInputs(
-                eM_Teleportation.get(1),
-                GregtechItemList.SpaceTimeContinuumRipper.get(1),
-                GregtechItemList.SpaceTimeBendingCore.get(1),
-                EOH_Infinite_Energy_Casing.get(1),
-
-                AntimatterFuelRod.get(64),
-                ItemList.Field_Generator_UMV.get(16),
-                SpaceWarper.get(32),
-                StellarConstructionFrameMaterial.get(64))
-            .fluidInputs(
-                Materials.Void.getMolten(144 * 16384),
-                GGMaterial.shirabon.getMolten(144 * 128),
-                Materials.Space.getMolten(144 * 256))
-            .itemOutputs(GTCMItemList.SpaceTimeConstraintorT1.get(1))
-            .eut(RECIPE_UXV)
-            .duration(20 * 2400)
-            .addTo(AssemblyLine);
-
-        // Constraintor T2
-        GTValues.RA.stdBuilder()
-            .metadata(RESEARCH_ITEM, GTCMItemList.SpaceTimeConstraintorT1.get(1))
-            .metadata(SCANNING, scanningLV(24 * HOURS))
-            .itemInputs(
-                eM_Teleportation.get(4),
-                GregtechItemList.SpaceTimeContinuumRipper.get(4),
-                GregtechItemList.SpaceTimeBendingCore.get(4),
-                EOH_Infinite_Energy_Casing.get(4),
-
-                StrangeAnnihilationFuelRod.get(64),
-                ItemList.Field_Generator_UXV.get(16),
-                SpaceWarper.get(32),
-                StellarConstructionFrameMaterial.get(64))
-            .fluidInputs(
-                Materials.Void.getMolten(144 * 131072),
-                GGMaterial.shirabon.getMolten(144 * 1024),
-                Materials.Space.getMolten(144 * 2048))
-            .itemOutputs(GTCMItemList.SpaceTimeConstraintorT2.get(1))
-            .eut(RECIPE_MAX)
-            .duration(20 * 2400)
-            .addTo(AssemblyLine);
-
-        // Constraintor T3
-        GTValues.RA.stdBuilder()
-            .metadata(RESEARCH_ITEM, GTCMItemList.SpaceTimeConstraintorT2.get(1))
-            .metadata(SCANNING, scanningLV(24 * HOURS))
-            .itemInputs(
-                eM_Teleportation.get(16),
-                GregtechItemList.SpaceTimeContinuumRipper.get(16),
-                GregtechItemList.SpaceTimeBendingCore.get(16),
-                EOH_Infinite_Energy_Casing.get(16),
-
-                CoreElement.get(64),
-                ItemList.Field_Generator_MAX.get(16),
-                SpaceWarper.get(32),
-                StellarConstructionFrameMaterial.get(64))
-            .fluidInputs(
-                Materials.Void.getMolten(144 * 2097152),
-                GGMaterial.shirabon.getMolten(144 * 16384),
-                Materials.Space.getMolten(144 * 32768))
-            .itemOutputs(GTCMItemList.SpaceTimeConstraintorT3.get(1))
-            .eut(RECIPE_MAX)
-            .duration(20 * 3600 * 24)
-            .addTo(AssemblyLine);
-
-        // Merger T1
-        GTValues.RA.stdBuilder()
-            .metadata(RESEARCH_ITEM, Antimatter.get(1))
-            .metadata(SCANNING, scanningLV(24 * HOURS))
-            .itemInputs(
-                eM_Spacetime.get(4),
-                GregtechItemList.SpaceTimeContinuumRipper.get(1),
-                GregtechItemList.SpaceTimeBendingCore.get(1),
-                EOH_Infinite_Energy_Casing.get(1),
-
-                AntimatterFuelRod.get(64),
-                ItemList.Sensor_UMV.get(32),
-                SpaceWarper.get(32),
-                StellarConstructionFrameMaterial.get(64))
-            .fluidInputs(
-                Materials.Void.getMolten(144 * 16384),
-                GGMaterial.shirabon.getMolten(144 * 128),
-                Materials.PrimordialMatter.getFluid(1000 * 64))
-            .itemOutputs(GTCMItemList.SpaceTimeMergerT1.get(1))
-            .eut(RECIPE_UXV)
-            .duration(20 * 2400)
-            .addTo(AssemblyLine);
-
-        // Merger T2
-        GTValues.RA.stdBuilder()
-            .metadata(RESEARCH_ITEM, GTCMItemList.SpaceTimeMergerT1.get(1))
-            .metadata(SCANNING, scanningLV(24 * HOURS))
-            .itemInputs(
-                eM_Spacetime.get(16),
-                GregtechItemList.SpaceTimeContinuumRipper.get(4),
-                GregtechItemList.SpaceTimeBendingCore.get(4),
-                EOH_Infinite_Energy_Casing.get(4),
-
-                StrangeAnnihilationFuelRod.get(64),
-                ItemList.Sensor_UXV.get(32),
-                SpaceWarper.get(32),
-                StellarConstructionFrameMaterial.get(64))
-            .fluidInputs(
-                Materials.Void.getMolten(144 * 131072),
-                GGMaterial.shirabon.getMolten(144 * 1024),
-                Materials.PrimordialMatter.getFluid(1000 * 512))
-            .itemOutputs(GTCMItemList.SpaceTimeMergerT2.get(1))
-            .eut(RECIPE_MAX)
-            .duration(20 * 2400)
-            .addTo(AssemblyLine);
-
-        // Merger T3
-        GTValues.RA.stdBuilder()
-            .metadata(RESEARCH_ITEM, GTCMItemList.SpaceTimeMergerT2.get(1))
-            .metadata(SCANNING, scanningLV(24 * HOURS))
-            .itemInputs(
-                eM_Spacetime.get(64),
-                GregtechItemList.SpaceTimeContinuumRipper.get(16),
-                GregtechItemList.SpaceTimeBendingCore.get(16),
-                EOH_Infinite_Energy_Casing.get(16),
-
-                CoreElement.get(64),
-                ItemList.Sensor_MAX.get(32),
-                SpaceWarper.get(32),
-                StellarConstructionFrameMaterial.get(64))
-            .fluidInputs(
-                Materials.Void.getMolten(144 * 2097152),
-                GGMaterial.shirabon.getMolten(144 * 16384),
-                Materials.PrimordialMatter.getFluid(1000 * 8192))
-            .itemOutputs(GTCMItemList.SpaceTimeMergerT3.get(1))
-            .eut(RECIPE_MAX)
-            .duration(20 * 3600 * 24)
-            .addTo(AssemblyLine);
 
         // Core Element
         TST_RecipeBuilder.builder()

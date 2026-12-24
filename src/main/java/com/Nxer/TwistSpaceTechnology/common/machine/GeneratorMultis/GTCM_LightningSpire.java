@@ -97,7 +97,6 @@ public class GTCM_LightningSpire extends TST_GeneratorBase<GTCM_LightningSpire>
             super(reader, MACHINE_ID);
         }
 
-        public final boolean enabled = enable(true);
         public final boolean safePowerGeneration = bool(
             "safePowerGeneration",
             false,

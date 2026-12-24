@@ -78,7 +78,6 @@ public class TST_StarcoreMiner extends GTCM_MultiMachineBase<TST_StarcoreMiner> 
             super(reader, MACHINE_ID);
         }
 
-        public final boolean enabled = enable(true);
         public final int heightLimit = integer("heightLimit", 24, 1, 255, "Mining pipe target height | 采矿管道目标高度");
         public final int oreStackSize = integer(
             "oreStackSize",

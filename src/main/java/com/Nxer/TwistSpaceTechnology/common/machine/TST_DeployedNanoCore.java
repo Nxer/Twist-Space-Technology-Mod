@@ -72,7 +72,6 @@ public class TST_DeployedNanoCore extends WirelessEnergyMultiMachineBase<TST_Dep
             super(reader, MACHINE_ID);
         }
 
-        public final boolean enabled = enable(true);
         public final int wirelessTicks = ticks("wirelessTicks", 128, 1, 65536, "Wireless processing cycle | 无线处理周期");
     }
 

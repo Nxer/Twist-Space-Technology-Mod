@@ -9,11 +9,23 @@ import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 /** The build registers each controller's static Settings class before GT creates controllers. */
 public abstract class MachineSettings extends MachineConfig.NamedMachine {
 
+    protected enum Registration {
+        ENABLED,
+        DISABLED,
+        ALWAYS
+    }
+
     private final String machineId;
+    public final boolean enabled;
 
     protected MachineSettings(ConfigReader reader, String id) {
+        this(reader, id, Registration.ENABLED);
+    }
+
+    protected MachineSettings(ConfigReader reader, String id, Registration registration) {
         super(reader, id);
         machineId = id;
+        enabled = registration == Registration.ALWAYS || enable(registration == Registration.ENABLED);
     }
 
     protected final void sharedWith(String otherId) {

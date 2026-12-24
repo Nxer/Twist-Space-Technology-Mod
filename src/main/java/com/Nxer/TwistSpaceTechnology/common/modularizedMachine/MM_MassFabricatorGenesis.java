@@ -63,8 +63,6 @@ public class MM_MassFabricatorGenesis extends ModularizedMachineSupportAllModule
         public Settings(ConfigReader reader) {
             super(reader, MACHINE_ID);
         }
-
-        public final boolean enabled = enable(true);
     }
 
     public static boolean isEnabled() {

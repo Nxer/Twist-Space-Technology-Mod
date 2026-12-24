@@ -120,7 +120,6 @@ public class TST_SwelegfyrBlastFurnace extends GTCM_MultiMachineBase<TST_Swelegf
             super(reader, MACHINE_ID);
         }
 
-        public final boolean enabled = enable(true);
         public final Mode normal = mode(NORMAL, 4096, 3.9f);
         public final Mode passive = mode(PASSIVE, 256, 3.9f);
     }

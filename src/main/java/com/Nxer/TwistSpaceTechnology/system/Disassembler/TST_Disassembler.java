@@ -79,7 +79,6 @@ public class TST_Disassembler extends GTCM_MultiMachineBase<TST_Disassembler> {
             super(reader, MACHINE_ID);
         }
 
-        public final boolean enabled = enable(true);
         public final int ticksPerItem = ticks("ticksPerItem", 100, 1, 72000, "Disassembly time per item | 每个物品拆解耗时");
     }
 

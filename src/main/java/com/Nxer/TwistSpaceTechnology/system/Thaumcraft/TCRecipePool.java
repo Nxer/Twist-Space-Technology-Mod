@@ -40,6 +40,7 @@ import com.Nxer.TwistSpaceTechnology.common.machine.GTCM_ElvenWorkshop;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_BloodyHell;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_EcoSphereSimulator;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_LaserMeteorMiner;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_MegaMacerator;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_StarThatNeverWas;
 import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 import com.dreammaster.item.NHItemList;
@@ -510,7 +511,7 @@ public class TCRecipePool {
                     getEnchantedCapacitor(),
                     ItemList.Field_Generator_UIV.get(1) });
 
-            if (TST_BloodyHell.isBloodHatchEnabled()) {
+            if (TST_BloodyHell.isEnabled()) {
                 infusionRecipeEcoSphereUpgrade5 = addInfusionCraftingRecipeAspectNotNull(
                     "ECO_SPHERE_UPGRADE_5",
                     GTCMItemList.EcoSphereUpgrade5.get(1),
@@ -548,23 +549,25 @@ public class TCRecipePool {
                     getModItem("Genetics", "database", 1, 0),
                     ItemList.Field_Generator_UEV.get(1)});
 
-            infusionRecipeEcoSphereUpgrade7 = addInfusionCraftingRecipeAspectNotNull(
-                "ECO_SPHERE_UPGRADE_7",
-                GTCMItemList.EcoSphereUpgrade7.get(1),
-                40,
-                new AspectList().merge(getAspect("nebrisum", 256))
-                    .merge(getAspect("custom2", 256))
-                    .merge(getAspect("custom1", 128))
-                    .merge(getAspect("vinculum", 128))
-                    .merge(EVOLUTION, 64),
-                GTCMItemList.EcoSphereUpgrade3.get(1),
-                new ItemStack[] {
-                    GTCMItemList.MegaMacerator.get(1),
-                    ItemList.Component_Grinder_Tungsten.get(1),
-                    new ItemStack(ConfigItems.itemEldritchObject, 1, 0),
-                    ItemList.Automation_SuperBuffer_MAX.get(1),
-                    ItemList.Sensor_UEV.get(1),
-                    ItemList.T3Sawblade.get(1) });
+            if (TST_MegaMacerator.isEnabled()) {
+                infusionRecipeEcoSphereUpgrade7 = addInfusionCraftingRecipeAspectNotNull(
+                    "ECO_SPHERE_UPGRADE_7",
+                    GTCMItemList.EcoSphereUpgrade7.get(1),
+                    40,
+                    new AspectList().merge(getAspect("nebrisum", 256))
+                        .merge(getAspect("custom2", 256))
+                        .merge(getAspect("custom1", 128))
+                        .merge(getAspect("vinculum", 128))
+                        .merge(EVOLUTION, 64),
+                    GTCMItemList.EcoSphereUpgrade3.get(1),
+                    new ItemStack[] {
+                        GTCMItemList.MegaMacerator.get(1),
+                        ItemList.Component_Grinder_Tungsten.get(1),
+                        new ItemStack(ConfigItems.itemEldritchObject, 1, 0),
+                        ItemList.Automation_SuperBuffer_MAX.get(1),
+                        ItemList.Sensor_UEV.get(1),
+                        ItemList.T3Sawblade.get(1) });
+            }
 
             infusionRecipeFountOfEcology = addInfusionCraftingRecipeAspectNotNull(
                 "FOUNT_OF_ECOLOGY",
@@ -617,19 +620,17 @@ public class TCRecipePool {
                     new ItemStack(WayofTime.alchemicalWizardry.ModItems.sigilOfTheFastMiner, 1),
                     new ItemStack(WayofTime.alchemicalWizardry.ModItems.itemSeerSigil, 1) });
 
-            if (TST_BloodyHell.isBloodHatchEnabled()) {
-                infusionRecipeBloodHatch = addInfusionCraftingRecipeAspectNotNull(
-                    "BLOOD_HATCH",
-                    GTCMItemList.BloodOrbHatch.get(1, 0),
-                    5,
-                    new AspectList().merge(Aspect.LIFE, 16)
-                        .merge(Aspect.MECHANISM, 16)
-                        .merge(Aspect.TOOL, 12),
-                    ItemList.Hatch_Input_IV.get(1),
-                    new ItemStack[] { new ItemStack(WayofTime.alchemicalWizardry.ModItems.weakBloodOrb),
-                        new ItemStack(WayofTime.alchemicalWizardry.ModItems.sacrificialDagger),
-                        new ItemStack(itemZombieBrain), new ItemStack(itemZombieBrain), });
-            }
+            infusionRecipeBloodHatch = addInfusionCraftingRecipeAspectNotNull(
+                "BLOOD_HATCH",
+                GTCMItemList.BloodOrbHatch.get(1, 0),
+                5,
+                new AspectList().merge(Aspect.LIFE, 16)
+                    .merge(Aspect.MECHANISM, 16)
+                    .merge(Aspect.TOOL, 12),
+                ItemList.Hatch_Input_IV.get(1),
+                new ItemStack[] { new ItemStack(WayofTime.alchemicalWizardry.ModItems.weakBloodOrb),
+                    new ItemStack(WayofTime.alchemicalWizardry.ModItems.sacrificialDagger),
+                    new ItemStack(itemZombieBrain), new ItemStack(itemZombieBrain), });
             infusionRecipeTimeBendingSpeedRune = addInfusionCraftingRecipeAspectNotNull(
                 "TIME_BENDING_SPEED_RUNE",
                 new ItemStack(TstBlocks.TimeBendingSpeedRune),

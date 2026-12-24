@@ -17,7 +17,7 @@ if (TST_TrialSmelter.isEnabled()) {
 }
 ```
 
-`super(id, TEXT)` 生成注册名并读取 `#tr name`，放置时用 `super(name, TEXT)` 沿用注册名和文本。没有启用开关时直接注册。迁移旧机器时沿用原编号和注册名。
+`super(id, TEXT)` 生成注册名并读取 `#tr name`，放置时用 `super(name, TEXT)` 沿用注册名和文本。`MachineSettings` 默认生成 `enabled=true`，默认关闭时传入 `Registration.DISABLED`。专属仓室与配方跟随主机。迁移旧机器时沿用原编号和注册名。
 
 ## 按需调整
 
@@ -37,7 +37,7 @@ if (TST_TrialSmelter.isEnabled()) {
 
 | 内容 | 写法 |
 | --- | --- |
-| 系列名称与共用参数 | `#tr name` 提供分组标题。启用开关、处理时间等直接写在 `Settings` 里。 |
+| 系列名称与共用参数 | `#tr name` 提供分组标题。四级共用 `enabled`，处理时间等写在 `Settings` 里。 |
 | 分级名称 | `mk2` 上方的 `#tr tier.2.name` 声明 MK-II 的名称。`tierSection(2)` 用它作小标题，返回的语言键存入 `mk2.nameKey`，由 MK-II 子类的构造方法读取。 |
 | 分级参数 | 蜂箱的 `tier(...)` 按等级生成 `tier2Parallel` 和 `tier2Dna`，默认值分别为 `4096` 和 `25`。 |
 | 共用文本 | GUI 共用 `Message.PROGRESS.tr()`。外层类的 `createTooltip()` 取 `var tier = apiaryTier();`，用 `tt.addInfo(10, tier.parallel)` 显示各级并行上限。 |

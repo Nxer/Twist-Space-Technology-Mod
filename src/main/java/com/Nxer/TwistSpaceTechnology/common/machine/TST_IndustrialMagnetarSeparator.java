@@ -61,7 +61,6 @@ public class TST_IndustrialMagnetarSeparator extends GTCM_MultiMachineBase<TST_I
             super(reader, MACHINE_ID);
         }
 
-        public final boolean enabled = enable(true);
         public final int parallelMultiplier = integer(
             "parallelMultiplier",
             4,

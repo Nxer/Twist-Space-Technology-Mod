@@ -9,7 +9,7 @@ import java.util.function.Function;
 
 import net.minecraft.item.ItemStack;
 
-import com.Nxer.TwistSpaceTechnology.config.Config;
+import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.MM_BottledChaos;
 import com.Nxer.TwistSpaceTechnology.recipe.machineRecipe.expanded.BottledChaosRecipes.BottledChaosRecipeCatalog;
 import com.Nxer.TwistSpaceTechnology.recipe.machineRecipe.expanded.BottledChaosRecipes.BottledChaosRecipeCatalog.Entry;
 import com.Nxer.TwistSpaceTechnology.recipe.machineRecipe.expanded.BottledChaosRecipes.BottledChaosSourceResolver;
@@ -62,7 +62,7 @@ public final class BottledChaosTesseractRecipes {
                     .registerAlternativeChain("tesseract", power[tier], catalyst, new Object[] { tesseract }, step);
             entry.hideInputMarker();
             if (tier > 0) entry.includeSynthesisStep(rod, recycling);
-            if (!Config.BottledChaosOneStep) continue;
+            if (!MM_BottledChaos.settings().oneStep) continue;
             if (tier > 0) {
                 includeBlastProduct(
                     catalog,

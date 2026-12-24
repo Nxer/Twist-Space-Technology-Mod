@@ -28,7 +28,7 @@ final class ConfigFiles {
         GENERAL("General.cfg", "Compatibility, recipes, local preferences and diagnostics"),
         MACHINES("Machines.cfg", "Machine settings | 机器设置"),
         THAUMCRAFT("Thaumcraft.cfg", "Thaumcraft | 神秘时代"),
-        SYSTEMS("Systems.cfg", "Bottled Chaos, combat stats and space station"),
+        SYSTEMS("Systems.cfg", "Combat stats and space station"),
         DSP("DysonSphere.cfg", "Dyson Sphere Program");
 
         final String path;

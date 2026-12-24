@@ -52,6 +52,7 @@ import com.Nxer.TwistSpaceTechnology.common.machine.GTCM_ElvenWorkshop;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_BloodyHell;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_EcoSphereSimulator;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_LaserMeteorMiner;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_MegaMacerator;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_StarThatNeverWas;
 import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
@@ -1003,7 +1004,7 @@ public class TCResearches {
                     .setConcealed()
                     .registerResearchItem();
             ThaumcraftApi.addWarpToResearch("ECO_SPHERE_UPGRADE_4", 2);
-            if (TST_BloodyHell.isBloodHatchEnabled()) {
+            if (TST_BloodyHell.isEnabled()) {
                 // spotless:off
                 // #tr tc.research_name.ECO_SPHERE_UPGRADE_5
                 // # Eco-Sphere Upgrade: Blood Orb
@@ -1081,39 +1082,41 @@ public class TCResearches {
                     .setConcealed()
                     .registerResearchItem();
             ThaumcraftApi.addWarpToResearch("ECO_SPHERE_UPGRADE_6", 3);
-            // spotless:off
-            // #tr tc.research_name.ECO_SPHERE_UPGRADE_7
-            // # Eco-Sphere Upgrade: Output Pulverization
-            // #zh_CN 生态圈升级: 产物粉碎
+            if (TST_MegaMacerator.isEnabled()) {
+                // spotless:off
+                // #tr tc.research_name.ECO_SPHERE_UPGRADE_7
+                // # Eco-Sphere Upgrade: Output Pulverization
+                // #zh_CN 生态圈升级: 产物粉碎
 
-            // #tr tc.research_text.ECO_SPHERE_UPGRADE_7
-            // # Recovered matter is reduced to a more useful truth.
-            // #zh_CN 回收物质被还原为更实用的真相.
+                // #tr tc.research_text.ECO_SPHERE_UPGRADE_7
+                // # Recovered matter is reduced to a more useful truth.
+                // #zh_CN 回收物质被还原为更实用的真相.
 
-            // #tr tc.research_text.ECO_SPHERE_UPGRADE_7.1
-            // # {\BOLD}Purpose and Function<BR>{\RESET}This cloning-only upgrade replaces recognized grindable recoveries with their registered pulverized forms before they leave the chamber. The conversion follows a prepared whitelist: equipment and other mapped matter are reduced, while entries without a known relation remain unchanged.<BR>The assembly is built around an output upgrade and retains that increase in every mode, but its pulverization instruction is ignored outside directed cloning.
-            // #zh_CN {\BOLD}用途与功能<BR>{\RESET}该升级仅在克隆模式中将已识别的可粉碎回收内容替换为登记过的粉碎形态, 随后才令其离开舱室. 转换遵循预先准备的白名单: 装备及其他已建立映射的物质会被还原, 没有已知关系的条目则保持原样.<BR>该组件以产量升级为基础构筑, 因而会在所有模式中保留对应提升, 但粉碎指令在定向克隆之外会被忽略.
+                // #tr tc.research_text.ECO_SPHERE_UPGRADE_7.1
+                // # {\BOLD}Purpose and Function<BR>{\RESET}This cloning-only upgrade replaces recognized grindable recoveries with their registered pulverized forms before they leave the chamber. The conversion follows a prepared whitelist: equipment and other mapped matter are reduced, while entries without a known relation remain unchanged.<BR>The assembly is built around an output upgrade and retains that increase in every mode, but its pulverization instruction is ignored outside directed cloning.
+                // #zh_CN {\BOLD}用途与功能<BR>{\RESET}该升级仅在克隆模式中将已识别的可粉碎回收内容替换为登记过的粉碎形态, 随后才令其离开舱室. 转换遵循预先准备的白名单: 装备及其他已建立映射的物质会被还原, 没有已知关系的条目则保持原样.<BR>该组件以产量升级为基础构筑, 因而会在所有模式中保留对应提升, 但粉碎指令在定向克隆之外会被忽略.
 
-            // #tr tc.research_text.ECO_SPHERE_UPGRADE_7.2
-            // # <LINE>{\BOLD}Operation Record ESS-UP-PV-01<BR>{\RESET}A cloning table containing equipment, flesh, minerals, and several unreadable constructions was processed under the amendment. Every whitelisted entry emerged as its mapped powder or material trace. Unmapped constructions passed through unchanged after the normal removal of attached records.<BR>Status: conversion table stable.
-            // #zh_CN <LINE>{\BOLD}运行记录 ESS-UP-PV-01<BR>{\RESET}在该修订下处理了一份同时包含装备、血肉、矿物及数种无法读取构造的克隆表. 每项白名单内容都以对应粉末或材料痕迹出现. 未建立映射的构造则在完成默认附加记录清理后保持原样通过.<BR>状态: 转换表稳定.
-            // spotless:on
-            new ResearchItem(
-                "ECO_SPHERE_UPGRADE_7",
-                "TST",
-                getResearchAspects(infusionRecipeEcoSphereUpgrade7),
-                7,
-                -10,
-                5,
-                GTCMItemList.EcoSphereUpgrade7.get(1))
-                    .setPages(
-                        new ResearchPage(TSTUtils.tr("tc.research_text.ECO_SPHERE_UPGRADE_7.1")),
-                        new ResearchPage(infusionRecipeEcoSphereUpgrade7),
-                        new ResearchPage(TSTUtils.tr("tc.research_text.ECO_SPHERE_UPGRADE_7.2")))
-                    .setParents("ECO_SPHERE_UPGRADE_3")
-                    .setConcealed()
-                    .registerResearchItem();
-            ThaumcraftApi.addWarpToResearch("ECO_SPHERE_UPGRADE_7", 3);
+                // #tr tc.research_text.ECO_SPHERE_UPGRADE_7.2
+                // # <LINE>{\BOLD}Operation Record ESS-UP-PV-01<BR>{\RESET}A cloning table containing equipment, flesh, minerals, and several unreadable constructions was processed under the amendment. Every whitelisted entry emerged as its mapped powder or material trace. Unmapped constructions passed through unchanged after the normal removal of attached records.<BR>Status: conversion table stable.
+                // #zh_CN <LINE>{\BOLD}运行记录 ESS-UP-PV-01<BR>{\RESET}在该修订下处理了一份同时包含装备、血肉、矿物及数种无法读取构造的克隆表. 每项白名单内容都以对应粉末或材料痕迹出现. 未建立映射的构造则在完成默认附加记录清理后保持原样通过.<BR>状态: 转换表稳定.
+                // spotless:on
+                new ResearchItem(
+                    "ECO_SPHERE_UPGRADE_7",
+                    "TST",
+                    getResearchAspects(infusionRecipeEcoSphereUpgrade7),
+                    7,
+                    -10,
+                    5,
+                    GTCMItemList.EcoSphereUpgrade7.get(1))
+                        .setPages(
+                            new ResearchPage(TSTUtils.tr("tc.research_text.ECO_SPHERE_UPGRADE_7.1")),
+                            new ResearchPage(infusionRecipeEcoSphereUpgrade7),
+                            new ResearchPage(TSTUtils.tr("tc.research_text.ECO_SPHERE_UPGRADE_7.2")))
+                        .setParents("ECO_SPHERE_UPGRADE_3")
+                        .setConcealed()
+                        .registerResearchItem();
+                ThaumcraftApi.addWarpToResearch("ECO_SPHERE_UPGRADE_7", 3);
+            }
             // spotless:off
             // #tr tc.research_name.EVOLUTIO
             // # Evolutio
@@ -1181,37 +1184,35 @@ public class TCResearches {
                     .setParents("TST_WELCOME")
                     .registerResearchItem();
 
-            if (TST_BloodyHell.isBloodHatchEnabled()) {
-                // spotless:off
-                // #tr tc.research_name.BLOOD_HATCH
-                // # Blood Hatch
-                // #zh_CN 血液仓
+            // spotless:off
+            // #tr tc.research_name.BLOOD_HATCH
+            // # Blood Hatch
+            // #zh_CN 血液仓
 
-                // #tr tc.research_text.BLOOD_HATCH
-                // # BLOOD, BLOOD, BLOOD!
-                // #zh_CN 血！血！血！
+            // #tr tc.research_text.BLOOD_HATCH
+            // # BLOOD, BLOOD, BLOOD!
+            // #zh_CN 血！血！血！
 
-                // #tr tc.research_text.BLOOD_HATCH.1
-                // # The zombie brains are thirst for blood. Maybe we can make use of this.
-                // #zh_CN 僵尸的脑子渴望得到血液。也许我们能够利用这一点。
-                // spotless:on
-                new ResearchItem(
-                    "BLOOD_HATCH",
-                    "TST",
-                    new AspectList().merge(Aspect.LIFE, 1)
-                        .merge(Aspect.MAGIC, 1)
-                        .merge(Aspect.TOOL, 1),
-                    7,
-                    -3,
-                    5,
-                    GTCMItemList.BloodOrbHatch.get(1, 0))
-                        .setPages(
-                            new ResearchPage(TSTUtils.tr("tc.research_text.BLOOD_HATCH.1")),
-                            new ResearchPage(infusionRecipeBloodHatch))
-                        .setParents("BLOODY_HELL")
-                        .setSecondary()
-                        .registerResearchItem();
-            }
+            // #tr tc.research_text.BLOOD_HATCH.1
+            // # The zombie brains are thirst for blood. Maybe we can make use of this.
+            // #zh_CN 僵尸的脑子渴望得到血液。也许我们能够利用这一点。
+            // spotless:on
+            new ResearchItem(
+                "BLOOD_HATCH",
+                "TST",
+                new AspectList().merge(Aspect.LIFE, 1)
+                    .merge(Aspect.MAGIC, 1)
+                    .merge(Aspect.TOOL, 1),
+                7,
+                -3,
+                5,
+                GTCMItemList.BloodOrbHatch.get(1, 0))
+                    .setPages(
+                        new ResearchPage(TSTUtils.tr("tc.research_text.BLOOD_HATCH.1")),
+                        new ResearchPage(infusionRecipeBloodHatch))
+                    .setParents("BLOODY_HELL")
+                    .setSecondary()
+                    .registerResearchItem();
             // spotless:off
             // #tr tc.research_name.TIME_BENDING_SPEED_RUNE
             // # Time-bending Speed Rune

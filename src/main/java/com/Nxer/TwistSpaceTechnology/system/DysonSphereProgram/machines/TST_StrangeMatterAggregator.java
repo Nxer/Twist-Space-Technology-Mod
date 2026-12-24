@@ -213,6 +213,11 @@ public class TST_StrangeMatterAggregator extends ModularizedMachineSupportAllMod
         return TstConfig.machine(Settings.class);
     }
 
+    public static boolean isEnabled() {
+        return TstConfig.systems().dysonSphere.enabled && TstConfig.machines().controllers.enabled
+            && settings().enabled;
+    }
+
     // region Class Constructor
     public TST_StrangeMatterAggregator(int id) {
         super(id, TEXT);

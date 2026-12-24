@@ -172,32 +172,59 @@ import com.Nxer.TwistSpaceTechnology.TwistSpaceTechnology;
 import com.Nxer.TwistSpaceTechnology.common.GTCMItemList;
 import com.Nxer.TwistSpaceTechnology.common.api.ModItemHandler;
 import com.Nxer.TwistSpaceTechnology.common.block.meta.multiuse.BlockMultiUseCore;
+import com.Nxer.TwistSpaceTechnology.common.machine.GTCM_CrystallineInfinitier;
+import com.Nxer.TwistSpaceTechnology.common.machine.GT_TileEntity_HolySeparator;
+import com.Nxer.TwistSpaceTechnology.common.machine.GT_TileEntity_IntensifyChemicalDistorter;
+import com.Nxer.TwistSpaceTechnology.common.machine.GT_TileEntity_MagneticDomainConstructor;
+import com.Nxer.TwistSpaceTechnology.common.machine.GT_TileEntity_MagneticDrivePressureFormer;
+import com.Nxer.TwistSpaceTechnology.common.machine.GT_TileEntity_MagneticMixer;
 import com.Nxer.TwistSpaceTechnology.common.machine.GT_TileEntity_MegaBrickedBlastFurnace;
+import com.Nxer.TwistSpaceTechnology.common.machine.GT_TileEntity_MiracleTop;
+import com.Nxer.TwistSpaceTechnology.common.machine.GT_TileEntity_MoleculeDeconstructor;
+import com.Nxer.TwistSpaceTechnology.common.machine.GT_TileEntity_PhysicalFormSwitcher;
+import com.Nxer.TwistSpaceTechnology.common.machine.GT_TileEntity_PreciseHighEnergyPhotonicQuantumMaster;
+import com.Nxer.TwistSpaceTechnology.common.machine.GT_TileEntity_Silksong;
+import com.Nxer.TwistSpaceTechnology.common.machine.GT_TileEntity_SpaceScaler;
 import com.Nxer.TwistSpaceTechnology.common.machine.GeneratorMultis.GTCM_LightningSpire;
+import com.Nxer.TwistSpaceTechnology.common.machine.GeneratorMultis.GT_TileEntity_MegaEggGenerator;
 import com.Nxer.TwistSpaceTechnology.common.machine.GeneratorMultis.TST_LargeSolarBoiler;
+import com.Nxer.TwistSpaceTechnology.common.machine.GeneratorMultis.TST_MegaNqReactor;
 import com.Nxer.TwistSpaceTechnology.common.machine.GeneratorMultis.TST_SteamBasicGenerator;
 import com.Nxer.TwistSpaceTechnology.common.machine.GeneratorMultis.TST_UniversalGenerator;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_AdvCircuitAssemblyLine;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_AdvancedMegaOilCracker;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_BallLightning;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_BeeEngineer;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_BiosphereIII;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_BloodyHell;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_Computer;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_CoreDeviceOfHumanPowerGenerationFacility;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_DeployedNanoCore;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_EyeOfWood;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_GiantVacuumDryingFurnace;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_HephaestusAtelier;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_IncompactCyclotron;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_IndistinctTentacle;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_IndustrialMagnetarSeparator;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_IntegratedAssemblyMatrix;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_LargeCanner;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_LargeIndustrialCokingFactory;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_LaserMeteorMiner;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_ManufacturingCenter;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_MegaCraftingCenter;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_MegaDigester;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_MegaMacerator;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_MegaSolarPanelFactory;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_MegaStoneBreaker;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_MiracleDoor;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_NetherInterface;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_Scavenger;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_SpaceApiary;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_StarcoreMiner;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_SuperWaterPurifier;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_SwelegfyrBlastFurnace;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_ThermalEnergyDevourer;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_VacuumFilterExtractor;
 import com.Nxer.TwistSpaceTechnology.common.material.MaterialPool;
 import com.Nxer.TwistSpaceTechnology.common.material.MaterialsTST;
 import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.MM_DimensionallyTranscendentMatterPlasmaForgePrototypeMK2;
@@ -303,417 +330,423 @@ public class GTCMMachineRecipes {
          */
 
         // Intensify Chemical Distorter
-        GTValues.RA.stdBuilder()
-            .itemInputs(
-                GTUtility.getIntegratedCircuit(10),
-                ItemList.MegaChemicalReactor.get(1),
-                Materials.Carbon.getNanite(16),
-                ItemList.Emitter_UV.get(16),
-                new Object[]{OrePrefixes.circuit.get(Materials.SuperconductorUHV), 16})
-            .fluidInputs(Materials.SolderingAlloy.getMolten(144 * 16))
+        if (GT_TileEntity_IntensifyChemicalDistorter.isEnabled()) {
+            GTValues.RA.stdBuilder()
+                .itemInputs(
+                    GTUtility.getIntegratedCircuit(10),
+                    ItemList.MegaChemicalReactor.get(1),
+                    Materials.Carbon.getNanite(16),
+                    ItemList.Emitter_UV.get(16),
+                    new Object[]{OrePrefixes.circuit.get(Materials.SuperconductorUHV), 16})
+                .fluidInputs(Materials.SolderingAlloy.getMolten(144 * 16))
 
-            .itemOutputs(IntensifyChemicalDistorter.get(1))
+                .itemOutputs(IntensifyChemicalDistorter.get(1))
 
-            .eut(RECIPE_UHV)
-            .duration(20 * 120)
-            .addTo(assembler);
+                .eut(RECIPE_UHV)
+                .duration(20 * 120)
+                .addTo(assembler);
+        }
 
         // region PreciseHighEnergyPhotonicQuantumMaster
 
-        // PreciseHighEnergyPhotonicQuantumMaster Controller
-        GTValues.RA.stdBuilder()
-            .itemInputs(
-                eM_Power.get(4),
-                getModItem("gregtech", "gt.blockmachines", 8, 10932),
-                WerkstoffMaterialPool.CeriumDopedLutetiumAluminiumGarnet.get(OrePrefixes.lens, 64),
-                getModItem(GTPlusPlus.ID, "MU-metaitem.01", 1, 32105),
-                ItemList.Emitter_UV.get(5),
-                ItemList.Field_Generator_UV.get(1),
-                new Object[]{OrePrefixes.circuit.get(Materials.SuperconductorUHV), 4},
-                GTUtility.copyAmountUnsafe(64, Ic2Items.iridiumPlate),
-                GTUtility.getIntegratedCircuit(10))
-            .fluidInputs(Materials.SolderingAlloy.getMolten(144 * 128))
-            .itemOutputs(GTCMItemList.PreciseHighEnergyPhotonicQuantumMaster.get(1))
+        if (GT_TileEntity_PreciseHighEnergyPhotonicQuantumMaster.isEnabled()) {
+            // PreciseHighEnergyPhotonicQuantumMaster Controller
+            GTValues.RA.stdBuilder()
+                .itemInputs(
+                    eM_Power.get(4),
+                    getModItem("gregtech", "gt.blockmachines", 8, 10932),
+                    WerkstoffMaterialPool.CeriumDopedLutetiumAluminiumGarnet.get(OrePrefixes.lens, 64),
+                    getModItem(GTPlusPlus.ID, "MU-metaitem.01", 1, 32105),
+                    ItemList.Emitter_UV.get(5),
+                    ItemList.Field_Generator_UV.get(1),
+                    new Object[]{OrePrefixes.circuit.get(Materials.SuperconductorUHV), 4},
+                    GTUtility.copyAmountUnsafe(64, Ic2Items.iridiumPlate),
+                    GTUtility.getIntegratedCircuit(10))
+                .fluidInputs(Materials.SolderingAlloy.getMolten(144 * 128))
+                .itemOutputs(GTCMItemList.PreciseHighEnergyPhotonicQuantumMaster.get(1))
 
-            .eut(RECIPE_UHV)
-            .duration(20 * 120)
-            .addTo(assembler);
+                .eut(RECIPE_UHV)
+                .duration(20 * 120)
+                .addTo(assembler);
 
-        // Upgrade LV
-        GTValues.RA.stdBuilder()
-            .itemInputs(
-                ItemList.Casing_Advanced_Iridium.get(1),
-                getModItem("gregtech", "gt.blockmachines", 1, 11100),
-                ItemList.Transformer_MV_LV.get(1),
-                ItemList.Emitter_LV.get(1),
-                GTOreDictUnificator.get(OrePrefixes.lens, Materials.Diamond, 3),
-                ItemList.Field_Generator_LV.get(1),
-                GTOreDictUnificator.get(OrePrefixes.circuit, Materials.LV, 4),
-                GTUtility.getIntegratedCircuit(10))
-            .fluidInputs(Materials.SolderingAlloy.getMolten(144 * 2))
-            .itemOutputs(PhotonControllerUpgradeLV.get(1))
-            .eut(RECIPE_LV)
-            .duration(20 * 10)
-            .addTo(assembler);
+            // Upgrade LV
+            GTValues.RA.stdBuilder()
+                .itemInputs(
+                    ItemList.Casing_Advanced_Iridium.get(1),
+                    getModItem("gregtech", "gt.blockmachines", 1, 11100),
+                    ItemList.Transformer_MV_LV.get(1),
+                    ItemList.Emitter_LV.get(1),
+                    GTOreDictUnificator.get(OrePrefixes.lens, Materials.Diamond, 3),
+                    ItemList.Field_Generator_LV.get(1),
+                    GTOreDictUnificator.get(OrePrefixes.circuit, Materials.LV, 4),
+                    GTUtility.getIntegratedCircuit(10))
+                .fluidInputs(Materials.SolderingAlloy.getMolten(144 * 2))
+                .itemOutputs(PhotonControllerUpgradeLV.get(1))
+                .eut(RECIPE_LV)
+                .duration(20 * 10)
+                .addTo(assembler);
 
-        // Upgrade MV
-        GTValues.RA.stdBuilder()
-            .itemInputs(
-                ItemList.Casing_Advanced_Iridium.get(1),
-                getModItem("gregtech", "gt.blockmachines", 1, 11101),
-                ItemList.Transformer_HV_MV.get(1),
-                ItemList.Emitter_MV.get(1),
-                GTOreDictUnificator.get(OrePrefixes.lens, Materials.Diamond, 6),
-                ItemList.Field_Generator_MV.get(1),
-                GTOreDictUnificator.get(OrePrefixes.circuit, Materials.MV, 4),
-                GTUtility.getIntegratedCircuit(10))
-            .fluidInputs(Materials.SolderingAlloy.getMolten(144 * 8))
-            .itemOutputs(PhotonControllerUpgradeMV.get(1))
-            .eut(RECIPE_MV)
-            .duration(20 * 20)
-            .addTo(assembler);
+            // Upgrade MV
+            GTValues.RA.stdBuilder()
+                .itemInputs(
+                    ItemList.Casing_Advanced_Iridium.get(1),
+                    getModItem("gregtech", "gt.blockmachines", 1, 11101),
+                    ItemList.Transformer_HV_MV.get(1),
+                    ItemList.Emitter_MV.get(1),
+                    GTOreDictUnificator.get(OrePrefixes.lens, Materials.Diamond, 6),
+                    ItemList.Field_Generator_MV.get(1),
+                    GTOreDictUnificator.get(OrePrefixes.circuit, Materials.MV, 4),
+                    GTUtility.getIntegratedCircuit(10))
+                .fluidInputs(Materials.SolderingAlloy.getMolten(144 * 8))
+                .itemOutputs(PhotonControllerUpgradeMV.get(1))
+                .eut(RECIPE_MV)
+                .duration(20 * 20)
+                .addTo(assembler);
 
-        // Upgrade HV
-        GTValues.RA.stdBuilder()
-            .itemInputs(
-                ItemList.Casing_Advanced_Iridium.get(1),
-                getModItem("gregtech", "gt.blockmachines", 1, 11102),
-                ItemList.Transformer_EV_HV.get(1),
-                ItemList.Emitter_HV.get(1),
-                GTOreDictUnificator.get(OrePrefixes.lens, Materials.Diamond, 12),
-                ItemList.Field_Generator_HV.get(1),
-                GTOreDictUnificator.get(OrePrefixes.circuit, Materials.HV, 4),
-                GTUtility.getIntegratedCircuit(10))
-            .fluidInputs(Materials.SolderingAlloy.getMolten(144 * 32))
-            .itemOutputs(PhotonControllerUpgradeHV.get(1))
-            .eut(RECIPE_HV)
-            .duration(20 * 40)
-            .addTo(assembler);
+            // Upgrade HV
+            GTValues.RA.stdBuilder()
+                .itemInputs(
+                    ItemList.Casing_Advanced_Iridium.get(1),
+                    getModItem("gregtech", "gt.blockmachines", 1, 11102),
+                    ItemList.Transformer_EV_HV.get(1),
+                    ItemList.Emitter_HV.get(1),
+                    GTOreDictUnificator.get(OrePrefixes.lens, Materials.Diamond, 12),
+                    ItemList.Field_Generator_HV.get(1),
+                    GTOreDictUnificator.get(OrePrefixes.circuit, Materials.HV, 4),
+                    GTUtility.getIntegratedCircuit(10))
+                .fluidInputs(Materials.SolderingAlloy.getMolten(144 * 32))
+                .itemOutputs(PhotonControllerUpgradeHV.get(1))
+                .eut(RECIPE_HV)
+                .duration(20 * 40)
+                .addTo(assembler);
 
-        // Upgrade EV
-        GTValues.RA.stdBuilder()
-            .itemInputs(
-                ItemList.Casing_Advanced_Iridium.get(1),
-                getModItem("gregtech", "gt.blockmachines", 1, 11103),
-                ItemList.Transformer_IV_EV.get(1),
-                ItemList.Emitter_EV.get(1),
-                GTOreDictUnificator.get(OrePrefixes.lens, Materials.Diamond, 24),
-                ItemList.Field_Generator_EV.get(1),
-                new Object[]{OrePrefixes.circuit.get(Materials.EV), 4},
-                GTUtility.getIntegratedCircuit(10))
-            .fluidInputs(Materials.SolderingAlloy.getMolten(144 * 128))
-            .itemOutputs(PhotonControllerUpgradeEV.get(1))
-            .eut(RECIPE_EV)
-            .duration(20 * 80)
-            .addTo(assembler);
+            // Upgrade EV
+            GTValues.RA.stdBuilder()
+                .itemInputs(
+                    ItemList.Casing_Advanced_Iridium.get(1),
+                    getModItem("gregtech", "gt.blockmachines", 1, 11103),
+                    ItemList.Transformer_IV_EV.get(1),
+                    ItemList.Emitter_EV.get(1),
+                    GTOreDictUnificator.get(OrePrefixes.lens, Materials.Diamond, 24),
+                    ItemList.Field_Generator_EV.get(1),
+                    new Object[]{OrePrefixes.circuit.get(Materials.EV), 4},
+                    GTUtility.getIntegratedCircuit(10))
+                .fluidInputs(Materials.SolderingAlloy.getMolten(144 * 128))
+                .itemOutputs(PhotonControllerUpgradeEV.get(1))
+                .eut(RECIPE_EV)
+                .duration(20 * 80)
+                .addTo(assembler);
 
-        // Upgrade IV
-        GTValues.RA.stdBuilder()
-            .itemInputs(
-                ItemList.Casing_Advanced_Iridium.get(1),
-                getModItem("gregtech", "gt.blockmachines", 1, 11104),
-                ItemList.Transformer_LuV_IV.get(1),
-                ItemList.Emitter_IV.get(1),
-                GTOreDictUnificator.get(OrePrefixes.lens, Materials.Diamond, 48),
-                ItemList.Field_Generator_IV.get(1),
-                new Object[]{OrePrefixes.circuit.get(Materials.IV), 4},
-                GTUtility.getIntegratedCircuit(10))
-            .fluidInputs(Materials.SolderingAlloy.getMolten(144 * 512))
-            .itemOutputs(PhotonControllerUpgradeIV.get(1))
+            // Upgrade IV
+            GTValues.RA.stdBuilder()
+                .itemInputs(
+                    ItemList.Casing_Advanced_Iridium.get(1),
+                    getModItem("gregtech", "gt.blockmachines", 1, 11104),
+                    ItemList.Transformer_LuV_IV.get(1),
+                    ItemList.Emitter_IV.get(1),
+                    GTOreDictUnificator.get(OrePrefixes.lens, Materials.Diamond, 48),
+                    ItemList.Field_Generator_IV.get(1),
+                    new Object[]{OrePrefixes.circuit.get(Materials.IV), 4},
+                    GTUtility.getIntegratedCircuit(10))
+                .fluidInputs(Materials.SolderingAlloy.getMolten(144 * 512))
+                .itemOutputs(PhotonControllerUpgradeIV.get(1))
 
-            .eut(RECIPE_IV)
-            .duration(20 * 160)
-            .addTo(assembler);
+                .eut(RECIPE_IV)
+                .duration(20 * 160)
+                .addTo(assembler);
 
-        // Upgrade LuV
-        GTValues.RA.stdBuilder()
-            .metadata(RESEARCH_ITEM, getModItem("gregtech", "gt.blockmachines", 1, 11105))
-            .metadata(SCANNING, scanningLV(1 * HOURS))
-            .itemInputs(
-                ItemList.Casing_Advanced_Iridium.get(1),
-                getModItem("gregtech", "gt.blockmachines", 1, 11105),
-                ItemList.Transformer_ZPM_LuV.get(1),
-                eM_Power.get(4),
-                ItemList.Emitter_LuV.get(4),
-                WerkstoffMaterialPool.CeriumDopedLutetiumAluminiumGarnet.get(OrePrefixes.lens, 4),
-                WerkstoffMaterialPool.CeriumDopedLutetiumAluminiumGarnet.get(OrePrefixes.gemExquisite, 4),
-                ItemList.Field_Generator_LuV.get(2),
-                new Object[]{OrePrefixes.circuit.get(Materials.LuV), 4},
-                new Object[]{OrePrefixes.circuit.get(Materials.IV), 8},
-                GTOreDictUnificator.get(OrePrefixes.wireGt01, Materials.SuperconductorLuV, 4))
-            .fluidInputs(new FluidStack(solderIndAlloy, 144 * 4))
-            .itemOutputs(PhotonControllerUpgradeLuV.get(1))
-            .eut(RECIPE_LuV)
-            .duration(20 * 20)
-            .addTo(AssemblyLine);
+            // Upgrade LuV
+            GTValues.RA.stdBuilder()
+                .metadata(RESEARCH_ITEM, getModItem("gregtech", "gt.blockmachines", 1, 11105))
+                .metadata(SCANNING, scanningLV(1 * HOURS))
+                .itemInputs(
+                    ItemList.Casing_Advanced_Iridium.get(1),
+                    getModItem("gregtech", "gt.blockmachines", 1, 11105),
+                    ItemList.Transformer_ZPM_LuV.get(1),
+                    eM_Power.get(4),
+                    ItemList.Emitter_LuV.get(4),
+                    WerkstoffMaterialPool.CeriumDopedLutetiumAluminiumGarnet.get(OrePrefixes.lens, 4),
+                    WerkstoffMaterialPool.CeriumDopedLutetiumAluminiumGarnet.get(OrePrefixes.gemExquisite, 4),
+                    ItemList.Field_Generator_LuV.get(2),
+                    new Object[]{OrePrefixes.circuit.get(Materials.LuV), 4},
+                    new Object[]{OrePrefixes.circuit.get(Materials.IV), 8},
+                    GTOreDictUnificator.get(OrePrefixes.wireGt01, Materials.SuperconductorLuV, 4))
+                .fluidInputs(new FluidStack(solderIndAlloy, 144 * 4))
+                .itemOutputs(PhotonControllerUpgradeLuV.get(1))
+                .eut(RECIPE_LuV)
+                .duration(20 * 20)
+                .addTo(AssemblyLine);
 
-        // Upgrade ZPM
-        GTValues.RA.stdBuilder()
-            .metadata(RESEARCH_ITEM, getModItem("gregtech", "gt.blockmachines", 1, 11106))
-            .metadata(SCANNING, scanningLV(2 * HOURS))
-            .itemInputs(
-                ItemList.Casing_Advanced_Iridium.get(1),
-                getModItem("gregtech", "gt.blockmachines", 1, 11106),
-                ItemList.Transformer_UV_ZPM.get(1),
-                eM_Power.get(4),
-                ItemList.Emitter_ZPM.get(4),
-                WerkstoffMaterialPool.CeriumDopedLutetiumAluminiumGarnet.get(OrePrefixes.lens, 8),
-                WerkstoffMaterialPool.CeriumDopedLutetiumAluminiumGarnet.get(OrePrefixes.gemExquisite, 8),
-                ItemList.Field_Generator_ZPM.get(2),
-                new Object[]{OrePrefixes.circuit.get(Materials.ZPM), 4},
-                new Object[]{OrePrefixes.circuit.get(Materials.LuV), 8},
-                GTOreDictUnificator.get(OrePrefixes.wireGt02, Materials.SuperconductorZPM, 4))
-            .fluidInputs(new FluidStack(solderIndAlloy, 144 * 8))
-            .itemOutputs(PhotonControllerUpgradeZPM.get(1))
+            // Upgrade ZPM
+            GTValues.RA.stdBuilder()
+                .metadata(RESEARCH_ITEM, getModItem("gregtech", "gt.blockmachines", 1, 11106))
+                .metadata(SCANNING, scanningLV(2 * HOURS))
+                .itemInputs(
+                    ItemList.Casing_Advanced_Iridium.get(1),
+                    getModItem("gregtech", "gt.blockmachines", 1, 11106),
+                    ItemList.Transformer_UV_ZPM.get(1),
+                    eM_Power.get(4),
+                    ItemList.Emitter_ZPM.get(4),
+                    WerkstoffMaterialPool.CeriumDopedLutetiumAluminiumGarnet.get(OrePrefixes.lens, 8),
+                    WerkstoffMaterialPool.CeriumDopedLutetiumAluminiumGarnet.get(OrePrefixes.gemExquisite, 8),
+                    ItemList.Field_Generator_ZPM.get(2),
+                    new Object[]{OrePrefixes.circuit.get(Materials.ZPM), 4},
+                    new Object[]{OrePrefixes.circuit.get(Materials.LuV), 8},
+                    GTOreDictUnificator.get(OrePrefixes.wireGt02, Materials.SuperconductorZPM, 4))
+                .fluidInputs(new FluidStack(solderIndAlloy, 144 * 8))
+                .itemOutputs(PhotonControllerUpgradeZPM.get(1))
 
-            .eut(RECIPE_ZPM)
-            .duration(20 * 40)
-            .addTo(AssemblyLine);
+                .eut(RECIPE_ZPM)
+                .duration(20 * 40)
+                .addTo(AssemblyLine);
 
-        // Upgrade UV
-        GTValues.RA.stdBuilder()
-            .metadata(RESEARCH_ITEM, getModItem("gregtech", "gt.blockmachines", 1, 11107))
-            .metadata(SCANNING, scanningLV(2 * HOURS))
-            .itemInputs(
-                ItemList.Casing_Advanced_Iridium.get(1),
-                getModItem("gregtech", "gt.blockmachines", 1, 11107),
-                ItemList.Transformer_MAX_UV.get(1),
-                eM_Power.get(4),
-                ItemList.Emitter_UV.get(4),
-                WerkstoffMaterialPool.CeriumDopedLutetiumAluminiumGarnet.get(OrePrefixes.lens, 16),
-                WerkstoffMaterialPool.CeriumDopedLutetiumAluminiumGarnet.get(OrePrefixes.gemExquisite, 16),
-                ItemList.Field_Generator_UV.get(2),
-                new Object[]{OrePrefixes.circuit.get(Materials.SuperconductorUHV), 4},
-                new Object[]{OrePrefixes.circuit.get(Materials.ZPM), 8},
-                GTOreDictUnificator.get(OrePrefixes.wireGt02, Materials.SuperconductorUV, 4))
-            .fluidInputs(new FluidStack(solderIndAlloy, 144 * 16))
-            .itemOutputs(PhotonControllerUpgradeUV.get(1))
-            .eut(RECIPE_UV)
-            .duration(20 * 80)
-            .addTo(AssemblyLine);
+            // Upgrade UV
+            GTValues.RA.stdBuilder()
+                .metadata(RESEARCH_ITEM, getModItem("gregtech", "gt.blockmachines", 1, 11107))
+                .metadata(SCANNING, scanningLV(2 * HOURS))
+                .itemInputs(
+                    ItemList.Casing_Advanced_Iridium.get(1),
+                    getModItem("gregtech", "gt.blockmachines", 1, 11107),
+                    ItemList.Transformer_MAX_UV.get(1),
+                    eM_Power.get(4),
+                    ItemList.Emitter_UV.get(4),
+                    WerkstoffMaterialPool.CeriumDopedLutetiumAluminiumGarnet.get(OrePrefixes.lens, 16),
+                    WerkstoffMaterialPool.CeriumDopedLutetiumAluminiumGarnet.get(OrePrefixes.gemExquisite, 16),
+                    ItemList.Field_Generator_UV.get(2),
+                    new Object[]{OrePrefixes.circuit.get(Materials.SuperconductorUHV), 4},
+                    new Object[]{OrePrefixes.circuit.get(Materials.ZPM), 8},
+                    GTOreDictUnificator.get(OrePrefixes.wireGt02, Materials.SuperconductorUV, 4))
+                .fluidInputs(new FluidStack(solderIndAlloy, 144 * 16))
+                .itemOutputs(PhotonControllerUpgradeUV.get(1))
+                .eut(RECIPE_UV)
+                .duration(20 * 80)
+                .addTo(AssemblyLine);
 
-        // Upgrade UHV
-        GTValues.RA.stdBuilder()
-            .metadata(RESEARCH_ITEM, GTCMItemList.PreciseHighEnergyPhotonicQuantumMaster.get(1))
-            .metadata(SCANNING, scanningLV(2 * HOURS))
-            .itemInputs(
-                ItemList.Casing_Advanced_Iridium.get(1),
-                getModItem("gregtech", "gt.blockmachines", 8, 11107),
-                ItemList.Transformer_UEV_UHV.get(1),
-                eM_Power.get(4),
+            // Upgrade UHV
+            GTValues.RA.stdBuilder()
+                .metadata(RESEARCH_ITEM, GTCMItemList.PreciseHighEnergyPhotonicQuantumMaster.get(1))
+                .metadata(SCANNING, scanningLV(2 * HOURS))
+                .itemInputs(
+                    ItemList.Casing_Advanced_Iridium.get(1),
+                    getModItem("gregtech", "gt.blockmachines", 8, 11107),
+                    ItemList.Transformer_UEV_UHV.get(1),
+                    eM_Power.get(4),
 
-                ItemList.Emitter_UHV.get(4),
-                WerkstoffMaterialPool.CeriumDopedLutetiumAluminiumGarnet.get(OrePrefixes.lens, 32),
-                WerkstoffMaterialPool.CeriumDopedLutetiumAluminiumGarnet.get(OrePrefixes.gemExquisite, 32),
-                ItemList.Field_Generator_UHV.get(2),
+                    ItemList.Emitter_UHV.get(4),
+                    WerkstoffMaterialPool.CeriumDopedLutetiumAluminiumGarnet.get(OrePrefixes.lens, 32),
+                    WerkstoffMaterialPool.CeriumDopedLutetiumAluminiumGarnet.get(OrePrefixes.gemExquisite, 32),
+                    ItemList.Field_Generator_UHV.get(2),
 
-                new Object[]{OrePrefixes.circuit.get(Materials.UHV), 4},
-                new Object[]{OrePrefixes.circuit.get(Materials.SuperconductorUHV), 8},
-                GTOreDictUnificator.get(OrePrefixes.wireGt02, Materials.SuperconductorUHV, 4)
-            )
-            .fluidInputs(
-                new FluidStack(solderPlasma, 16 * 144)
-            )
-            .itemOutputs(
-                PhotonControllerUpgradeUHV.get(1)
-            )
-            .eut(RECIPE_UHV)
-            .duration(20 * 160)
-            .addTo(AssemblyLine);
+                    new Object[]{OrePrefixes.circuit.get(Materials.UHV), 4},
+                    new Object[]{OrePrefixes.circuit.get(Materials.SuperconductorUHV), 8},
+                    GTOreDictUnificator.get(OrePrefixes.wireGt02, Materials.SuperconductorUHV, 4)
+                )
+                .fluidInputs(
+                    new FluidStack(solderPlasma, 16 * 144)
+                )
+                .itemOutputs(
+                    PhotonControllerUpgradeUHV.get(1)
+                )
+                .eut(RECIPE_UHV)
+                .duration(20 * 160)
+                .addTo(AssemblyLine);
 
-        // Upgrade UEV
-        GTValues.RA.stdBuilder()
-            .metadata(RESEARCH_ITEM, PhotonControllerUpgradeUHV.get(1))
-            .metadata(SCANNING, scanningLV(2 * HOURS))
-            .itemInputs(
-                ItemList.Casing_Advanced_Iridium.get(1),
-                getModItem("gregtech", "gt.blockmachines", 64, 11107),
-                ItemList.Transformer_UIV_UEV.get(1),
-                eM_Power.get(4),
+            // Upgrade UEV
+            GTValues.RA.stdBuilder()
+                .metadata(RESEARCH_ITEM, PhotonControllerUpgradeUHV.get(1))
+                .metadata(SCANNING, scanningLV(2 * HOURS))
+                .itemInputs(
+                    ItemList.Casing_Advanced_Iridium.get(1),
+                    getModItem("gregtech", "gt.blockmachines", 64, 11107),
+                    ItemList.Transformer_UIV_UEV.get(1),
+                    eM_Power.get(4),
 
-                ItemList.Emitter_UEV.get(4),
-                WerkstoffMaterialPool.CeriumDopedLutetiumAluminiumGarnet.get(OrePrefixes.lens, 64),
-                WerkstoffMaterialPool.CeriumDopedLutetiumAluminiumGarnet.get(OrePrefixes.gemExquisite, 64),
-                ItemList.Field_Generator_UEV.get(2),
+                    ItemList.Emitter_UEV.get(4),
+                    WerkstoffMaterialPool.CeriumDopedLutetiumAluminiumGarnet.get(OrePrefixes.lens, 64),
+                    WerkstoffMaterialPool.CeriumDopedLutetiumAluminiumGarnet.get(OrePrefixes.gemExquisite, 64),
+                    ItemList.Field_Generator_UEV.get(2),
 
-                new Object[]{OrePrefixes.circuit.get(Materials.UEV), 4},
-                new Object[]{OrePrefixes.circuit.get(Materials.UHV), 8},
-                GTOreDictUnificator.get(OrePrefixes.wireGt02, Materials.SuperconductorUEV, 4)
-            )
-            .fluidInputs(
-                new FluidStack(solderPlasma, 64 * 144),
-                Materials.SuperconductorUEVBase.getMolten(64 * 144)
-            )
-            .itemOutputs(
-                PhotonControllerUpgradeUEV.get(1)
-            )
+                    new Object[]{OrePrefixes.circuit.get(Materials.UEV), 4},
+                    new Object[]{OrePrefixes.circuit.get(Materials.UHV), 8},
+                    GTOreDictUnificator.get(OrePrefixes.wireGt02, Materials.SuperconductorUEV, 4)
+                )
+                .fluidInputs(
+                    new FluidStack(solderPlasma, 64 * 144),
+                    Materials.SuperconductorUEVBase.getMolten(64 * 144)
+                )
+                .itemOutputs(
+                    PhotonControllerUpgradeUEV.get(1)
+                )
 
-            .eut(RECIPE_UEV)
-            .duration(20 * 320)
-            .addTo(AssemblyLine);
+                .eut(RECIPE_UEV)
+                .duration(20 * 320)
+                .addTo(AssemblyLine);
 
-        // Upgrade UIV
-        GTValues.RA.stdBuilder()
-            .metadata(RESEARCH_ITEM, PhotonControllerUpgradeUEV.get(1))
-            .metadata(SCANNING, scanningLV(2 * HOURS))
-            .itemInputs(
-                ItemList.Casing_Advanced_Iridium.get(1),
-                SpaceWarper.get(1),
-                Transformer_UMV_UIV.get(1),
-                ItemList.Casing_Dim_Injector.get(1),
+            // Upgrade UIV
+            GTValues.RA.stdBuilder()
+                .metadata(RESEARCH_ITEM, PhotonControllerUpgradeUEV.get(1))
+                .metadata(SCANNING, scanningLV(2 * HOURS))
+                .itemInputs(
+                    ItemList.Casing_Advanced_Iridium.get(1),
+                    SpaceWarper.get(1),
+                    Transformer_UMV_UIV.get(1),
+                    ItemList.Casing_Dim_Injector.get(1),
 
-                ItemList.Emitter_UIV.get(4),
-                getModItem(GTPlusPlus.ID, "MU-metaitem.01", 4, 32105),
-                WerkstoffMaterialPool.CeriumDopedLutetiumAluminiumGarnet.get(OrePrefixes.gemExquisite, 64),
-                ItemList.Field_Generator_UIV.get(2),
+                    ItemList.Emitter_UIV.get(4),
+                    getModItem(GTPlusPlus.ID, "MU-metaitem.01", 4, 32105),
+                    WerkstoffMaterialPool.CeriumDopedLutetiumAluminiumGarnet.get(OrePrefixes.gemExquisite, 64),
+                    ItemList.Field_Generator_UIV.get(2),
 
-                new Object[]{OrePrefixes.circuit.get(Materials.UIV), 4},
-                new Object[]{OrePrefixes.circuit.get(Materials.UEV), 8},
-                GTOreDictUnificator.get(OrePrefixes.wireGt02, Materials.SuperconductorUIV, 8)
-            )
-            .fluidInputs(
-                new FluidStack(solderPlasma, 256 * 144),
-                Materials.SuperconductorUIVBase.getMolten(64 * 144)
-            )
-            .itemOutputs(
-                PhotonControllerUpgradeUIV.get(1)
-            )
+                    new Object[]{OrePrefixes.circuit.get(Materials.UIV), 4},
+                    new Object[]{OrePrefixes.circuit.get(Materials.UEV), 8},
+                    GTOreDictUnificator.get(OrePrefixes.wireGt02, Materials.SuperconductorUIV, 8)
+                )
+                .fluidInputs(
+                    new FluidStack(solderPlasma, 256 * 144),
+                    Materials.SuperconductorUIVBase.getMolten(64 * 144)
+                )
+                .itemOutputs(
+                    PhotonControllerUpgradeUIV.get(1)
+                )
 
-            .eut(RECIPE_UIV)
-            .duration(20 * 640)
-            .addTo(AssemblyLine);
+                .eut(RECIPE_UIV)
+                .duration(20 * 640)
+                .addTo(AssemblyLine);
 
-        // Upgrade UMV
-        GTValues.RA.stdBuilder()
-            .metadata(RESEARCH_ITEM, SpaceWarper.get(1))
-            .metadata(SCANNING, scanningLV(2 * HOURS))
-            .itemInputs(
-                ItemList.Casing_Advanced_Iridium.get(1),
-                SpaceWarper.get(4),
-                Transformer_UXV_UMV.get(1),
-                ItemList.Casing_Dim_Injector.get(4),
+            // Upgrade UMV
+            GTValues.RA.stdBuilder()
+                .metadata(RESEARCH_ITEM, SpaceWarper.get(1))
+                .metadata(SCANNING, scanningLV(2 * HOURS))
+                .itemInputs(
+                    ItemList.Casing_Advanced_Iridium.get(1),
+                    SpaceWarper.get(4),
+                    Transformer_UXV_UMV.get(1),
+                    ItemList.Casing_Dim_Injector.get(4),
 
-                ItemList.Emitter_UMV.get(8),
-                getModItem(GTPlusPlus.ID, "MU-metaitem.01", 16, 32105),
-                WerkstoffMaterialPool.CeriumDopedLutetiumAluminiumGarnet.get(OrePrefixes.gemExquisite, 64),
-                ItemList.Field_Generator_UMV.get(4),
+                    ItemList.Emitter_UMV.get(8),
+                    getModItem(GTPlusPlus.ID, "MU-metaitem.01", 16, 32105),
+                    WerkstoffMaterialPool.CeriumDopedLutetiumAluminiumGarnet.get(OrePrefixes.gemExquisite, 64),
+                    ItemList.Field_Generator_UMV.get(4),
 
-                new Object[]{OrePrefixes.circuit.get(Materials.UMV), 8},
-                new Object[]{OrePrefixes.circuit.get(Materials.UIV), 32},
-                GTOreDictUnificator.get(OrePrefixes.wireGt02, Materials.SuperconductorUMV, 16),
-                Materials.TranscendentMetal.getNanite(16),
+                    new Object[]{OrePrefixes.circuit.get(Materials.UMV), 8},
+                    new Object[]{OrePrefixes.circuit.get(Materials.UIV), 32},
+                    GTOreDictUnificator.get(OrePrefixes.wireGt02, Materials.SuperconductorUMV, 16),
+                    Materials.TranscendentMetal.getNanite(16),
 
-                EOH_Reinforced_Temporal_Casing.get(4)
-            )
-            .fluidInputs(
-                new FluidStack(solderPlasma, 256 * 144),
-                Materials.SuperconductorUMVBase.getMolten(64 * 144),
-                Materials.Space.getMolten(144 * 64 * 8),
-                Materials.Time.getMolten(144 * 64 * 8)
-            )
-            .itemOutputs(
-                PhotonControllerUpgradeUMV.get(1)
-            )
+                    EOH_Reinforced_Temporal_Casing.get(4)
+                )
+                .fluidInputs(
+                    new FluidStack(solderPlasma, 256 * 144),
+                    Materials.SuperconductorUMVBase.getMolten(64 * 144),
+                    Materials.Space.getMolten(144 * 64 * 8),
+                    Materials.Time.getMolten(144 * 64 * 8)
+                )
+                .itemOutputs(
+                    PhotonControllerUpgradeUMV.get(1)
+                )
 
-            .eut(RECIPE_UMV)
-            .duration(20 * 1280)
-            .addTo(AssemblyLine);
+                .eut(RECIPE_UMV)
+                .duration(20 * 1280)
+                .addTo(AssemblyLine);
 
-        // Upgrade UXV
-        GTValues.RA.stdBuilder()
-            .itemInputs(
-                PhotonControllerUpgradeUMV.get(1),
-                getCircuits(Materials.UXV, 64),
-                EOH_Infinite_Energy_Casing.get(16),
-                ItemList.Transformer_MAX_UXV.get(1),
-                SpaceWarper.get(16),
-                ItemList.Tesseract.get(64),
-                ItemList.Emitter_UXV.get(16),
-                ItemList.Field_Generator_UXV.get(8),
-                SpacetimeCompressionFieldGeneratorTier8.get(1),
-                TimeAccelerationFieldGeneratorTier8.get(1),
-                StabilisationFieldGeneratorTier8.get(1),
-                Materials.Universium.getNanite(16),
-                EOH_Reinforced_Temporal_Casing.get(16))
-            .itemOutputs(PhotonControllerUpgradeUXV.get(1))
-            .fluidInputs(
-                Materials.Time.getMolten(144 * 64),
-                Materials.Space.getMolten(144 * 64),
-                Materials.MHDCSM.getMolten(144 * 64),
-                Materials.SuperconductorUMVBase.getMolten(128 * 144),
-                Materials.SuperconductorUIVBase.getMolten(256 * 144),
-                Materials.SuperconductorUEVBase.getMolten(512 * 144),
-                GGMaterial.shirabon.getMolten(9 * 144 * 144))
+            // Upgrade UXV
+            GTValues.RA.stdBuilder()
+                .itemInputs(
+                    PhotonControllerUpgradeUMV.get(1),
+                    getCircuits(Materials.UXV, 64),
+                    EOH_Infinite_Energy_Casing.get(16),
+                    ItemList.Transformer_MAX_UXV.get(1),
+                    SpaceWarper.get(16),
+                    ItemList.Tesseract.get(64),
+                    ItemList.Emitter_UXV.get(16),
+                    ItemList.Field_Generator_UXV.get(8),
+                    SpacetimeCompressionFieldGeneratorTier8.get(1),
+                    TimeAccelerationFieldGeneratorTier8.get(1),
+                    StabilisationFieldGeneratorTier8.get(1),
+                    Materials.Universium.getNanite(16),
+                    EOH_Reinforced_Temporal_Casing.get(16))
+                .itemOutputs(PhotonControllerUpgradeUXV.get(1))
+                .fluidInputs(
+                    Materials.Time.getMolten(144 * 64),
+                    Materials.Space.getMolten(144 * 64),
+                    Materials.MHDCSM.getMolten(144 * 64),
+                    Materials.SuperconductorUMVBase.getMolten(128 * 144),
+                    Materials.SuperconductorUIVBase.getMolten(256 * 144),
+                    Materials.SuperconductorUEVBase.getMolten(512 * 144),
+                    GGMaterial.shirabon.getMolten(9 * 144 * 144))
 
-            .eut(RECIPE_UXV)
-            .duration(2560 * 20)
-            .addTo(GTCMRecipe.PreciseHighEnergyPhotonicQuantumMasterRecipeMap);
+                .eut(RECIPE_UXV)
+                .duration(2560 * 20)
+                .addTo(GTCMRecipe.PreciseHighEnergyPhotonicQuantumMasterRecipeMap);
 
-        // Upgrade MAX
-        GTValues.RA.stdBuilder()
-            .itemInputs(
-                PhotonControllerUpgradeUXV.get(1),
-                SpaceWarper.get(64),
-                getCircuits(Materials.UXV, 64),
-                Materials.Eternity.getNanite(16),
-                Materials.Universium.getNanite(16),
-                ItemList.Timepiece.get(64),
-                ItemList.EnergisedTesseract.get(64),
-                getModItem("eternalsingularity", "combined_singularity", 3, 15))
-            .itemOutputs(PhotonControllerUpgradeMAX.get(1))
-            .fluidInputs(
-                Materials.Universium.getMolten(144 * 64),
-                Materials.Eternity.getMolten(144 * 64),
-                Materials.PrimordialMatter.getFluid(144 * 64),
-                Materials.MHDCSM.getMolten(144 * 64 * 8),
-                Materials.Time.getMolten(144 * 64 * 8),
-                Materials.Space.getMolten(144 * 64 * 8))
+            // Upgrade MAX
+            GTValues.RA.stdBuilder()
+                .itemInputs(
+                    PhotonControllerUpgradeUXV.get(1),
+                    SpaceWarper.get(64),
+                    getCircuits(Materials.UXV, 64),
+                    Materials.Eternity.getNanite(16),
+                    Materials.Universium.getNanite(16),
+                    ItemList.Timepiece.get(64),
+                    ItemList.EnergisedTesseract.get(64),
+                    getModItem("eternalsingularity", "combined_singularity", 3, 15))
+                .itemOutputs(PhotonControllerUpgradeMAX.get(1))
+                .fluidInputs(
+                    Materials.Universium.getMolten(144 * 64),
+                    Materials.Eternity.getMolten(144 * 64),
+                    Materials.PrimordialMatter.getFluid(144 * 64),
+                    Materials.MHDCSM.getMolten(144 * 64 * 8),
+                    Materials.Time.getMolten(144 * 64 * 8),
+                    Materials.Space.getMolten(144 * 64 * 8))
 
-            .eut(RECIPE_MAX)
-            .duration(114514 * 20)
-            .addTo(GTCMRecipe.PreciseHighEnergyPhotonicQuantumMasterRecipeMap);
+                .eut(RECIPE_MAX)
+                .duration(114514 * 20)
+                .addTo(GTCMRecipe.PreciseHighEnergyPhotonicQuantumMasterRecipeMap);
+        }
 
         // endregion
 
         // region Miracle Top
 
         // MiracleTop
-        GTValues.RA.stdBuilder()
-            .metadata(
-                RESEARCH_ITEM,
-                TST_AdvCircuitAssemblyLine.isEnabled() ? GTCMItemList.AdvCircuitAssemblyLine.get(1)
-                    : getModItem("gregtech", "gt.blockmachines", 1, 12735))
-            .metadata(SCANNING, scanningLV(2 * HOURS))
-            .itemInputs(
-                TST_AdvCircuitAssemblyLine.isEnabled() ? GTCMItemList.AdvCircuitAssemblyLine.get(64)
-                    : getModItem("gregtech", "gt.blockmachines", 64, 12735),
-                Component_Assembly_Line.get(64),
-                SpaceWarper.get(64),
-                Materials.TranscendentMetal.getNanite(48),
+        if (GT_TileEntity_MiracleTop.isEnabled()) {
+            GTValues.RA.stdBuilder()
+                .metadata(
+                    RESEARCH_ITEM,
+                    TST_AdvCircuitAssemblyLine.isEnabled() ? GTCMItemList.AdvCircuitAssemblyLine.get(1)
+                        : getModItem("gregtech", "gt.blockmachines", 1, 12735))
+                .metadata(SCANNING, scanningLV(2 * HOURS))
+                .itemInputs(
+                    TST_AdvCircuitAssemblyLine.isEnabled() ? GTCMItemList.AdvCircuitAssemblyLine.get(64)
+                        : getModItem("gregtech", "gt.blockmachines", 64, 12735),
+                    Component_Assembly_Line.get(64),
+                    SpaceWarper.get(64),
+                    Materials.TranscendentMetal.getNanite(48),
 
-                eM_Coil.get(64),
-                getCircuits(Materials.UMV, 32),
-                new Object[] { OrePrefixes.circuit.get(Materials.UIV), 64 },
-                new Object[] { OrePrefixes.circuit.get(Materials.UIV), 64 },
+                    eM_Coil.get(64),
+                    getCircuits(Materials.UMV, 32),
+                    new Object[] { OrePrefixes.circuit.get(Materials.UIV), 64 },
+                    new Object[] { OrePrefixes.circuit.get(Materials.UIV), 64 },
 
-                OpticalSOC.get(64),
-                OpticalSOC.get(64),
-                OpticalSOC.get(64),
-                OpticalSOC.get(64),
+                    OpticalSOC.get(64),
+                    OpticalSOC.get(64),
+                    OpticalSOC.get(64),
+                    OpticalSOC.get(64),
 
-                eM_Spacetime.get(16),
-                GTOreDictUnificator.get(OrePrefixes.plateDense, Materials.TranscendentMetal, 64),
-                ItemList.Field_Generator_UIV.get(32),
-                GTOreDictUnificator.get(OrePrefixes.wireGt16, Materials.Infinity, 64))
-            .fluidInputs(
-                new FluidStack(solderPlasma, 1024 * 144),
-                Materials.SpaceTime.getMolten(16 * 144),
-                Materials.SuperconductorUIVBase.getMolten(64 * 144),
-                Materials.SuperconductorUEVBase.getMolten(512 * 144))
-            .itemOutputs(GTCMItemList.MiracleTop.get(1))
-            .eut(RECIPE_UMV)
-            .duration(20 * 3600)
-            .addTo(AssemblyLine);
+                    eM_Spacetime.get(16),
+                    GTOreDictUnificator.get(OrePrefixes.plateDense, Materials.TranscendentMetal, 64),
+                    ItemList.Field_Generator_UIV.get(32),
+                    GTOreDictUnificator.get(OrePrefixes.wireGt16, Materials.Infinity, 64))
+                .fluidInputs(
+                    new FluidStack(solderPlasma, 1024 * 144),
+                    Materials.SpaceTime.getMolten(16 * 144),
+                    Materials.SuperconductorUIVBase.getMolten(64 * 144),
+                    Materials.SuperconductorUEVBase.getMolten(512 * 144))
+                .itemOutputs(GTCMItemList.MiracleTop.get(1))
+                .eut(RECIPE_UMV)
+                .duration(20 * 3600)
+                .addTo(AssemblyLine);
+        }
 
         GTValues.RA.stdBuilder()
             .metadata(RESEARCH_ITEM, eM_Coil.get(1))
@@ -757,62 +790,66 @@ public class GTCMMachineRecipes {
         // endregion
 
         // region MagneticDrivePressureFormer
-        GTValues.RA.stdBuilder()
-            .metadata(RESEARCH_ITEM, ItemList.IndustrialExtruder.get(1))
-            .metadata(SCANNING, scanningLV(8 * HOURS))
-            .itemInputs(
-                ItemList.IndustrialBendingMachine.get(64),
-                ItemList.IndustrialExtruder.get(64),
-                ItemList.IndustrialFormingPress.get(64),
-                new Object[]{OrePrefixes.circuit.get(Materials.SuperconductorUHV), 64},
+        if (GT_TileEntity_MagneticDrivePressureFormer.isEnabled()) {
+            GTValues.RA.stdBuilder()
+                .metadata(RESEARCH_ITEM, ItemList.IndustrialExtruder.get(1))
+                .metadata(SCANNING, scanningLV(8 * HOURS))
+                .itemInputs(
+                    ItemList.IndustrialBendingMachine.get(64),
+                    ItemList.IndustrialExtruder.get(64),
+                    ItemList.IndustrialFormingPress.get(64),
+                    new Object[]{OrePrefixes.circuit.get(Materials.SuperconductorUHV), 64},
 
-                ItemList.UV_Coil.get(64),
-                GTOreDictUnificator.get(OrePrefixes.block, Materials.Neutronium, 64),
-                GTOreDictUnificator.get(OrePrefixes.block, Materials.Neutronium, 64),
-                ItemList.UV_Coil.get(64),
+                    ItemList.UV_Coil.get(64),
+                    GTOreDictUnificator.get(OrePrefixes.block, Materials.Neutronium, 64),
+                    GTOreDictUnificator.get(OrePrefixes.block, Materials.Neutronium, 64),
+                    ItemList.UV_Coil.get(64),
 
-                ItemList.Field_Generator_UV.get(2),
-                ItemList.Robot_Arm_UV.get(16),
-                ItemList.Conveyor_Module_UV.get(16),
-                HighEnergyFlowCircuit.get(32),
+                    ItemList.Field_Generator_UV.get(2),
+                    ItemList.Robot_Arm_UV.get(16),
+                    ItemList.Conveyor_Module_UV.get(16),
+                    HighEnergyFlowCircuit.get(32),
 
-                GTOreDictUnificator.get(OrePrefixes.plateDense, Materials.Neutronium, 32),
-                GTOreDictUnificator.get(OrePrefixes.wireGt02, Materials.SuperconductorUV, 64)
-            )
-            .fluidInputs(
-                new FluidStack(solderIndAlloy, 144 * 256),
-                Materials.Naquadria.getMolten(144 * 256),
-                Materials.Lubricant.getFluid(1000 * 256),
-                Materials.Samarium.getMolten(144 * 256)
-            )
-            .itemOutputs(MagneticDrivePressureFormer.get(1))
+                    GTOreDictUnificator.get(OrePrefixes.plateDense, Materials.Neutronium, 32),
+                    GTOreDictUnificator.get(OrePrefixes.wireGt02, Materials.SuperconductorUV, 64)
+                )
+                .fluidInputs(
+                    new FluidStack(solderIndAlloy, 144 * 256),
+                    Materials.Naquadria.getMolten(144 * 256),
+                    Materials.Lubricant.getFluid(1000 * 256),
+                    Materials.Samarium.getMolten(144 * 256)
+                )
+                .itemOutputs(MagneticDrivePressureFormer.get(1))
 
-            .eut(RECIPE_UHV)
-            .duration(20 * 256)
-            .addTo(AssemblyLine);
+                .eut(RECIPE_UHV)
+                .duration(20 * 256)
+                .addTo(AssemblyLine);
+        }
 
         // endregion
 
         // region PhysicalFormSwitcher
-        GTValues.RA.stdBuilder()
-            .itemInputs(
-                GTUtility.getIntegratedCircuit(10),
-                GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.Naquadria, 16),
-                FluidExtractorUV.get(64),
+        if (GT_TileEntity_PhysicalFormSwitcher.isEnabled()) {
+            GTValues.RA.stdBuilder()
+                .itemInputs(
+                    GTUtility.getIntegratedCircuit(10),
+                    GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.Naquadria, 16),
+                    FluidExtractorUV.get(64),
 
-                FluidSolidifierUV.get(64),
-                ItemList.Field_Generator_UV.get(16),
-                GTOreDictUnificator.get(OrePrefixes.plateDense, Materials.NaquadahAlloy, 16),
+                    FluidSolidifierUV.get(64),
+                    ItemList.Field_Generator_UV.get(16),
+                    GTOreDictUnificator.get(OrePrefixes.plateDense, Materials.NaquadahAlloy, 16),
 
-                new Object[]{OrePrefixes.circuit.get(Materials.SuperconductorUHV), 16},
-                GTOreDictUnificator.get(OrePrefixes.wireGt04, Materials.SuperconductorUV, 8)
-            )
-            .fluidInputs(Materials.Iridium.getMolten(144 * 64))
-            .itemOutputs(PhysicalFormSwitcher.get(1))
+                    new Object[]{OrePrefixes.circuit.get(Materials.SuperconductorUHV), 16},
+                    GTOreDictUnificator.get(OrePrefixes.wireGt04, Materials.SuperconductorUV, 8)
+                )
+                .fluidInputs(Materials.Iridium.getMolten(144 * 64))
+                .itemOutputs(PhysicalFormSwitcher.get(1))
 
-            .eut(RECIPE_UV)
-            .duration(20 * 180)
-            .addTo(assembler);
+                .eut(RECIPE_UV)
+                .duration(20 * 180)
+                .addTo(assembler);
+        }
 
         // Containment Field casing
         GTValues.RA.stdBuilder()
@@ -834,23 +871,25 @@ public class GTCMMachineRecipes {
         // endregion
 
         // region MagneticMixer
-        GTValues.RA.stdBuilder()
-            .itemInputs(
-                GTUtility.getIntegratedCircuit(10),
-                GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.Neutronium, 16),
-                MixerUV.get(64),
-                ItemList.Field_Generator_UV.get(16),
-                new Object[]{OrePrefixes.circuit.get(Materials.SuperconductorUHV), 16},
-                GTOreDictUnificator.get(OrePrefixes.plateDense, Materials.NaquadahAlloy, 16),
-                GTOreDictUnificator.get(OrePrefixes.wireGt04, Materials.SuperconductorUV, 8)
-            )
-            .fluidInputs(Materials.Iridium.getMolten(144 * 64))
-            .itemOutputs(MagneticMixer.get(1))
+        if (GT_TileEntity_MagneticMixer.isEnabled()) {
+            GTValues.RA.stdBuilder()
+                .itemInputs(
+                    GTUtility.getIntegratedCircuit(10),
+                    GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.Neutronium, 16),
+                    MixerUV.get(64),
+                    ItemList.Field_Generator_UV.get(16),
+                    new Object[]{OrePrefixes.circuit.get(Materials.SuperconductorUHV), 16},
+                    GTOreDictUnificator.get(OrePrefixes.plateDense, Materials.NaquadahAlloy, 16),
+                    GTOreDictUnificator.get(OrePrefixes.wireGt04, Materials.SuperconductorUV, 8)
+                )
+                .fluidInputs(Materials.Iridium.getMolten(144 * 64))
+                .itemOutputs(MagneticMixer.get(1))
 
 
-            .eut(RECIPE_UV)
-            .duration(20 * 384)
-            .addTo(assembler);
+                .eut(RECIPE_UV)
+                .duration(20 * 384)
+                .addTo(assembler);
+        }
 
         // endregion
 
@@ -868,52 +907,56 @@ public class GTCMMachineRecipes {
         // endregion
 
         // region MagneticDomainConstructor
-        GTValues.RA.stdBuilder()
-            .itemInputs(
-                GTUtility.getIntegratedCircuit(10),
-                TST_IndustrialMagnetarSeparator.isEnabled() ?
-                    IndustrialMagnetarSeparator.get(64):
-                    GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.CosmicNeutronium, 16),
-                ElectromagneticSeparatorUHV.get(16),
+        if (GT_TileEntity_MagneticDomainConstructor.isEnabled()) {
+            GTValues.RA.stdBuilder()
+                .itemInputs(
+                    GTUtility.getIntegratedCircuit(10),
+                    TST_IndustrialMagnetarSeparator.isEnabled() ?
+                        IndustrialMagnetarSeparator.get(64):
+                        GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.CosmicNeutronium, 16),
+                    ElectromagneticSeparatorUHV.get(16),
 
-                PolarizerUHV.get(16),
-                ItemList.Field_Generator_UV.get(3),
-                ItemList.Robot_Arm_UHV.get(8),
+                    PolarizerUHV.get(16),
+                    ItemList.Field_Generator_UV.get(3),
+                    ItemList.Robot_Arm_UHV.get(8),
 
-                new Object[]{OrePrefixes.circuit.get(Materials.UEV), 16},
-                GTOreDictUnificator.get(OrePrefixes.plate, Materials.BlackPlutonium, 64),
-                GTOreDictUnificator.get(OrePrefixes.wireGt04, Materials.SuperconductorUHV, 16)
-            )
-            .fluidInputs(new FluidStack(solderPlasma, 144 * 64))
-            .itemOutputs(MagneticDomainConstructor.get(1))
+                    new Object[]{OrePrefixes.circuit.get(Materials.UEV), 16},
+                    GTOreDictUnificator.get(OrePrefixes.plate, Materials.BlackPlutonium, 64),
+                    GTOreDictUnificator.get(OrePrefixes.wireGt04, Materials.SuperconductorUHV, 16)
+                )
+                .fluidInputs(new FluidStack(solderPlasma, 144 * 64))
+                .itemOutputs(MagneticDomainConstructor.get(1))
 
-            .eut(RECIPE_UHV)
-            .duration(20 * 320)
-            .addTo(assembler);
+                .eut(RECIPE_UHV)
+                .duration(20 * 320)
+                .addTo(assembler);
+        }
 
         // endregion
 
         // region Silksong
-        GTValues.RA.stdBuilder()
-            .itemInputs(
-                GTUtility.getIntegratedCircuit(10),
-                GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.Neutronium, 8),
-                ItemList.WiremillUV.get(16),
+        if (GT_TileEntity_Silksong.isEnabled()) {
+            GTValues.RA.stdBuilder()
+                .itemInputs(
+                    GTUtility.getIntegratedCircuit(10),
+                    GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.Neutronium, 8),
+                    ItemList.WiremillUV.get(16),
 
-                HighEnergyFlowCircuit.get(8),
-                ItemList.Robot_Arm_ZPM.get(16),
-                ItemList.Conveyor_Module_ZPM.get(16),
+                    HighEnergyFlowCircuit.get(8),
+                    ItemList.Robot_Arm_ZPM.get(16),
+                    ItemList.Conveyor_Module_ZPM.get(16),
 
-                new Object[]{OrePrefixes.circuit.get(Materials.ZPM), 8},
-                GTOreDictUnificator.get(OrePrefixes.wireGt04, Materials.SuperconductorZPM, 16),
-                GTOreDictUnificator.get(OrePrefixes.plateDense, Materials.Neutronium, 16)
-            )
-            .fluidInputs(Materials.Iridium.getMolten(144 * 32))
-            .itemOutputs(Silksong.get(1))
+                    new Object[]{OrePrefixes.circuit.get(Materials.ZPM), 8},
+                    GTOreDictUnificator.get(OrePrefixes.wireGt04, Materials.SuperconductorZPM, 16),
+                    GTOreDictUnificator.get(OrePrefixes.plateDense, Materials.Neutronium, 16)
+                )
+                .fluidInputs(Materials.Iridium.getMolten(144 * 32))
+                .itemOutputs(Silksong.get(1))
 
-            .eut(RECIPE_ZPM)
-            .duration(20 * 600)
-            .addTo(assembler);
+                .eut(RECIPE_ZPM)
+                .duration(20 * 600)
+                .addTo(assembler);
+        }
 
         // endregion
 
@@ -940,38 +983,40 @@ public class GTCMMachineRecipes {
         // endregion
 
         // region HolySeparator
-        GTValues.RA.stdBuilder()
-            .metadata(RESEARCH_ITEM, ItemList.CuttingMachineUHV.get(1))
-            .metadata(SCANNING, scanningLV(2 * HOURS))
-            .itemInputs(
-                ItemList.Casing_MAX.get(16),
-                ItemList.CuttingMachineUHV.get(32),
-                ItemList.LatheUHV.get(32),
-                eM_Power.get(16),
+        if (GT_TileEntity_HolySeparator.isEnabled()) {
+            GTValues.RA.stdBuilder()
+                .metadata(RESEARCH_ITEM, ItemList.CuttingMachineUHV.get(1))
+                .metadata(SCANNING, scanningLV(2 * HOURS))
+                .itemInputs(
+                    ItemList.Casing_MAX.get(16),
+                    ItemList.CuttingMachineUHV.get(32),
+                    ItemList.LatheUHV.get(32),
+                    eM_Power.get(16),
 
-                ItemList.Field_Generator_UHV.get(16),
-                ItemList.Emitter_UHV.get(64),
-                ItemList.Emitter_UHV.get(64),
-                ItemList.Electric_Pump_UHV.get(8),
+                    ItemList.Field_Generator_UHV.get(16),
+                    ItemList.Emitter_UHV.get(64),
+                    ItemList.Emitter_UHV.get(64),
+                    ItemList.Electric_Pump_UHV.get(8),
 
-                new Object[]{OrePrefixes.circuit.get(Materials.UEV), 16},
-                new Object[]{OrePrefixes.circuit.get(Materials.UHV), 16},
-                GTUtility.copyAmountUnsafe(64, Ic2Items.iridiumPlate),
-                GTOreDictUnificator.get(OrePrefixes.plateDense, Materials.Neutronium, 16),
+                    new Object[]{OrePrefixes.circuit.get(Materials.UEV), 16},
+                    new Object[]{OrePrefixes.circuit.get(Materials.UHV), 16},
+                    GTUtility.copyAmountUnsafe(64, Ic2Items.iridiumPlate),
+                    GTOreDictUnificator.get(OrePrefixes.plateDense, Materials.Neutronium, 16),
 
-                GTOreDictUnificator.get(OrePrefixes.wireGt04, Materials.SuperconductorUHV, 16)
-            )
-            .fluidInputs(
-                new FluidStack(solderPlasma, 144 * 128),
-                Materials.Naquadria.getMolten(144 * 64),
-                Materials.SuperCoolant.getFluid(1000 * 128)
-            )
-            .itemOutputs(HolySeparator.get(1))
+                    GTOreDictUnificator.get(OrePrefixes.wireGt04, Materials.SuperconductorUHV, 16)
+                )
+                .fluidInputs(
+                    new FluidStack(solderPlasma, 144 * 128),
+                    Materials.Naquadria.getMolten(144 * 64),
+                    Materials.SuperCoolant.getFluid(1000 * 128)
+                )
+                .itemOutputs(HolySeparator.get(1))
 
 
-            .eut(RECIPE_UHV)
-            .duration(20 * 1200)
-            .addTo(AssemblyLine);
+                .eut(RECIPE_UHV)
+                .duration(20 * 1200)
+                .addTo(AssemblyLine);
+        }
 
         GTValues.RA.stdBuilder()
             .itemInputs(
@@ -999,40 +1044,42 @@ public class GTCMMachineRecipes {
         // endregion
 
         // region SpaceScaler
-        GTValues.RA.stdBuilder()
-            .metadata(RESEARCH_ITEM, CompressorUHV.get(1))
-            .metadata(SCANNING, scanningLV(2 * HOURS))
-            .itemInputs(
-                ItemList.Casing_MAX.get(16),
-                CompressorUHV.get(64),
-                ExtractorUHV.get(64),
-                GTOreDictUnificator.get(OrePrefixes.block, Materials.CosmicNeutronium, 64),
+        if (GT_TileEntity_SpaceScaler.isEnabled()) {
+            GTValues.RA.stdBuilder()
+                .metadata(RESEARCH_ITEM, CompressorUHV.get(1))
+                .metadata(SCANNING, scanningLV(2 * HOURS))
+                .itemInputs(
+                    ItemList.Casing_MAX.get(16),
+                    CompressorUHV.get(64),
+                    ExtractorUHV.get(64),
+                    GTOreDictUnificator.get(OrePrefixes.block, Materials.CosmicNeutronium, 64),
 
-                ItemList.Field_Generator_UEV.get(32),
-                ItemList.Field_Generator_UHV.get(64),
-                ItemList.Field_Generator_UHV.get(64),
-                getModItem("eternalsingularity", "eternal_singularity", 16),
+                    ItemList.Field_Generator_UEV.get(32),
+                    ItemList.Field_Generator_UHV.get(64),
+                    ItemList.Field_Generator_UHV.get(64),
+                    getModItem("eternalsingularity", "eternal_singularity", 16),
 
-                new Object[]{OrePrefixes.circuit.get(Materials.UIV), 32},
-                new Object[]{OrePrefixes.circuit.get(Materials.UEV), 64},
-                HighEnergyFlowCircuit.get(32),
-                GTOreDictUnificator.get(OrePrefixes.plateDense, Materials.Osmiridium, 64),
+                    new Object[]{OrePrefixes.circuit.get(Materials.UIV), 32},
+                    new Object[]{OrePrefixes.circuit.get(Materials.UEV), 64},
+                    HighEnergyFlowCircuit.get(32),
+                    GTOreDictUnificator.get(OrePrefixes.plateDense, Materials.Osmiridium, 64),
 
-                GTOreDictUnificator.get(OrePrefixes.plateDense, Materials.CosmicNeutronium, 64),
-                GTOreDictUnificator.get(OrePrefixes.plateDense, Materials.Neutronium, 64),
-                GTOreDictUnificator.get(OrePrefixes.wireGt04, Materials.SuperconductorUHV, 64)
-            )
-            .fluidInputs(
-                new FluidStack(solderPlasma, 144 * 256),
-                Materials.UUMatter.getFluid(1000 * 256),
-                Materials.SuperCoolant.getFluid(1000 * 256),
-                Materials.NaquadahAlloy.getMolten(144 * 256)
-            )
-            .itemOutputs(SpaceScaler.get(1))
+                    GTOreDictUnificator.get(OrePrefixes.plateDense, Materials.CosmicNeutronium, 64),
+                    GTOreDictUnificator.get(OrePrefixes.plateDense, Materials.Neutronium, 64),
+                    GTOreDictUnificator.get(OrePrefixes.wireGt04, Materials.SuperconductorUHV, 64)
+                )
+                .fluidInputs(
+                    new FluidStack(solderPlasma, 144 * 256),
+                    Materials.UUMatter.getFluid(1000 * 256),
+                    Materials.SuperCoolant.getFluid(1000 * 256),
+                    Materials.NaquadahAlloy.getMolten(144 * 256)
+                )
+                .itemOutputs(SpaceScaler.get(1))
 
-            .eut(RECIPE_UEV)
-            .duration(20 * 1800)
-            .addTo(AssemblyLine);
+                .eut(RECIPE_UEV)
+                .duration(20 * 1800)
+                .addTo(AssemblyLine);
+        }
 
         GTValues.RA.stdBuilder()
             .metadata(RESEARCH_ITEM, eM_Containment_Field.get(1))
@@ -1073,107 +1120,113 @@ public class GTCMMachineRecipes {
         // endregion
 
         // region Molecule Deconstructor
-        GTValues.RA.stdBuilder()
-            .metadata(RESEARCH_ITEM, ItemList.ElectrolyzerUV.get(1))
-            .metadata(SCANNING, scanningLV(2 * HOURS))
-            .itemInputs(
-                ItemList.Casing_MAX.get(16),
-                ItemList.ElectrolyzerUV.get(64),
-                ItemList.CentrifugeUV.get(64),
-                Materials.Carbon.getNanite(16),
-                GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.CosmicNeutronium, 64),
-                ItemList.Emitter_UV.get(16),
-                ItemList.Field_Generator_UV.get(8),
-                ItemList.Electric_Pump_UV.get(32),
-                new Object[]{OrePrefixes.circuit.get(Materials.UHV), 16},
-                new Object[]{OrePrefixes.circuit.get(Materials.SuperconductorUHV), 64},
-                GTOreDictUnificator.get(OrePrefixes.plateDense, Materials.Osmiridium, 64),
-                GTOreDictUnificator.get(OrePrefixes.plateDense, Materials.Osmiridium, 64),
-                HighEnergyFlowCircuit.get(64),
-                GTOreDictUnificator.get(OrePrefixes.wireGt04, Materials.SuperconductorUV, 64)
-            )
-            .fluidInputs(
-                new FluidStack(solderPlasma, 144 * 256),
-                Materials.Osmiridium.getMolten(144 * 256),
-                Materials.UUMatter.getFluid(1000 * 64),
-                Materials.SuperCoolant.getFluid(1000 * 128)
-            )
-            .itemOutputs(MoleculeDeconstructor.get(1))
+        if (GT_TileEntity_MoleculeDeconstructor.isEnabled()) {
+            GTValues.RA.stdBuilder()
+                .metadata(RESEARCH_ITEM, ItemList.ElectrolyzerUV.get(1))
+                .metadata(SCANNING, scanningLV(2 * HOURS))
+                .itemInputs(
+                    ItemList.Casing_MAX.get(16),
+                    ItemList.ElectrolyzerUV.get(64),
+                    ItemList.CentrifugeUV.get(64),
+                    Materials.Carbon.getNanite(16),
+                    GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.CosmicNeutronium, 64),
+                    ItemList.Emitter_UV.get(16),
+                    ItemList.Field_Generator_UV.get(8),
+                    ItemList.Electric_Pump_UV.get(32),
+                    new Object[]{OrePrefixes.circuit.get(Materials.UHV), 16},
+                    new Object[]{OrePrefixes.circuit.get(Materials.SuperconductorUHV), 64},
+                    GTOreDictUnificator.get(OrePrefixes.plateDense, Materials.Osmiridium, 64),
+                    GTOreDictUnificator.get(OrePrefixes.plateDense, Materials.Osmiridium, 64),
+                    HighEnergyFlowCircuit.get(64),
+                    GTOreDictUnificator.get(OrePrefixes.wireGt04, Materials.SuperconductorUV, 64)
+                )
+                .fluidInputs(
+                    new FluidStack(solderPlasma, 144 * 256),
+                    Materials.Osmiridium.getMolten(144 * 256),
+                    Materials.UUMatter.getFluid(1000 * 64),
+                    Materials.SuperCoolant.getFluid(1000 * 128)
+                )
+                .itemOutputs(MoleculeDeconstructor.get(1))
 
 
-            .eut(RECIPE_UHV)
-            .duration(20 * 600)
-            .addTo(AssemblyLine);
+                .eut(RECIPE_UHV)
+                .duration(20 * 600)
+                .addTo(AssemblyLine);
+        }
 
         // endregion
 
         // region CrystallineInfinitier
-        GTValues.RA.stdBuilder()
-            .metadata(RESEARCH_ITEM, ItemList.AutoclaveUHV.get(1))
-            .metadata(SCANNING, scanningLV(8 * HOURS))
-            .itemInputs(
-                GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.NaquadahAlloy, 16),
-                eM_Containment_Field.get(4),
-                ItemList.AutoclaveUHV.get(64),
-                ItemList.Electric_Pump_UEV.get(16),
+        if (GTCM_CrystallineInfinitier.isEnabled()) {
+            GTValues.RA.stdBuilder()
+                .metadata(RESEARCH_ITEM, ItemList.AutoclaveUHV.get(1))
+                .metadata(SCANNING, scanningLV(8 * HOURS))
+                .itemInputs(
+                    GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.NaquadahAlloy, 16),
+                    eM_Containment_Field.get(4),
+                    ItemList.AutoclaveUHV.get(64),
+                    ItemList.Electric_Pump_UEV.get(16),
 
-                new Object[]{OrePrefixes.circuit.get(Materials.UEV), 64},
-                new Object[]{OrePrefixes.circuit.get(Materials.UEV), 64},
-                GTOreDictUnificator.get(OrePrefixes.plateDense, Materials.Neutronium, 64),
-                GTOreDictUnificator.get(OrePrefixes.plateDense, Materials.Neutronium, 64),
+                    new Object[]{OrePrefixes.circuit.get(Materials.UEV), 64},
+                    new Object[]{OrePrefixes.circuit.get(Materials.UEV), 64},
+                    GTOreDictUnificator.get(OrePrefixes.plateDense, Materials.Neutronium, 64),
+                    GTOreDictUnificator.get(OrePrefixes.plateDense, Materials.Neutronium, 64),
 
-                GTOreDictUnificator.get(OrePrefixes.plateDense, Materials.NaquadahAlloy, 64),
-                GTOreDictUnificator.get(OrePrefixes.plateDense, Materials.NaquadahAlloy, 64),
-                GTOreDictUnificator.get(OrePrefixes.wireGt04, Materials.SuperconductorUHV, 64)
-            )
-            .fluidInputs(
-                new FluidStack(solderPlasma, 144 * 256),
-                Materials.NaquadahAlloy.getMolten(144 * 256),
-                Materials.UUMatter.getFluid(1000 * 128)
-            )
-            .itemOutputs(CrystallineInfinitier.get(1))
+                    GTOreDictUnificator.get(OrePrefixes.plateDense, Materials.NaquadahAlloy, 64),
+                    GTOreDictUnificator.get(OrePrefixes.plateDense, Materials.NaquadahAlloy, 64),
+                    GTOreDictUnificator.get(OrePrefixes.wireGt04, Materials.SuperconductorUHV, 64)
+                )
+                .fluidInputs(
+                    new FluidStack(solderPlasma, 144 * 256),
+                    Materials.NaquadahAlloy.getMolten(144 * 256),
+                    Materials.UUMatter.getFluid(1000 * 128)
+                )
+                .itemOutputs(CrystallineInfinitier.get(1))
 
-            .eut(RECIPE_UEV)
-            .duration(20 * 1800)
-            .addTo(AssemblyLine);
+                .eut(RECIPE_UEV)
+                .duration(20 * 1800)
+                .addTo(AssemblyLine);
+        }
 
         // endregion
 
         // region Miracle Door
-        GTValues.RA.stdBuilder()
-            .metadata(RESEARCH_ITEM, eM_Teleportation.get(1))
-            .metadata(SCANNING, scanningLV(24 * HOURS))
-            .itemInputs(
-                Mega_AlloyBlastSmelter.get(64),
-                Mega_AlloyBlastSmelter.get(64),
-                Mega_AlloyBlastSmelter.get(64),
-                Mega_AlloyBlastSmelter.get(64),
+        if (TST_MiracleDoor.isEnabled()) {
+            GTValues.RA.stdBuilder()
+                .metadata(RESEARCH_ITEM, eM_Teleportation.get(1))
+                .metadata(SCANNING, scanningLV(24 * HOURS))
+                .itemInputs(
+                    Mega_AlloyBlastSmelter.get(64),
+                    Mega_AlloyBlastSmelter.get(64),
+                    Mega_AlloyBlastSmelter.get(64),
+                    Mega_AlloyBlastSmelter.get(64),
 
-                StellarConstructionFrameMaterial.get(64),
-                ItemList.Emitter_UMV.get(64),
-                ItemList.Field_Generator_UMV.get(64),
-                eM_Teleportation.get(64),
+                    StellarConstructionFrameMaterial.get(64),
+                    ItemList.Emitter_UMV.get(64),
+                    ItemList.Field_Generator_UMV.get(64),
+                    eM_Teleportation.get(64),
 
-                HighEnergyFlowCircuit.get(64),
-                getCircuits(Materials.UXV, 64),
-                getCircuits(Materials.UXV, 64),
-                HighEnergyFlowCircuit.get(64),
+                    HighEnergyFlowCircuit.get(64),
+                    getCircuits(Materials.UXV, 64),
+                    getCircuits(Materials.UXV, 64),
+                    HighEnergyFlowCircuit.get(64),
 
-                SpaceWarper.get(64),
-                GravitationalLens.get(64),
-                ParticleTrapTimeSpaceShield.get(64),
-                ItemList.EnergisedTesseract.get(64)
-            )
-            .fluidInputs(
-                new FluidStack(solderPlasma, 144 * 65536),
-                MaterialsAlloy.PIKYONIUM.getFluidStack(144 * 65536),
-                Materials.UUMatter.getFluid(1000 * 65536),
-                Materials.ExcitedDTEC.getFluid(1000 * 16384)
-            )
-            .itemOutputs(MiracleDoor.get(1))
-            .eut(RECIPE_UXV)
-            .duration(20 * 3600)
-            .addTo(AssemblyLine);
+                    SpaceWarper.get(64),
+                    GravitationalLens.get(64),
+                    ParticleTrapTimeSpaceShield.get(64),
+                    ItemList.EnergisedTesseract.get(64)
+                )
+                .fluidInputs(
+                    new FluidStack(solderPlasma, 144 * 65536),
+                    MaterialsAlloy.PIKYONIUM.getFluidStack(144 * 65536),
+                    Materials.UUMatter.getFluid(1000 * 65536),
+                    Materials.ExcitedDTEC.getFluid(1000 * 16384)
+                )
+                .itemOutputs(MiracleDoor.get(1))
+                .eut(RECIPE_UXV)
+                .duration(20 * 3600)
+                .addTo(AssemblyLine);
+        }
 
         // White Dwarf Mold(Ingot)
         GTValues.RA.stdBuilder()
@@ -1516,25 +1569,27 @@ public class GTCMMachineRecipes {
         // endregion
 
         // region Scavenger
-        GTValues.RA
-            .stdBuilder()
-            .itemInputs(
-                GTUtility.getIntegratedCircuit(10),
-                ItemList.LargeSifter.get(64),
-                SiftingMachineZPM.get(16),
+        if (TST_Scavenger.isEnabled()) {
+            GTValues.RA
+                .stdBuilder()
+                .itemInputs(
+                    GTUtility.getIntegratedCircuit(10),
+                    ItemList.LargeSifter.get(64),
+                    SiftingMachineZPM.get(16),
 
-                new Object[]{OrePrefixes.circuit.get(Materials.ZPM), 16},
-                GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.Osmiridium, 9),
-                GTUtility.copyAmountUnsafe(36, Ic2Items.iridiumPlate),
+                    new Object[]{OrePrefixes.circuit.get(Materials.ZPM), 16},
+                    GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.Osmiridium, 9),
+                    GTUtility.copyAmountUnsafe(36, Ic2Items.iridiumPlate),
 
-                GTOreDictUnificator.get(OrePrefixes.wireGt02, Materials.SuperconductorZPM, 8)
-            )
-            .fluidInputs(Materials.SolderingAlloy.getMolten(144 * 32))
-            .itemOutputs(Scavenger.get(1))
+                    GTOreDictUnificator.get(OrePrefixes.wireGt02, Materials.SuperconductorZPM, 8)
+                )
+                .fluidInputs(Materials.SolderingAlloy.getMolten(144 * 32))
+                .itemOutputs(Scavenger.get(1))
 
-            .eut(RECIPE_ZPM)
-            .duration(20 * 60)
-            .addTo(assembler);
+                .eut(RECIPE_ZPM)
+                .duration(20 * 60)
+                .addTo(assembler);
+        }
         // endregion
 
         // region BiosphereIII
@@ -1578,110 +1633,118 @@ public class GTCMMachineRecipes {
         // endregion
 
         // region Advanced Oil Cracker
-        GTValues.RA
-            .stdBuilder()
-            .itemInputs(
-                GTUtility.getIntegratedCircuit(10),
-                ItemList.MegaOilCracker.get(1),
-                new Object[]{OrePrefixes.circuit.get(Materials.IV), 4},
-                new Object[]{OrePrefixes.circuit.get(Materials.EV), 16},
-                ItemList.Electric_Pump_IV.get(4)
-            )
-            .fluidInputs(Materials.SolderingAlloy.getMolten(144 * 16))
-            .itemOutputs(AdvancedMegaOilCracker.get(1))
-            .eut(RECIPE_EV)
-            .duration(20 * 3600)
-            .addTo(assembler);
+        if (TST_AdvancedMegaOilCracker.isEnabled()) {
+            GTValues.RA
+                .stdBuilder()
+                .itemInputs(
+                    GTUtility.getIntegratedCircuit(10),
+                    ItemList.MegaOilCracker.get(1),
+                    new Object[]{OrePrefixes.circuit.get(Materials.IV), 4},
+                    new Object[]{OrePrefixes.circuit.get(Materials.EV), 16},
+                    ItemList.Electric_Pump_IV.get(4)
+                )
+                .fluidInputs(Materials.SolderingAlloy.getMolten(144 * 16))
+                .itemOutputs(AdvancedMegaOilCracker.get(1))
+                .eut(RECIPE_EV)
+                .duration(20 * 3600)
+                .addTo(assembler);
+        }
         // endregion
 
         // region Indistinct Tentacle
-        TST_RecipeBuilder
-            .builder()
-            .itemInputs(
-                GGItemList.AdvAssLine.get(64),
-                Component_Assembly_Line.get(64),
-                ItemList.AssemblingMachineUMV.get(64),
-                ItemRefer.Precise_Assembler.get(64),
+        if (TST_IndistinctTentacle.isEnabled()) {
+            TST_RecipeBuilder
+                .builder()
+                .itemInputs(
+                    GGItemList.AdvAssLine.get(64),
+                    Component_Assembly_Line.get(64),
+                    ItemList.AssemblingMachineUMV.get(64),
+                    ItemRefer.Precise_Assembler.get(64),
 
-                GTUtility.copyAmountUnsafe(128, StellarConstructionFrameMaterial.get(64)),
-                GTUtility.copyAmountUnsafe(128, AnnihilationConstrainer.get(64)),
-                GTUtility.copyAmountUnsafe(128, DysonSphereFrameComponent.get(64)),
-                GTUtility.copyAmountUnsafe(128, SpaceWarper.get(64)),
+                    GTUtility.copyAmountUnsafe(128, StellarConstructionFrameMaterial.get(64)),
+                    GTUtility.copyAmountUnsafe(128, AnnihilationConstrainer.get(64)),
+                    GTUtility.copyAmountUnsafe(128, DysonSphereFrameComponent.get(64)),
+                    GTUtility.copyAmountUnsafe(128, SpaceWarper.get(64)),
 
-                GTUtility.copyAmountUnsafe(128, GravitationalLens.get(64)),
-                GTUtility.copyAmountUnsafe(128, GTOreDictUnificator.get(OrePrefixes.circuit, Materials.UXV, 1)),
-                GTUtility.copyAmountUnsafe(128, eM_Ultimate_Containment_Advanced.get(64))
-            )
-            .fluidInputs(
-                Materials.SpaceTime.getMolten(144 * 524288),
-                Materials.Space.getMolten(144 * 524288),
-                Materials.Time.getMolten(144 * 524288),
-                Materials.Eternity.getMolten(144 * 524288),
+                    GTUtility.copyAmountUnsafe(128, GravitationalLens.get(64)),
+                    GTUtility.copyAmountUnsafe(128, GTOreDictUnificator.get(OrePrefixes.circuit, Materials.UXV, 1)),
+                    GTUtility.copyAmountUnsafe(128, eM_Ultimate_Containment_Advanced.get(64))
+                )
+                .fluidInputs(
+                    Materials.SpaceTime.getMolten(144 * 524288),
+                    Materials.Space.getMolten(144 * 524288),
+                    Materials.Time.getMolten(144 * 524288),
+                    Materials.Eternity.getMolten(144 * 524288),
 
-                Materials.WhiteDwarfMatter.getMolten(144 * 524288),
-                Materials.BlackDwarfMatter.getMolten(144 * 524288),
-                Materials.Universium.getMolten(144 * 524288),
-                Materials.RawStarMatter.getFluid(1000 * 524288),
+                    Materials.WhiteDwarfMatter.getMolten(144 * 524288),
+                    Materials.BlackDwarfMatter.getMolten(144 * 524288),
+                    Materials.Universium.getMolten(144 * 524288),
+                    Materials.RawStarMatter.getFluid(1000 * 524288),
 
-                GGMaterial.metastableOganesson.getMolten(144 * 524288),
-                GGMaterial.shirabon.getMolten(144 * 524288),
-                Materials.UUMatter.getFluid(1000 * 2097152),
-                new FluidStack(solderPlasma, 144 * 2097152)
-            )
-            .itemOutputs(GTCMItemList.IndistinctTentacle.get(1))
-            .eut(TierEU.RECIPE_MAX)
-            .duration(20 * 14400)
-            .addTo(MiracleTopRecipeMap);
+                    GGMaterial.metastableOganesson.getMolten(144 * 524288),
+                    GGMaterial.shirabon.getMolten(144 * 524288),
+                    Materials.UUMatter.getFluid(1000 * 2097152),
+                    new FluidStack(solderPlasma, 144 * 2097152)
+                )
+                .itemOutputs(GTCMItemList.IndistinctTentacle.get(1))
+                .eut(TierEU.RECIPE_MAX)
+                .duration(20 * 14400)
+                .addTo(MiracleTopRecipeMap);
+        }
 
         // endregion
 
         // region MEG
-        GTValues.RA.stdBuilder()
-            .itemInputs(
-                ItemList.MagicEnergyAbsorber_LV.get(4),
-                ItemList.MagicEnergyAbsorber_MV.get(4),
-                ItemList.MagicEnergyAbsorber_HV.get(4),
-                ItemList.MagicEnergyAbsorber_EV.get(4),
-                ItemList.MagicEnergyConverter_LV.get(4),
-                ItemList.MagicEnergyConverter_MV.get(4),
-                ItemList.MagicEnergyConverter_HV.get(4),
-                Materials.Thaumium.getPlates(16),
-                GTCMItemList.VoidPollen.get(4)
-            )
-            .fluidInputs(MaterialPool.LiquidMana.getFluidOrGas(16 * 1000))
-            .itemOutputs(GTCMItemList.MegaEggGenerator.get(1))
-            .eut(TierEU.RECIPE_LuV)
-            .duration(120 * 20)
-            .addTo(assembler);
+        if (GT_TileEntity_MegaEggGenerator.isEnabled()) {
+            GTValues.RA.stdBuilder()
+                .itemInputs(
+                    ItemList.MagicEnergyAbsorber_LV.get(4),
+                    ItemList.MagicEnergyAbsorber_MV.get(4),
+                    ItemList.MagicEnergyAbsorber_HV.get(4),
+                    ItemList.MagicEnergyAbsorber_EV.get(4),
+                    ItemList.MagicEnergyConverter_LV.get(4),
+                    ItemList.MagicEnergyConverter_MV.get(4),
+                    ItemList.MagicEnergyConverter_HV.get(4),
+                    Materials.Thaumium.getPlates(16),
+                    GTCMItemList.VoidPollen.get(4)
+                )
+                .fluidInputs(MaterialPool.LiquidMana.getFluidOrGas(16 * 1000))
+                .itemOutputs(GTCMItemList.MegaEggGenerator.get(1))
+                .eut(TierEU.RECIPE_LuV)
+                .duration(120 * 20)
+                .addTo(assembler);
+        }
         // endregion
 
         // region ThermalEnergyDevourer
-        GTValues.RA
-            .stdBuilder()
-            .metadata(RESEARCH_ITEM, ItemList.EndothermicFridge.get(1))
-            .metadata(SCANNING, scanningLV(8 * HOURS))
-            .itemInputs(
-                GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.NaquadahAlloy, 64),
-                ItemList.EndothermicFridge.get(64),
-                ItemList.Field_Generator_UHV.get(16),
-                ItemList.Electric_Pump_UHV.get(64),
+        if (TST_ThermalEnergyDevourer.isEnabled()) {
+            GTValues.RA
+                .stdBuilder()
+                .metadata(RESEARCH_ITEM, ItemList.EndothermicFridge.get(1))
+                .metadata(SCANNING, scanningLV(8 * HOURS))
+                .itemInputs(
+                    GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.NaquadahAlloy, 64),
+                    ItemList.EndothermicFridge.get(64),
+                    ItemList.Field_Generator_UHV.get(16),
+                    ItemList.Electric_Pump_UHV.get(64),
 
-                GTOreDictUnificator.get(OrePrefixes.rotor, Materials.Neutronium, 16),
-                GTOreDictUnificator.get(OrePrefixes.rotor, Materials.CosmicNeutronium, 16),
-                MaterialType.Singularity.stack(16),
-                new Object[]{OrePrefixes.circuit.get(Materials.UHV), 16},
+                    GTOreDictUnificator.get(OrePrefixes.rotor, Materials.Neutronium, 16),
+                    GTOreDictUnificator.get(OrePrefixes.rotor, Materials.CosmicNeutronium, 16),
+                    MaterialType.Singularity.stack(16),
+                    new Object[]{OrePrefixes.circuit.get(Materials.UHV), 16},
 
-                ItemRefer.Advanced_Radiation_Protection_Plate.get(64),
-                GTOreDictUnificator.get(OrePrefixes.wireGt04, Materials.SuperconductorUHV, 16)
-            )
-            .fluidInputs(
-                new FluidStack(solderIndAlloy, 144 * 64),
-                Materials.NaquadahAlloy.getMolten(144 * 64),
-                Materials.UUMatter.getFluid(1000 * 64))
-            .itemOutputs(ThermalEnergyDevourer.get(1))
-            .eut(RECIPE_UEV)
-            .duration(20 * 900)
-            .addTo(AssemblyLine);
+                    ItemRefer.Advanced_Radiation_Protection_Plate.get(64),
+                    GTOreDictUnificator.get(OrePrefixes.wireGt04, Materials.SuperconductorUHV, 16)
+                )
+                .fluidInputs(
+                    new FluidStack(solderIndAlloy, 144 * 64),
+                    Materials.NaquadahAlloy.getMolten(144 * 64),
+                    Materials.UUMatter.getFluid(1000 * 64))
+                .itemOutputs(ThermalEnergyDevourer.get(1))
+                .eut(RECIPE_UEV)
+                .duration(20 * 900)
+                .addTo(AssemblyLine);
+        }
         // endregion
 
         // region Debug uncertainty hatch
@@ -1748,36 +1811,38 @@ public class GTCMMachineRecipes {
         // endregion
 
         // region VacuumFilterExtractor
-        GTValues.RA
-            .stdBuilder()
-            .metadata(RESEARCH_ITEM, ItemList.DistilleryUV.get(1))
-            .metadata(SCANNING, scanningLV(8 * HOURS))
-            .itemInputs(
-                GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.BlackPlutonium, 64),
-                ItemList.MegaDistillationTower.get(64),
-                Materials.Carbon.getNanite(64),
-                ItemList.Field_Generator_UHV.get(8),
+        if (TST_VacuumFilterExtractor.isEnabled()) {
+            GTValues.RA
+                .stdBuilder()
+                .metadata(RESEARCH_ITEM, ItemList.DistilleryUV.get(1))
+                .metadata(SCANNING, scanningLV(8 * HOURS))
+                .itemInputs(
+                    GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.BlackPlutonium, 64),
+                    ItemList.MegaDistillationTower.get(64),
+                    Materials.Carbon.getNanite(64),
+                    ItemList.Field_Generator_UHV.get(8),
 
-                ItemList.Electric_Pump_UHV.get(64),
-                ItemList.Electric_Pump_UHV.get(64),
-                ItemList.Electric_Pump_UHV.get(64),
-                ItemList.Electric_Pump_UHV.get(64),
+                    ItemList.Electric_Pump_UHV.get(64),
+                    ItemList.Electric_Pump_UHV.get(64),
+                    ItemList.Electric_Pump_UHV.get(64),
+                    ItemList.Electric_Pump_UHV.get(64),
 
-                Laser_Lens_Special.get(1),
-                new Object[]{OrePrefixes.circuit.get(Materials.UHV), 16},
-                HighEnergyFlowCircuit.get(64),
-                GTOreDictUnificator.get(OrePrefixes.plateDense, Materials.BlackPlutonium, 64),
+                    Laser_Lens_Special.get(1),
+                    new Object[]{OrePrefixes.circuit.get(Materials.UHV), 16},
+                    HighEnergyFlowCircuit.get(64),
+                    GTOreDictUnificator.get(OrePrefixes.plateDense, Materials.BlackPlutonium, 64),
 
-                GTOreDictUnificator.get(OrePrefixes.wireGt04, Materials.SuperconductorUHV, 16)
-            )
-            .fluidInputs(
-                new FluidStack(solderPlasma, 144 * 128),
-                Materials.Neutronium.getMolten(144 * 64),
-                Materials.BlackPlutonium.getMolten(144 * 64))
-            .itemOutputs(VacuumFilterExtractor.get(1))
-            .eut(RECIPE_UEV)
-            .duration(20 * 900)
-            .addTo(AssemblyLine);
+                    GTOreDictUnificator.get(OrePrefixes.wireGt04, Materials.SuperconductorUHV, 16)
+                )
+                .fluidInputs(
+                    new FluidStack(solderPlasma, 144 * 128),
+                    Materials.Neutronium.getMolten(144 * 64),
+                    Materials.BlackPlutonium.getMolten(144 * 64))
+                .itemOutputs(VacuumFilterExtractor.get(1))
+                .eut(RECIPE_UEV)
+                .duration(20 * 900)
+                .addTo(AssemblyLine);
+        }
         // endregion
 
         // region Eye of Wood
@@ -1811,80 +1876,86 @@ public class GTCMMachineRecipes {
             .duration(20 * 114)
             .addTo(assembler);
 
-        addCraftingRecipe(
-            GTCMItemList.EyeOfWood.get(1),
-            new Object[]{"ABA", "BCB", "ABA",
-                'A', new ItemStack(Blocks.brick_block),
-                'B', "plankWood",
-                'C', GTCMItemList.PrimitiveMansSpaceTimeDistortionDevice.get(1)
-            });
+        if (TST_EyeOfWood.isEnabled()) {
+            addCraftingRecipe(
+                GTCMItemList.EyeOfWood.get(1),
+                new Object[]{"ABA", "BCB", "ABA",
+                    'A', new ItemStack(Blocks.brick_block),
+                    'B', "plankWood",
+                    'C', GTCMItemList.PrimitiveMansSpaceTimeDistortionDevice.get(1)
+                });
+        }
 
         // endregion
 
         // region Mega Macerator
-        GTValues.RA
-            .stdBuilder()
-            .itemInputs(
-                GTUtility.getIntegratedCircuit(10),
-                ItemList.MacerationStack.get(64),
-                ItemList.MaceratorZPM.get(16),
+        if (TST_MegaMacerator.isEnabled()) {
+            GTValues.RA
+                .stdBuilder()
+                .itemInputs(
+                    GTUtility.getIntegratedCircuit(10),
+                    ItemList.MacerationStack.get(64),
+                    ItemList.MaceratorZPM.get(16),
 
-                new Object[]{OrePrefixes.circuit.get(Materials.ZPM), 16},
-                GregtechItemList.Maceration_Upgrade_Chip.get(64),
-                WerkstoffLoader.AdemicSteel.get(OrePrefixes.gearGt, 16),
+                    new Object[]{OrePrefixes.circuit.get(Materials.ZPM), 16},
+                    GregtechItemList.Maceration_Upgrade_Chip.get(64),
+                    WerkstoffLoader.AdemicSteel.get(OrePrefixes.gearGt, 16),
 
-                ItemList.Electric_Motor_UV.get(16),
-                GTOreDictUnificator.get(OrePrefixes.wireGt04, Materials.SuperconductorZPM, 8),
-                GGMaterial.adamantiumAlloy.get(OrePrefixes.plateDense, 16)
-            )
-            .fluidInputs(new FluidStack(solderIndAlloy, 144 * 64))
-            .itemOutputs(MegaMacerator.get(1))
+                    ItemList.Electric_Motor_UV.get(16),
+                    GTOreDictUnificator.get(OrePrefixes.wireGt04, Materials.SuperconductorZPM, 8),
+                    GGMaterial.adamantiumAlloy.get(OrePrefixes.plateDense, 16)
+                )
+                .fluidInputs(new FluidStack(solderIndAlloy, 144 * 64))
+                .itemOutputs(MegaMacerator.get(1))
 
-            .eut(RECIPE_ZPM)
-            .duration(20 * 300)
-            .addTo(assembler);
+                .eut(RECIPE_ZPM)
+                .duration(20 * 300)
+                .addTo(assembler);
+        }
         // endregion
 
         // region Hephaestus' Atelier
-        GTValues.RA
-            .stdBuilder()
-            .metadata(RESEARCH_ITEM, ItemList.Machine_Multi_Furnace.get(1))
-            .metadata(SCANNING, scanningLV(8 * HOURS))
-            .itemInputs(
-                ItemList.Machine_Multi_Furnace.get(64),
-                ItemList.Casing_HeatProof.get(64),
-                ItemList.Casing_FrostProof.get(64),
-                new ItemStack[]{
-                    ItemList.Casing_Coil_AwakenedDraconium.get(64),
-                    ItemList.Casing_Coil_Infinity.get(16),
-                    ItemList.Casing_Coil_Hypogen.get(4),
-                    ItemList.Casing_Coil_Eternal.get(1),
-                },
+        if (TST_HephaestusAtelier.isEnabled()) {
+            GTValues.RA
+                .stdBuilder()
+                .metadata(RESEARCH_ITEM, ItemList.Machine_Multi_Furnace.get(1))
+                .metadata(SCANNING, scanningLV(8 * HOURS))
+                .itemInputs(
+                    ItemList.Machine_Multi_Furnace.get(64),
+                    ItemList.Casing_HeatProof.get(64),
+                    ItemList.Casing_FrostProof.get(64),
+                    new ItemStack[]{
+                        ItemList.Casing_Coil_AwakenedDraconium.get(64),
+                        ItemList.Casing_Coil_Infinity.get(16),
+                        ItemList.Casing_Coil_Hypogen.get(4),
+                        ItemList.Casing_Coil_Eternal.get(1),
+                    },
 
-                eM_Hollow.get(64),
-                ItemList.Field_Generator_UHV.get(16),
-                ItemList.Electric_Pump_UHV.get(64),
-                ItemList.Conveyor_Module_UHV.get(64),
+                    eM_Hollow.get(64),
+                    ItemList.Field_Generator_UHV.get(16),
+                    ItemList.Electric_Pump_UHV.get(64),
+                    ItemList.Conveyor_Module_UHV.get(64),
 
-                new Object[]{OrePrefixes.circuit.get(Materials.UHV), 32},
-                HighEnergyFlowCircuit.get(64),
-                HighEnergyFlowCircuit.get(64),
-                HighEnergyFlowCircuit.get(64),
+                    new Object[]{OrePrefixes.circuit.get(Materials.UHV), 32},
+                    HighEnergyFlowCircuit.get(64),
+                    HighEnergyFlowCircuit.get(64),
+                    HighEnergyFlowCircuit.get(64),
 
-                GTOreDictUnificator.get(OrePrefixes.plateDense, Materials.Osmiridium, 64),
-                GTOreDictUnificator.get(OrePrefixes.plateDense, Materials.Invar, 64),
-                GTOreDictUnificator.get(OrePrefixes.wireGt04, Materials.SuperconductorUHV, 16)
-            )
-            .fluidInputs(
-                new FluidStack(solderPlasma, 144 * 128),
-                Materials.CosmicNeutronium.getMolten(144 * 64),
-                Materials.UUMatter.getFluid(1000 * 64),
-                Materials.SuperCoolant.getFluid(1000 * 64)
-            )
-            .itemOutputs(GTCMItemList.HephaestusAtelier.get(1))
-            .eut(RECIPE_UEV)
-            .duration(20 * 600)
-            .addTo(assemblyLine);
+                    GTOreDictUnificator.get(OrePrefixes.plateDense, Materials.Osmiridium, 64),
+                    GTOreDictUnificator.get(OrePrefixes.plateDense, Materials.Invar, 64),
+                    GTOreDictUnificator.get(OrePrefixes.wireGt04, Materials.SuperconductorUHV, 16)
+                )
+                .fluidInputs(
+                    new FluidStack(solderPlasma, 144 * 128),
+                    Materials.CosmicNeutronium.getMolten(144 * 64),
+                    Materials.UUMatter.getFluid(1000 * 64),
+                    Materials.SuperCoolant.getFluid(1000 * 64)
+                )
+                .itemOutputs(GTCMItemList.HephaestusAtelier.get(1))
+                .eut(RECIPE_UEV)
+                .duration(20 * 600)
+                .addTo(assemblyLine);
+        }
 
         // endregion
 
@@ -2030,7 +2101,7 @@ public class GTCMMachineRecipes {
         // endregion
 
         // region Deployed Nano Core
-        if (TST_DeployedNanoCore.isEnabled()) {
+        if (TST_DeployedNanoCore.isEnabled() && GT_TileEntity_SpaceScaler.isEnabled()) {
             TST_RecipeBuilder
                 .builder()
                 .itemInputs(
@@ -2099,19 +2170,19 @@ public class GTCMMachineRecipes {
                     .eut(RECIPE_UEV * 3)
                     .duration(20 * 1000)
                     .addTo(AssemblyLine);
-            }
 
-            GTValues.RA
-                .stdBuilder()
-                .itemInputs(
-                    rack_Hatch.get(64),
-                    ItemList.Field_Generator_UEV.get(64),
-                    new ItemStack(TTCasingsContainer.sBlockCasingsTT, 64, 1),
-                    HiC_T5.get(64))
-                .itemOutputs(RealRackHatch.get(1))
-                .eut(RECIPE_UEV * 2)
-                .duration(20 * 500)
-                .addTo(assembler);
+                GTValues.RA
+                    .stdBuilder()
+                    .itemInputs(
+                        rack_Hatch.get(64),
+                        ItemList.Field_Generator_UEV.get(64),
+                        new ItemStack(TTCasingsContainer.sBlockCasingsTT, 64, 1),
+                        HiC_T5.get(64))
+                    .itemOutputs(RealRackHatch.get(1))
+                    .eut(RECIPE_UEV * 2)
+                    .duration(20 * 500)
+                    .addTo(assembler);
+            }
 
             final ItemStack wirelessCard = getModItem(AppliedEnergistics2.ID, "item.ItemMultiMaterial", 1, 42);
             final ItemStack quantumCard = getModItem(AE2WCT.ID, "infinityBoosterCard", 1);
@@ -2181,32 +2252,34 @@ public class GTCMMachineRecipes {
                 .duration(800)
                 .addTo(assembler);
 
-            // Wireless computation update card
-            GTValues.RA
-                .stdBuilder()
-                .metadata(RESEARCH_ITEM, WirelessDataInputHatch.get(1))
-                .metadata(SCANNING, scanningLV(720000))
-                .itemInputs(
-                    quantumCard,
-                    quantumCard,
-                    quantumCard,
-                    quantumCard,
+            if (TST_Computer.isEnabled()) {
+                // Wireless computation update card
+                GTValues.RA
+                    .stdBuilder()
+                    .metadata(RESEARCH_ITEM, WirelessDataInputHatch.get(1))
+                    .metadata(SCANNING, scanningLV(720000))
+                    .itemInputs(
+                        quantumCard,
+                        quantumCard,
+                        quantumCard,
+                        quantumCard,
 
-                    WirelessDataOutputHatch.get(8),
-                    WirelessDataInputHatch.get(8),
-                    ItemList.Field_Generator_UMV.get(64),
-                    ItemList.Wireless_Hatch_Energy_UMV.get(8),
+                        WirelessDataOutputHatch.get(8),
+                        WirelessDataInputHatch.get(8),
+                        ItemList.Field_Generator_UMV.get(64),
+                        ItemList.Wireless_Hatch_Energy_UMV.get(8),
 
-                    Machine_Multi_Switch.get(64),
-                    Machine_Multi_Switch.get(64),
-                    Machine_Multi_Switch.get(64),
-                    Machine_Multi_Switch.get(64)
-                )
-                .fluidInputs(Materials.SpaceTime.getMolten(144 * 200), Materials.UUMatter.getFluid(20480000), Materials.SuperconductorUIVBase.getMolten(144*9216))
-                .itemOutputs(WirelessUpdateItem.get(1))
-                .eut(RECIPE_UMV)
-                .duration(800)
-                .addTo(AssemblyLine);
+                        Machine_Multi_Switch.get(64),
+                        Machine_Multi_Switch.get(64),
+                        Machine_Multi_Switch.get(64),
+                        Machine_Multi_Switch.get(64)
+                    )
+                    .fluidInputs(Materials.SpaceTime.getMolten(144 * 200), Materials.UUMatter.getFluid(20480000), Materials.SuperconductorUIVBase.getMolten(144*9216))
+                    .itemOutputs(WirelessUpdateItem.get(1))
+                    .eut(RECIPE_UMV)
+                    .duration(800)
+                    .addTo(AssemblyLine);
+            }
 
         }
 
@@ -2492,25 +2565,27 @@ public class GTCMMachineRecipes {
         // endregion
 
         // region Bee Engineer
-        GTValues.RA
-            .stdBuilder()
-            .itemInputs(
-                GTUtility.getIntegratedCircuit(10),
-                GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.Bronze, 64),
-                getModItem(Forestry.ID, "alveary", 64, 0),
+        if (TST_BeeEngineer.isEnabled()) {
+            GTValues.RA
+                .stdBuilder()
+                .itemInputs(
+                    GTUtility.getIntegratedCircuit(10),
+                    GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.Bronze, 64),
+                    getModItem(Forestry.ID, "alveary", 64, 0),
 
-                ItemList.Field_Generator_LuV.get(4),
-                ItemList.Electric_Pump_LuV.get(16),
-                ItemList.Conveyor_Module_LuV.get(16),
+                    ItemList.Field_Generator_LuV.get(4),
+                    ItemList.Electric_Pump_LuV.get(16),
+                    ItemList.Conveyor_Module_LuV.get(16),
 
-                GTOreDictUnificator.get(OrePrefixes.wireFine, Materials.Plutonium241, 64),
-                new Object[]{OrePrefixes.circuit.get(Materials.SuperconductorUHV), 16}
-            )
-            .fluidInputs(Materials.Honey.getFluid(1000 * 256))
-            .itemOutputs(GTCMItemList.BeeEngineer.get(1))
-            .eut(RECIPE_ZPM)
-            .duration(20 * 300)
-            .addTo(assembler);
+                    GTOreDictUnificator.get(OrePrefixes.wireFine, Materials.Plutonium241, 64),
+                    new Object[]{OrePrefixes.circuit.get(Materials.SuperconductorUHV), 16}
+                )
+                .fluidInputs(Materials.Honey.getFluid(1000 * 256))
+                .itemOutputs(GTCMItemList.BeeEngineer.get(1))
+                .eut(RECIPE_ZPM)
+                .duration(20 * 300)
+                .addTo(assembler);
+        }
         // endregion
 
         // region Space Apiary Module
@@ -3076,55 +3151,54 @@ public class GTCMMachineRecipes {
                 .eut(RECIPE_ZPM)
                 .duration(20 * 900)
                 .addTo(assemblyLine);
+
+            GTValues.RA
+                .stdBuilder()
+                .itemInputs(
+                    GTUtility.getIntegratedCircuit(18),
+                    ItemList.Hull_IV.get(1),
+                    ItemList.Electric_Motor_LuV.get(1),
+
+                    ItemList.Sensor_LuV.get(2),
+                    ItemList.Conveyor_Module_LuV.get(4),
+                    CircuitPartsItem.getCircuitParts().getStack(3,8),
+
+                    GTOreDictUnificator.get(OrePrefixes.circuit,Materials.UV,8)
+                )
+                .fluidInputs(
+                    MaterialsAlloy.ARCANITE.getFluidStack(144 * 16)
+                )
+                .itemOutputs(GTCMItemList.CircuitImprintHatchT1.get(1))
+                .eut(RECIPE_LuV)
+                .duration(20 * 60)
+                .addTo(assembler);
+
+            GTValues.RA
+                .stdBuilder()
+                .itemInputs(
+                    GTUtility.getIntegratedCircuit(18),
+                    ItemList.Hull_MAX.get(1),
+                    ItemList.Electric_Motor_UHV.get(2),
+
+                    ItemList.Sensor_UHV.get(4),
+                    ItemList.Conveyor_Module_UHV.get(16),
+                    CircuitPartsItem.getCircuitParts().getStack(3, 32),
+
+                    GTOreDictUnificator.get(OrePrefixes.circuit,Materials.UEV,32)
+                )
+                .fluidInputs(
+                    MaterialsAlloy.OCTIRON.getFluidStack(144 * 16)
+                )
+                .itemOutputs(GTCMItemList.CircuitImprintHatchT2.get(1))
+                .eut(RECIPE_UHV)
+                .duration(20 * 60)
+                .addTo(assembler);
         }
         // endregion
 
-
-        GTValues.RA
-            .stdBuilder()
-            .itemInputs(
-                GTUtility.getIntegratedCircuit(18),
-                ItemList.Hull_IV.get(1),
-                ItemList.Electric_Motor_LuV.get(1),
-
-                ItemList.Sensor_LuV.get(2),
-                ItemList.Conveyor_Module_LuV.get(4),
-                CircuitPartsItem.getCircuitParts().getStack(3,8),
-
-                GTOreDictUnificator.get(OrePrefixes.circuit,Materials.UV,8)
-            )
-            .fluidInputs(
-                MaterialsAlloy.ARCANITE.getFluidStack(144 * 16)
-            )
-            .itemOutputs(GTCMItemList.CircuitImprintHatchT1.get(1))
-            .eut(RECIPE_LuV)
-            .duration(20 * 60)
-            .addTo(assembler);
-
-        GTValues.RA
-            .stdBuilder()
-            .itemInputs(
-                GTUtility.getIntegratedCircuit(18),
-                ItemList.Hull_MAX.get(1),
-                ItemList.Electric_Motor_UHV.get(2),
-
-                ItemList.Sensor_UHV.get(4),
-                ItemList.Conveyor_Module_UHV.get(16),
-                CircuitPartsItem.getCircuitParts().getStack(3, 32),
-
-                GTOreDictUnificator.get(OrePrefixes.circuit,Materials.UEV,32)
-            )
-            .fluidInputs(
-                MaterialsAlloy.OCTIRON.getFluidStack(144 * 16)
-            )
-            .itemOutputs(GTCMItemList.CircuitImprintHatchT2.get(1))
-            .eut(RECIPE_UHV)
-            .duration(20 * 60)
-            .addTo(assembler);
-
         if (TstConfig.machines().controllers.enabled) {
 
-            if (MM_DimensionallyTranscendentMatterPlasmaForgePrototypeMK2.isEnabled()) {
+            if (MM_DimensionallyTranscendentMatterPlasmaForgePrototypeMK2.isEnabled() && TST_MiracleDoor.isEnabled()) {
                 GTValues.RA
                     .stdBuilder()
                     .metadata(RESEARCH_ITEM, MiracleDoor.get(1))
@@ -3183,7 +3257,7 @@ public class GTCMMachineRecipes {
                     .addTo(GoodGeneratorRecipeMaps.preciseAssemblerRecipes);
             }
 
-            if (TST_IndistinctTentacle.isPrototypeEnabled()) {
+            if (TST_IndistinctTentacle.isPrototypeEnabled() && TST_IndistinctTentacle.isEnabled()) {
                 TST_RecipeBuilder
                     .builder()
                     .itemInputs(
@@ -3429,81 +3503,85 @@ public class GTCMMachineRecipes {
         );
 
         // Manufacturing Center
-        GTModHandler.addCraftingRecipe(GTCMItemList.ManufacturingCenter.get(1), new Object[]{
-            "AhA",
-            "BHB",
-            "CdC",
-            'A', MaterialsAlloy.STABALLOY.getPlate(1),
-            'B', Materials.StainlessSteel.getPlates(1),
-            'C', MaterialsAlloy.ZIRCONIUM_CARBIDE.getPlate(1),
-            'H', ItemList.Hull_IV,
-        });
+        if (TST_ManufacturingCenter.isEnabled()) {
+            GTModHandler.addCraftingRecipe(GTCMItemList.ManufacturingCenter.get(1), new Object[]{
+                "AhA",
+                "BHB",
+                "CdC",
+                'A', MaterialsAlloy.STABALLOY.getPlate(1),
+                'B', Materials.StainlessSteel.getPlates(1),
+                'C', MaterialsAlloy.ZIRCONIUM_CARBIDE.getPlate(1),
+                'H', ItemList.Hull_IV,
+            });
 
-        // MultiUse Core
+            // MultiUse Core
 
-        BlockMultiUseCore.setupMultiUseCoreRecipe(GTCMItemList.MultiUseCore_IV.get(1), new IItemContainer[] {
-            ItemList.Machine_IV_Compressor,
-            ItemList.Machine_IV_Lathe,
-            ItemList.Machine_IV_Polarizer,
-            ItemList.Machine_IV_Fermenter,
-            ItemList.Machine_IV_FluidExtractor,
-            ItemList.Machine_IV_Extractor,
-            ItemList.Machine_IV_LaserEngraver,
-            ItemList.Machine_IV_Autoclave,
-            ItemList.Machine_IV_FluidSolidifier,
-        });
+            BlockMultiUseCore.setupMultiUseCoreRecipe(GTCMItemList.MultiUseCore_IV.get(1), new IItemContainer[] {
+                ItemList.Machine_IV_Compressor,
+                ItemList.Machine_IV_Lathe,
+                ItemList.Machine_IV_Polarizer,
+                ItemList.Machine_IV_Fermenter,
+                ItemList.Machine_IV_FluidExtractor,
+                ItemList.Machine_IV_Extractor,
+                ItemList.Machine_IV_LaserEngraver,
+                ItemList.Machine_IV_Autoclave,
+                ItemList.Machine_IV_FluidSolidifier,
+            });
 
-        BlockMultiUseCore.setupMultiUseCoreRecipe(GTCMItemList.MultiUseCore_LuV.get(1), new IItemContainer[] {
-            ItemList.CompressorLuV,
-            ItemList.LatheLuV,
-            ItemList.PolarizerLuV,
-            ItemList.FermenterLuV,
-            ItemList.FluidExtractorLuV,
-            ItemList.ExtractorLuV,
-            ItemList.PrecisionLaserEngraverLuV,
-            ItemList.AutoclaveLuV,
-            ItemList.FluidSolidifierLuV,
-        });
+            BlockMultiUseCore.setupMultiUseCoreRecipe(GTCMItemList.MultiUseCore_LuV.get(1), new IItemContainer[] {
+                ItemList.CompressorLuV,
+                ItemList.LatheLuV,
+                ItemList.PolarizerLuV,
+                ItemList.FermenterLuV,
+                ItemList.FluidExtractorLuV,
+                ItemList.ExtractorLuV,
+                ItemList.PrecisionLaserEngraverLuV,
+                ItemList.AutoclaveLuV,
+                ItemList.FluidSolidifierLuV,
+            });
 
-        BlockMultiUseCore.setupMultiUseCoreRecipe(GTCMItemList.MultiUseCore_ZPM.get(1), new IItemContainer[] {
-            ItemList.CompressorZPM,
-            ItemList.LatheZPM,
-            ItemList.PolarizerZPM,
-            ItemList.FermenterZPM,
-            ItemList.FluidExtractorZPM,
-            ItemList.ExtractorZPM,
-            ItemList.PrecisionLaserEngraverZPM,
-            ItemList.AutoclaveZPM,
-            ItemList.FluidSolidifierZPM,
-        });
+            BlockMultiUseCore.setupMultiUseCoreRecipe(GTCMItemList.MultiUseCore_ZPM.get(1), new IItemContainer[] {
+                ItemList.CompressorZPM,
+                ItemList.LatheZPM,
+                ItemList.PolarizerZPM,
+                ItemList.FermenterZPM,
+                ItemList.FluidExtractorZPM,
+                ItemList.ExtractorZPM,
+                ItemList.PrecisionLaserEngraverZPM,
+                ItemList.AutoclaveZPM,
+                ItemList.FluidSolidifierZPM,
+            });
 
-        BlockMultiUseCore.setupMultiUseCoreRecipe(GTCMItemList.MultiUseCore_UV.get(1), new IItemContainer[] {
-            ItemList.CompressorUV,
-            ItemList.LatheUV,
-            ItemList.PolarizerUV,
-            ItemList.FermenterUV,
-            ItemList.FluidExtractorUV,
-            ItemList.ExtractorUV,
-            ItemList.PrecisionLaserEngraverUV,
-            ItemList.AutoclaveUV,
-            ItemList.FluidSolidifierUV,
-        });
+            BlockMultiUseCore.setupMultiUseCoreRecipe(GTCMItemList.MultiUseCore_UV.get(1), new IItemContainer[] {
+                ItemList.CompressorUV,
+                ItemList.LatheUV,
+                ItemList.PolarizerUV,
+                ItemList.FermenterUV,
+                ItemList.FluidExtractorUV,
+                ItemList.ExtractorUV,
+                ItemList.PrecisionLaserEngraverUV,
+                ItemList.AutoclaveUV,
+                ItemList.FluidSolidifierUV,
+            });
+        }
 
         // region Pattern Access Hatch
-        GTValues.RA
-            .stdBuilder()
-            .itemInputs(
-                GTUtility.getIntegratedCircuit(10),
-                ItemList.Hatch_CraftingInput_Bus_ME_ItemOnly.get(1),
-                AEApi.instance().definitions().parts().storageBus().maybeStack(1).get(),
-                AEApi.instance().definitions().parts().terminal().maybeStack(1).get(),
-                AEApi.instance().definitions().materials().engProcessor().maybeStack(16).get(),
-                GTOreDictUnificator.get(OrePrefixes.itemCasing, Materials.TungstenSteel, 8)
-            )
-            .itemOutputs(GTCMItemList.PatternAccessHatch.get(1))
-            .eut(RECIPE_LuV)
-            .duration(20 * 15)
-            .addTo(assembler);
+        if (TST_MegaCraftingCenter.areRecipesEnabled()) {
+            GTValues.RA
+                .stdBuilder()
+                .itemInputs(
+                    GTUtility.getIntegratedCircuit(10),
+                    ItemList.Hatch_CraftingInput_Bus_ME_ItemOnly.get(1),
+                    AEApi.instance().definitions().parts().storageBus().maybeStack(1).get(),
+                    AEApi.instance().definitions().parts().terminal().maybeStack(1).get(),
+                    AEApi.instance().definitions().materials().engProcessor().maybeStack(16).get(),
+                    GTOreDictUnificator.get(OrePrefixes.itemCasing, Materials.TungstenSteel, 8)
+                )
+                .itemOutputs(GTCMItemList.PatternAccessHatch.get(1))
+                .eut(RECIPE_LuV)
+                .duration(20 * 15)
+                .addTo(assembler);
+        }
         // endregion
 
         // region Laser Meteor Miner
@@ -3639,41 +3717,43 @@ public class GTCMMachineRecipes {
 
         // region Nether Interface
 
-        // Controller (disabled)
-        // ItemStack teleporter = getModItem(gregtech.api.enums.Mods.EnderIO.ID, "blockTransceiver", 4,
-        //                                   getModItem(ic2.core.IC2.MODID, "blockMachine2", 4,
-        //                                              new ItemStack(Blocks.obsidian, 64)));
-        // GTValues.RA
-        //     .stdBuilder()
-        //     .itemInputs(
-        //         GTUtility.getIntegratedCircuit(10),
-        //         GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.Obsidian, 16),
-        //         teleporter,
-        //
-        //         ItemList.Field_Generator_LuV.get(4),
-        //         new Object[]{OrePrefixes.circuit.get(Materials.ZPM), 16},
-        //         GTOreDictUnificator.get(OrePrefixes.plateDense, Materials.Netherite, 16)
-        //     )
-        //     .fluidInputs(Materials.HellishMetal.getMolten(144 * 64))
-        //     .itemOutputs(GTCMItemList.NetherInterface.get(1))
-        //     .eut(TierEU.RECIPE_LuV)
-        //     .duration(20 * 360)
-        //     .addTo(assembler);
+        if (TST_NetherInterface.isEnabled()) {
+            // Controller
+            ItemStack teleporter = getModItem(
+                gregtech.api.enums.Mods.EnderIO.ID, "blockTransceiver", 4,
+                getModItem(ic2.core.IC2.MODID, "blockMachine2", 4, new ItemStack(Blocks.obsidian, 64)));
+            GTValues.RA
+                .stdBuilder()
+                .itemInputs(
+                    GTUtility.getIntegratedCircuit(10),
+                    GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.Obsidian, 16),
+                    teleporter,
 
-        // Mechanically Enhanced Obsidian
-        GTValues.RA
-            .stdBuilder()
-            .itemInputs(
-                GTUtility.getIntegratedCircuit(10),
-                new ItemStack(Blocks.obsidian, 1),
-                GTOreDictUnificator.get(OrePrefixes.itemCasing, Materials.Netherite, 1),
-                GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.TungstenSteel, 1)
-            )
-            .fluidInputs(Materials.HellishMetal.getMolten(144))
-            .itemOutputs(MechanicallyEnhancedObsidian.get(1))
-            .eut(TierEU.RECIPE_LuV)
-            .duration(20 * 10)
-            .addTo(assembler);
+                    ItemList.Field_Generator_LuV.get(4),
+                    new Object[]{OrePrefixes.circuit.get(Materials.ZPM), 16},
+                    GTOreDictUnificator.get(OrePrefixes.plateDense, Materials.Netherite, 16)
+                )
+                .fluidInputs(Materials.HellishMetal.getMolten(144 * 64))
+                .itemOutputs(GTCMItemList.NetherInterface.get(1))
+                .eut(TierEU.RECIPE_LuV)
+                .duration(20 * 360)
+                .addTo(assembler);
+
+            // Mechanically Enhanced Obsidian
+            GTValues.RA
+                .stdBuilder()
+                .itemInputs(
+                    GTUtility.getIntegratedCircuit(10),
+                    new ItemStack(Blocks.obsidian, 1),
+                    GTOreDictUnificator.get(OrePrefixes.itemCasing, Materials.Netherite, 1),
+                    GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.TungstenSteel, 1)
+                )
+                .fluidInputs(Materials.HellishMetal.getMolten(144))
+                .itemOutputs(MechanicallyEnhancedObsidian.get(1))
+                .eut(TierEU.RECIPE_LuV)
+                .duration(20 * 10)
+                .addTo(assembler);
+        }
         // endregion
 
         // region SuperWaterPurifier
@@ -3713,43 +3793,45 @@ public class GTCMMachineRecipes {
         // endregion
 
         // region Integrated Assembly Matrix
-        TTRecipeAdder.addResearchableAssemblylineRecipe(
-            GTCMItemList.ResearchOnAAL.get(1),
-            64_000,
-            32,
-            800_000,
-            4,
-            new Object[]{
-                GGItemList.AdvAssLine.get(16),
-                ItemList.Electric_Pump_UHV.get(64),
-                ItemList.Robot_Arm_UHV.get(64),
-                GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.Infinity, 64),
+        if (TST_IntegratedAssemblyMatrix.isEnabled()) {
+            TTRecipeAdder.addResearchableAssemblylineRecipe(
+                GTCMItemList.ResearchOnAAL.get(1),
+                64_000,
+                32,
+                800_000,
+                4,
+                new Object[]{
+                    GGItemList.AdvAssLine.get(16),
+                    ItemList.Electric_Pump_UHV.get(64),
+                    ItemList.Robot_Arm_UHV.get(64),
+                    GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.Infinity, 64),
 
-                HighEnergyFlowCircuit.get(64),
-                ItemList.Field_Generator_UHV.get(64),
-                ItemList.Field_Generator_UHV.get(64),
-                HighEnergyFlowCircuit.get(64),
+                    HighEnergyFlowCircuit.get(64),
+                    ItemList.Field_Generator_UHV.get(64),
+                    ItemList.Field_Generator_UHV.get(64),
+                    HighEnergyFlowCircuit.get(64),
 
-                ItemList.Conveyor_Module_UHV.get(64),
-                eM_Hollow.get(64),
-                eM_Hollow.get(64),
-                ItemList.Conveyor_Module_UHV.get(64),
+                    ItemList.Conveyor_Module_UHV.get(64),
+                    eM_Hollow.get(64),
+                    eM_Hollow.get(64),
+                    ItemList.Conveyor_Module_UHV.get(64),
 
-                GTOreDictUnificator.get(OrePrefixes.plate, RadoxPolymer, 64),
-                ItemList.Circuit_Chip_Biocell.get(64),
-                ItemList.Circuit_Chip_Biocell.get(64),
-                GTOreDictUnificator.get(OrePrefixes.plate, RadoxPolymer, 64)
-            },
-            new FluidStack[]{
-                MUTATED_LIVING_SOLDER.getFluidStack(144 * 128),
-                GGMaterial.preciousMetalAlloy.getMolten(144 * 128),
-                Materials.SuperCoolant.getFluid(1000 * 512),
-                Materials.UUMatter.getFluid(1000 * 512)
-            },
-            GTCMItemList.IntegratedAssemblyMatrix.get(1),
-            20 * 1800,
-            (int) RECIPE_UEV
-        );
+                    GTOreDictUnificator.get(OrePrefixes.plate, RadoxPolymer, 64),
+                    ItemList.Circuit_Chip_Biocell.get(64),
+                    ItemList.Circuit_Chip_Biocell.get(64),
+                    GTOreDictUnificator.get(OrePrefixes.plate, RadoxPolymer, 64)
+                },
+                new FluidStack[]{
+                    MUTATED_LIVING_SOLDER.getFluidStack(144 * 128),
+                    GGMaterial.preciousMetalAlloy.getMolten(144 * 128),
+                    Materials.SuperCoolant.getFluid(1000 * 512),
+                    Materials.UUMatter.getFluid(1000 * 512)
+                },
+                GTCMItemList.IntegratedAssemblyMatrix.get(1),
+                20 * 1800,
+                (int) RECIPE_UEV
+            );
+        }
 
         // endregion
 
@@ -3813,38 +3895,40 @@ public class GTCMMachineRecipes {
         // endregion
 
         // region MegaNqReactor
-        GTValues.RA
-            .stdBuilder()
-            .metadata(RESEARCH_ITEM, ItemList.LargeNaquadahReactor.get(1))
-            .metadata(SCANNING, scanningLV(24 * HOURS))
-            .itemInputs(
-                ItemList.LargeNaquadahReactor.get(64),
-                ItemList.LargeNaquadahReactor.get(64),
-                ItemList.LargeNaquadahReactor.get(64),
-                ItemList.LargeNaquadahReactor.get(64),
+        if (TST_MegaNqReactor.isEnabled()) {
+            GTValues.RA
+                .stdBuilder()
+                .metadata(RESEARCH_ITEM, ItemList.LargeNaquadahReactor.get(1))
+                .metadata(SCANNING, scanningLV(24 * HOURS))
+                .itemInputs(
+                    ItemList.LargeNaquadahReactor.get(64),
+                    ItemList.LargeNaquadahReactor.get(64),
+                    ItemList.LargeNaquadahReactor.get(64),
+                    ItemList.LargeNaquadahReactor.get(64),
 
-                new Object[] { OrePrefixes.circuit.get(Materials.UIV), 16 },
-                new Object[] { OrePrefixes.circuit.get(Materials.UIV), 16 },
-                new Object[] { OrePrefixes.circuit.get(Materials.UIV), 16 },
-                new Object[] { OrePrefixes.circuit.get(Materials.UIV), 16 },
+                    new Object[] { OrePrefixes.circuit.get(Materials.UIV), 16 },
+                    new Object[] { OrePrefixes.circuit.get(Materials.UIV), 16 },
+                    new Object[] { OrePrefixes.circuit.get(Materials.UIV), 16 },
+                    new Object[] { OrePrefixes.circuit.get(Materials.UIV), 16 },
 
-                Laser_Lens_Special.get(16),
-                GTOreDictUnificator.get(OrePrefixes.plateSuperdense, Materials.Duranium, 1),
-                GTOreDictUnificator.get(OrePrefixes.plateSuperdense, Materials.Duranium, 1),
-                Laser_Lens_Special.get(16),
+                    Laser_Lens_Special.get(16),
+                    GTOreDictUnificator.get(OrePrefixes.plateSuperdense, Materials.Duranium, 1),
+                    GTOreDictUnificator.get(OrePrefixes.plateSuperdense, Materials.Duranium, 1),
+                    Laser_Lens_Special.get(16),
 
-                new ItemStack(GregTechAPI.sBlockCasings8, 64, 3),
-                new ItemStack(GregTechAPI.sBlockCasings8, 64, 3),
-                new ItemStack(GregTechAPI.sBlockCasings8, 64, 3),
-                new ItemStack(GregTechAPI.sBlockCasings8, 64, 3))
-            .fluidInputs(
-                Materials.StableBaryonicMatter.getFluid(256_000),
-                MUTATED_LIVING_SOLDER.getFluidStack(32_000),
-                new FluidStack(MaterialsElements.STANDALONE.HYPOGEN.getFluid(), 1_000))
-            .itemOutputs(MegaNqReactor.get(1))
-            .eut(RECIPE_UIV)
-            .duration(20 * 400)
-            .addTo(AssemblyLine);
+                    new ItemStack(GregTechAPI.sBlockCasings8, 64, 3),
+                    new ItemStack(GregTechAPI.sBlockCasings8, 64, 3),
+                    new ItemStack(GregTechAPI.sBlockCasings8, 64, 3),
+                    new ItemStack(GregTechAPI.sBlockCasings8, 64, 3))
+                .fluidInputs(
+                    Materials.StableBaryonicMatter.getFluid(256_000),
+                    MUTATED_LIVING_SOLDER.getFluidStack(32_000),
+                    new FluidStack(MaterialsElements.STANDALONE.HYPOGEN.getFluid(), 1_000))
+                .itemOutputs(MegaNqReactor.get(1))
+                .eut(RECIPE_UIV)
+                .duration(20 * 400)
+                .addTo(AssemblyLine);
+        }
         // endregion
 
     }

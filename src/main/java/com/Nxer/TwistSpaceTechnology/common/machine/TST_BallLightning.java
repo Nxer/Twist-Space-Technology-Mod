@@ -110,7 +110,6 @@ public class TST_BallLightning extends GTCM_MultiMachineBase<TST_BallLightning> 
             super(reader, MACHINE_ID);
         }
 
-        public final boolean enabled = enable(true);
         public final int wirelessTicks = ticks(
             "wirelessTicks",
             64,

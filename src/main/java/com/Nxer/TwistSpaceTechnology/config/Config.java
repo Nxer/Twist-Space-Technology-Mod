@@ -22,7 +22,6 @@ public class Config {
     // region Regions enum
     public static final String DSP = "DSP";
     public static final String spaceStation="spaceStation";
-    public static final String BottledChaos = "BottledChaos";
     // endregion
 
     // region Network
@@ -89,17 +88,8 @@ public class Config {
 
     // region Incompact Cyclotron
     public static float EuModifier_IncompactCyclotron = 1.6F;
-    public static boolean EnablePerfectOverclock_IncompactCyclotron =false;
     public static float SpeedBonus_IncompactCyclotron =0.5F;
     public static int MaxParallel_IncompactCyclotron =256;
-    // endregion
-
-    // region Modularized Machine Stuffs
-    public static boolean BottledChaosEasySkip = false;
-    public static boolean BottledChaosCycleRecipes = false;
-    public static boolean BottledChaosOneStep = false;
-    public static int BottledChaosChainedProcessingSeconds = 20;
-    public static int BottledChaosMinimumOverclockSeconds = 5;
     // endregion
 
     // region GiantVacuumDryingFurnace
@@ -109,25 +99,8 @@ public class Config {
     // endregion
 
     static void loadSystems(ConfigFiles files) {
-        loadBottledChaos(files.get(Part.SYSTEMS));
         loadDysonSphere(files.get(Part.DSP));
         loadSpaceStation(files.get(Part.SYSTEMS));
-    }
-
-    private static void loadBottledChaos(Configuration configuration) {
-        BottledChaosEasySkip = configuration.getBoolean("EasySkip", BottledChaos, BottledChaosEasySkip, "Enable the original single-marker credential injection recipes in addition to progression recipes.");
-        BottledChaosCycleRecipes = configuration.getBoolean("CycleRecipes", BottledChaos, BottledChaosCycleRecipes, "Enable the main-page cycle-elimination recipes. Magmatter and quark-gluon plasma are always available.");
-        BottledChaosOneStep = configuration.getBoolean("OneStep", BottledChaos, BottledChaosOneStep, "Fully expand the three tesseract recipes instead of only cancelling the transcendent-metal loop. Requires CycleRecipes.");
-        BottledChaosChainedProcessingSeconds = configuration.getInt("BottledChaosChainedProcessingSeconds", BottledChaos, BottledChaosChainedProcessingSeconds, 10, 30, "Chained processing time budget in seconds for wired mode.");
-        BottledChaosMinimumOverclockSeconds = configuration.getInt("BottledChaosMinimumOverclockSeconds", BottledChaos, BottledChaosMinimumOverclockSeconds, 2, 6, "Minimum overclock target in seconds; also the fixed wireless processing time.");
-
-        ConfigCategory category = configuration.getCategory(BottledChaos.toLowerCase(Locale.ROOT));
-        List<String> order = new ArrayList<>();
-        group(category, order, "Recipe options",
-            "EasySkip", "CycleRecipes", "OneStep");
-        group(category, order, "Processing time",
-            "BottledChaosChainedProcessingSeconds", "BottledChaosMinimumOverclockSeconds");
-        category.setPropertyOrder(order);
     }
 
     private static void loadDysonSphere(Configuration configuration) {
@@ -154,6 +127,7 @@ public class Config {
 
         ConfigCategory category = configuration.getCategory(DSP.toLowerCase(Locale.ROOT));
         List<String> order = new ArrayList<>();
+        order.add("enabled");
         group(category, order, "Solar sails and nodes",
             "solarSailPowerPoint", "solarSailCanHoldDefault", "solarSailCanHoldPerNode");
         group(category, order, "Launch time and energy",

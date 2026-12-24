@@ -9,9 +9,9 @@ import net.minecraftforge.oredict.OreDictionary;
 
 import com.Nxer.TwistSpaceTechnology.TwistSpaceTechnology;
 import com.Nxer.TwistSpaceTechnology.common.item.ItemBottledChaosCredential;
+import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.MM_BottledChaos;
 import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.bottledChaos.BottledChaosRecipeMetadata;
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.GTCMRecipe;
-import com.Nxer.TwistSpaceTechnology.config.Config;
 import com.Nxer.TwistSpaceTechnology.recipe.machineRecipe.expanded.BottledChaosRecipes.BottledChaosRecipeResources.CredentialModel;
 import com.Nxer.TwistSpaceTechnology.recipe.machineRecipe.expanded.BottledChaosRecipes.BottledChaosRecipeResources.CredentialRoutes;
 import com.Nxer.TwistSpaceTechnology.util.rewrites.TST_ItemID;
@@ -215,7 +215,7 @@ public final class BottledChaosFakeRecipes {
             registered++;
         }
 
-        if (Config.BottledChaosEasySkip) for (int index : CredentialModel.displayOrder()) {
+        if (MM_BottledChaos.settings().easySkip) for (int index : CredentialModel.displayOrder()) {
             try {
                 var route = CredentialRoutes.get(index);
                 if (route == null) throw new IllegalStateException("missing credential route " + index);

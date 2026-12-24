@@ -73,7 +73,6 @@ public class TST_MegaDigester extends GTCM_MultiMachineBase<TST_MegaDigester> {
             super(reader, MACHINE_ID);
         }
 
-        public final boolean enabled = enable(true);
         public final int parallel = parallel("parallel", 2147483640, Integer.MAX_VALUE);
         public final boolean perfectOverclock = perfectOverclock(true);
     }

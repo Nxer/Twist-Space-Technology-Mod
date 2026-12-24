@@ -180,8 +180,12 @@ public class TST_MegaCraftingCenter extends GTCM_MultiMachineBase<TST_MegaCrafti
         return TstConfig.machine(Settings.class);
     }
 
+    public static boolean isEnabled() {
+        return settings().enabled;
+    }
+
     public static boolean areRecipesEnabled() {
-        return settings().enableRecipes;
+        return isEnabled() && settings().enableRecipes;
     }
 
     // region Class Constructor
