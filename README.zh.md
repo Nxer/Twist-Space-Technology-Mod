@@ -32,11 +32,21 @@
   - 需要升级`GregTech`mod 至 5.09.44.03+ 版本
 
 ## Mod更新
-更新此mod时需要：
-* 重置GT语言文件`GregTech.lang`
-* 重置本mod配置文件`TwistSpaceTechnology.cfg`
+更新时请重置 GT 语言文件 `GregTech.lang` 和 `config/TwistSpaceTechnology/` 下的配置文件。
 
-### 大多数参数都可以在配置文件直接修改
+### 修改配置
+
+**调参前先检查 `Config.cfg`**。`Auto_Reset_Config_Files` 默认为 `false`。设为 `true` 后，每次启动带 `test` 或 `dirty` 标记的构建都会重置其余配置，包括各台机器的参数。开关本身保留，直到手动关闭。正式版不会触发重置。
+
+| `config/TwistSpaceTechnology/` 下的文件 | 用途 |
+| --- | --- |
+| `Machines.cfg` | 机器共用设置、模块化控制器、磁驱压力成型机、太空蜂箱和熯焱高炉 |
+| `Thaumcraft.cfg` | 神秘时代机器、研究与配方 |
+| `legacy/Machines.cfg` | 其余机器的参数 |
+| `Systems.cfg` | 瓶中混沌、战斗系统、空间站 |
+| `DysonSphere.cfg` | 戴森球的发射、接收、增幅及人造恒星参数 |
+| `General.cfg` | 版本、兼容性、配方、本地声音和调试 |
+| `Config.cfg` | 独立保存的自动重置开关 |
 
 ***
 
