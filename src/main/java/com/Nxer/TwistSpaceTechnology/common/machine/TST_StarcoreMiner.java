@@ -39,7 +39,6 @@ import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
 import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
-import com.cleanroommc.modularui.drawable.UITexture;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
@@ -108,14 +107,18 @@ public class TST_StarcoreMiner extends GTCM_MultiMachineBase<TST_StarcoreMiner> 
         return TstConfig.machine(Settings.class);
     }
 
+    public static boolean isEnabled() {
+        return settings().enabled;
+    }
+
     // region Class Constructor
-    public TST_StarcoreMiner(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public TST_StarcoreMiner(int id) {
+        super(id, TEXT);
         registerTooltipCredits(ID.NXER);
     }
 
     public TST_StarcoreMiner(String aName) {
-        super(aName);
+        super(aName, TEXT);
     }
 
     @Override
@@ -345,11 +348,6 @@ public class TST_StarcoreMiner extends GTCM_MultiMachineBase<TST_StarcoreMiner> 
     protected boolean isWirelessMode = false;
     protected UUID ownerUUID;
     protected int oreStackSize = settings().oreStackSize;
-
-    @Override
-    public UITexture[] getMachineModeIcons() {
-        return new UITexture[0];
-    }
 
     @Override
     public int getMaxParallelRecipes() {

@@ -26,11 +26,11 @@ import com.Nxer.TwistSpaceTechnology.common.machine.MachineTexture.TSTController
 import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.ModularizedMachineLogic.MultiExecutionCoreMachineSupportAllModuleBase;
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.GTCMRecipe;
 import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
 import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
-import com.cleanroommc.modularui.drawable.UITexture;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
@@ -69,14 +69,22 @@ public class MM_LargeNeutronOscillator
         public final boolean enabled = enable(true);
     }
 
+    private static Settings settings() {
+        return TstConfig.machine(Settings.class);
+    }
+
+    public static boolean isEnabled() {
+        return settings().enabled;
+    }
+
     // region Class Constructor
-    public MM_LargeNeutronOscillator(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public MM_LargeNeutronOscillator(int id) {
+        super(id, TEXT);
         registerTooltipCredits(ID.NXER);
     }
 
     public MM_LargeNeutronOscillator(String aName) {
-        super(aName);
+        super(aName, TEXT);
     }
 
     @Override
@@ -211,11 +219,6 @@ public class MM_LargeNeutronOscillator
     @Override
     public RecipeMap<?> getRecipeMap() {
         return GTCMRecipe.NeutronActivatorWithEURecipeMap;
-    }
-
-    @Override
-    public UITexture[] getMachineModeIcons() {
-        return new UITexture[0];
     }
 
     @Override

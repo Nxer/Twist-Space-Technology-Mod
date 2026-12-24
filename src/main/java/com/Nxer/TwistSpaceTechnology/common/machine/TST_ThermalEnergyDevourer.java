@@ -101,13 +101,13 @@ public class TST_ThermalEnergyDevourer extends WirelessEnergyMultiMachineBase<TS
     }
 
     // region Class Constructor
-    public TST_ThermalEnergyDevourer(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public TST_ThermalEnergyDevourer(int id) {
+        super(id, TEXT);
         registerTooltipCredits(AUTHOR, ID.NXER);
     }
 
     public TST_ThermalEnergyDevourer(String aName) {
-        super(aName);
+        super(aName, TEXT);
     }
 
     @Override
@@ -230,21 +230,20 @@ public class TST_ThermalEnergyDevourer extends WirelessEnergyMultiMachineBase<TS
     // region Processing Logic
     private int coefficientMultiplier = 1;
 
-    public static final UITexture[] tMachineModeIcons = new UITexture[] {
-        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_SEPARATOR, GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_BENDING };
+    public static final UITexture[] tMachineModeIcons = {
+        // #tr mode.0
+        // # High speed mode
+        // #zh_CN 高速模式
+        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_SEPARATOR,
+
+        // #tr mode.1
+        // # Devourer mode
+        // #zh_CN 饕餮模式
+        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_BENDING };
 
     @Override
     public RecipeMap<?> getRecipeMap() {
         return RecipeMaps.vacuumFreezerRecipes;
-    }
-
-    @Override
-    public int totalMachineMode() {
-        /*
-         * 0 - High Speed
-         * 1 - Devourer
-         */
-        return 2;
     }
 
     @Override
@@ -257,14 +256,7 @@ public class TST_ThermalEnergyDevourer extends WirelessEnergyMultiMachineBase<TS
         if (wirelessMode) {
             return TSTSharedLocalization.Waila.Waila_WirelessMode;
         }
-        // #tr mode.0
-        // # High speed mode
-        // #zh_CN 高速模式
-
-        // #tr mode.1
-        // # Devourer mode
-        // #zh_CN 饕餮模式
-        return TEXT.tr("mode." + machineMode);
+        return super.getMachineModeName();
     }
 
     @Override

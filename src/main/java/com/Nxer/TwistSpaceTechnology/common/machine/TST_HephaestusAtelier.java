@@ -133,13 +133,13 @@ public class TST_HephaestusAtelier extends GTCM_MultiMachineBase<TST_HephaestusA
     }
 
     // region Class Constructor
-    public TST_HephaestusAtelier(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public TST_HephaestusAtelier(int id) {
+        super(id, TEXT);
         registerTooltipCredits(ID.NXER);
     }
 
     public TST_HephaestusAtelier(String aName) {
-        super(aName);
+        super(aName, TEXT);
     }
 
     @Override
@@ -251,8 +251,16 @@ public class TST_HephaestusAtelier extends GTCM_MultiMachineBase<TST_HephaestusA
     protected UUID ownerUUID;
     protected boolean startRecipeProcessing = false;
 
-    public static final UITexture[] tMachineModeIcons = new UITexture[] {
-        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_LPF_METAL, GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_STEAM };
+    public static final UITexture[] tMachineModeIcons = {
+        // #tr mode.0
+        // # Mode : Furnace
+        // #zh_CN 模式: 熔炉
+        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_LPF_METAL,
+
+        // #tr mode.1
+        // # Mode : Alloy Smelter
+        // #zh_CN 模式: 合金冶炼炉
+        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_STEAM };
 
     @Override
     public RecipeMap<?> getRecipeMap() {
@@ -266,29 +274,8 @@ public class TST_HephaestusAtelier extends GTCM_MultiMachineBase<TST_HephaestusA
     }
 
     @Override
-    public int totalMachineMode() {
-        /*
-         * 0 - Furnace
-         * 1 - Alloy Smelter
-         */
-        return 2;
-    }
-
-    @Override
     public UITexture[] getMachineModeIcons() {
         return tMachineModeIcons;
-    }
-
-    @Override
-    public String getMachineModeName() {
-        // #tr mode.0
-        // # Mode : Furnace
-        // #zh_CN 模式: 熔炉
-
-        // #tr mode.1
-        // # Mode : Alloy Smelter
-        // #zh_CN 模式: 合金冶炼炉
-        return TEXT.tr("mode." + machineMode);
     }
 
     @Override

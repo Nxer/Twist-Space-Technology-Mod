@@ -118,13 +118,13 @@ public class GTCM_CrystallineInfinitier extends GTCM_MultiMachineBase<GTCM_Cryst
     }
 
     // region Class Constructor
-    public GTCM_CrystallineInfinitier(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public GTCM_CrystallineInfinitier(int id) {
+        super(id, TEXT);
         registerTooltipCredits(ID.NXER);
     }
 
     public GTCM_CrystallineInfinitier(String aName) {
-        super(aName);
+        super(aName, TEXT);
     }
 
     @Override
@@ -285,9 +285,21 @@ public class GTCM_CrystallineInfinitier extends GTCM_MultiMachineBase<GTCM_Cryst
     public int glassTier = -1;
     private int fieldGeneratorTier = -1;
 
-    public static final UITexture[] tMachineModeIcons = new UITexture[] {
-        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_BENDING, GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_SINGULARITY,
-        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_LPF_FLUID, };
+    public static final UITexture[] tMachineModeIcons = {
+        // #tr mode.0
+        // # Mode: Autoclave
+        // #zh_CN 高压釜模式
+        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_BENDING,
+
+        // #tr mode.1
+        // # Mode: Crystalline Forge
+        // #zh_CN 晶胞铸造器模式
+        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_SINGULARITY,
+
+        // #tr mode.2
+        // # Mode: Chemical Bath
+        // #zh_CN 化学浸洗机模式
+        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_LPF_FLUID };
 
     @Override
     public RecipeMap<?> getRecipeMap() {
@@ -308,16 +320,6 @@ public class GTCM_CrystallineInfinitier extends GTCM_MultiMachineBase<GTCM_Cryst
     }
 
     @Override
-    public int totalMachineMode() {
-        /*
-         * 0 - Autoclave
-         * 1 - Crystalline Infinitier
-         * 2 - Chemical Bath
-         */
-        return 3;
-    }
-
-    @Override
     public void setMachineMode(int index) {
         super.setMachineMode(index);
         this.speedBonus = switch (machineMode) {
@@ -330,22 +332,6 @@ public class GTCM_CrystallineInfinitier extends GTCM_MultiMachineBase<GTCM_Cryst
     @Override
     public UITexture[] getMachineModeIcons() {
         return tMachineModeIcons;
-    }
-
-    @Override
-    public String getMachineModeName() {
-        // #tr mode.0
-        // # Mode: Autoclave
-        // #zh_CN 高压釜模式
-
-        // #tr mode.1
-        // # Mode: Crystalline Forge
-        // #zh_CN 晶胞铸造器模式
-
-        // #tr mode.2
-        // # Mode: Chemical Bath
-        // #zh_CN 化学浸洗机模式
-        return TEXT.tr("mode." + machineMode);
     }
 
     @Override

@@ -37,7 +37,6 @@ import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
 import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
-import com.cleanroommc.modularui.drawable.UITexture;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
@@ -83,14 +82,18 @@ public class TST_MegaDigester extends GTCM_MultiMachineBase<TST_MegaDigester> {
         return TstConfig.machine(Settings.class);
     }
 
+    public static boolean isEnabled() {
+        return settings().enabled;
+    }
+
     // region Class Constructor
-    public TST_MegaDigester(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public TST_MegaDigester(int id) {
+        super(id, TEXT);
         registerTooltipCredits(ID.LONEI);
     }
 
     public TST_MegaDigester(String aName) {
-        super(aName);
+        super(aName, TEXT);
     }
 
     @Override
@@ -205,11 +208,6 @@ public class TST_MegaDigester extends GTCM_MultiMachineBase<TST_MegaDigester> {
     @Override
     public RecipeMap<?> getRecipeMap() {
         return LanthanidesRecipeMaps.digesterRecipes;
-    }
-
-    @Override
-    public UITexture[] getMachineModeIcons() {
-        return new UITexture[0];
     }
 
     @Override

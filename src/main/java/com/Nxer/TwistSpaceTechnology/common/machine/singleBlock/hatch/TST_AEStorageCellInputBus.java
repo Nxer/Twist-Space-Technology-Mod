@@ -132,6 +132,10 @@ public class TST_AEStorageCellInputBus extends MTEHatchInputBusME
     private final int[] specialInputAmountsAtRecipeStart = new int[specialInputHandler.getSlots()];
     private long lastGuiAmountRefreshTick = Long.MIN_VALUE;
 
+    public TST_AEStorageCellInputBus(int id) {
+        this(id, "Name" + MACHINE_ID, TEXT.tr("name"), 9);
+    }
+
     public TST_AEStorageCellInputBus(int id, String name, String nameRegional, int tier) {
         super(id, true, name, nameRegional);
         configuredTier = tier;

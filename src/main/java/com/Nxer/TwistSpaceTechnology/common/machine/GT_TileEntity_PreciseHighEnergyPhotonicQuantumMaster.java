@@ -117,13 +117,13 @@ public class GT_TileEntity_PreciseHighEnergyPhotonicQuantumMaster
     }
 
     // region Class Constructor
-    public GT_TileEntity_PreciseHighEnergyPhotonicQuantumMaster(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public GT_TileEntity_PreciseHighEnergyPhotonicQuantumMaster(int id) {
+        super(id, TEXT);
         registerTooltipCredits(ID.NXER);
     }
 
     public GT_TileEntity_PreciseHighEnergyPhotonicQuantumMaster(String aName) {
-        super(aName);
+        super(aName, TEXT);
     }
 
     @Override
@@ -283,8 +283,16 @@ public class GT_TileEntity_PreciseHighEnergyPhotonicQuantumMaster
     // region Processing Logic
     protected int totalSpeedIncrement = 0;
 
-    public static final UITexture[] tMachineModeIcons = new UITexture[] {
-        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_COMPRESSING, GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_SINGULARITY };
+    public static final UITexture[] tMachineModeIcons = {
+        // #tr mode.0
+        // # Mode: Laser Engraver
+        // #zh_CN 激光蚀刻机模式
+        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_COMPRESSING,
+
+        // #tr mode.1
+        // # Mode: Photon Manipulator
+        // #zh_CN 光子掌控者模式
+        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_SINGULARITY };
 
     @Override
     public RecipeMap<?> getRecipeMap() {
@@ -302,29 +310,8 @@ public class GT_TileEntity_PreciseHighEnergyPhotonicQuantumMaster
     }
 
     @Override
-    public int totalMachineMode() {
-        /*
-         * 0 - Laser Engraver
-         * 1 - Photon Manipulator
-         */
-        return 2;
-    }
-
-    @Override
     public UITexture[] getMachineModeIcons() {
         return tMachineModeIcons;
-    }
-
-    @Override
-    public String getMachineModeName() {
-        // #tr mode.0
-        // # Mode: Laser Engraver
-        // #zh_CN 激光蚀刻机模式
-
-        // #tr mode.1
-        // # Mode: Photon Manipulator
-        // #zh_CN 光子掌控者模式
-        return TEXT.tr("mode." + machineMode);
     }
 
     @Override

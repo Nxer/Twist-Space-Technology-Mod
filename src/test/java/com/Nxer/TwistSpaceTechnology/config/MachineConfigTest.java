@@ -133,6 +133,7 @@ class MachineConfigTest {
     @Test
     void shortKeysPreserveTheLanguageNamespace() {
         var text = new MachineText("Example");
+        assertEquals("NameExample", text.registrationName());
         assertEquals("tst.machine.Example.tooltip.info.06", text.key("info.06"));
         assertEquals("tst.machine.Example.tooltip.structure.16", text.key("structure.16"));
         assertEquals("tst.machine.Example.info.capacity_usage", text.key("info.capacity_usage"));

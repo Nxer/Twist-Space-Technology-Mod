@@ -17,6 +17,7 @@ import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.modularHatches.ID
 import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.modularHatches.IModularHatch;
 import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.modularHatches.IStaticModularHatch;
 import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.modularHatches.ModularHatchBase;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.Style;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTTooltipCredit.Tag;
 
@@ -39,6 +40,14 @@ public abstract class ModularizedMachineBase<T extends ModularizedMachineBase<T>
     }
 
     // region Class Constructor
+    protected ModularizedMachineBase(int id, MachineText text) {
+        super(id, text);
+    }
+
+    protected ModularizedMachineBase(String name, MachineText text) {
+        super(name, text);
+    }
+
     public ModularizedMachineBase(int aID, String aName, String aNameRegional) {
         super(aID, aName, aNameRegional);
     }

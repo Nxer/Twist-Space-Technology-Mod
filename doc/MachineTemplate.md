@@ -4,12 +4,25 @@
 
 1. 全局替换文件名和类内的 `PatternMachineClass`（包括 `MACHINE_ID`）。例如替换为 `TrialSmelter` 后，文件名为 `TST_TrialSmelter.java`，ID 为 `TrialSmelter`。ID 只用英文字母、数字和下划线，忽略大小写后仍需唯一。保留内部类名 `Settings` 和 `Message`。
 2. 修改 `#tr name`、模式名、参数和 Tooltip。示例用两套并行与速度参数处理同一张合金炉配方表。按实际机器调整结构、控制器偏移、仓位、贴图、配方表与署名。
-3. 在 [GTCMItemList](../src/main/java/com/Nxer/TwistSpaceTechnology/common/GTCMItemList.java) 声明物品，在 [MachineLoader](../src/main/java/com/Nxer/TwistSpaceTechnology/loader/MachineLoader.java) 分配独立的 MetaTileEntity 编号。用 `var cfg = TstConfig.machine(TST_PatternMachineClass.Settings.class)` 取得配置，主机注册和相关配方共用 `cfg.enabled`，注册显示名用 `TSTUtils.tr(cfg.nameKey)`。迁移旧机器时沿用原编号和注册名。
+3. 按[主机注册](#主机注册)示例注册控制器。主机和相关配方共用 `TST_TrialSmelter.isEnabled()`。
 4. 运行 `./gradlew compileJava processResources test`。构建会生成配置注册表和中英文语言文件。首次启动后在 `config/TwistSpaceTechnology/Machines.cfg` 搜索机器名。
+
+## 主机注册
+
+在 [GTCMItemList](../src/main/java/com/Nxer/TwistSpaceTechnology/common/GTCMItemList.java) 枚举中加入 `TrialSmelter,`，然后在 [MachineLoader.loadMachines()](../src/main/java/com/Nxer/TwistSpaceTechnology/loader/MachineLoader.java) 中注册主机。
+
+```java
+if (TST_TrialSmelter.isEnabled()) {
+    GTCMItemList.TrialSmelter.set(new TST_TrialSmelter(19998)); // 示例编号，请换成未占用的 MetaTileEntity ID
+}
+```
+
+`super(id, TEXT)` 生成注册名并读取 `#tr name`，放置时用 `super(name, TEXT)` 沿用注册名和文本。没有启用开关时直接注册。迁移旧机器时沿用原编号和注册名。
 
 ## 按需调整
 
-- **单模式**　删除 `passive`、`totalMachineMode()` 和 `getMachineModeName()`，让 `currentMode()` 返回 `settings().normal`。图标返回空数组，同步精简 Tooltip，删除自定义 GUI 或去掉模式图标绑定。
+- **单模式**　删除 `passive`、`tMachineModeIcons` 和 `getMachineModeIcons()`，让 `currentMode()` 返回 `settings().normal`。同步精简 Tooltip，删除自定义 GUI 或去掉模式图标绑定。
+- **多模式**　图标按模式编号排列，父类根据图标数量判断模式数，默认读取 `mode.0`、`mode.1` 等名称。动态名称可重写 `getMachineModeName()`。
 - **按等级解锁模式**　保留原有模式编号和图标顺序。参照[空间缩放仪](../src/main/java/com/Nxer/TwistSpaceTechnology/common/machine/GT_TileEntity_SpaceScaler.java) 实现 `ModeFilter.isMachineModeAvailable`，在 `checkProcessing()` 里复用同一条件。
 - **专属参数**　搜索 `maxInputBuses`，可看到同一个值如何用于配置、成型检查和结构页提示。`atLeast(...)` 用于指导自动搭建，数量上限由 `checkMachine()` 里的 `checkHatchMax(...)` 检查。
 - **速度倍率**　配置填 `2.0` 时，`TEXT.speed(...)` 显示 `200%`，`getSpeedBonus()` 返回耗时倍率 `0.5`。功耗倍率直接传给 `getEuModifier()`。
@@ -25,7 +38,7 @@
 | 内容 | 写法 |
 | --- | --- |
 | 系列名称与共用参数 | `#tr name` 提供分组标题。启用开关、处理时间等直接写在 `Settings` 里。 |
-| 分级名称 | `mk2` 上方的 `#tr tier.2.name` 声明 MK-II 的名称。`tierSection(2)` 用它作小标题，返回的语言键存入 `mk2.nameKey`，注册时用 `TSTUtils.tr(cfg.mk2.nameKey)`。 |
+| 分级名称 | `mk2` 上方的 `#tr tier.2.name` 声明 MK-II 的名称。`tierSection(2)` 用它作小标题，返回的语言键存入 `mk2.nameKey`，由 MK-II 子类的构造方法读取。 |
 | 分级参数 | 蜂箱的 `tier(...)` 按等级生成 `tier2Parallel` 和 `tier2Dna`，默认值分别为 `4096` 和 `25`。 |
 | 共用文本 | GUI 共用 `Message.PROGRESS.tr()`。外层类的 `createTooltip()` 取 `var tier = apiaryTier();`，用 `tt.addInfo(10, tier.parallel)` 显示各级并行上限。 |
 | 专属文本 | 按 `tier.number` 选择副标题。MK-II 的 `case 2 -> tt.addInfo(3);` 上方写 `#tr`，生成 `tooltip.info.03`。 |

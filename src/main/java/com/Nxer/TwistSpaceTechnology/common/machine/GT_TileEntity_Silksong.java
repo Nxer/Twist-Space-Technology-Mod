@@ -32,7 +32,6 @@ import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
 import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
-import com.cleanroommc.modularui.drawable.UITexture;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
@@ -82,13 +81,13 @@ public class GT_TileEntity_Silksong extends WirelessEnergyMultiMachineBase<GT_Ti
     }
 
     // region Class Constructor
-    public GT_TileEntity_Silksong(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public GT_TileEntity_Silksong(int id) {
+        super(id, TEXT);
         registerTooltipCredits(ID.NXER);
     }
 
     public GT_TileEntity_Silksong(String aName) {
-        super(aName);
+        super(aName, TEXT);
     }
 
     @Override
@@ -305,11 +304,6 @@ public class GT_TileEntity_Silksong extends WirelessEnergyMultiMachineBase<GT_Ti
     @Override
     public RecipeMap<?> getRecipeMap() {
         return RecipeMaps.wiremillRecipes;
-    }
-
-    @Override
-    public UITexture[] getMachineModeIcons() {
-        return new UITexture[0];
     }
 
     @Override

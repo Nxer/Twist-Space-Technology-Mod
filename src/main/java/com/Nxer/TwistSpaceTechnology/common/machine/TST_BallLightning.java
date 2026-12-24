@@ -187,14 +187,18 @@ public class TST_BallLightning extends GTCM_MultiMachineBase<TST_BallLightning> 
         return TstConfig.machine(Settings.class);
     }
 
+    public static boolean isEnabled() {
+        return settings().enabled;
+    }
+
     // region Class Constructor
-    public TST_BallLightning(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public TST_BallLightning(int id) {
+        super(id, TEXT);
         registerTooltipCredits(ID.GODERIUM);
     }
 
     public TST_BallLightning(String aName) {
-        super(aName);
+        super(aName, TEXT);
     }
 
     @Override
@@ -470,9 +474,26 @@ public class TST_BallLightning extends GTCM_MultiMachineBase<TST_BallLightning> 
     public static final BigInteger NEGATIVE_ONE = BigInteger.valueOf(-1);
     public HeatingCoilLevel coilLevel;
 
-    public static final UITexture[] tMachineModeIcons = new UITexture[] {
-        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_STEAM, GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_STEAM,
-        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_BENDING, GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_SINGULARITY };
+    public static final UITexture[] tMachineModeIcons = {
+        // #tr mode.0
+        // # Electric Arc Furnace
+        // #zh_CN 电弧炉
+        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_STEAM,
+
+        // #tr mode.1
+        // # Electric Arc Furnace (Old Plasma Arc Furnace)
+        // #zh_CN 电弧炉 (旧等离子电弧炉)
+        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_STEAM,
+
+        // #tr mode.2
+        // # Fusion Reactor
+        // #zh_CN 聚变反应堆
+        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_BENDING,
+
+        // #tr mode.3
+        // # Star Kernel Generator
+        // #zh_CN 星核发生器
+        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_SINGULARITY };
 
     private static ItemStack GravitationalLens;
     private static ItemStack BallLightningUpgradeChip;
@@ -503,39 +524,8 @@ public class TST_BallLightning extends GTCM_MultiMachineBase<TST_BallLightning> 
     }
 
     @Override
-    public int totalMachineMode() {
-        /*
-         * 0 - Arc Furnace
-         * 1 - Arc Furnace
-         * 2 - Fusion
-         * 3 - Ball Lightning
-         */
-        return 4;
-    }
-
-    @Override
     public UITexture[] getMachineModeIcons() {
         return tMachineModeIcons;
-    }
-
-    @Override
-    public String getMachineModeName() {
-        // #tr mode.0
-        // # Electric Arc Furnace
-        // #zh_CN 电弧炉
-
-        // #tr mode.1
-        // # Electric Arc Furnace (Old Plasma Arc Furnace)
-        // #zh_CN 电弧炉 (旧等离子电弧炉)
-
-        // #tr mode.2
-        // # Fusion Reactor
-        // #zh_CN 聚变反应堆
-
-        // #tr mode.3
-        // # Star Kernel Generator
-        // #zh_CN 星核发生器
-        return TEXT.tr("mode." + machineMode);
     }
 
     @Override

@@ -36,7 +36,6 @@ import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
 import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
-import com.cleanroommc.modularui.drawable.UITexture;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
@@ -81,14 +80,18 @@ public class TST_DeployedNanoCore extends WirelessEnergyMultiMachineBase<TST_Dep
         return TstConfig.machine(Settings.class);
     }
 
+    public static boolean isEnabled() {
+        return settings().enabled;
+    }
+
     // region Class Constructor
-    public TST_DeployedNanoCore(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public TST_DeployedNanoCore(int id) {
+        super(id, TEXT);
         registerTooltipCredits(ID.NXER);
     }
 
     public TST_DeployedNanoCore(String aName) {
-        super(aName);
+        super(aName, TEXT);
     }
 
     @Override
@@ -386,11 +389,6 @@ public class TST_DeployedNanoCore extends WirelessEnergyMultiMachineBase<TST_Dep
     @Override
     public RecipeMap<?> getRecipeMap() {
         return GTCMRecipe.DeployedNanoCoreRecipeMap;
-    }
-
-    @Override
-    public UITexture[] getMachineModeIcons() {
-        return new UITexture[0];
     }
 
     @Override

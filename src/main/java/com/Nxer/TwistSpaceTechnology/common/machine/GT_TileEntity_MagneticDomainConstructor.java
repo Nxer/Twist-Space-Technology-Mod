@@ -92,13 +92,13 @@ public class GT_TileEntity_MagneticDomainConstructor
     }
 
     // region Class Constructor
-    public GT_TileEntity_MagneticDomainConstructor(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public GT_TileEntity_MagneticDomainConstructor(int id) {
+        super(id, TEXT);
         registerTooltipCredits(ID.NXER);
     }
 
     public GT_TileEntity_MagneticDomainConstructor(String aName) {
-        super(aName);
+        super(aName, TEXT);
     }
 
     @Override
@@ -353,8 +353,16 @@ public class GT_TileEntity_MagneticDomainConstructor
     // region Processing Logic
     private int rings = 1;
 
-    public static final UITexture[] tMachineModeIcons = new UITexture[] {
-        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_SEPARATOR, GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_POLARIZER };
+    public static final UITexture[] tMachineModeIcons = {
+        // #tr mode.0
+        // # Mode: Electromagnetic Separator
+        // #zh_CN 电磁离析机模式
+        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_SEPARATOR,
+
+        // #tr mode.1
+        // # Mode: Electromagnetic Polarizer
+        // #zh_CN 磁化机模式
+        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_POLARIZER };
 
     @Override
     public RecipeMap<?> getRecipeMap() {
@@ -368,29 +376,8 @@ public class GT_TileEntity_MagneticDomainConstructor
     }
 
     @Override
-    public int totalMachineMode() {
-        /*
-         * 0 - Separator
-         * 1 - Polarizer
-         */
-        return 2;
-    }
-
-    @Override
     public UITexture[] getMachineModeIcons() {
         return tMachineModeIcons;
-    }
-
-    @Override
-    public String getMachineModeName() {
-        // #tr mode.0
-        // # Mode: Electromagnetic Separator
-        // #zh_CN 电磁离析机模式
-
-        // #tr mode.1
-        // # Mode: Electromagnetic Polarizer
-        // #zh_CN 磁化机模式
-        return TEXT.tr("mode." + machineMode);
     }
 
     @Override

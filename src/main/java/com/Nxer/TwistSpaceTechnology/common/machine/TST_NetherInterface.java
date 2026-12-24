@@ -39,7 +39,6 @@ import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
 import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
-import com.cleanroommc.modularui.drawable.UITexture;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
@@ -102,13 +101,13 @@ public class TST_NetherInterface extends GTCM_MultiMachineBase<TST_NetherInterfa
     }
 
     // region Class Constructor
-    public TST_NetherInterface(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public TST_NetherInterface(int id) {
+        super(id, TEXT);
         registerTooltipCredits(ID.NXER);
     }
 
     public TST_NetherInterface(String aName) {
-        super(aName);
+        super(aName, TEXT);
     }
 
     @Override
@@ -205,11 +204,6 @@ public class TST_NetherInterface extends GTCM_MultiMachineBase<TST_NetherInterfa
     @Override
     public boolean supportsMachineModeSwitch() {
         return false;
-    }
-
-    @Override
-    public UITexture[] getMachineModeIcons() {
-        return new UITexture[0];
     }
 
     @Override

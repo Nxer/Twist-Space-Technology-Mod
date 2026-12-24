@@ -52,7 +52,6 @@ import com.Nxer.TwistSpaceTechnology.util.text.ID;
 import com.Nxer.TwistSpaceTechnology.util.text.MachineMessage;
 import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
-import com.cleanroommc.modularui.drawable.UITexture;
 import com.gtnewhorizon.structurelib.alignment.constructable.IConstructable;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
@@ -137,14 +136,18 @@ public class GTCM_LightningSpire extends TST_GeneratorBase<GTCM_LightningSpire>
         return TstConfig.machine(Settings.class);
     }
 
+    public static boolean isEnabled() {
+        return settings().enabled;
+    }
+
     // region Class Constructor
-    public GTCM_LightningSpire(int id, String name, String nameRegional) {
-        super(id, name, nameRegional);
+    public GTCM_LightningSpire(int id) {
+        super(id, TEXT);
         registerTooltipCredits(AUTHOR, ID.SNOW_DREAM, MAINTAINER, ID.NXER);
     }
 
     public GTCM_LightningSpire(String name) {
-        super(name);
+        super(name, TEXT);
     }
 
     @Override
@@ -255,11 +258,6 @@ public class GTCM_LightningSpire extends TST_GeneratorBase<GTCM_LightningSpire>
 
     public int getRods() {
         return tRods;
-    }
-
-    @Override
-    public UITexture[] getMachineModeIcons() {
-        return new UITexture[0];
     }
 
     @Override

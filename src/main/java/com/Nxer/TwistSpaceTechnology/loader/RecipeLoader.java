@@ -164,7 +164,7 @@ public class RecipeLoader {
         NeutronActivatorWithEURecipePool.loadRecipes();
         MassFabricatorGenesisRecipePool.loadRecipes();
         MicroSpaceTimeFabricatorioRecipePool.loadRecipes();
-        if (TstConfig.machine(TST_BloodyHell.Settings.class).enabled) BloodyHellRecipePool.loadRecipes();
+        if (TST_BloodyHell.isEnabled()) BloodyHellRecipePool.loadRecipes();
         MegaStoneBreakerRecipePool.loadRecipes();
         if (TstConfig.thaumcraft().industrialAlchemyTower.enabled) IndustrialAlchemyTowerRecipePool.loadRecipes();
         RapidHeatExchangeRecipePool.loadRecipes();
@@ -180,7 +180,7 @@ public class RecipeLoader {
 
         OP_Logic.initialize();
 
-        if (TstConfig.machine(TST_MegaCraftingCenter.Settings.class).enableRecipes) {
+        if (TST_MegaCraftingCenter.areRecipesEnabled()) {
             new ExtremeCraftRecipeHandler().initECRecipe();
         }
 

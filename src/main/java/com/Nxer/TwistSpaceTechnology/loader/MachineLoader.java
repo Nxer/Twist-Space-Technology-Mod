@@ -124,7 +124,6 @@ import com.Nxer.TwistSpaceTechnology.system.DysonSphereProgram.machines.TST_DSPR
 import com.Nxer.TwistSpaceTechnology.system.DysonSphereProgram.machines.TST_StrangeMatterAggregator;
 import com.Nxer.TwistSpaceTechnology.system.OreProcess.machines.TST_OreProcessingFactory;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
-import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 
 // spotless:off
 public final class MachineLoader {
@@ -144,89 +143,18 @@ public final class MachineLoader {
 
         // region multi Machine controller
 
-        var intensifyChemicalDistorter = TstConfig.machine(GT_TileEntity_IntensifyChemicalDistorter.Settings.class);
-        GTCMItemList.IntensifyChemicalDistorter.set(
-            new GT_TileEntity_IntensifyChemicalDistorter(
-                19001,
-                "Name" + GT_TileEntity_IntensifyChemicalDistorter.MACHINE_ID,
-                TSTUtils.tr(intensifyChemicalDistorter.nameKey)));
-
-        var photonMaster = TstConfig.machine(GT_TileEntity_PreciseHighEnergyPhotonicQuantumMaster.Settings.class);
-        GTCMItemList.PreciseHighEnergyPhotonicQuantumMaster.set(
-            new GT_TileEntity_PreciseHighEnergyPhotonicQuantumMaster(
-                19002,
-                "Name" + GT_TileEntity_PreciseHighEnergyPhotonicQuantumMaster.MACHINE_ID,
-                TSTUtils.tr(photonMaster.nameKey)));
-
-        var miracleTop = TstConfig.machine(GT_TileEntity_MiracleTop.Settings.class);
-        GTCMItemList.MiracleTop.set(
-            new GT_TileEntity_MiracleTop(
-                19003,
-                "Name" + GT_TileEntity_MiracleTop.MACHINE_ID,
-                TSTUtils.tr(miracleTop.nameKey)));
-
-        var pressureFormer = TstConfig.machine(GT_TileEntity_MagneticDrivePressureFormer.Settings.class);
-        GTCMItemList.MagneticDrivePressureFormer.set(
-            new GT_TileEntity_MagneticDrivePressureFormer(
-                19004,
-                "Name" + GT_TileEntity_MagneticDrivePressureFormer.MACHINE_ID,
-                TSTUtils.tr(pressureFormer.nameKey)));
-
-        var physicalFormSwitcher = TstConfig.machine(GT_TileEntity_PhysicalFormSwitcher.Settings.class);
-        GTCMItemList.PhysicalFormSwitcher.set(
-            new GT_TileEntity_PhysicalFormSwitcher(
-                19005,
-                "Name" + GT_TileEntity_PhysicalFormSwitcher.MACHINE_ID,
-                TSTUtils.tr(physicalFormSwitcher.nameKey)));
-
-        var magneticMixer = TstConfig.machine(GT_TileEntity_MagneticMixer.Settings.class);
-        GTCMItemList.MagneticMixer.set(
-            new GT_TileEntity_MagneticMixer(
-                19006,
-                "Name" + GT_TileEntity_MagneticMixer.MACHINE_ID,
-                TSTUtils.tr(magneticMixer.nameKey)));
-
-        var magneticDomainConstructor = TstConfig.machine(GT_TileEntity_MagneticDomainConstructor.Settings.class);
-        GTCMItemList.MagneticDomainConstructor.set(
-            new GT_TileEntity_MagneticDomainConstructor(
-                19007,
-                "Name" + GT_TileEntity_MagneticDomainConstructor.MACHINE_ID,
-                TSTUtils.tr(magneticDomainConstructor.nameKey)));
-
-        var silksong = TstConfig.machine(GT_TileEntity_Silksong.Settings.class);
-        GTCMItemList.Silksong.set(
-            new GT_TileEntity_Silksong(
-                19008,
-                "Name" + GT_TileEntity_Silksong.MACHINE_ID,
-                TSTUtils.tr(silksong.nameKey)));
-
-        var holySeparator = TstConfig.machine(GT_TileEntity_HolySeparator.Settings.class);
-        GTCMItemList.HolySeparator.set(
-            new GT_TileEntity_HolySeparator(
-                19009,
-                "Name" + GT_TileEntity_HolySeparator.MACHINE_ID,
-                TSTUtils.tr(holySeparator.nameKey)));
-
-        var spaceScaler = TstConfig.machine(GT_TileEntity_SpaceScaler.Settings.class);
-        GTCMItemList.SpaceScaler.set(
-            new GT_TileEntity_SpaceScaler(
-                19010,
-                "Name" + GT_TileEntity_SpaceScaler.MACHINE_ID,
-                TSTUtils.tr(spaceScaler.nameKey)));
-
-        var moleculeDeconstructor = TstConfig.machine(GT_TileEntity_MoleculeDeconstructor.Settings.class);
-        GTCMItemList.MoleculeDeconstructor.set(
-            new GT_TileEntity_MoleculeDeconstructor(
-                19011,
-                "Name" + GT_TileEntity_MoleculeDeconstructor.MACHINE_ID,
-                TSTUtils.tr(moleculeDeconstructor.nameKey)));
-
-        var crystallineInfinitier = TstConfig.machine(GTCM_CrystallineInfinitier.Settings.class);
-        GTCMItemList.CrystallineInfinitier.set(
-            new GTCM_CrystallineInfinitier(
-                19012,
-                "Name" + GTCM_CrystallineInfinitier.MACHINE_ID,
-                TSTUtils.tr(crystallineInfinitier.nameKey)));
+        GTCMItemList.IntensifyChemicalDistorter.set(new GT_TileEntity_IntensifyChemicalDistorter(19001));
+        GTCMItemList.PreciseHighEnergyPhotonicQuantumMaster.set(new GT_TileEntity_PreciseHighEnergyPhotonicQuantumMaster(19002));
+        GTCMItemList.MiracleTop.set(new GT_TileEntity_MiracleTop(19003));
+        GTCMItemList.MagneticDrivePressureFormer.set(new GT_TileEntity_MagneticDrivePressureFormer(19004));
+        GTCMItemList.PhysicalFormSwitcher.set(new GT_TileEntity_PhysicalFormSwitcher(19005));
+        GTCMItemList.MagneticMixer.set(new GT_TileEntity_MagneticMixer(19006));
+        GTCMItemList.MagneticDomainConstructor.set(new GT_TileEntity_MagneticDomainConstructor(19007));
+        GTCMItemList.Silksong.set(new GT_TileEntity_Silksong(19008));
+        GTCMItemList.HolySeparator.set(new GT_TileEntity_HolySeparator(19009));
+        GTCMItemList.SpaceScaler.set(new GT_TileEntity_SpaceScaler(19010));
+        GTCMItemList.MoleculeDeconstructor.set(new GT_TileEntity_MoleculeDeconstructor(19011));
+        GTCMItemList.CrystallineInfinitier.set(new GTCM_CrystallineInfinitier(19012));
 
         // #tr tst.machine.DSPLauncher.name
         // # Dyson Sphere Module Launch Site
@@ -244,12 +172,7 @@ public final class MachineLoader {
         GTCMItemList.ArtificialStar
             .set(new TST_ArtificialStar(19015, "NameArtificialStar", TSTUtils.tr("tst.machine.ArtificialStar.name")));
 
-        var miracleDoor = TstConfig.machine(TST_MiracleDoor.Settings.class);
-        GTCMItemList.MiracleDoor.set(
-            new TST_MiracleDoor(
-                19016,
-                "Name" + TST_MiracleDoor.MACHINE_ID,
-                TSTUtils.tr(miracleDoor.nameKey)));
+        GTCMItemList.MiracleDoor.set(new TST_MiracleDoor(19016));
 
         // #tr tst.machine.OreProcessingFactory.name
         // # General Ore Processing Factory TST
@@ -303,39 +226,17 @@ public final class MachineLoader {
                 "NameMegaBrickedBlastFurnace",
                 TSTUtils.tr("tst.machine.MegaBrickedBlastFurnace.name")));
 
-        var scavenger = TstConfig.machine(TST_Scavenger.Settings.class);
-        GTCMItemList.Scavenger.set(
-            new TST_Scavenger(
-                19023,
-                "Name" + TST_Scavenger.MACHINE_ID,
-                TSTUtils.tr(scavenger.nameKey)));
-
-        var cleanRoom = TstConfig.machine(TST_CleanRoom.Settings.class);
-        GTCMItemList.superCleanRoom
-            .set(new TST_CleanRoom(19024, "Name" + TST_CleanRoom.MACHINE_ID, TSTUtils.tr(cleanRoom.nameKey)));
+        GTCMItemList.Scavenger.set(new TST_Scavenger(19023));
+        GTCMItemList.superCleanRoom.set(new TST_CleanRoom(19024));
 
         // #tr tst.machine.BiosphereIII.name
         // # Biosphere III
         // #zh_CN 生物圈III号
         GTCMItemList.BiosphereIII.set(new TST_BiosphereIII(19025, "nameBiosphereIII", TSTUtils.tr("tst.machine.BiosphereIII.name")));
 
-        var eggGenerator = TstConfig.machine(GT_TileEntity_MegaEggGenerator.Settings.class);
-        GTCMItemList.MegaEggGenerator.set(
-            new GT_TileEntity_MegaEggGenerator(19026, "Name" + GT_TileEntity_MegaEggGenerator.MACHINE_ID, TSTUtils.tr(eggGenerator.nameKey)));
-
-        var advancedMegaOilCracker = TstConfig.machine(TST_AdvancedMegaOilCracker.Settings.class);
-        GTCMItemList.AdvancedMegaOilCracker.set(
-            new TST_AdvancedMegaOilCracker(
-                19027,
-                "Name" + TST_AdvancedMegaOilCracker.MACHINE_ID,
-                TSTUtils.tr(advancedMegaOilCracker.nameKey)));
-
-        var indistinctTentacle = TstConfig.machine(TST_IndistinctTentacle.Settings.class);
-        GTCMItemList.IndistinctTentacle.set(
-            new TST_IndistinctTentacle(
-                19028,
-                "Name" + TST_IndistinctTentacle.MACHINE_ID,
-                TSTUtils.tr(indistinctTentacle.nameKey)));
+        GTCMItemList.MegaEggGenerator.set(new GT_TileEntity_MegaEggGenerator(19026));
+        GTCMItemList.AdvancedMegaOilCracker.set(new TST_AdvancedMegaOilCracker(19027));
+        GTCMItemList.IndistinctTentacle.set(new TST_IndistinctTentacle(19028));
 
         // #tr tst.machine.AstralComputingArray.name
         // # Astral Computing Array
@@ -343,19 +244,8 @@ public final class MachineLoader {
         GTCMItemList.AstralComputingArray
             .set(new TST_Computer(19029, "NameAstralComputingArray", TSTUtils.tr("tst.machine.AstralComputingArray.name")));
 
-        var thermalDevourer = TstConfig.machine(TST_ThermalEnergyDevourer.Settings.class);
-        GTCMItemList.ThermalEnergyDevourer.set(
-            new TST_ThermalEnergyDevourer(
-                19030,
-                "Name" + TST_ThermalEnergyDevourer.MACHINE_ID,
-                TSTUtils.tr(thermalDevourer.nameKey)));
-
-        var vacuumFilterExtractor = TstConfig.machine(TST_VacuumFilterExtractor.Settings.class);
-        GTCMItemList.VacuumFilterExtractor.set(
-            new TST_VacuumFilterExtractor(
-                19031,
-                "Name" + TST_VacuumFilterExtractor.MACHINE_ID,
-                TSTUtils.tr(vacuumFilterExtractor.nameKey)));
+        GTCMItemList.ThermalEnergyDevourer.set(new TST_ThermalEnergyDevourer(19030));
+        GTCMItemList.VacuumFilterExtractor.set(new TST_VacuumFilterExtractor(19031));
 
         // #tr tst.machine.LargeSteamForgeHammer.name
         // # Large Steam Forge Hammer
@@ -375,69 +265,29 @@ public final class MachineLoader {
                 "NameLargeSteamAlloySmelter",
                 TSTUtils.tr("tst.machine.LargeSteamAlloySmelter.name")));
 
-        var eyeOfWood = TstConfig.machine(TST_EyeOfWood.Settings.class);
-        GTCMItemList.EyeOfWood.set(new TST_EyeOfWood(19034, "Name" + TST_EyeOfWood.MACHINE_ID, TSTUtils.tr(eyeOfWood.nameKey)));
+        GTCMItemList.EyeOfWood.set(new TST_EyeOfWood(19034));
+        GTCMItemList.BeeEngineer.set(new TST_BeeEngineer(19035));
+        GTCMItemList.MegaMacerator.set(new TST_MegaMacerator(19036));
+        GTCMItemList.HephaestusAtelier.set(new TST_HephaestusAtelier(19037));
 
-        var beeEngineer = TstConfig.machine(TST_BeeEngineer.Settings.class);
-        GTCMItemList.BeeEngineer.set(new TST_BeeEngineer(19035, "Name" + TST_BeeEngineer.MACHINE_ID, TSTUtils.tr(beeEngineer.nameKey)));
-
-        var megaMacerator = TstConfig.machine(TST_MegaMacerator.Settings.class);
-        GTCMItemList.MegaMacerator.set(
-            new TST_MegaMacerator(
-                19036,
-                "Name" + TST_MegaMacerator.MACHINE_ID,
-                TSTUtils.tr(megaMacerator.nameKey)));
-
-        var hephaestusAtelier = TstConfig.machine(TST_HephaestusAtelier.Settings.class);
-        GTCMItemList.HephaestusAtelier.set(
-            new TST_HephaestusAtelier(
-                19037,
-                "Name" + TST_HephaestusAtelier.MACHINE_ID,
-                TSTUtils.tr(hephaestusAtelier.nameKey)));
-
-        var nanoCore = TstConfig.machine(TST_DeployedNanoCore.Settings.class);
-        if (nanoCore.enabled) {
-            GTCMItemList.DeployedNanoCore.set(
-                new TST_DeployedNanoCore(
-                    19038,
-                    "Name" + TST_DeployedNanoCore.MACHINE_ID,
-                    TSTUtils.tr(nanoCore.nameKey)));
+        if (TST_DeployedNanoCore.isEnabled()) {
+            GTCMItemList.DeployedNanoCore.set(new TST_DeployedNanoCore(19038));
         }
 
-        var humanPowerCore = TstConfig.machine(TST_CoreDeviceOfHumanPowerGenerationFacility.Settings.class);
-        if (humanPowerCore.enabled) {
-            GTCMItemList.CoreDeviceOfHumanPowerGenerationFacility.set(
-                new TST_CoreDeviceOfHumanPowerGenerationFacility(
-                    19039,
-                    "Name" + TST_CoreDeviceOfHumanPowerGenerationFacility.MACHINE_ID,
-                    TSTUtils.tr(humanPowerCore.nameKey)));
+        if (TST_CoreDeviceOfHumanPowerGenerationFacility.isEnabled()) {
+            GTCMItemList.CoreDeviceOfHumanPowerGenerationFacility.set(new TST_CoreDeviceOfHumanPowerGenerationFacility(19039));
         }
 
-        var starcoreMiner = TstConfig.machine(TST_StarcoreMiner.Settings.class);
-        if (starcoreMiner.enabled) {
-            GTCMItemList.StarcoreMiner.set(
-                new TST_StarcoreMiner(
-                    19040,
-                    "Name" + TST_StarcoreMiner.MACHINE_ID,
-                    TSTUtils.tr(starcoreMiner.nameKey)));
+        if (TST_StarcoreMiner.isEnabled()) {
+            GTCMItemList.StarcoreMiner.set(new TST_StarcoreMiner(19040));
         }
 
-        var disassembler = TstConfig.machine(TST_Disassembler.Settings.class);
-        if (disassembler.enabled) {
-            GTCMItemList.Disassembler.set(
-                new TST_Disassembler(
-                    19041,
-                    "Name" + TST_Disassembler.MACHINE_ID,
-                    TSTUtils.tr(disassembler.nameKey)));
+        if (TST_Disassembler.isEnabled()) {
+            GTCMItemList.Disassembler.set(new TST_Disassembler(19041));
         }
 
-        var ballLightning = TstConfig.machine(TST_BallLightning.Settings.class);
-        if (ballLightning.enabled) {
-            GTCMItemList.BallLightning.set(
-                new TST_BallLightning(
-                    19046,
-                    "Name" + TST_BallLightning.MACHINE_ID,
-                    TSTUtils.tr(ballLightning.nameKey)));
+        if (TST_BallLightning.isEnabled()) {
+            GTCMItemList.BallLightning.set(new TST_BallLightning(19046));
         }
 
         if (tc.industrialMagicMatrix.enabled) {
@@ -467,13 +317,8 @@ public final class MachineLoader {
         // #zh_CN 大哥阵列
         GTCMItemList.BigBroArray.set(new TST_BigBroArray(19049, "BigBroArray.name", TSTUtils.tr("tst.machine.BigBroArray.name")));
 
-        var industrialMagnetarSeparator = TstConfig.machine(TST_IndustrialMagnetarSeparator.Settings.class);
-        if (industrialMagnetarSeparator.enabled) {
-            GTCMItemList.IndustrialMagnetarSeparator.set(
-                new TST_IndustrialMagnetarSeparator(
-                    19050,
-                    "Name" + TST_IndustrialMagnetarSeparator.MACHINE_ID,
-                    TSTUtils.tr(industrialMagnetarSeparator.nameKey)));
+        if (TST_IndustrialMagnetarSeparator.isEnabled()) {
+            GTCMItemList.IndustrialMagnetarSeparator.set(new TST_IndustrialMagnetarSeparator(19050));
         }
 
         if (Config.Enable_EcoSphereSimulator) {
@@ -507,12 +352,7 @@ public final class MachineLoader {
                     10));
         }
 
-        var extremeCraftCenter = TstConfig.machine(TST_MegaCraftingCenter.Settings.class);
-        GTCMItemList.ExtremeCraftCenter.set(
-            new TST_MegaCraftingCenter(
-                19052,
-                "Name" + TST_MegaCraftingCenter.MACHINE_ID,
-                TSTUtils.tr(extremeCraftCenter.nameKey)));
+        GTCMItemList.ExtremeCraftCenter.set(new TST_MegaCraftingCenter(19052));
 
         // #tr tst.machine.PatternAccessHatch.name
         // # Pattern Access Hatch
@@ -520,43 +360,21 @@ public final class MachineLoader {
         GTCMItemList.PatternAccessHatch
             .set(new TST_PatternAccessHatch(18847, "NamePatternAccessHatch", TSTUtils.tr("tst.machine.PatternAccessHatch.name"), 9));
 
-        var lightningSpire = TstConfig.machine(GTCM_LightningSpire.Settings.class);
-        if (lightningSpire.enabled) {
-            GTCMItemList.LightningSpire.set(
-                new GTCM_LightningSpire(
-                    19053,
-                    "Name" + GTCM_LightningSpire.MACHINE_ID,
-                    TSTUtils.tr(lightningSpire.nameKey)));
+        if (GTCM_LightningSpire.isEnabled()) {
+            GTCMItemList.LightningSpire.set(new GTCM_LightningSpire(19053));
         }
 
         if (controllers.enabled) {
-            var plasmaForgeMk2 = TstConfig.machine(MM_DimensionallyTranscendentMatterPlasmaForgePrototypeMK2.Settings.class);
-            if (plasmaForgeMk2.enabled) {
-                GTCMItemList.DimensionallyTranscendentMatterPlasmaForgePrototypeMK2.set(
-                    new MM_DimensionallyTranscendentMatterPlasmaForgePrototypeMK2(
-                        19054,
-                        "Name" + MM_DimensionallyTranscendentMatterPlasmaForgePrototypeMK2.MACHINE_ID,
-                        TSTUtils.tr(plasmaForgeMk2.nameKey)));
+            if (MM_DimensionallyTranscendentMatterPlasmaForgePrototypeMK2.isEnabled()) {
+                GTCMItemList.DimensionallyTranscendentMatterPlasmaForgePrototypeMK2.set(new MM_DimensionallyTranscendentMatterPlasmaForgePrototypeMK2(19054));
             }
 
-            var neutronOscillator = TstConfig.machine(MM_LargeNeutronOscillator.Settings.class);
-            if (neutronOscillator.enabled) {
-                GTCMItemList.LargeNeutronOscillator.set(
-                    new MM_LargeNeutronOscillator(
-                        19055,
-                        "Name" + MM_LargeNeutronOscillator.MACHINE_ID,
-                        TSTUtils.tr(neutronOscillator.nameKey)));
+            if (MM_LargeNeutronOscillator.isEnabled()) {
+                GTCMItemList.LargeNeutronOscillator.set(new MM_LargeNeutronOscillator(19055));
             }
 
-            if (indistinctTentacle.enablePrototype) {
-                // #tr tst.machine.IndistinctTentaclePrototypeMK2.name
-                // # {\DARK_GRAY}{\BOLD}Indistinct Tentacle {\RESET}Prototype MK-II
-                // #zh_CN {\DARK_GRAY}{\BOLD}不可视之触{\RESET}原型机MK-II
-                GTCMItemList.IndistinctTentaclePrototypeMK2.set(
-                    new MM_IndistinctTentaclePrototypeMK2(
-                        19056,
-                        "NameIndistinctTentaclePrototypeMK2",
-                        TSTUtils.tr("tst.machine.IndistinctTentaclePrototypeMK2.name")));
+            if (TST_IndistinctTentacle.isPrototypeEnabled()) {
+                GTCMItemList.IndistinctTentaclePrototypeMK2.set(new MM_IndistinctTentaclePrototypeMK2(19056));
             }
 
             // #tr tst.machine.MassFabricatorGenesis.name
@@ -579,31 +397,17 @@ public final class MachineLoader {
         }
 
         if (controllers.enabled) {
-            var strangeMatter = TstConfig.machine(TST_StrangeMatterAggregator.Settings.class);
-            GTCMItemList.StrangeMatterAggregator.set(
-                new TST_StrangeMatterAggregator(
-                    19059,
-                    "Name" + TST_StrangeMatterAggregator.MACHINE_ID,
-                    TSTUtils.tr(strangeMatter.nameKey)));
-
+            GTCMItemList.StrangeMatterAggregator.set(new TST_StrangeMatterAggregator(19059));
         }
 
-        var microSpaceTime = TstConfig.machine(TST_MicroSpaceTimeFabricatorio.Settings.class);
-        GTCMItemList.MicroSpaceTimeFabricatorio.set(
-            new TST_MicroSpaceTimeFabricatorio(
-                19060,
-                "Name" + TST_MicroSpaceTimeFabricatorio.MACHINE_ID,
-                TSTUtils.tr(microSpaceTime.nameKey)));
+        GTCMItemList.MicroSpaceTimeFabricatorio.set(new TST_MicroSpaceTimeFabricatorio(19060));
 
-        var bloodyHell = TstConfig.machine(TST_BloodyHell.Settings.class);
-        if (bloodyHell.enabled) {
-            GTCMItemList.BloodyHell.set(new TST_BloodyHell(19061, "Name" + TST_BloodyHell.MACHINE_ID, TSTUtils.tr(bloodyHell.nameKey)));
+        if (TST_BloodyHell.isEnabled()) {
+            GTCMItemList.BloodyHell.set(new TST_BloodyHell(19061));
+        }
 
-            if (bloodyHell.enableBloodHatch) {
-                GTCMItemList.BloodOrbHatch
-                    .set(new TST_BloodOrbHatch(18846, "Name" + TST_BloodOrbHatch.MACHINE_ID, TSTUtils.tr(MachineText.key(TST_BloodOrbHatch.MACHINE_ID, "name")), 4));
-
-            }
+        if (TST_BloodyHell.isBloodHatchEnabled()) {
+            GTCMItemList.BloodOrbHatch.set(new TST_BloodOrbHatch(18846));
         }
 
         if (Enable_MegaStoneBreaker) {
@@ -614,12 +418,7 @@ public final class MachineLoader {
                 .set(new TST_MegaStoneBreaker(19062, "NameMegaStoneBreaker", TSTUtils.tr("tst.machine.MegaStoneBreaker.name")));
         }
 
-        var manufacturingCenter = TstConfig.machine(TST_ManufacturingCenter.Settings.class);
-        GTCMItemList.ManufacturingCenter.set(
-            new TST_ManufacturingCenter(
-                19063,
-                "Name" + TST_ManufacturingCenter.MACHINE_ID,
-                TSTUtils.tr(manufacturingCenter.nameKey)));
+        GTCMItemList.ManufacturingCenter.set(new TST_ManufacturingCenter(19063));
 
         if (tc.industrialAlchemyTower.enabled) {
             GTCMItemList.IndustrialAlchemyTower.set(
@@ -643,13 +442,8 @@ public final class MachineLoader {
                     TSTUtils.tr("tst.machine.GiantVacuumDryingFurnace.name")));
         }
 
-        var processingArray = TstConfig.machine(TST_ProcessingArray.Settings.class);
-        if (processingArray.enabled) {
-            GTCMItemList.ProcessingArray.set(
-                new TST_ProcessingArray(
-                    19066,
-                    "Name" + TST_ProcessingArray.MACHINE_ID,
-                    TSTUtils.tr(processingArray.nameKey)));
+        if (TST_ProcessingArray.isEnabled()) {
+            GTCMItemList.ProcessingArray.set(new TST_ProcessingArray(19066));
         }
 
         if (Config.Enable_AdvCircuitAssemblyLine) {
@@ -663,19 +457,10 @@ public final class MachineLoader {
                     TSTUtils.tr("tst.machine.AdvCircuitAssemblyLine.name")));
         }
 
-        var swelegfyr = TstConfig.machine(TST_SwelegfyrBlastFurnace.Settings.class);
-        if (swelegfyr.enabled) {
-            GTCMItemList.SwelegfyrBlastFurnace.set(
-                new TST_SwelegfyrBlastFurnace(
-                    19068,
-                    "Name" + TST_SwelegfyrBlastFurnace.MACHINE_ID,
-                    TSTUtils.tr(swelegfyr.nameKey)));
+        if (TST_SwelegfyrBlastFurnace.isEnabled()) {
+            GTCMItemList.SwelegfyrBlastFurnace.set(new TST_SwelegfyrBlastFurnace(19068));
             // TODO: Remove the transitional controller (19298) in the next version.
-            GTCMItemList.SwelegfyrBlastFurnaceLegacy.set(
-                new TST_SwelegfyrBlastFurnaceLegacy(
-                    19298,
-                    "Name" + TST_SwelegfyrBlastFurnace.MACHINE_ID + "Legacy",
-                    TSTUtils.tr(swelegfyr.nameKey)));
+            GTCMItemList.SwelegfyrBlastFurnaceLegacy.set(new TST_SwelegfyrBlastFurnaceLegacy(19298));
         }
 
         if (Config.Enable_HyperThermalConvector) {
@@ -705,10 +490,8 @@ public final class MachineLoader {
                 .set(new TST_SkypiercerTower(19071, "NameSkypiercerTower", TSTUtils.tr(tc.skypiercerTower.nameKey)));
         }
 
-        var meteorMiner = TstConfig.machine(TST_LaserMeteorMiner.Settings.class);
-        if (meteorMiner.enabled) {
-            GTCMItemList.MeteorMiner
-                .set(new TST_LaserMeteorMiner(19072, "Name" + TST_LaserMeteorMiner.MACHINE_ID, TSTUtils.tr(meteorMiner.nameKey)));
+        if (TST_LaserMeteorMiner.isEnabled()) {
+            GTCMItemList.MeteorMiner.set(new TST_LaserMeteorMiner(19072));
 
             // #tr tst.common.machine.StarThatNeverWas.name
             // # The Star That Never Was
@@ -756,9 +539,7 @@ public final class MachineLoader {
         GTCMItemList.LargeSolarBoiler
             .set(new TST_LargeSolarBoiler(19076, "NameLargeSolarBoiler", TSTUtils.tr("tst.machine.LargeSolarBoiler.name")));
 
-        var netherInterface = TstConfig.machine(TST_NetherInterface.Settings.class);
-        GTCMItemList.NetherInterface
-            .set(new TST_NetherInterface(19077, "Name" + TST_NetherInterface.MACHINE_ID, TSTUtils.tr(netherInterface.nameKey)));
+        GTCMItemList.NetherInterface.set(new TST_NetherInterface(19077));
 
         // #tr tst.machine.SuperWaterPurifier.name
         // # Super Water Purifier
@@ -766,12 +547,7 @@ public final class MachineLoader {
         GTCMItemList.SuperWaterPurifier
             .set(new TST_SuperWaterPurifier(19078, "NameSuperWaterPurifier", TSTUtils.tr("tst.machine.SuperWaterPurifier.name")));
 
-        var assemblyMatrix = TstConfig.machine(TST_IntegratedAssemblyMatrix.Settings.class);
-        GTCMItemList.IntegratedAssemblyMatrix.set(
-            new TST_IntegratedAssemblyMatrix(
-                19079,
-                "Name" + TST_IntegratedAssemblyMatrix.MACHINE_ID,
-                TSTUtils.tr(assemblyMatrix.nameKey)));
+        GTCMItemList.IntegratedAssemblyMatrix.set(new TST_IntegratedAssemblyMatrix(19079));
 
         // #tr tst.machine.MegaSolarPanelFactory.name
         // # Mega Solar Panel Factory
@@ -782,9 +558,7 @@ public final class MachineLoader {
                 "NameMegaSolarPanelFactory",
                 TSTUtils.tr("tst.machine.MegaSolarPanelFactory.name")));
 
-        var nqReactor = TstConfig.machine(TST_MegaNqReactor.Settings.class);
-        GTCMItemList.MegaNqReactor
-            .set(new TST_MegaNqReactor(19081, "Name" + TST_MegaNqReactor.MACHINE_ID, TSTUtils.tr(nqReactor.nameKey)));
+        GTCMItemList.MegaNqReactor.set(new TST_MegaNqReactor(19081));
 
         if (controllers.enabled) {
             GTCMItemList.BottledChaos.set(
@@ -794,22 +568,15 @@ public final class MachineLoader {
                     TSTUtils.tr("tst.bottledchaos.recipe.name")));
         }
 
-        var megaDigester = TstConfig.machine(TST_MegaDigester.Settings.class);
-        if (megaDigester.enabled) {
-            GTCMItemList.MegaDigester.set(
-                new TST_MegaDigester(
-                    19083,
-                    "Name" + TST_MegaDigester.MACHINE_ID,
-                    TSTUtils.tr(megaDigester.nameKey)));
+        if (TST_MegaDigester.isEnabled()) {
+            GTCMItemList.MegaDigester.set(new TST_MegaDigester(19083));
         }
 
         // endregion
 
         // region Single block Machine
 
-        var infiniteAir = TstConfig.machine(GT_MetaTileEntity_Hatch_Air.Settings.class);
-        GTCMItemList.InfiniteAirHatch.set(
-            new GT_MetaTileEntity_Hatch_Air(18999, "Name" + GT_MetaTileEntity_Hatch_Air.MACHINE_ID, TSTUtils.tr(infiniteAir.nameKey), 9));
+        GTCMItemList.InfiniteAirHatch.set(new GT_MetaTileEntity_Hatch_Air(18999));
 
         // #tr tst.machine.InfiniteWirelessDynamoHatch.name
         // # Infinite Wireless Dynamo Hatch
@@ -826,20 +593,8 @@ public final class MachineLoader {
         // #zh_CN Mana Hatch
         GTCMItemList.ManaHatch.set(new TST_ManaHatch(18979, "NameManaHatch", TSTUtils.tr("tst.machine.ManaHatch.name"), 9));
 
-        var cellInput = TstConfig.machine(TST_AEStorageCellInputBus.Settings.class);
-        GTCMItemList.AEStorageCellInputBus.set(
-            new TST_AEStorageCellInputBus(
-                18851,
-                "Name" + TST_AEStorageCellInputBus.MACHINE_ID,
-                TSTUtils.tr(cellInput.nameKey),
-                9));
-
-        GTCMItemList.AEStorageCellInputHatch.set(
-            new TST_AEStorageCellInputHatch(
-                18852,
-                "Name" + TST_AEStorageCellInputHatch.MACHINE_ID,
-                TSTUtils.tr(MachineText.key(TST_AEStorageCellInputHatch.MACHINE_ID, "name")),
-                9));
+        GTCMItemList.AEStorageCellInputBus.set(new TST_AEStorageCellInputBus(18851));
+        GTCMItemList.AEStorageCellInputHatch.set(new TST_AEStorageCellInputHatch(18852));
 
         // region Dual Input Buffer
         // #tr tst.machine.DualInputBuffer.tier.iv.name
@@ -1738,37 +1493,18 @@ public final class MachineLoader {
 
         // endregion
 
-        if (bloodyHell.enabled && bloodyHell.enableBloodHatch) {
-            // #tr tst.machine.BloodOrbHatchDebug.name
-            // # Debug Blood Hatch
-            // #zh_CN Debug血液仓
-            GTCMItemList.BloodOrbHatchDebug.set(
-                new TST_BloodOrbHatch.TST_Debug_BloodHatch(
-                    18848,
-                    "NameBloodOrbHatchDebug",
-                    TSTUtils.tr("tst.machine.BloodOrbHatchDebug.name"),
-                    4));
-
+        if (TST_BloodyHell.isBloodHatchEnabled()) {
+            GTCMItemList.BloodOrbHatchDebug.set(new TST_BloodOrbHatch.TST_Debug_BloodHatch(18848));
         }
-
     }
 
     public static void loadMachinePostInit() {
-        var spaceApiary = TstConfig.machine(TST_SpaceApiary.Settings.class);
-        if (spaceApiary.enabled) {
-            GTCMItemList.SpaceApiaryT1.set(
-                new TST_SpaceApiary.TST_SpaceApiaryT1(19042, "Name" + TST_SpaceApiary.MACHINE_ID + "T1", TSTUtils.tr(spaceApiary.mk1.nameKey)));
-
-            GTCMItemList.SpaceApiaryT2.set(
-                new TST_SpaceApiary.TST_SpaceApiaryT2(19043, "Name" + TST_SpaceApiary.MACHINE_ID + "T2", TSTUtils.tr(spaceApiary.mk2.nameKey)));
-
-            GTCMItemList.SpaceApiaryT3.set(
-                new TST_SpaceApiary.TST_SpaceApiaryT3(19044, "Name" + TST_SpaceApiary.MACHINE_ID + "T3", TSTUtils.tr(spaceApiary.mk3.nameKey)));
-
-            GTCMItemList.SpaceApiaryT4.set(
-                new TST_SpaceApiary.TST_SpaceApiaryT4(19045, "Name" + TST_SpaceApiary.MACHINE_ID + "T4", TSTUtils.tr(spaceApiary.mk4.nameKey)));
+        if (TST_SpaceApiary.isEnabled()) {
+            GTCMItemList.SpaceApiaryT1.set(new TST_SpaceApiary.TST_SpaceApiaryT1(19042));
+            GTCMItemList.SpaceApiaryT2.set(new TST_SpaceApiary.TST_SpaceApiaryT2(19043));
+            GTCMItemList.SpaceApiaryT3.set(new TST_SpaceApiary.TST_SpaceApiaryT3(19044));
+            GTCMItemList.SpaceApiaryT4.set(new TST_SpaceApiary.TST_SpaceApiaryT4(19045));
         }
-
     }
 }
 // spotless:on

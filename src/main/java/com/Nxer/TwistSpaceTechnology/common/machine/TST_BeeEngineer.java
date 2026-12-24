@@ -29,7 +29,6 @@ import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
 import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
-import com.cleanroommc.modularui.drawable.UITexture;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
@@ -92,13 +91,13 @@ public class TST_BeeEngineer extends GTCM_MultiMachineBase<TST_BeeEngineer> {
     }
 
     // region Class Constructor
-    public TST_BeeEngineer(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public TST_BeeEngineer(int id) {
+        super(id, TEXT);
         registerTooltipCredits(AUTHOR, ID.RH_NU, MAINTAINER, ID.NXER);
     }
 
     public TST_BeeEngineer(String aName) {
-        super(aName);
+        super(aName, TEXT);
     }
 
     @Override
@@ -169,11 +168,6 @@ public class TST_BeeEngineer extends GTCM_MultiMachineBase<TST_BeeEngineer> {
     // region Processing Logic
     private static FluidStack HONEY;
     private static FluidStack UUM;
-
-    @Override
-    public UITexture[] getMachineModeIcons() {
-        return new UITexture[0];
-    }
 
     @Override
     public boolean supportsInputSeparation() {

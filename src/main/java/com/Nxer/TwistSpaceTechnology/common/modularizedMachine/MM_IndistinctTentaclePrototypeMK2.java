@@ -50,6 +50,7 @@ import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.modularHatches.Ex
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.GTCMRecipe;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
 import com.cleanroommc.modularui.drawable.UITexture;
@@ -83,14 +84,20 @@ import tectech.thing.block.BlockQuantumGlass;
 public class MM_IndistinctTentaclePrototypeMK2
     extends MultiExecutionCoreMachineSupportAllModuleBase<MM_IndistinctTentaclePrototypeMK2> {
 
+    // #tr name
+    // # {\DARK_GRAY}{\BOLD}Indistinct Tentacle {\RESET}Prototype MK-II
+    // #zh_CN {\DARK_GRAY}{\BOLD}不可视之触{\RESET}原型机MK-II
+    public static final String MACHINE_ID = "IndistinctTentaclePrototypeMK2";
+    private static final MachineText TEXT = new MachineText(MACHINE_ID);
+
     // region Class Constructor
-    public MM_IndistinctTentaclePrototypeMK2(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public MM_IndistinctTentaclePrototypeMK2(int id) {
+        super(id, TEXT);
         registerTooltipCredits(ID.NXER);
     }
 
     public MM_IndistinctTentaclePrototypeMK2(String aName) {
-        super(aName);
+        super(aName, TEXT);
     }
 
     @Override
@@ -268,17 +275,6 @@ public class MM_IndistinctTentaclePrototypeMK2
             RecipeMaps.assemblerRecipes,
             GoodGeneratorRecipeMaps.preciseAssemblerRecipes,
             GTCMRecipe.AssemblyLineWithoutResearchRecipeMap);
-    }
-
-    @Override
-    public int totalMachineMode() {
-        /*
-         * 0 - Assembly Line
-         * 1 - Component
-         * 2 - Assembler
-         * 3 - Precise
-         */
-        return 4;
     }
 
     @Override

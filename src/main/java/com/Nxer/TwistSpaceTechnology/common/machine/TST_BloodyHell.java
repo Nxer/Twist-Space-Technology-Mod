@@ -62,7 +62,6 @@ import com.Nxer.TwistSpaceTechnology.util.text.ID;
 import com.Nxer.TwistSpaceTechnology.util.text.MachineMessage;
 import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.Style;
-import com.cleanroommc.modularui.drawable.UITexture;
 import com.dreammaster.block.BlockList;
 import com.gtnewhorizon.structurelib.alignment.IAlignmentLimits;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
@@ -158,14 +157,22 @@ public class TST_BloodyHell extends GTCM_MultiMachineBase<TST_BloodyHell>
         return TstConfig.machine(Settings.class);
     }
 
+    public static boolean isEnabled() {
+        return settings().enabled;
+    }
+
+    public static boolean isBloodHatchEnabled() {
+        return isEnabled() && settings().enableBloodHatch;
+    }
+
     // region Class Constructor
-    public TST_BloodyHell(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public TST_BloodyHell(int id) {
+        super(id, TEXT);
         registerTooltipCredits(new ID[] { ID.TASKEREN, ID.GODERIUM });
     }
 
     public TST_BloodyHell(String aName) {
-        super(aName);
+        super(aName, TEXT);
     }
 
     @Override
@@ -676,11 +683,6 @@ public class TST_BloodyHell extends GTCM_MultiMachineBase<TST_BloodyHell>
     @Override
     public Collection<RecipeMap<?>> getAvailableRecipeMaps() {
         return Arrays.asList(GTCMRecipe.BloodyHellRecipeMap);
-    }
-
-    @Override
-    public UITexture[] getMachineModeIcons() {
-        return new UITexture[0];
     }
 
     @Override

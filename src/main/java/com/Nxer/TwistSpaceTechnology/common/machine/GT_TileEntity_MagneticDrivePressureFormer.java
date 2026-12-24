@@ -151,13 +151,13 @@ public class GT_TileEntity_MagneticDrivePressureFormer
     }
 
     // region Class Constructor
-    public GT_TileEntity_MagneticDrivePressureFormer(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public GT_TileEntity_MagneticDrivePressureFormer(int id) {
+        super(id, TEXT);
         registerTooltipCredits(ID.NXER);
     }
 
     public GT_TileEntity_MagneticDrivePressureFormer(String aName) {
-        super(aName);
+        super(aName, TEXT);
     }
 
     @Override
@@ -284,9 +284,26 @@ public class GT_TileEntity_MagneticDrivePressureFormer
 
     public HeatingCoilLevel coilLevel = HeatingCoilLevel.None;
 
-    public static final UITexture[] tMachineModeIcons = new UITexture[] {
-        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_PACKAGER, GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_BENDING,
-        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_FORMING, GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_COMPRESSING };
+    public static final UITexture[] tMachineModeIcons = {
+        // #tr mode.0
+        // # Mode: Extruder
+        // #zh_CN 压模机模式
+        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_PACKAGER,
+
+        // #tr mode.1
+        // # Mode: Bending Machine
+        // #zh_CN 卷板机模式
+        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_BENDING,
+
+        // #tr mode.2
+        // # Mode: Forming Press
+        // #zh_CN 冲压机床模式
+        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_FORMING,
+
+        // #tr mode.3
+        // # Mode: Forge Hammer
+        // #zh_CN 锻造锤模式
+        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_COMPRESSING };
 
     @Override
     public RecipeMap<?> getRecipeMap() {
@@ -313,39 +330,8 @@ public class GT_TileEntity_MagneticDrivePressureFormer
     }
 
     @Override
-    public int totalMachineMode() {
-        /*
-         * 0 - Extruder
-         * 1 - Bending Machine
-         * 2 - Forming Press
-         * 3 - Forge Hammer
-         */
-        return 4;
-    }
-
-    @Override
     public UITexture[] getMachineModeIcons() {
         return tMachineModeIcons;
-    }
-
-    @Override
-    public String getMachineModeName() {
-        // #tr mode.0
-        // # Mode: Extruder
-        // #zh_CN 压模机模式
-
-        // #tr mode.1
-        // # Mode: Bending Machine
-        // #zh_CN 卷板机模式
-
-        // #tr mode.2
-        // # Mode: Forming Press
-        // #zh_CN 冲压机床模式
-
-        // #tr mode.3
-        // # Mode: Forge Hammer
-        // #zh_CN 锻造锤模式
-        return TEXT.tr("mode." + machineMode);
     }
 
     @Override

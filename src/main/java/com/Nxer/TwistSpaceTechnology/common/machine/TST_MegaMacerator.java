@@ -38,7 +38,6 @@ import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
 import com.Nxer.TwistSpaceTechnology.util.text.MachineMessage;
 import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
-import com.cleanroommc.modularui.drawable.UITexture;
 import com.google.common.collect.ImmutableList;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
@@ -103,13 +102,13 @@ public class TST_MegaMacerator extends GTCM_MultiMachineBase<TST_MegaMacerator> 
     }
 
     // region Class Constructor
-    public TST_MegaMacerator(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public TST_MegaMacerator(int id) {
+        super(id, TEXT);
         registerTooltipCredits(ID.GODERIUM);
     }
 
     public TST_MegaMacerator(String aName) {
-        super(aName);
+        super(aName, TEXT);
     }
 
     @Override
@@ -277,11 +276,6 @@ public class TST_MegaMacerator extends GTCM_MultiMachineBase<TST_MegaMacerator> 
     @Override
     public RecipeMap<?> getRecipeMap() {
         return RecipeMaps.maceratorRecipes;
-    }
-
-    @Override
-    public UITexture[] getMachineModeIcons() {
-        return new UITexture[0];
     }
 
     @Override

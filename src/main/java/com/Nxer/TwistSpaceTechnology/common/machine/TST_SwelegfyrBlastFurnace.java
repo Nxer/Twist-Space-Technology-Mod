@@ -112,7 +112,7 @@ public class TST_SwelegfyrBlastFurnace extends GTCM_MultiMachineBase<TST_Swelegf
     // # Swelegfyr Blast Furnace
     // #zh_CN 熯焱高炉
     public static final String MACHINE_ID = "SwelegfyrBlastFurnace";
-    private static final MachineText TEXT = new MachineText(MACHINE_ID);
+    static final MachineText TEXT = new MachineText(MACHINE_ID);
 
     public static final class Settings extends MachineSettings {
 
@@ -172,14 +172,23 @@ public class TST_SwelegfyrBlastFurnace extends GTCM_MultiMachineBase<TST_Swelegf
         return TstConfig.machine(Settings.class);
     }
 
+    public static boolean isEnabled() {
+        return settings().enabled;
+    }
+
     // region Class Constructor
-    public TST_SwelegfyrBlastFurnace(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public TST_SwelegfyrBlastFurnace(int id) {
+        super(id, TEXT);
+        registerTooltipCredits(ID.GODERIUM);
+    }
+
+    protected TST_SwelegfyrBlastFurnace(int id, String registrationName) {
+        super(id, registrationName, TEXT);
         registerTooltipCredits(ID.GODERIUM);
     }
 
     public TST_SwelegfyrBlastFurnace(String aName) {
-        super(aName);
+        super(aName, TEXT);
     }
 
     @Override
@@ -491,11 +500,6 @@ public class TST_SwelegfyrBlastFurnace extends GTCM_MultiMachineBase<TST_Swelegf
     @Override
     protected boolean useMui2() {
         return super.useMui2();
-    }
-
-    @Override
-    public int totalMachineMode() {
-        return 2;
     }
 
     @Override

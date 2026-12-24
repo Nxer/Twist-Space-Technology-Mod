@@ -134,7 +134,7 @@ public class CommonProxy {
         TST_BigBroArray.addRecipes();
         DimensionSystemInit.init();
 
-        if (TstConfig.machine(TST_ProcessingArray.Settings.class).enabled) {
+        if (TST_ProcessingArray.isEnabled()) {
             PAHelper.initStatics();
         }
 

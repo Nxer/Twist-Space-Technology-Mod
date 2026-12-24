@@ -11,7 +11,6 @@ import com.Nxer.TwistSpaceTechnology.common.GTCMItemList;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_IndustrialMagnetarSeparator;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_MegaCraftingCenter;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_ProcessingArray;
-import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 
 import appeng.api.AEApi;
 import ggfab.GGItemList;
@@ -47,7 +46,7 @@ public class ShapedCraftRecipePool {
                 GTOreDictUnificator.get(OrePrefixes.plate, Materials.ElvenElementium, 1), 'B', new ItemStack(spark),
                 'C', ItemList.Hatch_Input_HV.get(1), 'D', new ItemStack(rune, 1, 0) });
 
-        if (TstConfig.machine(TST_IndustrialMagnetarSeparator.Settings.class).enabled) {
+        if (TST_IndustrialMagnetarSeparator.isEnabled()) {
             // Industrial Magnetar Separator
             addCraftingRecipe(
                 GTCMItemList.IndustrialMagnetarSeparator.get(1),
@@ -73,7 +72,7 @@ public class ShapedCraftRecipePool {
         // but the machine hull is changed from EV to IV, to prevent recipe dupe, just in case,
         // since it's just used for MegaArray, so it should not matter at all.
 
-        if (TstConfig.machine(TST_ProcessingArray.Settings.class).enabled) {
+        if (TST_ProcessingArray.isEnabled()) {
             addCraftingRecipe(
                 GTCMItemList.ProcessingArray.get(1),
                 new Object[] { "CTC", "FMF", "CBC", 'M', ItemList.Hull_IV, 'B',
@@ -91,7 +90,7 @@ public class ShapedCraftRecipePool {
                     'F', ItemList.Robot_Arm_EV, 'T', ItemList.Energy_LapotronicOrb });
         }
 
-        if (TstConfig.machine(TST_MegaCraftingCenter.Settings.class).enableRecipes) {
+        if (TST_MegaCraftingCenter.areRecipesEnabled()) {
             addCraftingRecipe(
                 GTCMItemList.ExtremeCraftCenter.get(1),
                 new Object[] { "ABA", "BCB", "ABA", 'A', new ItemStack(BlockExtremeAutoCrafter.instance), 'B',

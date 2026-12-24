@@ -41,6 +41,10 @@ public class GT_MetaTileEntity_Hatch_Air extends MTEHatchFluidGenerator implemen
         return TstConfig.machine(Settings.class);
     }
 
+    public GT_MetaTileEntity_Hatch_Air(int id) {
+        this(id, "Name" + MACHINE_ID, TEXT.tr("name"), 9);
+    }
+
     public GT_MetaTileEntity_Hatch_Air(final int aID, final String aName, final String aNameRegional, final int aTier) {
         super(aID, aName, aNameRegional, aTier);
         registerTooltipCredits(ID.SHORDINGER);

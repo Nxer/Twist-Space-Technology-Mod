@@ -31,7 +31,6 @@ import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
 import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
-import com.cleanroommc.modularui.drawable.UITexture;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
@@ -76,13 +75,13 @@ public class TST_Scavenger extends GTCM_MultiMachineBase<TST_Scavenger> {
     }
 
     // region Class Constructor
-    public TST_Scavenger(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public TST_Scavenger(int id) {
+        super(id, TEXT);
         registerTooltipCredits(ID.NXER);
     }
 
     public TST_Scavenger(String aName) {
-        super(aName);
+        super(aName, TEXT);
     }
 
     @Override
@@ -182,11 +181,6 @@ public class TST_Scavenger extends GTCM_MultiMachineBase<TST_Scavenger> {
     @Override
     public RecipeMap<?> getRecipeMap() {
         return RecipeMaps.sifterRecipes;
-    }
-
-    @Override
-    public UITexture[] getMachineModeIcons() {
-        return new UITexture[0];
     }
 
     @Override

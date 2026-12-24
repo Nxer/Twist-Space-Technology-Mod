@@ -37,7 +37,6 @@ import com.Nxer.TwistSpaceTechnology.util.rewrites.TST_ItemID;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
 import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
-import com.cleanroommc.modularui.drawable.UITexture;
 import com.google.common.collect.ImmutableList;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.IStructureElement;
@@ -89,13 +88,13 @@ public class TST_MicroSpaceTimeFabricatorio extends GTCM_MultiMachineBase<TST_Mi
     }
 
     // region Class Constructor
-    public TST_MicroSpaceTimeFabricatorio(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public TST_MicroSpaceTimeFabricatorio(int id) {
+        super(id, TEXT);
         registerTooltipCredits(ID.NXER);
     }
 
     public TST_MicroSpaceTimeFabricatorio(String aName) {
-        super(aName);
+        super(aName, TEXT);
     }
 
     @Override
@@ -279,11 +278,6 @@ public class TST_MicroSpaceTimeFabricatorio extends GTCM_MultiMachineBase<TST_Mi
     @Override
     public RecipeMap<?> getRecipeMap() {
         return GTCMRecipe.MicroSpaceTimeFabricatorioRecipeMap;
-    }
-
-    @Override
-    public UITexture[] getMachineModeIcons() {
-        return new UITexture[0];
     }
 
     @Override

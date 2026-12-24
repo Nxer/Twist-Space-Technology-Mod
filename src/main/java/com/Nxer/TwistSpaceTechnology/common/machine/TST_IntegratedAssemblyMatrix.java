@@ -41,7 +41,6 @@ import com.Nxer.TwistSpaceTechnology.util.rewrites.TST_ItemID;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
 import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
-import com.cleanroommc.modularui.drawable.UITexture;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
@@ -111,13 +110,13 @@ public class TST_IntegratedAssemblyMatrix extends GTCM_MultiMachineBase<TST_Inte
     }
 
     // region Class Constructor
-    public TST_IntegratedAssemblyMatrix(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public TST_IntegratedAssemblyMatrix(int id) {
+        super(id, TEXT);
         registerTooltipCredits(ID.NXER);
     }
 
     public TST_IntegratedAssemblyMatrix(String aName) {
-        super(aName);
+        super(aName, TEXT);
     }
 
     @Override
@@ -228,11 +227,6 @@ public class TST_IntegratedAssemblyMatrix extends GTCM_MultiMachineBase<TST_Inte
     @Override
     public RecipeMap<?> getRecipeMap() {
         return GTCMRecipe.AssemblyLineWithoutResearchRecipeMap;
-    }
-
-    @Override
-    public UITexture[] getMachineModeIcons() {
-        return new UITexture[0];
     }
 
     @Override

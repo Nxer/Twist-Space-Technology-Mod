@@ -101,7 +101,6 @@ public class TCResearches {
     }
 
     public static void loadResearches() {
-        var blood = TstConfig.machine(TST_BloodyHell.Settings.class);
         var tc = TstConfig.thaumcraft();
         String essentiaParent = tc.essentiaDiscretizer.enabled ? "ESSENTIA_DISCRETIZER" : ROOT_RESEARCH;
 
@@ -1000,7 +999,7 @@ public class TCResearches {
                     .setConcealed()
                     .registerResearchItem();
             ThaumcraftApi.addWarpToResearch("ECO_SPHERE_UPGRADE_4", 2);
-            if (blood.enabled && blood.enableBloodHatch) {
+            if (TST_BloodyHell.isBloodHatchEnabled()) {
                 // spotless:off
                 // #tr tc.research_name.ECO_SPHERE_UPGRADE_5
                 // # Eco-Sphere Upgrade: Blood Orb
@@ -1148,7 +1147,7 @@ public class TCResearches {
                         .registerResearchItem();
         }
 
-        if (blood.enabled) {
+        if (TST_BloodyHell.isEnabled()) {
             // spotless:off
             // #tr tc.research_name.BLOODY_HELL
             // # Bloody Hell
@@ -1178,7 +1177,7 @@ public class TCResearches {
                     .setParents("TST_WELCOME")
                     .registerResearchItem();
 
-            if (blood.enableBloodHatch) {
+            if (TST_BloodyHell.isBloodHatchEnabled()) {
                 // spotless:off
                 // #tr tc.research_name.BLOOD_HATCH
                 // # Blood Hatch
@@ -1453,7 +1452,7 @@ public class TCResearches {
                     .registerResearchItem();
         }
 
-        if (TstConfig.machine(TST_LaserMeteorMiner.Settings.class).enabled) {
+        if (TST_LaserMeteorMiner.isEnabled()) {
             // spotless:off
             // #tr tc.research_name.TST_METEOR_MINER
             // # Laser Meteor Miner

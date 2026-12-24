@@ -49,7 +49,6 @@ import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
 import com.Nxer.TwistSpaceTechnology.util.text.MachineMessage;
 import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
-import com.cleanroommc.modularui.drawable.UITexture;
 import com.gtnewhorizon.structurelib.alignment.constructable.IConstructable;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.alignment.enumerable.ExtendedFacing;
@@ -180,13 +179,13 @@ public class TST_MegaNqReactor extends TST_GeneratorBase<TST_MegaNqReactor>
     }
 
     // region Class Constructor
-    public TST_MegaNqReactor(int id, String name, String nameRegional) {
-        super(id, name, nameRegional);
+    public TST_MegaNqReactor(int id) {
+        super(id, TEXT);
         registerTooltipCredits(ID.LONEI, ART, ID.HUAN_F);
     }
 
     public TST_MegaNqReactor(String name) {
-        super(name);
+        super(name, TEXT);
     }
 
     @Override
@@ -380,11 +379,6 @@ public class TST_MegaNqReactor extends TST_GeneratorBase<TST_MegaNqReactor>
     @Override
     public RecipeMap<?> getRecipeMap() {
         return GoodGeneratorRecipeMaps.naquadahReactorFuels;
-    }
-
-    @Override
-    public UITexture[] getMachineModeIcons() {
-        return new UITexture[0];
     }
 
     @Override

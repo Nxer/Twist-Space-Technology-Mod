@@ -22,6 +22,7 @@ import org.jetbrains.annotations.NotNull;
 
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.processingLogics.GTCM_ProcessingLogic;
 import com.Nxer.TwistSpaceTechnology.common.misc.OverclockType;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
 
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
@@ -35,6 +36,14 @@ import mcp.mobius.waila.api.IWailaDataAccessor;
 
 public abstract class WirelessEnergyMultiMachineBase<T extends WirelessEnergyMultiMachineBase<T>>
     extends GTCM_MultiMachineBase<T> {
+
+    protected WirelessEnergyMultiMachineBase(int id, MachineText text) {
+        super(id, text);
+    }
+
+    protected WirelessEnergyMultiMachineBase(String name, MachineText text) {
+        super(name, text);
+    }
 
     public WirelessEnergyMultiMachineBase(int aID, String aName, String aNameRegional) {
         super(aID, aName, aNameRegional);

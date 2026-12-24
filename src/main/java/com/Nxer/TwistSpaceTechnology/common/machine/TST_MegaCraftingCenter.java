@@ -180,14 +180,18 @@ public class TST_MegaCraftingCenter extends GTCM_MultiMachineBase<TST_MegaCrafti
         return TstConfig.machine(Settings.class);
     }
 
+    public static boolean areRecipesEnabled() {
+        return settings().enableRecipes;
+    }
+
     // region Class Constructor
-    public TST_MegaCraftingCenter(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public TST_MegaCraftingCenter(int id) {
+        super(id, TEXT);
         registerTooltipCredits(AUTHOR, ID.SHORDINGER, MAINTAINER, ID.NXER);
     }
 
     protected TST_MegaCraftingCenter(String aName) {
-        super(aName);
+        super(aName, TEXT);
     }
 
     @Override
@@ -315,11 +319,6 @@ public class TST_MegaCraftingCenter extends GTCM_MultiMachineBase<TST_MegaCrafti
     @Override
     public RecipeMap<?> getRecipeMap() {
         return VisualExtremeCraftRecipeMap;
-    }
-
-    @Override
-    public com.cleanroommc.modularui.drawable.UITexture[] getMachineModeIcons() {
-        return new com.cleanroommc.modularui.drawable.UITexture[0];
     }
 
     @Override

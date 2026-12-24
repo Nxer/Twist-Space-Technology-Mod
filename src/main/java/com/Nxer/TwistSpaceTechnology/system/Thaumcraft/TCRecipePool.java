@@ -111,7 +111,6 @@ public class TCRecipePool {
     public static InfusionRecipe infusionRecipeStarThatNeverWas;
 
     public static void loadRecipes() {
-        var blood = TstConfig.machine(TST_BloodyHell.Settings.class);
         var tc = TstConfig.thaumcraft();
         AuraCoreRecipes.loadRecipes();
         // spotless:off
@@ -507,7 +506,7 @@ public class TCRecipePool {
                     getEnchantedCapacitor(),
                     ItemList.Field_Generator_UIV.get(1) });
 
-            if (blood.enabled && blood.enableBloodHatch) {
+            if (TST_BloodyHell.isBloodHatchEnabled()) {
                 infusionRecipeEcoSphereUpgrade5 = addInfusionCraftingRecipeAspectNotNull(
                     "ECO_SPHERE_UPGRADE_5",
                     GTCMItemList.EcoSphereUpgrade5.get(1),
@@ -582,7 +581,7 @@ public class TCRecipePool {
                     GTCMItemList.OffSpring.get(1), GTCMItemList.OffSpring.get(1), GTCMItemList.OffSpring.get(1) });
         }
 
-        if (blood.enabled) {
+        if (TST_BloodyHell.isEnabled()) {
             infusionRecipeBloodyHell = addInfusionCraftingRecipeAspectNotNull(
                 "BLOODY_HELL",
                 GTCMItemList.BloodyHell.get(1, 0),
@@ -614,7 +613,7 @@ public class TCRecipePool {
                     new ItemStack(WayofTime.alchemicalWizardry.ModItems.sigilOfTheFastMiner, 1),
                     new ItemStack(WayofTime.alchemicalWizardry.ModItems.itemSeerSigil, 1) });
 
-            if (blood.enableBloodHatch) {
+            if (TST_BloodyHell.isBloodHatchEnabled()) {
                 infusionRecipeBloodHatch = addInfusionCraftingRecipeAspectNotNull(
                     "BLOOD_HATCH",
                     GTCMItemList.BloodOrbHatch.get(1, 0),
@@ -742,7 +741,7 @@ public class TCRecipePool {
         }
         //spotless:on
 
-        if (TstConfig.machine(TST_LaserMeteorMiner.Settings.class).enabled) {
+        if (TST_LaserMeteorMiner.isEnabled()) {
             infusionRecipeMeteorMiner = addInfusionCraftingRecipeAspectNotNull(
                 METEOR_MINER_RESEARCH,
                 GTCMItemList.MeteorMiner.get(1),

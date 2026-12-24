@@ -42,7 +42,6 @@ import com.Nxer.TwistSpaceTechnology.util.text.ID;
 import com.Nxer.TwistSpaceTechnology.util.text.MachineMessage;
 import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
-import com.cleanroommc.modularui.drawable.UITexture;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
@@ -96,14 +95,18 @@ public class TST_Disassembler extends GTCM_MultiMachineBase<TST_Disassembler> {
         return TstConfig.machine(Settings.class);
     }
 
+    public static boolean isEnabled() {
+        return settings().enabled;
+    }
+
     // region Class Constructor
-    public TST_Disassembler(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public TST_Disassembler(int id) {
+        super(id, TEXT);
         registerTooltipCredits(ID.NXER);
     }
 
     public TST_Disassembler(String aName) {
-        super(aName);
+        super(aName, TEXT);
     }
 
     @Override
@@ -216,11 +219,6 @@ public class TST_Disassembler extends GTCM_MultiMachineBase<TST_Disassembler> {
     // region Processing Logic
     public int tierComponentCasing = -2;
     private static Set<GTRecipe> allRecipes = null;
-
-    @Override
-    public UITexture[] getMachineModeIcons() {
-        return new UITexture[0];
-    }
 
     @Override
     public int getMaxParallelRecipes() {

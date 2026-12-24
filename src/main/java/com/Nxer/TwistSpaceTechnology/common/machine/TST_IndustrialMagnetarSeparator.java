@@ -31,7 +31,6 @@ import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
 import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
-import com.cleanroommc.modularui.drawable.UITexture;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
@@ -77,14 +76,18 @@ public class TST_IndustrialMagnetarSeparator extends GTCM_MultiMachineBase<TST_I
         return TstConfig.machine(Settings.class);
     }
 
+    public static boolean isEnabled() {
+        return settings().enabled;
+    }
+
     // region Class Constructor
-    public TST_IndustrialMagnetarSeparator(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public TST_IndustrialMagnetarSeparator(int id) {
+        super(id, TEXT);
         registerTooltipCredits(ID.GODERIUM);
     }
 
     public TST_IndustrialMagnetarSeparator(String aName) {
-        super(aName);
+        super(aName, TEXT);
     }
 
     @Override
@@ -163,11 +166,6 @@ public class TST_IndustrialMagnetarSeparator extends GTCM_MultiMachineBase<TST_I
     @Override
     public RecipeMap<?> getRecipeMap() {
         return RecipeMaps.electroMagneticSeparatorRecipes;
-    }
-
-    @Override
-    public UITexture[] getMachineModeIcons() {
-        return new UITexture[0];
     }
 
     @Override

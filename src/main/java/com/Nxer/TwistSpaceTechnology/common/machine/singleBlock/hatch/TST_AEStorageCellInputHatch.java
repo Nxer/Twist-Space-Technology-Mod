@@ -107,6 +107,10 @@ public class TST_AEStorageCellInputHatch extends MTEHatchInputME
     private boolean showRecipeRemainder;
     private long lastGuiAmountRefreshTick = Long.MIN_VALUE;
 
+    public TST_AEStorageCellInputHatch(int id) {
+        this(id, "Name" + MACHINE_ID, TEXT.tr("name"), 9);
+    }
+
     public TST_AEStorageCellInputHatch(int id, String name, String nameRegional, int tier) {
         super(id, true, name, nameRegional);
         configuredTier = tier;

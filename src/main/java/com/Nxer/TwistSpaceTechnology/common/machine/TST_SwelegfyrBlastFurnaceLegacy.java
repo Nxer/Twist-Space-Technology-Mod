@@ -35,8 +35,8 @@ import gtPlusPlus.xmod.thermalfoundation.fluid.TFFluids;
 @IMetaTileEntity.SkipGenerateDescription
 public class TST_SwelegfyrBlastFurnaceLegacy extends TST_SwelegfyrBlastFurnace {
 
-    public TST_SwelegfyrBlastFurnaceLegacy(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public TST_SwelegfyrBlastFurnaceLegacy(int id) {
+        super(id, TEXT.registrationName() + "Legacy");
     }
 
     public TST_SwelegfyrBlastFurnaceLegacy(String aName) {

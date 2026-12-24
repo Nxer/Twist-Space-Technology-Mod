@@ -92,13 +92,13 @@ public class GT_TileEntity_MiracleTop extends GTCM_MultiMachineBase<GT_TileEntit
     }
 
     // region Class Constructor
-    public GT_TileEntity_MiracleTop(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public GT_TileEntity_MiracleTop(int id) {
+        super(id, TEXT);
         registerTooltipCredits(ID.NXER);
     }
 
     public GT_TileEntity_MiracleTop(String aName) {
-        super(aName);
+        super(aName, TEXT);
     }
 
     @Override
@@ -366,8 +366,16 @@ public class GT_TileEntity_MiracleTop extends GTCM_MultiMachineBase<GT_TileEntit
     // endregion
 
     // region Processing Logic
-    public static final UITexture[] tMachineModeIcons = new UITexture[] {
-        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_COMPRESSING, GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_BENDING };
+    public static final UITexture[] tMachineModeIcons = {
+        // #tr mode.0
+        // # Mode: Miracle Top (Circuit Assembler)
+        // #zh_CN 电路装配模式
+        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_COMPRESSING,
+
+        // #tr mode.1
+        // # Mode: Gravitation Inversion
+        // #zh_CN 引力逆变模式
+        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_BENDING };
 
     public int amountRings = 1;
 
@@ -383,29 +391,8 @@ public class GT_TileEntity_MiracleTop extends GTCM_MultiMachineBase<GT_TileEntit
     }
 
     @Override
-    public int totalMachineMode() {
-        /*
-         * 0 - Miracle Top Circuit Assembler
-         * 1 - Gravitation Inversion
-         */
-        return 2;
-    }
-
-    @Override
     public UITexture[] getMachineModeIcons() {
         return tMachineModeIcons;
-    }
-
-    @Override
-    public String getMachineModeName() {
-        // #tr mode.0
-        // # Mode: Miracle Top (Circuit Assembler)
-        // #zh_CN 电路装配模式
-
-        // #tr mode.1
-        // # Mode: Gravitation Inversion
-        // #zh_CN 引力逆变模式
-        return TEXT.tr("mode." + machineMode);
     }
 
     @Override

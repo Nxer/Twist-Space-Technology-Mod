@@ -18,6 +18,10 @@ public final class MachineText {
         this.id = id;
     }
 
+    public String registrationName() {
+        return "Name" + id;
+    }
+
     public static String key(String id, String suffix) {
         if (suffix.startsWith(".")) return "tst.machine." + id + suffix;
         if (NUMBERED_TOOLTIP.matcher(suffix)
@@ -67,6 +71,10 @@ public final class MachineText {
             .toPlainString() + "%";
     }
 
+    public String modeName(int mode) {
+        return tr("mode." + mode);
+    }
+
     /** Modes are supplied in the same order as mode.0, mode.1, etc. */
     public String speed(Mode... modes) {
         if (modes.length == 0) throw new IllegalArgumentException("At least one mode is required");
@@ -74,7 +82,7 @@ public final class MachineText {
             if (mode.speedMultiplier != modes[0].speedMultiplier) {
                 StringJoiner speeds = new StringJoiner(" / ");
                 for (int i = 0; i < modes.length; i++) {
-                    speeds.add(modes[i].speedPercent() + " (" + tr("mode." + i) + ")");
+                    speeds.add(modes[i].speedPercent() + " (" + modeName(i) + ")");
                 }
                 return speeds.toString();
             }

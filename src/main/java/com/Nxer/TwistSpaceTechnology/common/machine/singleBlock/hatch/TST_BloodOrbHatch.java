@@ -10,6 +10,7 @@ import org.jetbrains.annotations.Nullable;
 
 import com.Nxer.TwistSpaceTechnology.util.BloodMagicHelper;
 import com.Nxer.TwistSpaceTechnology.util.MathUtils;
+import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
 import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.Style;
@@ -44,6 +45,10 @@ public class TST_BloodOrbHatch extends MTEHatchFluidGenerator implements TSTTool
     @Override
     public Style getTooltipCreditStyle() {
         return Style.INFUSION;
+    }
+
+    public TST_BloodOrbHatch(int id) {
+        this(id, "Name" + MACHINE_ID, TEXT.tr("name"), 4);
     }
 
     public TST_BloodOrbHatch(int aID, String aName, String aNameRegional, int aTier) {
@@ -264,6 +269,13 @@ public class TST_BloodOrbHatch extends MTEHatchFluidGenerator implements TSTTool
 
     @SkipGenerateDescription
     public static class TST_Debug_BloodHatch extends TST_BloodOrbHatch {
+
+        // #tr tst.machine.BloodOrbHatchDebug.name
+        // # Debug Blood Hatch
+        // #zh_CN Debug血液仓
+        public TST_Debug_BloodHatch(int id) {
+            this(id, "Name" + MACHINE_ID + "Debug", TSTUtils.tr("tst.machine.BloodOrbHatchDebug.name"), 4);
+        }
 
         public TST_Debug_BloodHatch(int aID, String aName, String aNameRegional, int aTier) {
             super(aID, aName, aNameRegional, aTier);

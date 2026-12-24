@@ -41,7 +41,6 @@ import com.Nxer.TwistSpaceTechnology.util.text.ID;
 import com.Nxer.TwistSpaceTechnology.util.text.MachineMessage;
 import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
-import com.cleanroommc.modularui.drawable.UITexture;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
@@ -106,14 +105,18 @@ public class MM_DimensionallyTranscendentMatterPlasmaForgePrototypeMK2
         return TstConfig.machine(Settings.class);
     }
 
+    public static boolean isEnabled() {
+        return settings().enabled;
+    }
+
     // region Class Constructor
-    public MM_DimensionallyTranscendentMatterPlasmaForgePrototypeMK2(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public MM_DimensionallyTranscendentMatterPlasmaForgePrototypeMK2(int id) {
+        super(id, TEXT);
         registerTooltipCredits(ID.NXER);
     }
 
     public MM_DimensionallyTranscendentMatterPlasmaForgePrototypeMK2(String aName) {
-        super(aName);
+        super(aName, TEXT);
     }
 
     @Override
@@ -267,11 +270,6 @@ public class MM_DimensionallyTranscendentMatterPlasmaForgePrototypeMK2
     @Override
     public RecipeMap<?> getRecipeMap() {
         return RecipeMaps.plasmaForgeRecipes;
-    }
-
-    @Override
-    public UITexture[] getMachineModeIcons() {
-        return new UITexture[0];
     }
 
     @Override

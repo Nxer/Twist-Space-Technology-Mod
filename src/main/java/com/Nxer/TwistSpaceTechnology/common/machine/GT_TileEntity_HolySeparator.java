@@ -97,13 +97,13 @@ public class GT_TileEntity_HolySeparator extends GTCM_MultiMachineBase<GT_TileEn
     }
 
     // region Class Constructor
-    public GT_TileEntity_HolySeparator(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public GT_TileEntity_HolySeparator(int id) {
+        super(id, TEXT);
         registerTooltipCredits(ID.NXER);
     }
 
     public GT_TileEntity_HolySeparator(String aName) {
-        super(aName);
+        super(aName, TEXT);
     }
 
     @Override
@@ -279,8 +279,16 @@ public class GT_TileEntity_HolySeparator extends GTCM_MultiMachineBase<GT_TileEn
     // region Processing Logic
     private int piece = 1;
 
-    public static final UITexture[] tMachineModeIcons = new UITexture[] {
-        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_BENDING, GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_SINGULARITY };
+    public static final UITexture[] tMachineModeIcons = {
+        // #tr mode.0
+        // # Mode: Cutting
+        // #zh_CN 切割机模式
+        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_BENDING,
+
+        // #tr mode.1
+        // # Mode: Lathe
+        // #zh_CN 车床模式
+        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_SINGULARITY };
 
     @Override
     public RecipeMap<?> getRecipeMap() {
@@ -297,29 +305,8 @@ public class GT_TileEntity_HolySeparator extends GTCM_MultiMachineBase<GT_TileEn
     }
 
     @Override
-    public int totalMachineMode() {
-        /*
-         * 0 - Cutting Machine
-         * 1 - Lathe
-         */
-        return 2;
-    }
-
-    @Override
     public UITexture[] getMachineModeIcons() {
         return tMachineModeIcons;
-    }
-
-    @Override
-    public String getMachineModeName() {
-        // #tr mode.0
-        // # Mode: Cutting
-        // #zh_CN 切割机模式
-
-        // #tr mode.1
-        // # Mode: Lathe
-        // #zh_CN 车床模式
-        return TEXT.tr("mode." + machineMode);
     }
 
     @Override

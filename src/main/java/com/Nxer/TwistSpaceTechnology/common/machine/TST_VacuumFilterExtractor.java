@@ -79,13 +79,13 @@ public class TST_VacuumFilterExtractor extends GTCM_MultiMachineBase<TST_VacuumF
     }
 
     // region Class Constructor
-    public TST_VacuumFilterExtractor(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public TST_VacuumFilterExtractor(int id) {
+        super(id, TEXT);
         registerTooltipCredits(ID.NXER);
     }
 
     public TST_VacuumFilterExtractor(String aName) {
-        super(aName);
+        super(aName, TEXT);
     }
 
     @Override
@@ -195,8 +195,16 @@ public class TST_VacuumFilterExtractor extends GTCM_MultiMachineBase<TST_VacuumF
      */
     private int coefficientMultiplier = 1;
 
-    public static final UITexture[] tMachineModeIcons = new UITexture[] {
-        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_STEAM, GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_LPF_FLUID };
+    public static final UITexture[] tMachineModeIcons = {
+        // #tr mode.0
+        // # Mode: Distillation Tower
+        // #zh_CN 蒸馏塔模式
+        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_STEAM,
+
+        // #tr mode.1
+        // # Mode: Distillery
+        // #zh_CN 蒸馏室模式
+        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_LPF_FLUID };
 
     @Override
     public RecipeMap<?> getRecipeMap() {
@@ -213,29 +221,8 @@ public class TST_VacuumFilterExtractor extends GTCM_MultiMachineBase<TST_VacuumF
     }
 
     @Override
-    public int totalMachineMode() {
-        /*
-         * 0 - Distillation Tower
-         * 1 - Distillery
-         */
-        return 2;
-    }
-
-    @Override
     public UITexture[] getMachineModeIcons() {
         return tMachineModeIcons;
-    }
-
-    @Override
-    public String getMachineModeName() {
-        // #tr mode.0
-        // # Mode: Distillation Tower
-        // #zh_CN 蒸馏塔模式
-
-        // #tr mode.1
-        // # Mode: Distillery
-        // #zh_CN 蒸馏室模式
-        return TEXT.tr("mode." + machineMode);
     }
 
     @Override

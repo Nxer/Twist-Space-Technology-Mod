@@ -44,7 +44,6 @@ import com.Nxer.TwistSpaceTechnology.util.text.ID;
 import com.Nxer.TwistSpaceTechnology.util.text.MachineMessage;
 import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
-import com.cleanroommc.modularui.drawable.UITexture;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 
@@ -153,13 +152,13 @@ public class TST_EyeOfWood extends GTCM_MultiMachineBase<TST_EyeOfWood> {
     }
 
     // region Class Constructor
-    public TST_EyeOfWood(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public TST_EyeOfWood(int id) {
+        super(id, TEXT);
         registerTooltipCredits(ID.NXER, ART, ID.HUAN_F);
     }
 
     public TST_EyeOfWood(String aName) {
-        super(aName);
+        super(aName, TEXT);
     }
 
     @Override
@@ -274,11 +273,6 @@ public class TST_EyeOfWood extends GTCM_MultiMachineBase<TST_EyeOfWood> {
     private int storedLava = 0;
     private boolean enableRender = settings().enableRenderDefault;
     public boolean isRendering = false;
-
-    @Override
-    public UITexture[] getMachineModeIcons() {
-        return new UITexture[0];
-    }
 
     @Override
     public int getMaxParallelRecipes() {

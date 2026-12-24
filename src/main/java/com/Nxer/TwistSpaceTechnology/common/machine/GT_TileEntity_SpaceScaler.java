@@ -119,13 +119,13 @@ public class GT_TileEntity_SpaceScaler extends GTCM_MultiMachineBase<GT_TileEnti
     }
 
     // region Class Constructor
-    public GT_TileEntity_SpaceScaler(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public GT_TileEntity_SpaceScaler(int id) {
+        super(id, TEXT);
         registerTooltipCredits(ID.NXER);
     }
 
     public GT_TileEntity_SpaceScaler(String aName) {
-        super(aName);
+        super(aName, TEXT);
     }
 
     @Override
@@ -267,9 +267,30 @@ public class GT_TileEntity_SpaceScaler extends GTCM_MultiMachineBase<GT_TileEnti
     private int fieldGeneratorTier = -1;
     private int multiplier = 1;
 
-    public static final UITexture[] tMachineModeIcons = new UITexture[] {
-        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_COMPRESSING, GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_LPF_FLUID,
-        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_SEPARATOR, GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_PACKAGER,
+    public static final UITexture[] tMachineModeIcons = {
+        // #tr mode.0
+        // # Mode: Compressor
+        // #zh_CN 压缩机模式
+        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_COMPRESSING,
+
+        // #tr mode.1
+        // # Mode: Extractor
+        // #zh_CN 提取机模式
+        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_LPF_FLUID,
+
+        // #tr mode.2
+        // # Mode: Particle Collider
+        // #zh_CN 粒子对撞机模式
+        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_SEPARATOR,
+
+        // #tr mode.3
+        // # Mode: Electric Implosion Compressor
+        // #zh_CN 电动聚爆压缩机模式
+        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_PACKAGER,
+
+        // #tr mode.4
+        // # Mode: Neutronium Compressor
+        // #zh_CN 中子压缩机模式
         GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_SINGULARITY };
 
     @Override
@@ -310,44 +331,8 @@ public class GT_TileEntity_SpaceScaler extends GTCM_MultiMachineBase<GT_TileEnti
     }
 
     @Override
-    public int totalMachineMode() {
-        /*
-         * 0 - Compressor
-         * 1 - Extractor
-         * 2 - Particle Collider
-         * 3 - Electric Implosion Compressor
-         * 4 - Neutronium Compressor
-         */
-        return 5;
-    }
-
-    @Override
     public UITexture[] getMachineModeIcons() {
         return tMachineModeIcons;
-    }
-
-    @Override
-    public String getMachineModeName() {
-        // #tr mode.0
-        // # Mode: Compressor
-        // #zh_CN 压缩机模式
-
-        // #tr mode.1
-        // # Mode: Extractor
-        // #zh_CN 提取机模式
-
-        // #tr mode.2
-        // # Mode: Particle Collider
-        // #zh_CN 粒子对撞机模式
-
-        // #tr mode.3
-        // # Mode: Electric Implosion Compressor
-        // #zh_CN 电动聚爆压缩机模式
-
-        // #tr mode.4
-        // # Mode: Neutronium Compressor
-        // #zh_CN 中子压缩机模式
-        return TEXT.tr("mode." + machineMode);
     }
 
     public int getMaxParallelRecipes() {

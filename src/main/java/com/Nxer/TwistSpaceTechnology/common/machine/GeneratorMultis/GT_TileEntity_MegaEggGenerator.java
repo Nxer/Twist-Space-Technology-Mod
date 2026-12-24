@@ -35,7 +35,6 @@ import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
 import com.Nxer.TwistSpaceTechnology.util.text.MachineMessage;
 import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
-import com.cleanroommc.modularui.drawable.UITexture;
 import com.gtnewhorizon.structurelib.alignment.constructable.IConstructable;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IItemSource;
@@ -218,13 +217,13 @@ public class GT_TileEntity_MegaEggGenerator extends TST_GeneratorBase<GT_TileEnt
     }
 
     // region Class Constructor
-    public GT_TileEntity_MegaEggGenerator(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public GT_TileEntity_MegaEggGenerator(int id) {
+        super(id, TEXT);
         registerTooltipCredits(AUTHOR, ID.RH_NU, MAINTAINER, ID.TASKEREN);
     }
 
     public GT_TileEntity_MegaEggGenerator(String aName) {
-        super(aName);
+        super(aName, TEXT);
     }
 
     @Override
@@ -487,11 +486,6 @@ public class GT_TileEntity_MegaEggGenerator extends TST_GeneratorBase<GT_TileEnt
     private int mAirPosed = 0;
     private long genPower = 0L;
     private int efficiencyIncrement = 1;
-
-    @Override
-    public UITexture[] getMachineModeIcons() {
-        return new UITexture[0];
-    }
 
     /**
      * 2% max efficiency buff every 2^n pieces.

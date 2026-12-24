@@ -214,13 +214,13 @@ public class TST_StrangeMatterAggregator extends ModularizedMachineSupportAllMod
     }
 
     // region Class Constructor
-    public TST_StrangeMatterAggregator(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public TST_StrangeMatterAggregator(int id) {
+        super(id, TEXT);
         registerTooltipCredits(ID.NXER);
     }
 
     public TST_StrangeMatterAggregator(String aName) {
-        super(aName);
+        super(aName, TEXT);
     }
 
     @Override
@@ -838,11 +838,6 @@ public class TST_StrangeMatterAggregator extends ModularizedMachineSupportAllMod
     @Override
     public RecipeMap<?> getRecipeMap() {
         return GTCMRecipe.StrangeMatterAggregatorRecipeMap;
-    }
-
-    @Override
-    public com.cleanroommc.modularui.drawable.UITexture[] getMachineModeIcons() {
-        return new com.cleanroommc.modularui.drawable.UITexture[0];
     }
 
     @Override

@@ -102,13 +102,13 @@ public class GT_TileEntity_MoleculeDeconstructor extends GTCM_MultiMachineBase<G
     }
 
     // region Class Constructor
-    public GT_TileEntity_MoleculeDeconstructor(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public GT_TileEntity_MoleculeDeconstructor(int id) {
+        super(id, TEXT);
         registerTooltipCredits(ID.NXER);
     }
 
     public GT_TileEntity_MoleculeDeconstructor(String aName) {
-        super(aName);
+        super(aName, TEXT);
     }
 
     @Override
@@ -327,8 +327,16 @@ public class GT_TileEntity_MoleculeDeconstructor extends GTCM_MultiMachineBase<G
     private int glassTier = -1;
     private int piece = 1;
 
-    public static final UITexture[] tMachineModeIcons = new UITexture[] {
-        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_CHEMBATH, GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_SEPARATOR };
+    public static final UITexture[] tMachineModeIcons = {
+        // #tr mode.0
+        // # Mode: Electrolyzer
+        // #zh_CN 电解机模式
+        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_CHEMBATH,
+
+        // #tr mode.1
+        // # Mode: Centrifuge
+        // #zh_CN 离心机模式
+        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_SEPARATOR };
 
     @Override
     public RecipeMap<?> getRecipeMap() {
@@ -345,29 +353,8 @@ public class GT_TileEntity_MoleculeDeconstructor extends GTCM_MultiMachineBase<G
     }
 
     @Override
-    public int totalMachineMode() {
-        /*
-         * 0 - Electrolyzer
-         * 1 - Centrifuge
-         */
-        return 2;
-    }
-
-    @Override
     public UITexture[] getMachineModeIcons() {
         return tMachineModeIcons;
-    }
-
-    @Override
-    public String getMachineModeName() {
-        // #tr mode.0
-        // # Mode: Electrolyzer
-        // #zh_CN 电解机模式
-
-        // #tr mode.1
-        // # Mode: Centrifuge
-        // #zh_CN 离心机模式
-        return TEXT.tr("mode." + machineMode);
     }
 
     public int getMaxParallelRecipes() {

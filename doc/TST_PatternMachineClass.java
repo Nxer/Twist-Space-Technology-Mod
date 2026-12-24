@@ -98,14 +98,18 @@ public class TST_PatternMachineClass extends GTCM_MultiMachineBase<TST_PatternMa
         return TstConfig.machine(Settings.class);
     }
 
+    public static boolean isEnabled() {
+        return settings().enabled;
+    }
+
     // region Class Constructor
-    public TST_PatternMachineClass(int id, String name, String regionalName) {
-        super(id, name, regionalName);
+    public TST_PatternMachineClass(int id) {
+        super(id, TEXT);
         // Add the actual contributors here, e.g. registerTooltipCredits(ID.YOUR_ID).
     }
 
     public TST_PatternMachineClass(String name) {
-        super(name);
+        super(name, TEXT);
     }
 
     @Override
@@ -177,26 +181,21 @@ public class TST_PatternMachineClass extends GTCM_MultiMachineBase<TST_PatternMa
         return RecipeMaps.alloySmelterRecipes;
     }
 
-    @Override
-    public int totalMachineMode() {
-        return 2;
-    }
-
-    @Override
-    public UITexture[] getMachineModeIcons() {
-        return new UITexture[] { UITextures.SBF_ModeBase, UITextures.SBF_ModePassive };
-    }
-
-    @Override
-    public String getMachineModeName() {
+    private static final UITexture[] tMachineModeIcons = {
         // #tr mode.0
         // # Normal Mode
         // #zh_CN 普通模式
+        UITextures.SBF_ModeBase,
 
         // #tr mode.1
         // # Passive Mode
         // #zh_CN 被动模式
-        return TEXT.tr(machineMode == 1 ? "mode.1" : "mode.0");
+        UITextures.SBF_ModePassive
+    };
+
+    @Override
+    public UITexture[] getMachineModeIcons() {
+        return tMachineModeIcons;
     }
 
     private MachineSettings.Mode currentMode() {

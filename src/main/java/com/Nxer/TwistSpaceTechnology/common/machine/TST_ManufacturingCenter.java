@@ -121,6 +121,10 @@ public class TST_ManufacturingCenter extends GTPPMultiBlockBase<TST_Manufacturin
     }
 
     // region Class Constructor
+    public TST_ManufacturingCenter(int id) {
+        this(id, "Name" + MACHINE_ID, TEXT.tr("name"));
+    }
+
     public TST_ManufacturingCenter(int aID, String aName, String aNameRegional) {
         super(aID, aName, aNameRegional);
         registerTooltipCredits(ID.TASKEREN);

@@ -124,13 +124,13 @@ public class TST_MiracleDoor extends WirelessEnergyMultiMachineBase<TST_MiracleD
     }
 
     // region Class Constructor
-    public TST_MiracleDoor(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public TST_MiracleDoor(int id) {
+        super(id, TEXT);
         registerTooltipCredits(ID.NXER);
     }
 
     public TST_MiracleDoor(String aName) {
-        super(aName);
+        super(aName, TEXT);
     }
 
     @Override
@@ -336,8 +336,16 @@ public class TST_MiracleDoor extends WirelessEnergyMultiMachineBase<TST_MiracleD
     private int overclockParameter = 1;
     private static ItemStack IngotMold;
 
-    public static final UITexture[] tMachineModeIcons = new UITexture[] {
-        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_LPF_FLUID, GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_SINGULARITY };
+    public static final UITexture[] tMachineModeIcons = {
+        // #tr mode.0
+        // # Mode: Stellar Forge : Alloy Smelter
+        // #zh_CN 恒星锻炉: 合金冶炼模式
+        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_LPF_FLUID,
+
+        // #tr mode.1
+        // # Mode: Stellar Forge
+        // #zh_CN 恒星锻炉模式
+        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_SINGULARITY };
 
     @Override
     public RecipeMap<?> getRecipeMap() {
@@ -352,29 +360,8 @@ public class TST_MiracleDoor extends WirelessEnergyMultiMachineBase<TST_MiracleD
     }
 
     @Override
-    public int totalMachineMode() {
-        /*
-         * 0 - Alloy Smelter
-         * 1 - Stellar Forge
-         */
-        return 2;
-    }
-
-    @Override
     public UITexture[] getMachineModeIcons() {
         return tMachineModeIcons;
-    }
-
-    @Override
-    public String getMachineModeName() {
-        // #tr mode.0
-        // # Mode: Stellar Forge : Alloy Smelter
-        // #zh_CN 恒星锻炉: 合金冶炼模式
-
-        // #tr mode.1
-        // # Mode: Stellar Forge
-        // #zh_CN 恒星锻炉模式
-        return TEXT.tr("mode." + machineMode);
     }
 
     @Override

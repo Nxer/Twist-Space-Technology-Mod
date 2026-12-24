@@ -149,14 +149,18 @@ public class TST_IndistinctTentacle extends WirelessEnergyMultiMachineBase<TST_I
         return TstConfig.machine(Settings.class);
     }
 
+    public static boolean isPrototypeEnabled() {
+        return settings().enablePrototype;
+    }
+
     // region Class Constructor
-    public TST_IndistinctTentacle(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public TST_IndistinctTentacle(int id) {
+        super(id, TEXT);
         registerTooltipCredits(ID.NXER);
     }
 
     public TST_IndistinctTentacle(String aName) {
-        super(aName);
+        super(aName, TEXT);
     }
 
     @Override
@@ -324,9 +328,26 @@ public class TST_IndistinctTentacle extends WirelessEnergyMultiMachineBase<TST_I
     private int extraEuCostMultiplier = 1;
     protected boolean hasAstralArray = false;
 
-    public static final UITexture[] tMachineModeIcons = new UITexture[] {
-        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_COMPRESSING, GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_SEPARATOR,
-        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_PACKAGER, GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_BENDING };
+    public static final UITexture[] tMachineModeIcons = {
+        // #tr mode.0
+        // # Mode: Assembly Line
+        // #zh_CN 装配线模式
+        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_COMPRESSING,
+
+        // #tr mode.1
+        // # Mode: Component Assembly Line
+        // #zh_CN 部件装配线模式
+        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_SEPARATOR,
+
+        // #tr mode.2
+        // # Mode: Assembler
+        // #zh_CN 组装机模式
+        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_PACKAGER,
+
+        // #tr mode.3
+        // # Mode: Precise Assembler
+        // #zh_CN 精密组装机模式
+        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_BENDING };
 
     @Override
     public RecipeMap<?> getRecipeMap() {
@@ -349,39 +370,8 @@ public class TST_IndistinctTentacle extends WirelessEnergyMultiMachineBase<TST_I
     }
 
     @Override
-    public int totalMachineMode() {
-        /*
-         * 0 - Assembly Line
-         * 1 - Component
-         * 2 - Assembler
-         * 3 - Precise
-         */
-        return 4;
-    }
-
-    @Override
     public UITexture[] getMachineModeIcons() {
         return tMachineModeIcons;
-    }
-
-    @Override
-    public String getMachineModeName() {
-        // #tr mode.0
-        // # Mode: Assembly Line
-        // #zh_CN 装配线模式
-
-        // #tr mode.1
-        // # Mode: Component Assembly Line
-        // #zh_CN 部件装配线模式
-
-        // #tr mode.2
-        // # Mode: Assembler
-        // #zh_CN 组装机模式
-
-        // #tr mode.3
-        // # Mode: Precise Assembler
-        // #zh_CN 精密组装机模式
-        return TEXT.tr("mode." + machineMode);
     }
 
     @Override

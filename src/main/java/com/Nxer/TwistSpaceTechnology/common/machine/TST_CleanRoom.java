@@ -126,6 +126,10 @@ public class TST_CleanRoom extends MTEExtendedPowerMultiBlockBase<TST_CleanRoom>
     }
 
     // region Class Constructor
+    public TST_CleanRoom(int id) {
+        this(id, "Name" + MACHINE_ID, TEXT.tr("name"));
+    }
+
     public TST_CleanRoom(int aID, String aName, String aNameRegional) {
         super(aID, aName, aNameRegional);
         registerTooltipCredits(AUTHOR, ID.SHORDINGER, MAINTAINER, ID.LUO_YANG_YU_LI);

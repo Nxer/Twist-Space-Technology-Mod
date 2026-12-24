@@ -111,14 +111,14 @@ public class GT_TileEntity_IntensifyChemicalDistorter
     }
 
     // region Class Constructor
-    public GT_TileEntity_IntensifyChemicalDistorter(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public GT_TileEntity_IntensifyChemicalDistorter(int id) {
+        super(id, TEXT);
         machineMode = settings().defaultMode;
         registerTooltipCredits(ID.NXER);
     }
 
     public GT_TileEntity_IntensifyChemicalDistorter(String aName) {
-        super(aName);
+        super(aName, TEXT);
         machineMode = settings().defaultMode;
     }
 
@@ -264,8 +264,20 @@ public class GT_TileEntity_IntensifyChemicalDistorter
     // region Processing Logic
     private HeatingCoilLevel coilLevel = HeatingCoilLevel.None;
 
-    public static final UITexture[] tMachineModeIcons = new UITexture[] {
-        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_SINGULARITY, GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_CHEMBATH,
+    public static final UITexture[] tMachineModeIcons = {
+        // #tr mode.0
+        // # Mode: Intense Chemical Distorter
+        // #zh_CN 深度化学扭曲模式
+        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_SINGULARITY,
+
+        // #tr mode.1
+        // # Mode: Chemical Reactor
+        // #zh_CN 化学反应釜模式
+        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_CHEMBATH,
+
+        // #tr mode.2
+        // # Mode: Chemical Plant
+        // #zh_CN 化工厂模式
         GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_WASHPLANT };
 
     @Override
@@ -292,34 +304,8 @@ public class GT_TileEntity_IntensifyChemicalDistorter
     }
 
     @Override
-    public int totalMachineMode() {
-        /*
-         * 0 - Intense Chemical Distorter
-         * 1 - Chemical Reactor
-         * 2 - Chemical Plant
-         */
-        return 3;
-    }
-
-    @Override
     public UITexture[] getMachineModeIcons() {
         return tMachineModeIcons;
-    }
-
-    @Override
-    public String getMachineModeName() {
-        // #tr mode.0
-        // # Mode: Intense Chemical Distorter
-        // #zh_CN 深度化学扭曲模式
-
-        // #tr mode.1
-        // # Mode: Chemical Reactor
-        // #zh_CN 化学反应釜模式
-
-        // #tr mode.2
-        // # Mode: Chemical Plant
-        // #zh_CN 化工厂模式
-        return TEXT.tr("mode." + machineMode);
     }
 
     @Override

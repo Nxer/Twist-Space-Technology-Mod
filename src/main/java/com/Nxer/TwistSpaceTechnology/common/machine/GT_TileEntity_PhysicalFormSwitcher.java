@@ -108,13 +108,13 @@ public class GT_TileEntity_PhysicalFormSwitcher extends GTCM_MultiMachineBase<GT
     }
 
     // region Class Constructor
-    public GT_TileEntity_PhysicalFormSwitcher(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public GT_TileEntity_PhysicalFormSwitcher(int id) {
+        super(id, TEXT);
         registerTooltipCredits(ID.NXER);
     }
 
     public GT_TileEntity_PhysicalFormSwitcher(String aName) {
-        super(aName);
+        super(aName, TEXT);
     }
 
     @Override
@@ -215,8 +215,16 @@ public class GT_TileEntity_PhysicalFormSwitcher extends GTCM_MultiMachineBase<GT
     // region Processing Logic
     public int glassTier;
 
-    public static final UITexture[] tMachineModeIcons = new UITexture[] {
-        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_FORMING, GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_LPF_FLUID };
+    public static final UITexture[] tMachineModeIcons = {
+        // #tr mode.0
+        // # Mode: Fluid Solidifier
+        // #zh_CN 流体固化机模式
+        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_FORMING,
+
+        // #tr mode.1
+        // # Mode: Fluid Extractor
+        // #zh_CN 流体提取机模式
+        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_LPF_FLUID };
 
     @Override
     public RecipeMap<?> getRecipeMap() {
@@ -233,29 +241,8 @@ public class GT_TileEntity_PhysicalFormSwitcher extends GTCM_MultiMachineBase<GT
     }
 
     @Override
-    public int totalMachineMode() {
-        /*
-         * 0 - Fluid Solidifier
-         * 1 - Fluid Extractor
-         */
-        return 2;
-    }
-
-    @Override
     public UITexture[] getMachineModeIcons() {
         return tMachineModeIcons;
-    }
-
-    @Override
-    public String getMachineModeName() {
-        // #tr mode.0
-        // # Mode: Fluid Solidifier
-        // #zh_CN 流体固化机模式
-
-        // #tr mode.1
-        // # Mode: Fluid Extractor
-        // #zh_CN 流体提取机模式
-        return TEXT.tr("mode." + machineMode);
     }
 
     public int getMaxParallelRecipes() {

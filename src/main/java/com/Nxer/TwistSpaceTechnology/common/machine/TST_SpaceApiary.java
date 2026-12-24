@@ -25,6 +25,7 @@ import org.jetbrains.annotations.NotNull;
 import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
 import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
+import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.rewrites.TST_ItemID;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
 import com.Nxer.TwistSpaceTechnology.util.text.MachineMessage;
@@ -133,6 +134,10 @@ public abstract class TST_SpaceApiary extends TileEntityModuleBase implements TS
 
     private static Settings settings() {
         return TstConfig.machine(Settings.class);
+    }
+
+    public static boolean isEnabled() {
+        return settings().enabled;
     }
 
     // region Class Constructor
@@ -377,6 +382,10 @@ public abstract class TST_SpaceApiary extends TileEntityModuleBase implements TS
     public static class TST_SpaceApiaryT1 extends TST_SpaceApiary {
 
         // region Class Constructor
+        public TST_SpaceApiaryT1(int id) {
+            this(id, "Name" + MACHINE_ID + "T1", TSTUtils.tr(settings().mk1.nameKey));
+        }
+
         public TST_SpaceApiaryT1(int aID, String aName, String aNameRegional) {
             super(
                 aID,
@@ -420,6 +429,10 @@ public abstract class TST_SpaceApiary extends TileEntityModuleBase implements TS
     public static class TST_SpaceApiaryT2 extends TST_SpaceApiary {
 
         // region Class Constructor
+        public TST_SpaceApiaryT2(int id) {
+            this(id, "Name" + MACHINE_ID + "T2", TSTUtils.tr(settings().mk2.nameKey));
+        }
+
         public TST_SpaceApiaryT2(int aID, String aName, String aNameRegional) {
             super(
                 aID,
@@ -463,6 +476,10 @@ public abstract class TST_SpaceApiary extends TileEntityModuleBase implements TS
     public static class TST_SpaceApiaryT3 extends TST_SpaceApiary {
 
         // region Class Constructor
+        public TST_SpaceApiaryT3(int id) {
+            this(id, "Name" + MACHINE_ID + "T3", TSTUtils.tr(settings().mk3.nameKey));
+        }
+
         public TST_SpaceApiaryT3(int aID, String aName, String aNameRegional) {
             super(
                 aID,
@@ -506,6 +523,10 @@ public abstract class TST_SpaceApiary extends TileEntityModuleBase implements TS
     public static class TST_SpaceApiaryT4 extends TST_SpaceApiary {
 
         // region Class Constructor
+        public TST_SpaceApiaryT4(int id) {
+            this(id, "Name" + MACHINE_ID + "T4", TSTUtils.tr(settings().mk4.nameKey));
+        }
+
         public TST_SpaceApiaryT4(int aID, String aName, String aNameRegional) {
             super(
                 aID,
