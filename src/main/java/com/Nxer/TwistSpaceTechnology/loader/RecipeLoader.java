@@ -4,7 +4,6 @@ import static com.Nxer.TwistSpaceTechnology.loader.FeatureRegistration.PLAN;
 
 import com.Nxer.TwistSpaceTechnology.TwistSpaceTechnology;
 import com.Nxer.TwistSpaceTechnology.common.machine.EcoSphere.Mode.Handler.DirectedMobClonerRecipeCache;
-import com.Nxer.TwistSpaceTechnology.common.machine.GT_TileEntity_MegaBrickedBlastFurnace;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_MegaCraftingCenter;
 import com.Nxer.TwistSpaceTechnology.common.material.BECCondensates;
 import com.Nxer.TwistSpaceTechnology.loader.RegistrationPlan.Phase;
@@ -22,7 +21,6 @@ import com.Nxer.TwistSpaceTechnology.recipe.craftRecipe.item.StabilisationFieldG
 import com.Nxer.TwistSpaceTechnology.recipe.craftRecipe.machine.BottledChaosCraftingRecipes;
 import com.Nxer.TwistSpaceTechnology.recipe.craftRecipe.machine.GTCMMachineRecipes;
 import com.Nxer.TwistSpaceTechnology.recipe.craftRecipe.machine.ModularHatchesRecipes;
-import com.Nxer.TwistSpaceTechnology.recipe.craftRecipe.machine.SingleMachineRecipes;
 import com.Nxer.TwistSpaceTechnology.recipe.craftRecipe.machine.TSTBufferedEnergyHatchRecipes;
 import com.Nxer.TwistSpaceTechnology.recipe.craftRecipe.machine.TSTSolidifierHatchRecipes;
 import com.Nxer.TwistSpaceTechnology.recipe.machineRecipe.expanded.AssemblyLineWithoutResearchRecipePool;
@@ -80,7 +78,6 @@ import com.Nxer.TwistSpaceTechnology.recipe.tempRecipe.ElvenWorkshopTransitionRe
 import com.Nxer.TwistSpaceTechnology.recipe.tempRecipe.SoulFragmentRecipes;
 import com.Nxer.TwistSpaceTechnology.recipe.tempRecipe.StarThatNeverWasTransitionRecipes;
 import com.Nxer.TwistSpaceTechnology.recipe.tempRecipe.SwelegfyrTransitionRecipes;
-import com.Nxer.TwistSpaceTechnology.system.CircuitConverter.logic.StaticMiscs;
 import com.Nxer.TwistSpaceTechnology.system.ExtremeCrafting.ExtremeCraftRecipeHandler;
 import com.Nxer.TwistSpaceTechnology.system.OreProcess.logic.OP_Logic;
 import com.Nxer.TwistSpaceTechnology.system.Thaumcraft.TCRecipePool;
@@ -94,7 +91,6 @@ public class RecipeLoader {
 
         BECCondensates.loadRecipes();
 
-        // TODO Split GTCMMachineRecipes
         // Item Recipes
         SingleItemRecipes.loadRecipes();
         InfiniteFluidStorageCellRecipes.loadRecipes();
@@ -107,7 +103,6 @@ public class RecipeLoader {
         EnergySustainmentMatrixRecipes.loadRecipes();
 
         // Machine Recipes
-        SingleMachineRecipes.loadRecipes();
         TSTBufferedEnergyHatchRecipes.loadRecipes();
         ModularHatchesRecipes.loadRecipes();
 
@@ -174,8 +169,7 @@ public class RecipeLoader {
         CrystalEssentiaRecipePool.loadRecipes();
         MegaSolarPanelFactoryRecipePool.loadRecipes();
 
-        StaticMiscs.init();
-        GT_TileEntity_MegaBrickedBlastFurnace.initStatics();
+        LazyStaticsInitLoader.initStaticsOnRecipeLoad();
 
         OP_Logic.initialize();
 

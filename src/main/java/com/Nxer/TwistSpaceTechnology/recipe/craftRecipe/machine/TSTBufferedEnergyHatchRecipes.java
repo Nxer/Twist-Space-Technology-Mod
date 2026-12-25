@@ -13,7 +13,6 @@ import static com.Nxer.TwistSpaceTechnology.common.GTCMItemList.BufferedEnergyHa
 import static com.Nxer.TwistSpaceTechnology.common.GTCMItemList.BufferedEnergyHatchUV;
 import static com.Nxer.TwistSpaceTechnology.common.GTCMItemList.BufferedEnergyHatchUXV;
 import static com.Nxer.TwistSpaceTechnology.common.GTCMItemList.BufferedEnergyHatchZPM;
-import static com.Nxer.TwistSpaceTechnology.config.TstConfig.isCraftingEnabled;
 import static com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_EV;
 import static com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_HV;
 import static com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_IV;
@@ -30,16 +29,12 @@ import static com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_ZPM;
 
 import net.minecraft.item.ItemStack;
 
-import com.Nxer.TwistSpaceTechnology.common.GTCMItemList;
-import com.Nxer.TwistSpaceTechnology.common.machine.TST_CleanRoom;
-
 import gregtech.api.enums.GTValues;
 import gregtech.api.enums.ItemList;
 import gregtech.api.enums.Materials;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.interfaces.IRecipeMap;
 import gregtech.api.recipe.RecipeMaps;
-import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTOreDictUnificator;
 
 public class TSTBufferedEnergyHatchRecipes {
@@ -203,13 +198,6 @@ public class TSTBufferedEnergyHatchRecipes {
             .eut(RECIPE_UXV)
             .duration(120)
             .addTo(assembler);
-        if (isCraftingEnabled(TST_CleanRoom.class)) {
-            GTModHandler.addCraftingRecipe(
-                GTCMItemList.superCleanRoom.get(1),
-                new Object[] { "COL", "XMP", "COL", 'M', ItemList.Machine_Multi_Cleanroom, 'C',
-                    OrePrefixes.cableGt01.get(Materials.Tin), 'X', OrePrefixes.circuit.get(Materials.LV), 'O',
-                    ItemList.LV_Coil, 'L', OrePrefixes.cell.get(Materials.Lubricant), 'P', ItemList.Electric_Pump_LV });
-        }
         // GTValues.RA.stdBuilder().itemInputs(CustomItemList.Hatch_Energy_MAX.get(1)).fluidInputs().itemOutputs(BufferedEnergyHatchMAX.get(1)).noOptimize().eut(RECIPE_MAX).duration(120).addTo(assembler);
     }
 

@@ -30,9 +30,7 @@ import com.Nxer.TwistSpaceTechnology.loader.RegistrationPlan.Phase;
 import com.Nxer.TwistSpaceTechnology.loader.TCLoader;
 import com.Nxer.TwistSpaceTechnology.nei.NEIHandler;
 import com.Nxer.TwistSpaceTechnology.network.TST_Network;
-import com.Nxer.TwistSpaceTechnology.system.DimensionSystem.DimensionSystemInit;
 import com.Nxer.TwistSpaceTechnology.system.DysonSphereProgram.logic.DSP_WorldSavedData;
-import com.Nxer.TwistSpaceTechnology.system.ProcessingArrayBackend.PAHelper;
 import com.Nxer.TwistSpaceTechnology.system.Thaumcraft.TCResearchEventHandler;
 import com.Nxer.TwistSpaceTechnology.util.PatternConversionWorldSavedData;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
@@ -124,9 +122,6 @@ public class CommonProxy {
         MaterialFix.load();
         BECCondensates.initializeFluids();
         LazyStaticsInitLoader.initStaticsOnPostInit();
-        DimensionSystemInit.init();
-
-        PAHelper.initStatics();
 
         PLAN.run(Phase.POST_INIT);
 

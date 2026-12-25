@@ -198,12 +198,14 @@ import com.Nxer.TwistSpaceTechnology.common.machine.TST_BallLightning;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_BeeEngineer;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_BigBroArray;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_BiosphereIII;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_CleanRoom;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_Computer;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_CoreDeviceOfHumanPowerGenerationFacility;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_DeployedNanoCore;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_EyeOfWood;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_GiantVacuumDryingFurnace;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_HephaestusAtelier;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_HyperThermalConvector;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_IncompactCyclotron;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_IndistinctTentacle;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_IndustrialMagnetarSeparator;
@@ -216,6 +218,7 @@ import com.Nxer.TwistSpaceTechnology.common.machine.TST_MegaDigester;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_MegaMacerator;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_MegaSolarPanelFactory;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_MegaStoneBreaker;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_MicroSpaceTimeFabricatorio;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_MiracleDoor;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_NetherInterface;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_Scavenger;
@@ -327,6 +330,105 @@ public class GTCMMachineRecipes {
          * noItemInputs(); noItemOutputs(); noFluidInputs(); noFluidOutputs();
          * So had better call.
          */
+
+        // Micro Space-Time Fabricatorio
+        if (isCraftingEnabled(TST_MicroSpaceTimeFabricatorio.class)) {
+            final ItemStack eternalSingularity = getModItem("eternalsingularity", "eternal_singularity", 16);
+            if (!TestItem0.equal(eternalSingularity)) {
+                GTValues.RA.stdBuilder()
+                    .metadata(
+                        RESEARCH_ITEM,
+                        GTOreDictUnificator.get(OrePrefixes.itemCasing, Materials.TranscendentMetal, 1))
+                    .metadata(SCANNING, scanningLV(24 * HOURS))
+                    .itemInputs(
+                        GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.TranscendentMetal, 16),
+                        GTCMItemList.SpaceWarper.get(16),
+                        GTCMItemList.GravitationalLens.get(16),
+                        GTOreDictUnificator.get(OrePrefixes.circuit, Materials.UMV, 16),
+
+                        GTCMItemList.EnergyFluctuationSelfHarmonizer.get(16),
+                        GTCMItemList.PacketInformationTranslationArray.get(16),
+                        eternalSingularity,
+                        ItemList.EnergisedTesseract.get(16),
+
+                        ItemList.Field_Generator_UIV.get(16),
+                        ItemList.Emitter_UIV.get(16),
+                        ItemList.Sensor_UIV.get(16),
+                        NHItemList.HighEnergyFlowCircuit.get(16),
+
+                        GTOreDictUnificator.get(OrePrefixes.itemCasing, Materials.TranscendentMetal, 64),
+                        GTOreDictUnificator.get(OrePrefixes.wireGt16, Materials.SuperconductorUIV, 48))
+                    .fluidInputs(
+                        MUTATED_LIVING_SOLDER.getFluidStack(144 * 128),
+                        Materials.Hydrogen.getPlasma(1000 * 64),
+                        Materials.UUMatter.getFluid(1000 * 64),
+                        Materials.Quantium.getMolten(144 * 128))
+                    .itemOutputs(GTCMItemList.MicroSpaceTimeFabricatorio.get(1))
+                    .eut(RECIPE_UMV)
+                    .duration(20 * 900)
+                    .addTo(assemblyLine);
+            }
+        }
+
+        // Hyper-Thermal Convector
+        if (isCraftingEnabled(TST_HyperThermalConvector.class)) {
+            final ItemStack craftingUnit = getModItem(AppliedEnergistics2.ID, "tile.BlockCraftingUnit", 64, 2);
+            final ItemStack cpu = ModItemHandler.OpenComputers.CentralProcessingUnit_T3.get(64);
+            if (!TestItem0.equal(craftingUnit) && !TestItem0.equal(cpu)) {
+                TTRecipeAdder.addResearchableAssemblylineRecipe(
+                    ItemRefer.Extreme_Heat_Exchanger.get(1),
+                    128_000,
+                    64,
+                    800_000,
+                    4,
+                    new Object[] {
+                        ItemRefer.Extreme_Heat_Exchanger.get(64),
+                        ItemRefer.Extreme_Heat_Exchanger.get(64),
+                        ItemRefer.Extreme_Heat_Exchanger.get(64),
+                        ItemRefer.Extreme_Heat_Exchanger.get(64),
+
+                        GregtechItemList.XL_HeatExchanger.get(64),
+                        GregtechItemList.XL_HeatExchanger.get(64),
+                        GregtechItemList.XL_HeatExchanger.get(64),
+                        GregtechItemList.XL_HeatExchanger.get(64),
+
+                        craftingUnit,
+                        cpu,
+                        new Object[] { OrePrefixes.circuit.get(Materials.ZPM), 64 },
+                        ItemList.Electric_Pump_UV.get(64),
+
+                        ItemList.Reactor_Coolant_Sp_6.get(1),
+                        ItemList.Reactor_Coolant_Sp_6.get(1),
+                        ItemList.Reactor_Coolant_Sp_6.get(1),
+                        ItemList.Reactor_Coolant_Sp_6.get(1)
+                    },
+                    new FluidStack[] {
+                        MaterialsAlloy.INDALLOY_140.getFluidStack(144 * 32),
+                        MaterialsAlloy.HASTELLOY_C276.getFluidStack(144 * 256),
+                        Materials.CosmicNeutronium.getMolten(144 * 8),
+                        Materials.SuperCoolant.getFluid(1000 * 128)
+                    },
+                    GTCMItemList.HyperThermalConvector.get(1),
+                    20 * 80,
+                    (int) RECIPE_UV
+                );
+            }
+        }
+
+        // TST Cleanroom
+        if (isCraftingEnabled(TST_CleanRoom.class)) {
+            GTModHandler.addCraftingRecipe(
+                GTCMItemList.superCleanRoom.get(1),
+                new Object[] {
+                    "COL", "XMP", "COL",
+                    'M', ItemList.Machine_Multi_Cleanroom,
+                    'C', OrePrefixes.cableGt01.get(Materials.Tin),
+                    'X', OrePrefixes.circuit.get(Materials.LV),
+                    'O', ItemList.LV_Coil,
+                    'L', OrePrefixes.cell.get(Materials.Lubricant),
+                    'P', ItemList.Electric_Pump_LV
+                });
+        }
 
         // Intensify Chemical Distorter
         if (isCraftingEnabled(GT_TileEntity_IntensifyChemicalDistorter.class)) {
