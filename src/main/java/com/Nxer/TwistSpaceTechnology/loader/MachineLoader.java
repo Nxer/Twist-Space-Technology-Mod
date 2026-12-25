@@ -1,7 +1,5 @@
 package com.Nxer.TwistSpaceTechnology.loader;
 
-import static com.Nxer.TwistSpaceTechnology.config.TstConfig.isEnabled;
-
 import net.minecraft.entity.EntityList;
 
 import com.Nxer.TwistSpaceTechnology.common.GTCMItemList;
@@ -141,344 +139,126 @@ public final class MachineLoader {
 
         // region multi Machine controller
 
-        if (isEnabled(GT_TileEntity_IntensifyChemicalDistorter.class)) {
-            GTCMItemList.IntensifyChemicalDistorter.set(new GT_TileEntity_IntensifyChemicalDistorter(19001));
-        }
-        if (isEnabled(GT_TileEntity_PreciseHighEnergyPhotonicQuantumMaster.class)) {
-            GTCMItemList.PreciseHighEnergyPhotonicQuantumMaster.set(new GT_TileEntity_PreciseHighEnergyPhotonicQuantumMaster(19002));
-        }
-        if (isEnabled(GT_TileEntity_MiracleTop.class)) {
-            GTCMItemList.MiracleTop.set(new GT_TileEntity_MiracleTop(19003));
-        }
-        if (isEnabled(GT_TileEntity_MagneticDrivePressureFormer.class)) {
-            GTCMItemList.MagneticDrivePressureFormer.set(new GT_TileEntity_MagneticDrivePressureFormer(19004));
-        }
-        if (isEnabled(GT_TileEntity_PhysicalFormSwitcher.class)) {
-            GTCMItemList.PhysicalFormSwitcher.set(new GT_TileEntity_PhysicalFormSwitcher(19005));
-        }
-        if (isEnabled(GT_TileEntity_MagneticMixer.class)) {
-            GTCMItemList.MagneticMixer.set(new GT_TileEntity_MagneticMixer(19006));
-        }
-        if (isEnabled(GT_TileEntity_MagneticDomainConstructor.class)) {
-            GTCMItemList.MagneticDomainConstructor.set(new GT_TileEntity_MagneticDomainConstructor(19007));
-        }
-        if (isEnabled(GT_TileEntity_Silksong.class)) {
-            GTCMItemList.Silksong.set(new GT_TileEntity_Silksong(19008));
-        }
-        if (isEnabled(GT_TileEntity_HolySeparator.class)) {
-            GTCMItemList.HolySeparator.set(new GT_TileEntity_HolySeparator(19009));
-        }
-        if (isEnabled(GT_TileEntity_SpaceScaler.class)) {
-            GTCMItemList.SpaceScaler.set(new GT_TileEntity_SpaceScaler(19010));
-        }
-        if (isEnabled(GT_TileEntity_MoleculeDeconstructor.class)) {
-            GTCMItemList.MoleculeDeconstructor.set(new GT_TileEntity_MoleculeDeconstructor(19011));
-        }
-        if (isEnabled(GTCM_CrystallineInfinitier.class)) {
-            GTCMItemList.CrystallineInfinitier.set(new GTCM_CrystallineInfinitier(19012));
-        }
-
-        if (isEnabled(TST_DSPLauncher.class)) {
-            GTCMItemList.DSPLauncher.set(new TST_DSPLauncher(19013));
-        }
-
-        if (isEnabled(TST_DSPReceiver.class)) {
-            GTCMItemList.DSPReceiver.set(new TST_DSPReceiver(19014));
-        }
-
-        if (isEnabled(TST_ArtificialStar.class)) {
-            GTCMItemList.ArtificialStar.set(new TST_ArtificialStar(19015));
-        }
-
-        if (isEnabled(TST_MiracleDoor.class)) {
-            GTCMItemList.MiracleDoor.set(new TST_MiracleDoor(19016));
-        }
-
-        if (isEnabled(TST_OreProcessingFactory.class)) {
-            GTCMItemList.OreProcessingFactory.set(new TST_OreProcessingFactory(19017));
-        }
+        GTCMItemList.IntensifyChemicalDistorter.set(new GT_TileEntity_IntensifyChemicalDistorter(19001));
+        GTCMItemList.PreciseHighEnergyPhotonicQuantumMaster.set(new GT_TileEntity_PreciseHighEnergyPhotonicQuantumMaster(19002));
+        GTCMItemList.MiracleTop.set(new GT_TileEntity_MiracleTop(19003));
+        GTCMItemList.MagneticDrivePressureFormer.set(new GT_TileEntity_MagneticDrivePressureFormer(19004));
+        GTCMItemList.PhysicalFormSwitcher.set(new GT_TileEntity_PhysicalFormSwitcher(19005));
+        GTCMItemList.MagneticMixer.set(new GT_TileEntity_MagneticMixer(19006));
+        GTCMItemList.MagneticDomainConstructor.set(new GT_TileEntity_MagneticDomainConstructor(19007));
+        GTCMItemList.Silksong.set(new GT_TileEntity_Silksong(19008));
+        GTCMItemList.HolySeparator.set(new GT_TileEntity_HolySeparator(19009));
+        GTCMItemList.SpaceScaler.set(new GT_TileEntity_SpaceScaler(19010));
+        GTCMItemList.MoleculeDeconstructor.set(new GT_TileEntity_MoleculeDeconstructor(19011));
+        GTCMItemList.CrystallineInfinitier.set(new GTCM_CrystallineInfinitier(19012));
+        GTCMItemList.DSPLauncher.set(new TST_DSPLauncher(19013));
+        GTCMItemList.DSPReceiver.set(new TST_DSPReceiver(19014));
+        GTCMItemList.ArtificialStar.set(new TST_ArtificialStar(19015));
+        GTCMItemList.MiracleDoor.set(new TST_MiracleDoor(19016));
+        GTCMItemList.OreProcessingFactory.set(new TST_OreProcessingFactory(19017));
 
         // #tr tst.machine.MegaUniversalSpaceStation.name
         // # Mega Universal Space Station
         // #zh_CN {\RED}寰 {\AQUA}宇 {\GOLD}空 {\BLUE}间 {\DARK_GRAY}站
 
-        if (isEnabled(GTCM_ElvenWorkshop.class)) {
-            GTCMItemList.ElvenWorkshop.set(new GTCM_ElvenWorkshop(19018));
-            // TODO: Remove the transitional controller (19500) in the next version.
-            GTCMItemList.ElvenWorkshopLegacy.set(new GTCM_ElvenWorkshopLegacy(19500));
-        }
+        GTCMItemList.ElvenWorkshop.set(new GTCM_ElvenWorkshop(19018));
+        // TODO: Remove the transitional controller (19500) in the next version.
+        GTCMItemList.ElvenWorkshopLegacy.set(new GTCM_ElvenWorkshopLegacy(19500));
+        GTCMItemList.HyperSpacetimeTransformer.set(new TST_HyperSpacetimeTransformer(19019));
+        GTCMItemList.CircuitConverter.set(new TST_CircuitConverter(19020));
+        GTCMItemList.LargeIndustrialCokingFactory.set(new TST_LargeIndustrialCokingFactory(19021));
+        GTCMItemList.MegaBrickedBlastFurnace.set(new GT_TileEntity_MegaBrickedBlastFurnace(19022));
+        GTCMItemList.Scavenger.set(new TST_Scavenger(19023));
+        GTCMItemList.superCleanRoom.set(new TST_CleanRoom(19024));
+        GTCMItemList.BiosphereIII.set(new TST_BiosphereIII(19025));
+        GTCMItemList.MegaEggGenerator.set(new GT_TileEntity_MegaEggGenerator(19026));
+        GTCMItemList.AdvancedMegaOilCracker.set(new TST_AdvancedMegaOilCracker(19027));
+        GTCMItemList.IndistinctTentacle.set(new TST_IndistinctTentacle(19028));
+        GTCMItemList.AstralComputingArray.set(new TST_Computer(19029));
+        GTCMItemList.ThermalEnergyDevourer.set(new TST_ThermalEnergyDevourer(19030));
+        GTCMItemList.VacuumFilterExtractor.set(new TST_VacuumFilterExtractor(19031));
+        GTCMItemList.LargeSteamForgeHammer.set(new TST_LargeSteamForgeHammer(19032));
+        GTCMItemList.LargeSteamAlloySmelter.set(new TST_LargeSteamAlloySmelter(19033));
+        GTCMItemList.EyeOfWood.set(new TST_EyeOfWood(19034));
+        GTCMItemList.BeeEngineer.set(new TST_BeeEngineer(19035));
+        GTCMItemList.MegaMacerator.set(new TST_MegaMacerator(19036));
+        GTCMItemList.HephaestusAtelier.set(new TST_HephaestusAtelier(19037));
+        GTCMItemList.DeployedNanoCore.set(new TST_DeployedNanoCore(19038));
+        GTCMItemList.CoreDeviceOfHumanPowerGenerationFacility.set(new TST_CoreDeviceOfHumanPowerGenerationFacility(19039));
+        GTCMItemList.StarcoreMiner.set(new TST_StarcoreMiner(19040));
+        GTCMItemList.Disassembler.set(new TST_Disassembler(19041));
+        GTCMItemList.BallLightning.set(new TST_BallLightning(19046));
+        GTCMItemList.IndustrialMagicMatrix.set(new GT_TileEntity_IndustrialMagicMatrix(19047));
+        GTCMItemList.LargeCanner.set(new TST_LargeCanner(19048));
+        GTCMItemList.BigBroArray.set(new TST_BigBroArray(19049));
+        GTCMItemList.IndustrialMagnetarSeparator.set(new TST_IndustrialMagnetarSeparator(19050));
+        GTCMItemList.EcoSphereSimulator.set(new TST_EcoSphereSimulator(19051));
 
-        if (isEnabled(TST_HyperSpacetimeTransformer.class)) {
-            GTCMItemList.HyperSpacetimeTransformer.set(new TST_HyperSpacetimeTransformer(19019));
-        }
+        // #tr tst.machine.EcoSphereInputInterface.name
+        // # Eco-Sphere Input Interface
+        // #zh_CN 生态圈输入接口
+        GTCMItemList.EcoSphereInputInterface.set(
+            new TST_EcoSphereInputInterfaceHatch(
+                18849,
+                "NameEcoSphereInputInterface",
+                TSTUtils.tr("tst.machine.EcoSphereInputInterface.name"),
+                10));
 
-        if (isEnabled(TST_CircuitConverter.class)) {
-            GTCMItemList.CircuitConverter.set(new TST_CircuitConverter(19020));
-        }
+        // #tr tst.machine.EcoSphereUpgradeInterface.name
+        // # Eco-Sphere Upgrade Interface
+        // #zh_CN 生态圈升级接口
+        GTCMItemList.EcoSphereUpgradeInterface.set(
+            new TST_EcoSphereUpgradeInterfaceHatch(
+                18850,
+                "NameEcoSphereUpgradeInterface",
+                TSTUtils.tr("tst.machine.EcoSphereUpgradeInterface.name"),
+                10));
 
-        if (isEnabled(TST_LargeIndustrialCokingFactory.class)) {
-            GTCMItemList.LargeIndustrialCokingFactory.set(new TST_LargeIndustrialCokingFactory(19021));
-        }
+        GTCMItemList.ExtremeCraftCenter.set(new TST_MegaCraftingCenter(19052));
 
-        if (isEnabled(GT_TileEntity_MegaBrickedBlastFurnace.class)) {
-            GTCMItemList.MegaBrickedBlastFurnace.set(new GT_TileEntity_MegaBrickedBlastFurnace(19022));
-        }
+        // #tr tst.machine.PatternAccessHatch.name
+        // # Pattern Access Hatch
+        // #zh_CN 样板访问仓
+        GTCMItemList.PatternAccessHatch
+            .set(new TST_PatternAccessHatch(18847, "NamePatternAccessHatch", TSTUtils.tr("tst.machine.PatternAccessHatch.name"), 9));
 
-        if (isEnabled(TST_Scavenger.class)) {
-            GTCMItemList.Scavenger.set(new TST_Scavenger(19023));
-        }
-        if (isEnabled(TST_CleanRoom.class)) {
-            GTCMItemList.superCleanRoom.set(new TST_CleanRoom(19024));
-        }
-
-        if (isEnabled(TST_BiosphereIII.class)) {
-            GTCMItemList.BiosphereIII.set(new TST_BiosphereIII(19025));
-        }
-
-        if (isEnabled(GT_TileEntity_MegaEggGenerator.class)) {
-            GTCMItemList.MegaEggGenerator.set(new GT_TileEntity_MegaEggGenerator(19026));
-        }
-        if (isEnabled(TST_AdvancedMegaOilCracker.class)) {
-            GTCMItemList.AdvancedMegaOilCracker.set(new TST_AdvancedMegaOilCracker(19027));
-        }
-        if (isEnabled(TST_IndistinctTentacle.class)) {
-            GTCMItemList.IndistinctTentacle.set(new TST_IndistinctTentacle(19028));
-        }
-
-        if (isEnabled(TST_Computer.class)) {
-            GTCMItemList.AstralComputingArray.set(new TST_Computer(19029));
-        }
-
-        if (isEnabled(TST_ThermalEnergyDevourer.class)) {
-            GTCMItemList.ThermalEnergyDevourer.set(new TST_ThermalEnergyDevourer(19030));
-        }
-        if (isEnabled(TST_VacuumFilterExtractor.class)) {
-            GTCMItemList.VacuumFilterExtractor.set(new TST_VacuumFilterExtractor(19031));
-        }
-
-        if (isEnabled(TST_LargeSteamForgeHammer.class)) {
-            GTCMItemList.LargeSteamForgeHammer.set(new TST_LargeSteamForgeHammer(19032));
-        }
-
-        if (isEnabled(TST_LargeSteamAlloySmelter.class)) {
-            GTCMItemList.LargeSteamAlloySmelter.set(new TST_LargeSteamAlloySmelter(19033));
-        }
-
-        if (isEnabled(TST_EyeOfWood.class)) {
-            GTCMItemList.EyeOfWood.set(new TST_EyeOfWood(19034));
-        }
-        if (isEnabled(TST_BeeEngineer.class)) {
-            GTCMItemList.BeeEngineer.set(new TST_BeeEngineer(19035));
-        }
-        if (isEnabled(TST_MegaMacerator.class)) {
-            GTCMItemList.MegaMacerator.set(new TST_MegaMacerator(19036));
-        }
-        if (isEnabled(TST_HephaestusAtelier.class)) {
-            GTCMItemList.HephaestusAtelier.set(new TST_HephaestusAtelier(19037));
-        }
-
-        if (isEnabled(TST_DeployedNanoCore.class)) {
-            GTCMItemList.DeployedNanoCore.set(new TST_DeployedNanoCore(19038));
-        }
-
-        if (isEnabled(TST_CoreDeviceOfHumanPowerGenerationFacility.class)) {
-            GTCMItemList.CoreDeviceOfHumanPowerGenerationFacility.set(new TST_CoreDeviceOfHumanPowerGenerationFacility(19039));
-        }
-
-        if (isEnabled(TST_StarcoreMiner.class)) {
-            GTCMItemList.StarcoreMiner.set(new TST_StarcoreMiner(19040));
-        }
-
-        if (isEnabled(TST_Disassembler.class)) {
-            GTCMItemList.Disassembler.set(new TST_Disassembler(19041));
-        }
-
-        if (isEnabled(TST_BallLightning.class)) {
-            GTCMItemList.BallLightning.set(new TST_BallLightning(19046));
-        }
-
-        if (isEnabled(GT_TileEntity_IndustrialMagicMatrix.class)) {
-            GTCMItemList.IndustrialMagicMatrix.set(new GT_TileEntity_IndustrialMagicMatrix(19047));
-        }
-
-        if (isEnabled(TST_LargeCanner.class)) {
-            GTCMItemList.LargeCanner.set(new TST_LargeCanner(19048));
-        }
-
-        if (isEnabled(TST_BigBroArray.class)) {
-            GTCMItemList.BigBroArray.set(new TST_BigBroArray(19049));
-        }
-
-        if (isEnabled(TST_IndustrialMagnetarSeparator.class)) {
-            GTCMItemList.IndustrialMagnetarSeparator.set(new TST_IndustrialMagnetarSeparator(19050));
-        }
-
-        if (isEnabled(TST_EcoSphereSimulator.class)) {
-            GTCMItemList.EcoSphereSimulator.set(new TST_EcoSphereSimulator(19051));
-
-            // #tr tst.machine.EcoSphereInputInterface.name
-            // # Eco-Sphere Input Interface
-            // #zh_CN 生态圈输入接口
-            GTCMItemList.EcoSphereInputInterface.set(
-                new TST_EcoSphereInputInterfaceHatch(
-                    18849,
-                    "NameEcoSphereInputInterface",
-                    TSTUtils.tr("tst.machine.EcoSphereInputInterface.name"),
-                    10));
-
-            // #tr tst.machine.EcoSphereUpgradeInterface.name
-            // # Eco-Sphere Upgrade Interface
-            // #zh_CN 生态圈升级接口
-            GTCMItemList.EcoSphereUpgradeInterface.set(
-                new TST_EcoSphereUpgradeInterfaceHatch(
-                    18850,
-                    "NameEcoSphereUpgradeInterface",
-                    TSTUtils.tr("tst.machine.EcoSphereUpgradeInterface.name"),
-                    10));
-        }
-
-        if (isEnabled(TST_MegaCraftingCenter.class)) {
-            GTCMItemList.ExtremeCraftCenter.set(new TST_MegaCraftingCenter(19052));
-
-            // #tr tst.machine.PatternAccessHatch.name
-            // # Pattern Access Hatch
-            // #zh_CN 样板访问仓
-            GTCMItemList.PatternAccessHatch
-                .set(new TST_PatternAccessHatch(18847, "NamePatternAccessHatch", TSTUtils.tr("tst.machine.PatternAccessHatch.name"), 9));
-        }
-
-        if (isEnabled(GTCM_LightningSpire.class)) {
-            GTCMItemList.LightningSpire.set(new GTCM_LightningSpire(19053));
-        }
-
-        if (isEnabled(MM_DimensionallyTranscendentMatterPlasmaForgePrototypeMK2.class)) {
-            GTCMItemList.DimensionallyTranscendentMatterPlasmaForgePrototypeMK2.set(new MM_DimensionallyTranscendentMatterPlasmaForgePrototypeMK2(19054));
-        }
-
-        if (isEnabled(MM_LargeNeutronOscillator.class)) {
-            GTCMItemList.LargeNeutronOscillator.set(new MM_LargeNeutronOscillator(19055));
-        }
-
-        if (TST_IndistinctTentacle.isPrototypeEnabled()) {
-            GTCMItemList.IndistinctTentaclePrototypeMK2.set(new MM_IndistinctTentaclePrototypeMK2(19056));
-        }
-
-        if (isEnabled(MM_MassFabricatorGenesis.class)) {
-            GTCMItemList.MassFabricatorGenesis.set(new MM_MassFabricatorGenesis(19057));
-        }
-
-        if (isEnabled(TST_IncompactCyclotron.class)) {
-            GTCMItemList.IncompactCyclotron.set(new TST_IncompactCyclotron(19058));
-        }
-
-        if (isEnabled(TST_StrangeMatterAggregator.class)) {
-            GTCMItemList.StrangeMatterAggregator.set(new TST_StrangeMatterAggregator(19059));
-        }
-
-        if (isEnabled(TST_MicroSpaceTimeFabricatorio.class)) {
-            GTCMItemList.MicroSpaceTimeFabricatorio.set(new TST_MicroSpaceTimeFabricatorio(19060));
-        }
-
-        if (isEnabled(TST_BloodyHell.class)) {
-            GTCMItemList.BloodyHell.set(new TST_BloodyHell(19061));
-            GTCMItemList.BloodOrbHatch.set(new TST_BloodOrbHatch(18846));
-        }
-
-        if (isEnabled(TST_MegaStoneBreaker.class)) {
-            GTCMItemList.MegaStoneBreaker.set(new TST_MegaStoneBreaker(19062));
-        }
-
-        if (isEnabled(TST_ManufacturingCenter.class)) {
-            GTCMItemList.ManufacturingCenter.set(new TST_ManufacturingCenter(19063));
-        }
-
-        if (isEnabled(TST_IndustrialAlchemyTower.class)) {
-            GTCMItemList.IndustrialAlchemyTower.set(new TST_IndustrialAlchemyTower(19064));
-        }
-
-        if (isEnabled(TST_GiantVacuumDryingFurnace.class)) {
-            GTCMItemList.GiantVacuumDryingFurnace.set(new TST_GiantVacuumDryingFurnace(19065));
-        }
-
-        if (isEnabled(TST_ProcessingArray.class)) {
-            GTCMItemList.ProcessingArray.set(new TST_ProcessingArray(19066));
-        }
-
-        if (isEnabled(TST_AdvCircuitAssemblyLine.class)) {
-            GTCMItemList.AdvCircuitAssemblyLine.set(new TST_AdvCircuitAssemblyLine(19067));
-        }
-
-        if (isEnabled(TST_SwelegfyrBlastFurnace.class)) {
-            GTCMItemList.SwelegfyrBlastFurnace.set(new TST_SwelegfyrBlastFurnace(19068));
-            // TODO: Remove the transitional controller (19298) in the next version.
-            GTCMItemList.SwelegfyrBlastFurnaceLegacy.set(new TST_SwelegfyrBlastFurnaceLegacy(19298));
-        }
-
-        if (isEnabled(TST_HyperThermalConvector.class)) {
-            GTCMItemList.HyperThermalConvector.set(new TST_HyperThermalConvector(19069));
-        }
-
-        if (isEnabled(TST_PrimordialDisjunctus.class)) {
-            GTCMItemList.PrimordialDisjunctus.set(new TST_PrimordialDisjunctus(19070));
-        }
-
-        if (isEnabled(TST_SkypiercerTower.class)) {
-            GTCMItemList.SkypiercerTower.set(new TST_SkypiercerTower(19071));
-        }
-
-        if (isEnabled(TST_LaserMeteorMiner.class)) {
-            GTCMItemList.MeteorMiner.set(new TST_LaserMeteorMiner(19072));
-        }
-
-        if (isEnabled(TST_StarThatNeverWas.class)) {
-            GTCMItemList.StarThatNeverWas.set(new TST_StarThatNeverWas(19084));
-            // TODO: Remove the transitional controller (19804) in the next version.
-            GTCMItemList.StarThatNeverWasLegacy.set(new TST_StarThatNeverWasLegacy(19804));
-        }
-
-        if (isEnabled(TST_SteamBasicGenerator.class)) {
-            GTCMItemList.SteamBasicGenerator.set(new TST_SteamBasicGenerator(19073));
-        }
-
-        if (isEnabled(TST_UniversalGenerator.class)) {
-            GTCMItemList.UniversalGenerator.set(new TST_UniversalGenerator(19074));
-        }
-
-        if (isEnabled(TST_InfusionMaterialDispenser.class)) {
-            GTCMItemList.InfusionMaterialDispenser.set(new TST_InfusionMaterialDispenser(19075));
-        }
-
-        if (isEnabled(TST_LargeSolarBoiler.class)) {
-            GTCMItemList.LargeSolarBoiler.set(new TST_LargeSolarBoiler(19076));
-        }
-
-        if (isEnabled(TST_NetherInterface.class)) {
-            GTCMItemList.NetherInterface.set(new TST_NetherInterface(19077));
-        }
-
-        if (isEnabled(TST_SuperWaterPurifier.class)) {
-            GTCMItemList.SuperWaterPurifier.set(new TST_SuperWaterPurifier(19078));
-        }
-
-        if (isEnabled(TST_IntegratedAssemblyMatrix.class)) {
-            GTCMItemList.IntegratedAssemblyMatrix.set(new TST_IntegratedAssemblyMatrix(19079));
-        }
-
-        if (isEnabled(TST_MegaSolarPanelFactory.class)) {
-            GTCMItemList.MegaSolarPanelFactory.set(new TST_MegaSolarPanelFactory(19080));
-        }
-
-        if (isEnabled(TST_MegaNqReactor.class)) {
-            GTCMItemList.MegaNqReactor.set(new TST_MegaNqReactor(19081));
-        }
-
-        if (isEnabled(MM_BottledChaos.class)) {
-            GTCMItemList.BottledChaos.set(new MM_BottledChaos(19082));
-        }
-
-        if (isEnabled(TST_MegaDigester.class)) {
-            GTCMItemList.MegaDigester.set(new TST_MegaDigester(19083));
-        }
+        GTCMItemList.LightningSpire.set(new GTCM_LightningSpire(19053));
+        GTCMItemList.DimensionallyTranscendentMatterPlasmaForgePrototypeMK2.set(new MM_DimensionallyTranscendentMatterPlasmaForgePrototypeMK2(19054));
+        GTCMItemList.LargeNeutronOscillator.set(new MM_LargeNeutronOscillator(19055));
+        GTCMItemList.IndistinctTentaclePrototypeMK2.set(new MM_IndistinctTentaclePrototypeMK2(19056));
+        GTCMItemList.MassFabricatorGenesis.set(new MM_MassFabricatorGenesis(19057));
+        GTCMItemList.IncompactCyclotron.set(new TST_IncompactCyclotron(19058));
+        GTCMItemList.StrangeMatterAggregator.set(new TST_StrangeMatterAggregator(19059));
+        GTCMItemList.MicroSpaceTimeFabricatorio.set(new TST_MicroSpaceTimeFabricatorio(19060));
+        GTCMItemList.BloodyHell.set(new TST_BloodyHell(19061));
+        GTCMItemList.BloodOrbHatch.set(new TST_BloodOrbHatch(18846));
+        GTCMItemList.MegaStoneBreaker.set(new TST_MegaStoneBreaker(19062));
+        GTCMItemList.ManufacturingCenter.set(new TST_ManufacturingCenter(19063));
+        GTCMItemList.IndustrialAlchemyTower.set(new TST_IndustrialAlchemyTower(19064));
+        GTCMItemList.GiantVacuumDryingFurnace.set(new TST_GiantVacuumDryingFurnace(19065));
+        GTCMItemList.ProcessingArray.set(new TST_ProcessingArray(19066));
+        GTCMItemList.AdvCircuitAssemblyLine.set(new TST_AdvCircuitAssemblyLine(19067));
+        GTCMItemList.SwelegfyrBlastFurnace.set(new TST_SwelegfyrBlastFurnace(19068));
+        // TODO: Remove the transitional controller (19298) in the next version.
+        GTCMItemList.SwelegfyrBlastFurnaceLegacy.set(new TST_SwelegfyrBlastFurnaceLegacy(19298));
+        GTCMItemList.HyperThermalConvector.set(new TST_HyperThermalConvector(19069));
+        GTCMItemList.PrimordialDisjunctus.set(new TST_PrimordialDisjunctus(19070));
+        GTCMItemList.SkypiercerTower.set(new TST_SkypiercerTower(19071));
+        GTCMItemList.MeteorMiner.set(new TST_LaserMeteorMiner(19072));
+        GTCMItemList.StarThatNeverWas.set(new TST_StarThatNeverWas(19084));
+        // TODO: Remove the transitional controller (19804) in the next version.
+        GTCMItemList.StarThatNeverWasLegacy.set(new TST_StarThatNeverWasLegacy(19804));
+        GTCMItemList.SteamBasicGenerator.set(new TST_SteamBasicGenerator(19073));
+        GTCMItemList.UniversalGenerator.set(new TST_UniversalGenerator(19074));
+        GTCMItemList.InfusionMaterialDispenser.set(new TST_InfusionMaterialDispenser(19075));
+        GTCMItemList.LargeSolarBoiler.set(new TST_LargeSolarBoiler(19076));
+        GTCMItemList.NetherInterface.set(new TST_NetherInterface(19077));
+        GTCMItemList.SuperWaterPurifier.set(new TST_SuperWaterPurifier(19078));
+        GTCMItemList.IntegratedAssemblyMatrix.set(new TST_IntegratedAssemblyMatrix(19079));
+        GTCMItemList.MegaSolarPanelFactory.set(new TST_MegaSolarPanelFactory(19080));
+        GTCMItemList.MegaNqReactor.set(new TST_MegaNqReactor(19081));
+        GTCMItemList.BottledChaos.set(new MM_BottledChaos(19082));
+        GTCMItemList.MegaDigester.set(new TST_MegaDigester(19083));
 
         // endregion
 
@@ -741,29 +521,27 @@ public final class MachineLoader {
                 TSTUtils.tr("tst.machine.LaserFocusedSmartNode.name")));
         // endregion
 
-        if (isEnabled(TST_Computer.class)) {
-            // #tr tst.machine.FackRackHatch.name
-            // # rack simulation hack
-            // #zh_CN 机箱模拟器
-            GTCMItemList.FackRackHatch.set(
-                new GT_Hatch_RackComputationMonitor(
-                    18959,
-                    "NameFackRackHatch",
-                    TSTUtils.tr("tst.machine.FackRackHatch.name"),
-                    12,
-                    false));
+        // #tr tst.machine.FackRackHatch.name
+        // # rack simulation hack
+        // #zh_CN 机箱模拟器
+        GTCMItemList.FackRackHatch.set(
+            new GT_Hatch_RackComputationMonitor(
+                18959,
+                "NameFackRackHatch",
+                TSTUtils.tr("tst.machine.FackRackHatch.name"),
+                12,
+                false));
 
-            // #tr tst.machine.RealRackHatch.name
-            // # rack simulation controller hack
-            // #zh_CN 机箱控制器
-            GTCMItemList.RealRackHatch.set(
-                new GT_Hatch_RackComputationMonitor(
-                    18958,
-                    "NameRealRackHatch",
-                    TSTUtils.tr("tst.machine.RealRackHatch.name"),
-                    12,
-                    true));
-        }
+        // #tr tst.machine.RealRackHatch.name
+        // # rack simulation controller hack
+        // #zh_CN 机箱控制器
+        GTCMItemList.RealRackHatch.set(
+            new GT_Hatch_RackComputationMonitor(
+                18958,
+                "NameRealRackHatch",
+                TSTUtils.tr("tst.machine.RealRackHatch.name"),
+                12,
+                true));
 
         // #tr tst.machine.WirelessDataInputHatch.name
         // # Wireless Optical Slave Connector
@@ -849,574 +627,563 @@ public final class MachineLoader {
         GTCMItemList.SolidifyHatch_IV.set(
             new GT_MetaTileEntity_Hatch_Solidify(18793, "NameSolidifyHatchIV", TSTUtils.tr("tst.machine.SolidifyHatch.tier.iv.name"), 5));
 
-        if (isEnabled(TST_AdvCircuitAssemblyLine.class)) {
-            // #tr tst.machine.CircuitImprintHatch.tier.2.name
-            // # Imprint Circuit Hatch T2
-            // #zh_CN 压印电路仓T2
-            GTCMItemList.CircuitImprintHatchT2.set(
-                new TST_CircuitImprintHatch(
-                    18792,
-                    "NameCircuitImprintHatchT2",
-                    TSTUtils.tr("tst.machine.CircuitImprintHatch.tier.2.name"),
-                    8));
+        // #tr tst.machine.CircuitImprintHatch.tier.2.name
+        // # Imprint Circuit Hatch T2
+        // #zh_CN 压印电路仓T2
+        GTCMItemList.CircuitImprintHatchT2.set(
+            new TST_CircuitImprintHatch(
+                18792,
+                "NameCircuitImprintHatchT2",
+                TSTUtils.tr("tst.machine.CircuitImprintHatch.tier.2.name"),
+                8));
 
-            // #tr tst.machine.CircuitImprintHatch.tier.1.name
-            // # Imprint Circuit Hatch T1
-            // #zh_CN 压印电路仓T1
-            GTCMItemList.CircuitImprintHatchT1.set(
-                new TST_CircuitImprintHatch(
-                    18791,
-                    "NameCircuitImprintHatchT1",
-                    TSTUtils.tr("tst.machine.CircuitImprintHatch.tier.1.name"),
-                    5));
-        }
+        // #tr tst.machine.CircuitImprintHatch.tier.1.name
+        // # Imprint Circuit Hatch T1
+        // #zh_CN 压印电路仓T1
+        GTCMItemList.CircuitImprintHatchT1.set(
+            new TST_CircuitImprintHatch(
+                18791,
+                "NameCircuitImprintHatchT1",
+                TSTUtils.tr("tst.machine.CircuitImprintHatch.tier.1.name"),
+                5));
 
-        if (isEnabled(MM_BottledChaos.class)) {
-            // #tr tst.machine.BottledChaosRecipeTokenHatch.name
-            // # Bottled Chaos Credential Hatch
-            // #zh_CN 瓶中混沌凭证仓
-            GTCMItemList.BottledChaosRecipeTokenHatch.set(
-                new TST_BottledChaosRecipeTokenHatch(
-                    18790,
-                    "NameBottledChaosRecipeTokenHatch",
-                    TSTUtils.tr("tst.machine.BottledChaosRecipeTokenHatch.name"),
-                    7));
-        }
+        // #tr tst.machine.BottledChaosRecipeTokenHatch.name
+        // # Bottled Chaos Credential Hatch
+        // #zh_CN 瓶中混沌凭证仓
+        GTCMItemList.BottledChaosRecipeTokenHatch.set(
+            new TST_BottledChaosRecipeTokenHatch(
+                18790,
+                "NameBottledChaosRecipeTokenHatch",
+                TSTUtils.tr("tst.machine.BottledChaosRecipeTokenHatch.name"),
+                7));
 
         // region Modularized Stuff
 
-        if (controllers.enabled) {
+        // #tr tst.machine.DynamicParallelController.tier.1.name
+        // # Dynamic Parallel Controller Module T1
+        // #zh_CN 动态并行控制器模块T1
+        GTCMItemList.DynamicParallelControllerT1.set(
+            new DynamicParallelController(
+                18800,
+                "NameDynamicParallelControllerT1",
+                TSTUtils.tr("tst.machine.DynamicParallelController.tier.1.name"),
+                7,
+                controllers.parallel(0)));
 
-            // #tr tst.machine.DynamicParallelController.tier.1.name
-            // # Dynamic Parallel Controller Module T1
-            // #zh_CN 动态并行控制器模块T1
-            GTCMItemList.DynamicParallelControllerT1.set(
-                new DynamicParallelController(
-                    18800,
-                    "NameDynamicParallelControllerT1",
-                    TSTUtils.tr("tst.machine.DynamicParallelController.tier.1.name"),
-                    7,
-                    controllers.parallel(0)));
+        // #tr tst.machine.DynamicParallelController.tier.2.name
+        // # Dynamic Parallel Controller Module T2
+        // #zh_CN 动态并行控制器模块T2
+        GTCMItemList.DynamicParallelControllerT2.set(
+            new DynamicParallelController(
+                18801,
+                "NameDynamicParallelControllerT2",
+                TSTUtils.tr("tst.machine.DynamicParallelController.tier.2.name"),
+                8,
+                controllers.parallel(1)));
 
-            // #tr tst.machine.DynamicParallelController.tier.2.name
-            // # Dynamic Parallel Controller Module T2
-            // #zh_CN 动态并行控制器模块T2
-            GTCMItemList.DynamicParallelControllerT2.set(
-                new DynamicParallelController(
-                    18801,
-                    "NameDynamicParallelControllerT2",
-                    TSTUtils.tr("tst.machine.DynamicParallelController.tier.2.name"),
-                    8,
-                    controllers.parallel(1)));
+        // #tr tst.machine.DynamicParallelController.tier.3.name
+        // # Dynamic Parallel Controller Module T3
+        // #zh_CN 动态并行控制器模块T3
+        GTCMItemList.DynamicParallelControllerT3.set(
+            new DynamicParallelController(
+                18802,
+                "NameDynamicParallelControllerT3",
+                TSTUtils.tr("tst.machine.DynamicParallelController.tier.3.name"),
+                9,
+                controllers.parallel(2)));
 
-            // #tr tst.machine.DynamicParallelController.tier.3.name
-            // # Dynamic Parallel Controller Module T3
-            // #zh_CN 动态并行控制器模块T3
-            GTCMItemList.DynamicParallelControllerT3.set(
-                new DynamicParallelController(
-                    18802,
-                    "NameDynamicParallelControllerT3",
-                    TSTUtils.tr("tst.machine.DynamicParallelController.tier.3.name"),
-                    9,
-                    controllers.parallel(2)));
+        // #tr tst.machine.DynamicParallelController.tier.4.name
+        // # Dynamic Parallel Controller Module T4
+        // #zh_CN 动态并行控制器模块T4
+        GTCMItemList.DynamicParallelControllerT4.set(
+            new DynamicParallelController(
+                18803,
+                "NameDynamicParallelControllerT4",
+                TSTUtils.tr("tst.machine.DynamicParallelController.tier.4.name"),
+                10,
+                controllers.parallel(3)));
 
-            // #tr tst.machine.DynamicParallelController.tier.4.name
-            // # Dynamic Parallel Controller Module T4
-            // #zh_CN 动态并行控制器模块T4
-            GTCMItemList.DynamicParallelControllerT4.set(
-                new DynamicParallelController(
-                    18803,
-                    "NameDynamicParallelControllerT4",
-                    TSTUtils.tr("tst.machine.DynamicParallelController.tier.4.name"),
-                    10,
-                    controllers.parallel(3)));
+        // #tr tst.machine.DynamicParallelController.tier.5.name
+        // # Dynamic Parallel Controller Module T5
+        // #zh_CN 动态并行控制器模块T5
+        GTCMItemList.DynamicParallelControllerT5.set(
+            new DynamicParallelController(
+                18804,
+                "NameDynamicParallelControllerT5",
+                TSTUtils.tr("tst.machine.DynamicParallelController.tier.5.name"),
+                11,
+                controllers.parallel(4)));
 
-            // #tr tst.machine.DynamicParallelController.tier.5.name
-            // # Dynamic Parallel Controller Module T5
-            // #zh_CN 动态并行控制器模块T5
-            GTCMItemList.DynamicParallelControllerT5.set(
-                new DynamicParallelController(
-                    18804,
-                    "NameDynamicParallelControllerT5",
-                    TSTUtils.tr("tst.machine.DynamicParallelController.tier.5.name"),
-                    11,
-                    controllers.parallel(4)));
+        // #tr tst.machine.DynamicParallelController.tier.6.name
+        // # Dynamic Parallel Controller Module T6
+        // #zh_CN 动态并行控制器模块T6
+        GTCMItemList.DynamicParallelControllerT6.set(
+            new DynamicParallelController(
+                18805,
+                "NameDynamicParallelControllerT6",
+                TSTUtils.tr("tst.machine.DynamicParallelController.tier.6.name"),
+                12,
+                controllers.parallel(5)));
 
-            // #tr tst.machine.DynamicParallelController.tier.6.name
-            // # Dynamic Parallel Controller Module T6
-            // #zh_CN 动态并行控制器模块T6
-            GTCMItemList.DynamicParallelControllerT6.set(
-                new DynamicParallelController(
-                    18805,
-                    "NameDynamicParallelControllerT6",
-                    TSTUtils.tr("tst.machine.DynamicParallelController.tier.6.name"),
-                    12,
-                    controllers.parallel(5)));
+        // #tr tst.machine.DynamicParallelController.tier.7.name
+        // # Dynamic Parallel Controller Module T7
+        // #zh_CN 动态并行控制器模块T7
+        GTCMItemList.DynamicParallelControllerT7.set(
+            new DynamicParallelController(
+                18806,
+                "NameDynamicParallelControllerT7",
+                TSTUtils.tr("tst.machine.DynamicParallelController.tier.7.name"),
+                13,
+                controllers.parallel(6)));
 
-            // #tr tst.machine.DynamicParallelController.tier.7.name
-            // # Dynamic Parallel Controller Module T7
-            // #zh_CN 动态并行控制器模块T7
-            GTCMItemList.DynamicParallelControllerT7.set(
-                new DynamicParallelController(
-                    18806,
-                    "NameDynamicParallelControllerT7",
-                    TSTUtils.tr("tst.machine.DynamicParallelController.tier.7.name"),
-                    13,
-                    controllers.parallel(6)));
+        // #tr tst.machine.DynamicParallelController.tier.8.name
+        // # Dynamic Parallel Controller Module T8
+        // #zh_CN 动态并行控制器模块T8
+        GTCMItemList.DynamicParallelControllerT8.set(
+            new DynamicParallelController(
+                18807,
+                "NameDynamicParallelControllerT8",
+                TSTUtils.tr("tst.machine.DynamicParallelController.tier.8.name"),
+                14,
+                controllers.parallel(7)));
 
-            // #tr tst.machine.DynamicParallelController.tier.8.name
-            // # Dynamic Parallel Controller Module T8
-            // #zh_CN 动态并行控制器模块T8
-            GTCMItemList.DynamicParallelControllerT8.set(
-                new DynamicParallelController(
-                    18807,
-                    "NameDynamicParallelControllerT8",
-                    TSTUtils.tr("tst.machine.DynamicParallelController.tier.8.name"),
-                    14,
-                    controllers.parallel(7)));
+        // #tr tst.machine.StaticParallelController.tier.1.name
+        // # Static Parallel Controller Module T1
+        // #zh_CN 静态并行控制器模块T1
+        GTCMItemList.StaticParallelControllerT1.set(
+            new StaticParallelController(
+                18808,
+                "NameStaticParallelControllerT1",
+                TSTUtils.tr("tst.machine.StaticParallelController.tier.1.name"),
+                7,
+                controllers.parallel(0)));
 
-            // #tr tst.machine.StaticParallelController.tier.1.name
-            // # Static Parallel Controller Module T1
-            // #zh_CN 静态并行控制器模块T1
-            GTCMItemList.StaticParallelControllerT1.set(
-                new StaticParallelController(
-                    18808,
-                    "NameStaticParallelControllerT1",
-                    TSTUtils.tr("tst.machine.StaticParallelController.tier.1.name"),
-                    7,
-                    controllers.parallel(0)));
+        // #tr tst.machine.StaticParallelController.tier.2.name
+        // # Static Parallel Controller Module T2
+        // #zh_CN 静态并行控制器模块T2
+        GTCMItemList.StaticParallelControllerT2.set(
+            new StaticParallelController(
+                18809,
+                "NameStaticParallelControllerT2",
+                TSTUtils.tr("tst.machine.StaticParallelController.tier.2.name"),
+                8,
+                controllers.parallel(1)));
 
-            // #tr tst.machine.StaticParallelController.tier.2.name
-            // # Static Parallel Controller Module T2
-            // #zh_CN 静态并行控制器模块T2
-            GTCMItemList.StaticParallelControllerT2.set(
-                new StaticParallelController(
-                    18809,
-                    "NameStaticParallelControllerT2",
-                    TSTUtils.tr("tst.machine.StaticParallelController.tier.2.name"),
-                    8,
-                    controllers.parallel(1)));
+        // #tr tst.machine.StaticParallelController.tier.3.name
+        // # Static Parallel Controller Module T3
+        // #zh_CN 静态并行控制器模块T3
+        GTCMItemList.StaticParallelControllerT3.set(
+            new StaticParallelController(
+                18810,
+                "NameStaticParallelControllerT3",
+                TSTUtils.tr("tst.machine.StaticParallelController.tier.3.name"),
+                9,
+                controllers.parallel(2)));
 
-            // #tr tst.machine.StaticParallelController.tier.3.name
-            // # Static Parallel Controller Module T3
-            // #zh_CN 静态并行控制器模块T3
-            GTCMItemList.StaticParallelControllerT3.set(
-                new StaticParallelController(
-                    18810,
-                    "NameStaticParallelControllerT3",
-                    TSTUtils.tr("tst.machine.StaticParallelController.tier.3.name"),
-                    9,
-                    controllers.parallel(2)));
+        // #tr tst.machine.StaticParallelController.tier.4.name
+        // # Static Parallel Controller Module T4
+        // #zh_CN 静态并行控制器模块T4
+        GTCMItemList.StaticParallelControllerT4.set(
+            new StaticParallelController(
+                18811,
+                "NameStaticParallelControllerT4",
+                TSTUtils.tr("tst.machine.StaticParallelController.tier.4.name"),
+                10,
+                controllers.parallel(3)));
 
-            // #tr tst.machine.StaticParallelController.tier.4.name
-            // # Static Parallel Controller Module T4
-            // #zh_CN 静态并行控制器模块T4
-            GTCMItemList.StaticParallelControllerT4.set(
-                new StaticParallelController(
-                    18811,
-                    "NameStaticParallelControllerT4",
-                    TSTUtils.tr("tst.machine.StaticParallelController.tier.4.name"),
-                    10,
-                    controllers.parallel(3)));
+        // #tr tst.machine.StaticParallelController.tier.5.name
+        // # Static Parallel Controller Module T5
+        // #zh_CN 静态并行控制器模块T5
+        GTCMItemList.StaticParallelControllerT5.set(
+            new StaticParallelController(
+                18812,
+                "NameStaticParallelControllerT5",
+                TSTUtils.tr("tst.machine.StaticParallelController.tier.5.name"),
+                11,
+                controllers.parallel(4)));
 
-            // #tr tst.machine.StaticParallelController.tier.5.name
-            // # Static Parallel Controller Module T5
-            // #zh_CN 静态并行控制器模块T5
-            GTCMItemList.StaticParallelControllerT5.set(
-                new StaticParallelController(
-                    18812,
-                    "NameStaticParallelControllerT5",
-                    TSTUtils.tr("tst.machine.StaticParallelController.tier.5.name"),
-                    11,
-                    controllers.parallel(4)));
+        // #tr tst.machine.StaticParallelController.tier.6.name
+        // # Static Parallel Controller Module T6
+        // #zh_CN 静态并行控制器模块T6
+        GTCMItemList.StaticParallelControllerT6.set(
+            new StaticParallelController(
+                18813,
+                "NameStaticParallelControllerT6",
+                TSTUtils.tr("tst.machine.StaticParallelController.tier.6.name"),
+                12,
+                controllers.parallel(5)));
 
-            // #tr tst.machine.StaticParallelController.tier.6.name
-            // # Static Parallel Controller Module T6
-            // #zh_CN 静态并行控制器模块T6
-            GTCMItemList.StaticParallelControllerT6.set(
-                new StaticParallelController(
-                    18813,
-                    "NameStaticParallelControllerT6",
-                    TSTUtils.tr("tst.machine.StaticParallelController.tier.6.name"),
-                    12,
-                    controllers.parallel(5)));
+        // #tr tst.machine.StaticParallelController.tier.7.name
+        // # Static Parallel Controller Module T7
+        // #zh_CN 静态并行控制器模块T7
+        GTCMItemList.StaticParallelControllerT7.set(
+            new StaticParallelController(
+                18814,
+                "NameStaticParallelControllerT7",
+                TSTUtils.tr("tst.machine.StaticParallelController.tier.7.name"),
+                13,
+                controllers.parallel(6)));
 
-            // #tr tst.machine.StaticParallelController.tier.7.name
-            // # Static Parallel Controller Module T7
-            // #zh_CN 静态并行控制器模块T7
-            GTCMItemList.StaticParallelControllerT7.set(
-                new StaticParallelController(
-                    18814,
-                    "NameStaticParallelControllerT7",
-                    TSTUtils.tr("tst.machine.StaticParallelController.tier.7.name"),
-                    13,
-                    controllers.parallel(6)));
+        // #tr tst.machine.StaticParallelController.tier.8.name
+        // # Static Parallel Controller Module T8
+        // #zh_CN 静态并行控制器模块T8
+        GTCMItemList.StaticParallelControllerT8.set(
+            new StaticParallelController(
+                18815,
+                "NameStaticParallelControllerT8",
+                TSTUtils.tr("tst.machine.StaticParallelController.tier.8.name"),
+                14,
+                controllers.parallel(7)));
 
-            // #tr tst.machine.StaticParallelController.tier.8.name
-            // # Static Parallel Controller Module T8
-            // #zh_CN 静态并行控制器模块T8
-            GTCMItemList.StaticParallelControllerT8.set(
-                new StaticParallelController(
-                    18815,
-                    "NameStaticParallelControllerT8",
-                    TSTUtils.tr("tst.machine.StaticParallelController.tier.8.name"),
-                    14,
-                    controllers.parallel(7)));
+        // #tr tst.machine.DynamicSpeedController.tier.1.name
+        // # Dynamic Speed Controller Module T1
+        // #zh_CN 动态速度控制器模块T1
+        GTCMItemList.DynamicSpeedControllerT1.set(
+            new DynamicSpeedController(
+                18816,
+                "NameDynamicSpeedControllerT1",
+                TSTUtils.tr("tst.machine.DynamicSpeedController.tier.1.name"),
+                7,
+                controllers.speed(0)));
 
-            // #tr tst.machine.DynamicSpeedController.tier.1.name
-            // # Dynamic Speed Controller Module T1
-            // #zh_CN 动态速度控制器模块T1
-            GTCMItemList.DynamicSpeedControllerT1.set(
-                new DynamicSpeedController(
-                    18816,
-                    "NameDynamicSpeedControllerT1",
-                    TSTUtils.tr("tst.machine.DynamicSpeedController.tier.1.name"),
-                    7,
-                    controllers.speed(0)));
+        // #tr tst.machine.DynamicSpeedController.tier.2.name
+        // # Dynamic Speed Controller Module T2
+        // #zh_CN 动态速度控制器模块T2
+        GTCMItemList.DynamicSpeedControllerT2.set(
+            new DynamicSpeedController(
+                18817,
+                "NameDynamicSpeedControllerT2",
+                TSTUtils.tr("tst.machine.DynamicSpeedController.tier.2.name"),
+                8,
+                controllers.speed(1)));
 
-            // #tr tst.machine.DynamicSpeedController.tier.2.name
-            // # Dynamic Speed Controller Module T2
-            // #zh_CN 动态速度控制器模块T2
-            GTCMItemList.DynamicSpeedControllerT2.set(
-                new DynamicSpeedController(
-                    18817,
-                    "NameDynamicSpeedControllerT2",
-                    TSTUtils.tr("tst.machine.DynamicSpeedController.tier.2.name"),
-                    8,
-                    controllers.speed(1)));
+        // #tr tst.machine.DynamicSpeedController.tier.3.name
+        // # Dynamic Speed Controller Module T3
+        // #zh_CN 动态速度控制器模块T3
+        GTCMItemList.DynamicSpeedControllerT3.set(
+            new DynamicSpeedController(
+                18818,
+                "NameDynamicSpeedControllerT3",
+                TSTUtils.tr("tst.machine.DynamicSpeedController.tier.3.name"),
+                9,
+                controllers.speed(2)));
 
-            // #tr tst.machine.DynamicSpeedController.tier.3.name
-            // # Dynamic Speed Controller Module T3
-            // #zh_CN 动态速度控制器模块T3
-            GTCMItemList.DynamicSpeedControllerT3.set(
-                new DynamicSpeedController(
-                    18818,
-                    "NameDynamicSpeedControllerT3",
-                    TSTUtils.tr("tst.machine.DynamicSpeedController.tier.3.name"),
-                    9,
-                    controllers.speed(2)));
+        // #tr tst.machine.DynamicSpeedController.tier.4.name
+        // # Dynamic Speed Controller Module T4
+        // #zh_CN 动态速度控制器模块T4
+        GTCMItemList.DynamicSpeedControllerT4.set(
+            new DynamicSpeedController(
+                18819,
+                "NameDynamicSpeedControllerT4",
+                TSTUtils.tr("tst.machine.DynamicSpeedController.tier.4.name"),
+                10,
+                controllers.speed(3)));
 
-            // #tr tst.machine.DynamicSpeedController.tier.4.name
-            // # Dynamic Speed Controller Module T4
-            // #zh_CN 动态速度控制器模块T4
-            GTCMItemList.DynamicSpeedControllerT4.set(
-                new DynamicSpeedController(
-                    18819,
-                    "NameDynamicSpeedControllerT4",
-                    TSTUtils.tr("tst.machine.DynamicSpeedController.tier.4.name"),
-                    10,
-                    controllers.speed(3)));
+        // #tr tst.machine.DynamicSpeedController.tier.5.name
+        // # Dynamic Speed Controller Module T5
+        // #zh_CN 动态速度控制器模块T5
+        GTCMItemList.DynamicSpeedControllerT5.set(
+            new DynamicSpeedController(
+                18820,
+                "NameDynamicSpeedControllerT5",
+                TSTUtils.tr("tst.machine.DynamicSpeedController.tier.5.name"),
+                11,
+                controllers.speed(4)));
 
-            // #tr tst.machine.DynamicSpeedController.tier.5.name
-            // # Dynamic Speed Controller Module T5
-            // #zh_CN 动态速度控制器模块T5
-            GTCMItemList.DynamicSpeedControllerT5.set(
-                new DynamicSpeedController(
-                    18820,
-                    "NameDynamicSpeedControllerT5",
-                    TSTUtils.tr("tst.machine.DynamicSpeedController.tier.5.name"),
-                    11,
-                    controllers.speed(4)));
+        // #tr tst.machine.DynamicSpeedController.tier.6.name
+        // # Dynamic Speed Controller Module T6
+        // #zh_CN 动态速度控制器模块T6
+        GTCMItemList.DynamicSpeedControllerT6.set(
+            new DynamicSpeedController(
+                18821,
+                "NameDynamicSpeedControllerT6",
+                TSTUtils.tr("tst.machine.DynamicSpeedController.tier.6.name"),
+                12,
+                controllers.speed(5)));
 
-            // #tr tst.machine.DynamicSpeedController.tier.6.name
-            // # Dynamic Speed Controller Module T6
-            // #zh_CN 动态速度控制器模块T6
-            GTCMItemList.DynamicSpeedControllerT6.set(
-                new DynamicSpeedController(
-                    18821,
-                    "NameDynamicSpeedControllerT6",
-                    TSTUtils.tr("tst.machine.DynamicSpeedController.tier.6.name"),
-                    12,
-                    controllers.speed(5)));
+        // #tr tst.machine.DynamicSpeedController.tier.7.name
+        // # Dynamic Speed Controller Module T7
+        // #zh_CN 动态速度控制器模块T7
+        GTCMItemList.DynamicSpeedControllerT7.set(
+            new DynamicSpeedController(
+                18822,
+                "NameDynamicSpeedControllerT7",
+                TSTUtils.tr("tst.machine.DynamicSpeedController.tier.7.name"),
+                13,
+                controllers.speed(6)));
 
-            // #tr tst.machine.DynamicSpeedController.tier.7.name
-            // # Dynamic Speed Controller Module T7
-            // #zh_CN 动态速度控制器模块T7
-            GTCMItemList.DynamicSpeedControllerT7.set(
-                new DynamicSpeedController(
-                    18822,
-                    "NameDynamicSpeedControllerT7",
-                    TSTUtils.tr("tst.machine.DynamicSpeedController.tier.7.name"),
-                    13,
-                    controllers.speed(6)));
+        // #tr tst.machine.DynamicSpeedController.tier.8.name
+        // # Dynamic Speed Controller Module T8
+        // #zh_CN 动态速度控制器模块T8
+        GTCMItemList.DynamicSpeedControllerT8.set(
+            new DynamicSpeedController(
+                18823,
+                "NameDynamicSpeedControllerT8",
+                TSTUtils.tr("tst.machine.DynamicSpeedController.tier.8.name"),
+                14,
+                controllers.speed(7)));
 
-            // #tr tst.machine.DynamicSpeedController.tier.8.name
-            // # Dynamic Speed Controller Module T8
-            // #zh_CN 动态速度控制器模块T8
-            GTCMItemList.DynamicSpeedControllerT8.set(
-                new DynamicSpeedController(
-                    18823,
-                    "NameDynamicSpeedControllerT8",
-                    TSTUtils.tr("tst.machine.DynamicSpeedController.tier.8.name"),
-                    14,
-                    controllers.speed(7)));
+        // #tr tst.machine.StaticSpeedController.tier.1.name
+        // # Static Speed Controller Module T1
+        // #zh_CN 静态速度控制器模块T1
+        GTCMItemList.StaticSpeedControllerT1.set(
+            new StaticSpeedController(
+                18824,
+                "NameStaticSpeedControllerT1",
+                TSTUtils.tr("tst.machine.StaticSpeedController.tier.1.name"),
+                7,
+                controllers.speed(0)));
 
-            // #tr tst.machine.StaticSpeedController.tier.1.name
-            // # Static Speed Controller Module T1
-            // #zh_CN 静态速度控制器模块T1
-            GTCMItemList.StaticSpeedControllerT1.set(
-                new StaticSpeedController(
-                    18824,
-                    "NameStaticSpeedControllerT1",
-                    TSTUtils.tr("tst.machine.StaticSpeedController.tier.1.name"),
-                    7,
-                    controllers.speed(0)));
+        // #tr tst.machine.StaticSpeedController.tier.2.name
+        // # Static Speed Controller Module T2
+        // #zh_CN 静态速度控制器模块T2
+        GTCMItemList.StaticSpeedControllerT2.set(
+            new StaticSpeedController(
+                18825,
+                "NameStaticSpeedControllerT2",
+                TSTUtils.tr("tst.machine.StaticSpeedController.tier.2.name"),
+                8,
+                controllers.speed(1)));
 
-            // #tr tst.machine.StaticSpeedController.tier.2.name
-            // # Static Speed Controller Module T2
-            // #zh_CN 静态速度控制器模块T2
-            GTCMItemList.StaticSpeedControllerT2.set(
-                new StaticSpeedController(
-                    18825,
-                    "NameStaticSpeedControllerT2",
-                    TSTUtils.tr("tst.machine.StaticSpeedController.tier.2.name"),
-                    8,
-                    controllers.speed(1)));
+        // #tr tst.machine.StaticSpeedController.tier.3.name
+        // # Static Speed Controller Module T3
+        // #zh_CN 静态速度控制器模块T3
+        GTCMItemList.StaticSpeedControllerT3.set(
+            new StaticSpeedController(
+                18826,
+                "NameStaticSpeedControllerT3",
+                TSTUtils.tr("tst.machine.StaticSpeedController.tier.3.name"),
+                9,
+                controllers.speed(2)));
 
-            // #tr tst.machine.StaticSpeedController.tier.3.name
-            // # Static Speed Controller Module T3
-            // #zh_CN 静态速度控制器模块T3
-            GTCMItemList.StaticSpeedControllerT3.set(
-                new StaticSpeedController(
-                    18826,
-                    "NameStaticSpeedControllerT3",
-                    TSTUtils.tr("tst.machine.StaticSpeedController.tier.3.name"),
-                    9,
-                    controllers.speed(2)));
+        // #tr tst.machine.StaticSpeedController.tier.4.name
+        // # Static Speed Controller Module T4
+        // #zh_CN 静态速度控制器模块T4
+        GTCMItemList.StaticSpeedControllerT4.set(
+            new StaticSpeedController(
+                18827,
+                "NameStaticSpeedControllerT4",
+                TSTUtils.tr("tst.machine.StaticSpeedController.tier.4.name"),
+                10,
+                controllers.speed(3)));
 
-            // #tr tst.machine.StaticSpeedController.tier.4.name
-            // # Static Speed Controller Module T4
-            // #zh_CN 静态速度控制器模块T4
-            GTCMItemList.StaticSpeedControllerT4.set(
-                new StaticSpeedController(
-                    18827,
-                    "NameStaticSpeedControllerT4",
-                    TSTUtils.tr("tst.machine.StaticSpeedController.tier.4.name"),
-                    10,
-                    controllers.speed(3)));
+        // #tr tst.machine.StaticSpeedController.tier.5.name
+        // # Static Speed Controller Module T5
+        // #zh_CN 静态速度控制器模块T5
+        GTCMItemList.StaticSpeedControllerT5.set(
+            new StaticSpeedController(
+                18828,
+                "NameStaticSpeedControllerT5",
+                TSTUtils.tr("tst.machine.StaticSpeedController.tier.5.name"),
+                11,
+                controllers.speed(4)));
 
-            // #tr tst.machine.StaticSpeedController.tier.5.name
-            // # Static Speed Controller Module T5
-            // #zh_CN 静态速度控制器模块T5
-            GTCMItemList.StaticSpeedControllerT5.set(
-                new StaticSpeedController(
-                    18828,
-                    "NameStaticSpeedControllerT5",
-                    TSTUtils.tr("tst.machine.StaticSpeedController.tier.5.name"),
-                    11,
-                    controllers.speed(4)));
+        // #tr tst.machine.StaticSpeedController.tier.6.name
+        // # Static Speed Controller Module T6
+        // #zh_CN 静态速度控制器模块T6
+        GTCMItemList.StaticSpeedControllerT6.set(
+            new StaticSpeedController(
+                18829,
+                "NameStaticSpeedControllerT6",
+                TSTUtils.tr("tst.machine.StaticSpeedController.tier.6.name"),
+                12,
+                controllers.speed(5)));
 
-            // #tr tst.machine.StaticSpeedController.tier.6.name
-            // # Static Speed Controller Module T6
-            // #zh_CN 静态速度控制器模块T6
-            GTCMItemList.StaticSpeedControllerT6.set(
-                new StaticSpeedController(
-                    18829,
-                    "NameStaticSpeedControllerT6",
-                    TSTUtils.tr("tst.machine.StaticSpeedController.tier.6.name"),
-                    12,
-                    controllers.speed(5)));
+        // #tr tst.machine.StaticSpeedController.tier.7.name
+        // # Static Speed Controller Module T7
+        // #zh_CN 静态速度控制器模块T7
+        GTCMItemList.StaticSpeedControllerT7.set(
+            new StaticSpeedController(
+                18830,
+                "NameStaticSpeedControllerT7",
+                TSTUtils.tr("tst.machine.StaticSpeedController.tier.7.name"),
+                13,
+                controllers.speed(6)));
 
-            // #tr tst.machine.StaticSpeedController.tier.7.name
-            // # Static Speed Controller Module T7
-            // #zh_CN 静态速度控制器模块T7
-            GTCMItemList.StaticSpeedControllerT7.set(
-                new StaticSpeedController(
-                    18830,
-                    "NameStaticSpeedControllerT7",
-                    TSTUtils.tr("tst.machine.StaticSpeedController.tier.7.name"),
-                    13,
-                    controllers.speed(6)));
+        // #tr tst.machine.StaticSpeedController.tier.8.name
+        // # Static Speed Controller Module T8
+        // #zh_CN 静态速度控制器模块T8
+        GTCMItemList.StaticSpeedControllerT8.set(
+            new StaticSpeedController(
+                18831,
+                "NameStaticSpeedControllerT8",
+                TSTUtils.tr("tst.machine.StaticSpeedController.tier.8.name"),
+                14,
+                controllers.speed(7)));
 
-            // #tr tst.machine.StaticSpeedController.tier.8.name
-            // # Static Speed Controller Module T8
-            // #zh_CN 静态速度控制器模块T8
-            GTCMItemList.StaticSpeedControllerT8.set(
-                new StaticSpeedController(
-                    18831,
-                    "NameStaticSpeedControllerT8",
-                    TSTUtils.tr("tst.machine.StaticSpeedController.tier.8.name"),
-                    14,
-                    controllers.speed(7)));
+        // #tr tst.machine.StaticPowerConsumptionController.tier.1.name
+        // # Static Power Consumption Controller Module T1
+        // #zh_CN 静态耗能控制器模块T1
+        GTCMItemList.StaticPowerConsumptionControllerT1.set(
+            new StaticPowerConsumptionController(
+                18832,
+                "NameStaticPowerConsumptionControllerT1",
+                TSTUtils.tr("tst.machine.StaticPowerConsumptionController.tier.1.name"),
+                7,
+                (float) controllers.power(0)));
 
-            // #tr tst.machine.StaticPowerConsumptionController.tier.1.name
-            // # Static Power Consumption Controller Module T1
-            // #zh_CN 静态耗能控制器模块T1
-            GTCMItemList.StaticPowerConsumptionControllerT1.set(
-                new StaticPowerConsumptionController(
-                    18832,
-                    "NameStaticPowerConsumptionControllerT1",
-                    TSTUtils.tr("tst.machine.StaticPowerConsumptionController.tier.1.name"),
-                    7,
-                    (float) controllers.power(0)));
+        // #tr tst.machine.StaticPowerConsumptionController.tier.2.name
+        // # Static Power Consumption Controller Module T2
+        // #zh_CN 静态耗能控制器模块T2
+        GTCMItemList.StaticPowerConsumptionControllerT2.set(
+            new StaticPowerConsumptionController(
+                18833,
+                "NameStaticPowerConsumptionControllerT2",
+                TSTUtils.tr("tst.machine.StaticPowerConsumptionController.tier.2.name"),
+                8,
+                (float) controllers.power(1)));
 
-            // #tr tst.machine.StaticPowerConsumptionController.tier.2.name
-            // # Static Power Consumption Controller Module T2
-            // #zh_CN 静态耗能控制器模块T2
-            GTCMItemList.StaticPowerConsumptionControllerT2.set(
-                new StaticPowerConsumptionController(
-                    18833,
-                    "NameStaticPowerConsumptionControllerT2",
-                    TSTUtils.tr("tst.machine.StaticPowerConsumptionController.tier.2.name"),
-                    8,
-                    (float) controllers.power(1)));
+        // #tr tst.machine.StaticPowerConsumptionController.tier.3.name
+        // # Static Power Consumption Controller Module T3
+        // #zh_CN 静态耗能控制器模块T3
+        GTCMItemList.StaticPowerConsumptionControllerT3.set(
+            new StaticPowerConsumptionController(
+                18834,
+                "NameStaticPowerConsumptionControllerT3",
+                TSTUtils.tr("tst.machine.StaticPowerConsumptionController.tier.3.name"),
+                9,
+                (float) controllers.power(2)));
 
-            // #tr tst.machine.StaticPowerConsumptionController.tier.3.name
-            // # Static Power Consumption Controller Module T3
-            // #zh_CN 静态耗能控制器模块T3
-            GTCMItemList.StaticPowerConsumptionControllerT3.set(
-                new StaticPowerConsumptionController(
-                    18834,
-                    "NameStaticPowerConsumptionControllerT3",
-                    TSTUtils.tr("tst.machine.StaticPowerConsumptionController.tier.3.name"),
-                    9,
-                    (float) controllers.power(2)));
+        // #tr tst.machine.StaticPowerConsumptionController.tier.4.name
+        // # Static Power Consumption Controller Module T4
+        // #zh_CN 静态耗能控制器模块T4
+        GTCMItemList.StaticPowerConsumptionControllerT4.set(
+            new StaticPowerConsumptionController(
+                18835,
+                "NameStaticPowerConsumptionControllerT4",
+                TSTUtils.tr("tst.machine.StaticPowerConsumptionController.tier.4.name"),
+                10,
+                (float) controllers.power(3)));
 
-            // #tr tst.machine.StaticPowerConsumptionController.tier.4.name
-            // # Static Power Consumption Controller Module T4
-            // #zh_CN 静态耗能控制器模块T4
-            GTCMItemList.StaticPowerConsumptionControllerT4.set(
-                new StaticPowerConsumptionController(
-                    18835,
-                    "NameStaticPowerConsumptionControllerT4",
-                    TSTUtils.tr("tst.machine.StaticPowerConsumptionController.tier.4.name"),
-                    10,
-                    (float) controllers.power(3)));
+        // #tr tst.machine.StaticPowerConsumptionController.tier.5.name
+        // # Static Power Consumption Controller Module T5
+        // #zh_CN 静态耗能控制器模块T5
+        GTCMItemList.StaticPowerConsumptionControllerT5.set(
+            new StaticPowerConsumptionController(
+                18836,
+                "NameStaticPowerConsumptionControllerT5",
+                TSTUtils.tr("tst.machine.StaticPowerConsumptionController.tier.5.name"),
+                11,
+                (float) controllers.power(4)));
 
-            // #tr tst.machine.StaticPowerConsumptionController.tier.5.name
-            // # Static Power Consumption Controller Module T5
-            // #zh_CN 静态耗能控制器模块T5
-            GTCMItemList.StaticPowerConsumptionControllerT5.set(
-                new StaticPowerConsumptionController(
-                    18836,
-                    "NameStaticPowerConsumptionControllerT5",
-                    TSTUtils.tr("tst.machine.StaticPowerConsumptionController.tier.5.name"),
-                    11,
-                    (float) controllers.power(4)));
+        // #tr tst.machine.StaticPowerConsumptionController.tier.6.name
+        // # Static Power Consumption Controller Module T6
+        // #zh_CN 静态耗能控制器模块T6
+        GTCMItemList.StaticPowerConsumptionControllerT6.set(
+            new StaticPowerConsumptionController(
+                18837,
+                "NameStaticPowerConsumptionControllerT6",
+                TSTUtils.tr("tst.machine.StaticPowerConsumptionController.tier.6.name"),
+                12,
+                (float) controllers.power(5)));
 
-            // #tr tst.machine.StaticPowerConsumptionController.tier.6.name
-            // # Static Power Consumption Controller Module T6
-            // #zh_CN 静态耗能控制器模块T6
-            GTCMItemList.StaticPowerConsumptionControllerT6.set(
-                new StaticPowerConsumptionController(
-                    18837,
-                    "NameStaticPowerConsumptionControllerT6",
-                    TSTUtils.tr("tst.machine.StaticPowerConsumptionController.tier.6.name"),
-                    12,
-                    (float) controllers.power(5)));
+        // #tr tst.machine.StaticPowerConsumptionController.tier.7.name
+        // # Static Power Consumption Controller Module T7
+        // #zh_CN 静态耗能控制器模块T7
+        GTCMItemList.StaticPowerConsumptionControllerT7.set(
+            new StaticPowerConsumptionController(
+                18838,
+                "NameStaticPowerConsumptionControllerT7",
+                TSTUtils.tr("tst.machine.StaticPowerConsumptionController.tier.7.name"),
+                13,
+                (float) controllers.power(6)));
 
-            // #tr tst.machine.StaticPowerConsumptionController.tier.7.name
-            // # Static Power Consumption Controller Module T7
-            // #zh_CN 静态耗能控制器模块T7
-            GTCMItemList.StaticPowerConsumptionControllerT7.set(
-                new StaticPowerConsumptionController(
-                    18838,
-                    "NameStaticPowerConsumptionControllerT7",
-                    TSTUtils.tr("tst.machine.StaticPowerConsumptionController.tier.7.name"),
-                    13,
-                    (float) controllers.power(6)));
+        // #tr tst.machine.StaticPowerConsumptionController.tier.8.name
+        // # Static Power Consumption Controller Module T8
+        // #zh_CN 静态耗能控制器模块T8
+        GTCMItemList.StaticPowerConsumptionControllerT8.set(
+            new StaticPowerConsumptionController(
+                18839,
+                "NameStaticPowerConsumptionControllerT8",
+                TSTUtils.tr("tst.machine.StaticPowerConsumptionController.tier.8.name"),
+                14,
+                (float) controllers.power(7)));
 
-            // #tr tst.machine.StaticPowerConsumptionController.tier.8.name
-            // # Static Power Consumption Controller Module T8
-            // #zh_CN 静态耗能控制器模块T8
-            GTCMItemList.StaticPowerConsumptionControllerT8.set(
-                new StaticPowerConsumptionController(
-                    18839,
-                    "NameStaticPowerConsumptionControllerT8",
-                    TSTUtils.tr("tst.machine.StaticPowerConsumptionController.tier.8.name"),
-                    14,
-                    (float) controllers.power(7)));
+        // #tr tst.machine.LowSpeedPerfectOverclockController.name
+        // # Low Speed Perfect Overclock Controller Module
+        // #zh_CN 低速无损超频控制器模块
+        GTCMItemList.LowSpeedPerfectOverclockController.set(
+            new StaticOverclockController(
+                18840,
+                "NameLowSpeedPerfectOverclockController",
+                TSTUtils.tr("tst.machine.LowSpeedPerfectOverclockController.name"),
+                12,
+                2,
+                2));
 
-            // #tr tst.machine.LowSpeedPerfectOverclockController.name
-            // # Low Speed Perfect Overclock Controller Module
-            // #zh_CN 低速无损超频控制器模块
-            GTCMItemList.LowSpeedPerfectOverclockController.set(
-                new StaticOverclockController(
-                    18840,
-                    "NameLowSpeedPerfectOverclockController",
-                    TSTUtils.tr("tst.machine.LowSpeedPerfectOverclockController.name"),
-                    12,
-                    2,
-                    2));
+        // #tr tst.machine.PerfectOverclockController.name
+        // # Perfect Overclock Controller Module
+        // #zh_CN 无损超频控制器模块
+        GTCMItemList.PerfectOverclockController.set(
+            new StaticOverclockController(
+                18841,
+                "NamePerfectOverclockController",
+                TSTUtils.tr("tst.machine.PerfectOverclockController.name"),
+                13,
+                4,
+                4));
 
-            // #tr tst.machine.PerfectOverclockController.name
-            // # Perfect Overclock Controller Module
-            // #zh_CN 无损超频控制器模块
-            GTCMItemList.PerfectOverclockController.set(
-                new StaticOverclockController(
-                    18841,
-                    "NamePerfectOverclockController",
-                    TSTUtils.tr("tst.machine.PerfectOverclockController.name"),
-                    13,
-                    4,
-                    4));
+        // #tr tst.machine.SingularityPerfectOverclockController.name
+        // # Singularity Perfect Overclock Controller Module
+        // #zh_CN 奇点无损超频控制器模块
+        GTCMItemList.SingularityPerfectOverclockController.set(
+            new StaticOverclockController(
+                18842,
+                "NameSingularityPerfectOverclockController",
+                TSTUtils.tr("tst.machine.SingularityPerfectOverclockController.name"),
+                14,
+                8,
+                4));
 
-            // #tr tst.machine.SingularityPerfectOverclockController.name
-            // # Singularity Perfect Overclock Controller Module
-            // #zh_CN 奇点无损超频控制器模块
-            GTCMItemList.SingularityPerfectOverclockController.set(
-                new StaticOverclockController(
-                    18842,
-                    "NameSingularityPerfectOverclockController",
-                    TSTUtils.tr("tst.machine.SingularityPerfectOverclockController.name"),
-                    14,
-                    8,
-                    4));
+        /*
+         * LV=1
+         * MV=2
+         * HV=3
+         * EV=4
+         * IV=5
+         * LuV=6
+         * ZPM=7 8
+         * UV=8 128
+         * UHV=9 2,048
+         * UEV=10 32,768
+         * UIV=11 524,288
+         * UMV=12 8,388,608
+         * UXV=13 134,217,728
+         * MAX=14 2,147,483,648
+         */
 
-            /*
-             * LV=1
-             * MV=2
-             * HV=3
-             * EV=4
-             * IV=5
-             * LuV=6
-             * ZPM=7 8
-             * UV=8 128
-             * UHV=9 2,048
-             * UEV=10 32,768
-             * UIV=11 524,288
-             * UMV=12 8,388,608
-             * UXV=13 134,217,728
-             * MAX=14 2,147,483,648
-             */
+        // #tr tst.machine.ExecutionCore.name
+        // # Execution Core Module
+        // #zh_CN 执行核心模块
+        GTCMItemList.ExecutionCore
+            .set(new ExecutionCore(18843, "NameExecutionCore", TSTUtils.tr("tst.machine.ExecutionCore.name"), 8));
 
-            // #tr tst.machine.ExecutionCore.name
-            // # Execution Core Module
-            // #zh_CN 执行核心模块
-            GTCMItemList.ExecutionCore
-                .set(new ExecutionCore(18843, "NameExecutionCore", TSTUtils.tr("tst.machine.ExecutionCore.name"), 8));
+        // #tr tst.machine.AdvancedExecutionCore.name
+        // # Advanced Execution Core Module
+        // #zh_CN 高级执行核心模块
+        GTCMItemList.AdvancedExecutionCore.set(
+            new AdvExecutionCore(18844, "NameAdvancedExecutionCore", TSTUtils.tr("tst.machine.AdvancedExecutionCore.name"), 10));
 
-            // #tr tst.machine.AdvancedExecutionCore.name
-            // # Advanced Execution Core Module
-            // #zh_CN 高级执行核心模块
-            GTCMItemList.AdvancedExecutionCore.set(
-                new AdvExecutionCore(18844, "NameAdvancedExecutionCore", TSTUtils.tr("tst.machine.AdvancedExecutionCore.name"), 10));
-
-            // #tr tst.machine.PerfectExecutionCore.name
-            // # Perfect Execution Core Module
-            // #zh_CN 完美执行核心模块
-            GTCMItemList.PerfectExecutionCore.set(
-                new PerfectExecutionCore(
-                    18845,
-                    "NamePerfectExecutionCore",
-                    TSTUtils.tr("tst.machine.PerfectExecutionCore.name"),
-                    12));
-        }
+        // #tr tst.machine.PerfectExecutionCore.name
+        // # Perfect Execution Core Module
+        // #zh_CN 完美执行核心模块
+        GTCMItemList.PerfectExecutionCore.set(
+            new PerfectExecutionCore(
+                18845,
+                "NamePerfectExecutionCore",
+                TSTUtils.tr("tst.machine.PerfectExecutionCore.name"),
+                12));
 
         // endregion
 
-        if (isEnabled(TST_BloodyHell.class)) {
-            GTCMItemList.BloodOrbHatchDebug.set(new TST_BloodOrbHatch.TST_Debug_BloodHatch(18848));
-        }
+        GTCMItemList.BloodOrbHatchDebug.set(new TST_BloodOrbHatch.TST_Debug_BloodHatch(18848));
     }
 
     public static void loadMachinePostInit() {
-        if (isEnabled(TST_SpaceApiary.class)) {
-            GTCMItemList.SpaceApiaryT1.set(new TST_SpaceApiary.TST_SpaceApiaryT1(19042));
-            GTCMItemList.SpaceApiaryT2.set(new TST_SpaceApiary.TST_SpaceApiaryT2(19043));
-            GTCMItemList.SpaceApiaryT3.set(new TST_SpaceApiary.TST_SpaceApiaryT3(19044));
-            GTCMItemList.SpaceApiaryT4.set(new TST_SpaceApiary.TST_SpaceApiaryT4(19045));
-        }
+        GTCMItemList.SpaceApiaryT1.set(new TST_SpaceApiary.TST_SpaceApiaryT1(19042));
+        GTCMItemList.SpaceApiaryT2.set(new TST_SpaceApiary.TST_SpaceApiaryT2(19043));
+        GTCMItemList.SpaceApiaryT3.set(new TST_SpaceApiary.TST_SpaceApiaryT3(19044));
+        GTCMItemList.SpaceApiaryT4.set(new TST_SpaceApiary.TST_SpaceApiaryT4(19045));
     }
 }
 // spotless:on

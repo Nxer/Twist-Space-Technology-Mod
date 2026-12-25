@@ -1,6 +1,7 @@
 package com.Nxer.TwistSpaceTechnology.common.machine;
 
 import static com.Nxer.TwistSpaceTechnology.common.machine.MiscHelper.scanningLV;
+import static com.Nxer.TwistSpaceTechnology.config.TstConfig.isCraftingEnabled;
 import static gregtech.api.enums.Textures.BlockIcons.MACHINE_CASING_ROBUST_TUNGSTENSTEEL;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_ASSEMBLY_LINE;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_ASSEMBLY_LINE_ACTIVE;
@@ -1311,22 +1312,24 @@ public class TST_BigBroArray extends GTCM_MultiMachineBase<TST_BigBroArray> impl
     }
 
     public static void addRecipes() {
-        GTValues.RA.stdBuilder()
-            .itemInputs(
-                GTCMItemList.ResearchOnAncientPA.get(16),
-                ItemList.Robot_Arm_IV.get(32),
-                ItemList.Emitter_IV.get(32),
-                ItemList.Field_Generator_IV.get(32),
-                GTOreDictUnificator.get(OrePrefixes.wireGt01, Materials.SuperconductorIV, 64),
-                GTOreDictUnificator.get(OrePrefixes.wireGt01, Materials.SuperconductorIV, 64),
-                GTOreDictUnificator.get(OrePrefixes.wireGt01, Materials.SuperconductorIV, 64),
-                GTOreDictUnificator.get(OrePrefixes.wireGt01, Materials.SuperconductorIV, 64))
-            .fluidInputs(MaterialsAlloy.NITINOL_60.getFluidStack(24576))
-            .itemOutputs(GTCMItemList.BigBroArray.get(1))
+        if (isCraftingEnabled(TST_BigBroArray.class)) {
+            GTValues.RA.stdBuilder()
+                .itemInputs(
+                    GTCMItemList.ResearchOnAncientPA.get(16),
+                    ItemList.Robot_Arm_IV.get(32),
+                    ItemList.Emitter_IV.get(32),
+                    ItemList.Field_Generator_IV.get(32),
+                    GTOreDictUnificator.get(OrePrefixes.wireGt01, Materials.SuperconductorIV, 64),
+                    GTOreDictUnificator.get(OrePrefixes.wireGt01, Materials.SuperconductorIV, 64),
+                    GTOreDictUnificator.get(OrePrefixes.wireGt01, Materials.SuperconductorIV, 64),
+                    GTOreDictUnificator.get(OrePrefixes.wireGt01, Materials.SuperconductorIV, 64))
+                .fluidInputs(MaterialsAlloy.NITINOL_60.getFluidStack(24576))
+                .itemOutputs(GTCMItemList.BigBroArray.get(1))
 
-            .eut(TierEU.RECIPE_IV)
-            .duration(20 * 1200)
-            .addTo(RecipeMaps.assemblerRecipes);
+                .eut(TierEU.RECIPE_IV)
+                .duration(20 * 1200)
+                .addTo(RecipeMaps.assemblerRecipes);
+        }
 
         GTValues.RA.stdBuilder()
             .itemInputs(

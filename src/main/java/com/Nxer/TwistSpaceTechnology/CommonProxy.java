@@ -1,6 +1,5 @@
 package com.Nxer.TwistSpaceTechnology;
 
-import static com.Nxer.TwistSpaceTechnology.config.TstConfig.isEnabled;
 import static com.Nxer.TwistSpaceTechnology.loader.FeatureRegistration.PLAN;
 import static com.Nxer.TwistSpaceTechnology.loader.RecipeLoader.loadRecipesServerStarted;
 
@@ -15,9 +14,6 @@ import com.Nxer.TwistSpaceTechnology.common.entity.EntityMountableBlock;
 import com.Nxer.TwistSpaceTechnology.common.ic2Crop.CropInfo;
 import com.Nxer.TwistSpaceTechnology.common.machine.EcoSphere.Mode.Handler.DirectedMobClonerRecipeCache;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_BigBroArray;
-import com.Nxer.TwistSpaceTechnology.common.machine.TST_Computer;
-import com.Nxer.TwistSpaceTechnology.common.machine.TST_EcoSphereSimulator;
-import com.Nxer.TwistSpaceTechnology.common.machine.TST_ProcessingArray;
 import com.Nxer.TwistSpaceTechnology.common.machine.singleBlock.hatch.GT_Hatch_RackComputationMonitor;
 import com.Nxer.TwistSpaceTechnology.common.material.BECCondensates;
 import com.Nxer.TwistSpaceTechnology.common.material.MaterialFix;
@@ -73,14 +69,12 @@ public class CommonProxy {
         PLAN.run(Phase.ITEMS);
 
         TCLoader.preInit();
-        if (isEnabled(TST_EcoSphereSimulator.class)) {
-            if (TCLoader.TC_Installed) {
-                FMLCommonHandler.instance()
-                    .bus()
-                    .register(new TCResearchEventHandler());
-            }
-            if (Mods.MobsInfo.isModLoaded()) DirectedMobClonerRecipeCache.init();
+        if (TCLoader.TC_Installed) {
+            FMLCommonHandler.instance()
+                .bus()
+                .register(new TCResearchEventHandler());
         }
+        if (Mods.MobsInfo.isModLoaded()) DirectedMobClonerRecipeCache.init();
     }
 
     public void init(FMLInitializationEvent event) {
@@ -113,7 +107,7 @@ public class CommonProxy {
         LazyStaticsInitLoader.initStaticsOnInit();
         MachineLoader.loadMachines();
         PLAN.run(Phase.MACHINES);
-        if (isEnabled(TST_Computer.class)) GT_Hatch_RackComputationMonitor.run();
+        GT_Hatch_RackComputationMonitor.run();
         EntityRegistry.registerModEntity(
             EntityMountableBlock.class,
             "TST:EntityMountableBlock",
@@ -130,18 +124,14 @@ public class CommonProxy {
         TST_Network.registryNetwork();
         MaterialFix.load();
         BECCondensates.initializeFluids();
-        if (isEnabled(TST_BigBroArray.class)) {
-            TST_BigBroArray.registerUUForArray();
-            TST_BigBroArray.getGeneratorsForArray();
-            TST_BigBroArray.initializeMaterials();
-            TST_BigBroArray.initializeStructure();
-            TST_BigBroArray.addRecipes();
-        }
+        TST_BigBroArray.registerUUForArray();
+        TST_BigBroArray.getGeneratorsForArray();
+        TST_BigBroArray.initializeMaterials();
+        TST_BigBroArray.initializeStructure();
+        TST_BigBroArray.addRecipes();
         DimensionSystemInit.init();
 
-        if (isEnabled(TST_ProcessingArray.class)) {
-            PAHelper.initStatics();
-        }
+        PAHelper.initStatics();
 
         PLAN.run(Phase.POST_INIT);
 

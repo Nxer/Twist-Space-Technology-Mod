@@ -76,8 +76,8 @@ public class MM_BottledChaos extends BottledChaosMachineBase<MM_BottledChaos> im
             "Minimum overclock time and fixed wireless duration (seconds) | 超频最短耗时与无线固定耗时（秒）");
 
         @Override
-        protected boolean isEnabled(MachineConfig machines) {
-            return super.isEnabled(machines) && machines.controllers.enabled;
+        protected boolean isCraftingEnabled(MachineConfig machines) {
+            return super.isCraftingEnabled(machines) && machines.controllers.enabled;
         }
     }
 

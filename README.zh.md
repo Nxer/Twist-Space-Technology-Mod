@@ -40,10 +40,11 @@
 
 | `config/TwistSpaceTechnology/` 下的文件 | 用途 |
 | --- | --- |
-| `Machines.cfg` | 机器共用设置、模块化控制器和按机器分组的参数 |
+| `Machines.cfg` | 共用设置、模块化控制器、主机合成开关和参数。瓶中混沌在 `bottledchaos` 分组 |
 | `Thaumcraft.cfg` | 神秘时代机器、研究与配方 |
-| `legacy/Machines.cfg` | 其余机器的参数 |
-| `Systems.cfg` | 瓶中混沌、战斗系统、空间站 |
-| `DysonSphere.cfg` | 戴森球的发射、接收、增幅及人造恒星参数 |
+| `Systems.cfg` | 战斗系统、空间站 |
+| `DysonSphere.cfg` | 戴森球系统合成总开关 `dsp.enabled`，以及发射、接收、增幅和人造恒星参数 |
 | `General.cfg` | 版本、兼容性、配方、本地声音和调试 |
 | `Config.cfg` | 独立保存的自动重置开关 |
+
+主机的 `enabled` 控制主机及专属仓室的合成。关闭后，已有机器仍可运行。模块化机器和模块的合成总开关是 `Machines.cfg` 中的 `EnableModularizedMachineSystem`。

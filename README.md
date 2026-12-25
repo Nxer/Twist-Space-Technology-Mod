@@ -39,10 +39,11 @@ When updating TST, reset `GregTech.lang` and the configuration files under `conf
 
 | File under `config/TwistSpaceTechnology/` | Settings |
 | --- | --- |
-| `Machines.cfg` | Shared defaults, modular controllers and settings grouped by machine |
+| `Machines.cfg` | Shared defaults, modular controllers, machine crafting switches and settings, including Bottled Chaos (`bottledchaos`) |
 | `Thaumcraft.cfg` | Thaumcraft machines, research and recipes |
-| `legacy/Machines.cfg` | Remaining machine settings |
-| `Systems.cfg` | Bottled Chaos, combat stats and space station |
-| `DysonSphere.cfg` | Launch, receivers, boosts and artificial star |
+| `Systems.cfg` | Combat stats and space station |
+| `DysonSphere.cfg` | Dyson Sphere crafting switch (`dsp.enabled`), launch, receivers, boosts and artificial star |
 | `General.cfg` | Version, compatibility, recipes, local audio and diagnostics |
 | `Config.cfg` | Persistent automatic reset switch |
+
+Each machine’s `enabled` switch controls crafting of the controller and its dedicated hatches. Existing machines keep working. `EnableModularizedMachineSystem` in `Machines.cfg` controls crafting of modular machines and modules.

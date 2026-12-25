@@ -42,10 +42,11 @@ public final class MachineConfig {
         return machine;
     }
 
-    public boolean isEnabled(Class<?> controller) {
+    /** Only gates crafting the controller and its dedicated hatches. */
+    public boolean isCraftingEnabled(Class<?> controller) {
         NamedMachine machine = byController.get(controller);
         if (machine == null) throw new IllegalArgumentException("Unregistered controller " + controller.getName());
-        return machine.isEnabled(this);
+        return machine.isCraftingEnabled(this);
     }
 
     public <T extends MachineSettings> T get(Class<T> type) {
@@ -82,10 +83,10 @@ public final class MachineConfig {
         public final boolean enabled = bool(
             "EnableModularizedMachineSystem",
             true,
-            "Enable modular machines | 启用模块化机器系统");
+            "Enable modular machine and module crafting | 启用模块化机器与模块合成");
 
-        // MachineLoader indexes all eight tiers when the system is enabled.
-        private final int required = enabled ? 8 : 0;
+        // All tiers remain registered for existing machines, even when crafting is disabled.
+        private static final int TIERS = 8;
 
         {
             section("Controller tiers T1 to T8 | 控制器 T1 至 T8");
@@ -94,17 +95,17 @@ public final class MachineConfig {
         private final int[] parallel = intTable(
             "ParallelOfParallelController",
             new int[] { 8, 128, 2048, 32768, 524288, 8388608, 134217728, Integer.MAX_VALUE },
-            required,
+            TIERS,
             "Parallel limit per tier | 各级并行控制器的并行上限");
         private final int[] speed = intTable(
             "SpeedMultiplierOfSpeedController",
             new int[] { 2, 4, 8, 16, 32, 64, 128, 256 },
-            required,
+            TIERS,
             "Integer speed per tier (static value, dynamic limit) | 各级速度控制器的整数倍速（静态固定值，动态上限）");
         private final double[] power = doubleTable(
             "PowerConsumptionMultiplierOfPowerConsumptionController",
             new double[] { 0.95, 0.9, 0.85, 0.8, 0.75, 0.7, 0.5, 0.25 },
-            required,
+            TIERS,
             "Power multiplier per tier | 各级功耗控制器的功耗倍率");
 
         public int parallel(int index) {
@@ -122,7 +123,7 @@ public final class MachineConfig {
 
     abstract static class NamedMachine extends ConfigSection {
 
-        protected enum Registration {
+        protected enum Crafting {
             ENABLED,
             DISABLED,
             ALWAYS
@@ -132,19 +133,19 @@ public final class MachineConfig {
         public final boolean enabled;
 
         NamedMachine(ConfigReader reader, String id) {
-            this(reader, id, Registration.ENABLED);
+            this(reader, id, Crafting.ENABLED);
         }
 
-        NamedMachine(ConfigReader reader, String id, Registration registration) {
+        NamedMachine(ConfigReader reader, String id, Crafting crafting) {
             super(reader, id, "");
             nameKey = MachineText.key(id, "name");
             title(MachineNames.name(nameKey));
-            enabled = registration == Registration.ALWAYS
-                || bool("enabled", registration == Registration.ENABLED, ConfigText.ENABLE.text);
+            enabled = crafting == Crafting.ALWAYS
+                || bool("enabled", crafting == Crafting.ENABLED, ConfigText.ENABLE.text);
         }
 
         /** Apply dependencies without overwriting the player's own switch. */
-        protected boolean isEnabled(MachineConfig machines) {
+        protected boolean isCraftingEnabled(MachineConfig machines) {
             return enabled;
         }
 

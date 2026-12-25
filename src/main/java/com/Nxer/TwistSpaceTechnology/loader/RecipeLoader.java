@@ -1,33 +1,12 @@
 package com.Nxer.TwistSpaceTechnology.loader;
 
-import static com.Nxer.TwistSpaceTechnology.config.TstConfig.isEnabled;
 import static com.Nxer.TwistSpaceTechnology.loader.FeatureRegistration.PLAN;
 
 import com.Nxer.TwistSpaceTechnology.TwistSpaceTechnology;
 import com.Nxer.TwistSpaceTechnology.common.machine.EcoSphere.Mode.Handler.DirectedMobClonerRecipeCache;
-import com.Nxer.TwistSpaceTechnology.common.machine.GTCM_ElvenWorkshop;
-import com.Nxer.TwistSpaceTechnology.common.machine.GT_TileEntity_IndustrialMagicMatrix;
-import com.Nxer.TwistSpaceTechnology.common.machine.GT_TileEntity_IntensifyChemicalDistorter;
 import com.Nxer.TwistSpaceTechnology.common.machine.GT_TileEntity_MegaBrickedBlastFurnace;
-import com.Nxer.TwistSpaceTechnology.common.machine.GT_TileEntity_MiracleTop;
-import com.Nxer.TwistSpaceTechnology.common.machine.GT_TileEntity_PreciseHighEnergyPhotonicQuantumMaster;
-import com.Nxer.TwistSpaceTechnology.common.machine.TST_AdvCircuitAssemblyLine;
-import com.Nxer.TwistSpaceTechnology.common.machine.TST_BallLightning;
-import com.Nxer.TwistSpaceTechnology.common.machine.TST_BloodyHell;
-import com.Nxer.TwistSpaceTechnology.common.machine.TST_DeployedNanoCore;
-import com.Nxer.TwistSpaceTechnology.common.machine.TST_EcoSphereSimulator;
-import com.Nxer.TwistSpaceTechnology.common.machine.TST_HyperSpacetimeTransformer;
-import com.Nxer.TwistSpaceTechnology.common.machine.TST_HyperThermalConvector;
-import com.Nxer.TwistSpaceTechnology.common.machine.TST_IndustrialAlchemyTower;
-import com.Nxer.TwistSpaceTechnology.common.machine.TST_LargeIndustrialCokingFactory;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_MegaCraftingCenter;
-import com.Nxer.TwistSpaceTechnology.common.machine.TST_MegaSolarPanelFactory;
-import com.Nxer.TwistSpaceTechnology.common.machine.TST_MegaStoneBreaker;
-import com.Nxer.TwistSpaceTechnology.common.machine.TST_MicroSpaceTimeFabricatorio;
-import com.Nxer.TwistSpaceTechnology.common.machine.TST_SkypiercerTower;
 import com.Nxer.TwistSpaceTechnology.common.material.BECCondensates;
-import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.MM_BottledChaos;
-import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.MM_MassFabricatorGenesis;
 import com.Nxer.TwistSpaceTechnology.loader.RegistrationPlan.Phase;
 import com.Nxer.TwistSpaceTechnology.recipe.commonRecipe.ShapedCraftRecipePool;
 import com.Nxer.TwistSpaceTechnology.recipe.commonRecipe.SimpleFurnaceFuelPool;
@@ -103,7 +82,6 @@ import com.Nxer.TwistSpaceTechnology.recipe.tempRecipe.SwelegfyrTransitionRecipe
 import com.Nxer.TwistSpaceTechnology.system.CircuitConverter.logic.StaticMiscs;
 import com.Nxer.TwistSpaceTechnology.system.ExtremeCrafting.ExtremeCraftRecipeHandler;
 import com.Nxer.TwistSpaceTechnology.system.OreProcess.logic.OP_Logic;
-import com.Nxer.TwistSpaceTechnology.system.OreProcess.machines.TST_OreProcessingFactory;
 import com.Nxer.TwistSpaceTechnology.system.Thaumcraft.TCRecipePool;
 import com.Nxer.TwistSpaceTechnology.system.Thaumcraft.TCResearches;
 
@@ -121,7 +99,7 @@ public class RecipeLoader {
         InfiniteFluidStorageCellRecipes.loadRecipes();
         SingleBlockRecipes.loadRecipes();
         MolecularCasingRecipes.loadRecipes();
-        if (isEnabled(MM_BottledChaos.class)) BottledChaosCraftingRecipes.loadRecipes();
+        BottledChaosCraftingRecipes.loadRecipes();
         CosmicProcessorCircuitRecipes.loadRecipes();
         LapotronChipRecipes.loadRecipes();
         StabilisationFieldGeneratorRecipes.loadRecipes();
@@ -165,54 +143,48 @@ public class RecipeLoader {
         DragonBloodRecipe.loadRecipes();
         DTPFRecipePool.loadRecipes();
         // TST Recipe Map
-        if (isEnabled(GT_TileEntity_IntensifyChemicalDistorter.class))
-            IntensifyChemicalDistorterRecipePool.loadRecipes();
-        if (isEnabled(GT_TileEntity_PreciseHighEnergyPhotonicQuantumMaster.class))
-            PreciseHighEnergyPhotonicQuantumMasterRecipePool.loadRecipes();
+        IntensifyChemicalDistorterRecipePool.loadRecipes();
+        PreciseHighEnergyPhotonicQuantumMasterRecipePool.loadRecipes();
         CrystallineInfinitierRecipePool.loadRecipes();
         DSPRecipePool.loadRecipes();
         MegaUniversalSpaceStationRecipePool.loadRecipes();
         StellarMaterialSiphonRecipePool.loadRecipes();
         AssemblyLineWithoutResearchRecipePool.loadRecipes();
         BOTRecipePool.loadRecipes();
-        if (isEnabled(TST_BallLightning.class)) StarKernelForgeRecipePool.loadRecipes();
-        if (isEnabled(GTCM_ElvenWorkshop.class)) {
-            ElvenWorkshopRecipePool.loadRecipes();
-            RuneEngraverRecipePool.loadRecipes();
-        }
-        if (isEnabled(TST_LargeIndustrialCokingFactory.class)) CokingFactoryRecipePool.loadRecipes();
+        StarKernelForgeRecipePool.loadRecipes();
+        ElvenWorkshopRecipePool.loadRecipes();
+        RuneEngraverRecipePool.loadRecipes();
+        CokingFactoryRecipePool.loadRecipes();
         StellarForgeRecipePool.loadRecipes();
-        if (isEnabled(TST_HyperSpacetimeTransformer.class)) HyperSpacetimeTransformerRecipePool.loadRecipes();
-        if (isEnabled(TST_EcoSphereSimulator.class)) {
-            AquaticZoneSimulatorFakeRecipe.loadRecipes();
-            ArtificialGreenHouseFakeRecipe.loadRecipes();
-        }
+        HyperSpacetimeTransformerRecipePool.loadRecipes();
+        AquaticZoneSimulatorFakeRecipe.loadRecipes();
+        ArtificialGreenHouseFakeRecipe.loadRecipes();
         NeutronActivatorWithEURecipePool.loadRecipes();
-        if (isEnabled(MM_MassFabricatorGenesis.class)) MassFabricatorGenesisRecipePool.loadRecipes();
-        if (isEnabled(TST_MicroSpaceTimeFabricatorio.class)) MicroSpaceTimeFabricatorioRecipePool.loadRecipes();
-        if (isEnabled(TST_BloodyHell.class)) BloodyHellRecipePool.loadRecipes();
-        if (isEnabled(TST_MegaStoneBreaker.class)) MegaStoneBreakerRecipePool.loadRecipes();
-        if (isEnabled(TST_IndustrialAlchemyTower.class)) IndustrialAlchemyTowerRecipePool.loadRecipes();
-        if (isEnabled(TST_HyperThermalConvector.class)) RapidHeatExchangeRecipePool.loadRecipes();
-        if (isEnabled(TST_DeployedNanoCore.class)) DeployedNanoCoreRecipePool.loadRecipes();
+        MassFabricatorGenesisRecipePool.loadRecipes();
+        MicroSpaceTimeFabricatorioRecipePool.loadRecipes();
+        BloodyHellRecipePool.loadRecipes();
+        MegaStoneBreakerRecipePool.loadRecipes();
+        IndustrialAlchemyTowerRecipePool.loadRecipes();
+        RapidHeatExchangeRecipePool.loadRecipes();
+        DeployedNanoCoreRecipePool.loadRecipes();
         SimpleFurnaceFuelPool.loadRecipes();
         TCResearches.register();
         PLAN.run(Phase.THAUMCRAFT_RESEARCH);
-        if (isEnabled(TST_SkypiercerTower.class)) CrystalEssentiaRecipePool.loadRecipes();
-        if (isEnabled(TST_MegaSolarPanelFactory.class)) MegaSolarPanelFactoryRecipePool.loadRecipes();
+        CrystalEssentiaRecipePool.loadRecipes();
+        MegaSolarPanelFactoryRecipePool.loadRecipes();
 
         StaticMiscs.init();
-        if (isEnabled(GT_TileEntity_MegaBrickedBlastFurnace.class)) GT_TileEntity_MegaBrickedBlastFurnace.initStatics();
+        GT_TileEntity_MegaBrickedBlastFurnace.initStatics();
 
-        if (isEnabled(TST_OreProcessingFactory.class)) OP_Logic.initialize();
+        OP_Logic.initialize();
 
-        if (TST_MegaCraftingCenter.areRecipesEnabled()) {
+        if (TST_MegaCraftingCenter.areProcessingRecipesEnabled()) {
             new ExtremeCraftRecipeHandler().initECRecipe();
         }
 
         CropsMutationRecipes.loadRecipes();
 
-        if (isEnabled(MM_BottledChaos.class)) BottledChaosRecipeRegistration.registerRecipes();
+        BottledChaosRecipeRegistration.registerRecipes();
 
     }
 
@@ -229,16 +201,13 @@ public class RecipeLoader {
         }
         hasLoadedRecipesServerStarted = true;
 
-        if (isEnabled(TST_AdvCircuitAssemblyLine.class)) CircuitAssemblyLineWithoutImprintRecipePool.loadRecipes();
+        CircuitAssemblyLineWithoutImprintRecipePool.loadRecipes();
         StellarForgeRecipePool.loadOnServerStarted();
-        if (isEnabled(MM_BottledChaos.class)) BottledChaosRecipeRegistration.resolveLateSources();
-        if (isEnabled(TST_EcoSphereSimulator.class)) TreeGrowthSimulatorWithoutToolFakeRecipe.loadRecipes();
-        if (isEnabled(GT_TileEntity_MiracleTop.class)) MiracleTopRecipePool.loadRecipes();
-        if (isEnabled(GT_TileEntity_IndustrialMagicMatrix.class)) {
-            new IndustrialMagicMatrixRecipePool().loadRecipes();
-        }
-        if (isEnabled(TST_EcoSphereSimulator.class) && Mods.MobsInfo.isModLoaded())
-            DirectedMobClonerRecipeCache.registerFakeRecipes();
+        BottledChaosRecipeRegistration.resolveLateSources();
+        TreeGrowthSimulatorWithoutToolFakeRecipe.loadRecipes();
+        MiracleTopRecipePool.loadRecipes();
+        new IndustrialMagicMatrixRecipePool().loadRecipes();
+        if (Mods.MobsInfo.isModLoaded()) DirectedMobClonerRecipeCache.registerFakeRecipes();
     }
 
     public static void loadRecipemixin() {}

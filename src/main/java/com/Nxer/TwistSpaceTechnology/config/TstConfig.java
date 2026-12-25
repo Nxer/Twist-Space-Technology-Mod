@@ -91,8 +91,9 @@ public final class TstConfig {
         return current().machines;
     }
 
-    public static boolean isEnabled(Class<?> controller) {
-        return machines().isEnabled(controller);
+    /** Registration and processing stay available to existing machines. */
+    public static boolean isCraftingEnabled(Class<?> controller) {
+        return machines().isCraftingEnabled(controller);
     }
 
     public static <T extends MachineSettings> T machine(Class<T> type) {

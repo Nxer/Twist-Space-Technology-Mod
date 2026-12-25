@@ -1,6 +1,6 @@
 package com.Nxer.TwistSpaceTechnology.recipe.commonRecipe;
 
-import static com.Nxer.TwistSpaceTechnology.config.TstConfig.isEnabled;
+import static com.Nxer.TwistSpaceTechnology.config.TstConfig.isCraftingEnabled;
 import static gregtech.api.util.GTModHandler.addCraftingRecipe;
 import static vazkii.botania.common.item.ModItems.rune;
 import static vazkii.botania.common.item.ModItems.spark;
@@ -9,7 +9,6 @@ import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
 
 import com.Nxer.TwistSpaceTechnology.common.GTCMItemList;
-import com.Nxer.TwistSpaceTechnology.common.machine.TST_BigBroArray;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_IndustrialMagnetarSeparator;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_LargeSteamAlloySmelter;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_LargeSteamForgeHammer;
@@ -30,7 +29,7 @@ public class ShapedCraftRecipePool {
 
     public static void loadRecipes() {
         // Large Steam Forge Hammer
-        if (isEnabled(TST_LargeSteamForgeHammer.class)) {
+        if (isCraftingEnabled(TST_LargeSteamForgeHammer.class)) {
             addCraftingRecipe(
                 GTCMItemList.LargeSteamForgeHammer.get(1),
                 new Object[] { "ABA", "CDC", "ABA", 'A', ItemList.Casing_BronzePlatedBricks, 'B',
@@ -39,7 +38,7 @@ public class ShapedCraftRecipePool {
         }
 
         // Large Steam MaterialsAlloy Smelter
-        if (isEnabled(TST_LargeSteamAlloySmelter.class)) {
+        if (isCraftingEnabled(TST_LargeSteamAlloySmelter.class)) {
             addCraftingRecipe(
                 GTCMItemList.LargeSteamAlloySmelter.get(1),
                 new Object[] { "ABA", "BCB", "ABA", 'A',
@@ -54,21 +53,21 @@ public class ShapedCraftRecipePool {
                 GTOreDictUnificator.get(OrePrefixes.plate, Materials.ElvenElementium, 1), 'B', new ItemStack(spark),
                 'C', ItemList.Hatch_Input_HV.get(1), 'D', new ItemStack(rune, 1, 0) });
 
-        if (isEnabled(TST_IndustrialMagnetarSeparator.class)) {
+        if (isCraftingEnabled(TST_IndustrialMagnetarSeparator.class)) {
             // Industrial Magnetar Separator
             addCraftingRecipe(
                 GTCMItemList.IndustrialMagnetarSeparator.get(1),
                 new Object[] { "ABA", "CDC", "ABA", 'A', MaterialsAlloy.TALONITE.getPlate(1), 'B',
                     OrePrefixes.circuit.get(Materials.IV), 'C', ItemList.IV_Coil.get(1), 'D',
                     ItemList.Machine_IV_ElectromagneticSeparator.get(1) });
-
-            // Anti Magnetic Casing
-            addCraftingRecipe(
-                GTCMItemList.AntiMagneticCasing.get(1),
-                new Object[] { "ABA", "CDC", "ABA", 'A', MaterialsAlloy.TALONITE.getPlate(1), 'B',
-                    MaterialsAlloy.MARAGING300.getLongRod(1), 'C', MaterialsAlloy.MARAGING250.getRod(1), 'D',
-                    MaterialsAlloy.MARAGING300.getFrameBox(1) });
         }
+
+        // Anti Magnetic Casing
+        addCraftingRecipe(
+            GTCMItemList.AntiMagneticCasing.get(1),
+            new Object[] { "ABA", "CDC", "ABA", 'A', MaterialsAlloy.TALONITE.getPlate(1), 'B',
+                MaterialsAlloy.MARAGING300.getLongRod(1), 'C', MaterialsAlloy.MARAGING250.getRod(1), 'D',
+                MaterialsAlloy.MARAGING300.getFrameBox(1) });
 
         // 永远怀念 R.I.P
         // transform existing PA to PA Research
@@ -80,19 +79,17 @@ public class ShapedCraftRecipePool {
         // but the machine hull is changed from EV to IV, to prevent recipe dupe, just in case,
         // since it's just used for MegaArray, so it should not matter at all.
 
-        if (isEnabled(TST_ProcessingArray.class)) {
+        if (isCraftingEnabled(TST_ProcessingArray.class)) {
             addCraftingRecipe(
                 GTCMItemList.ProcessingArray.get(1),
                 new Object[] { "CTC", "FMF", "CBC", 'M', ItemList.Hull_IV, 'B',
                     OrePrefixes.pipeLarge.get(Materials.StainlessSteel), 'C', OrePrefixes.circuit.get(Materials.IV),
                     'F', ItemList.Robot_Arm_EV, 'T', ItemList.Energy_LapotronicOrb });
 
-            if (isEnabled(TST_BigBroArray.class)) {
-                addCraftingRecipe(
-                    GTCMItemList.ResearchOnAncientPA.get(1),
-                    new Object[] { "X", 'X', GTCMItemList.ProcessingArray.get(1) });
-            }
-        } else if (isEnabled(TST_BigBroArray.class)) {
+            addCraftingRecipe(
+                GTCMItemList.ResearchOnAncientPA.get(1),
+                new Object[] { "X", 'X', GTCMItemList.ProcessingArray.get(1) });
+        } else {
             addCraftingRecipe(
                 GTCMItemList.ResearchOnAncientPA.get(1),
                 new Object[] { "CTC", "FMF", "CBC", 'M', ItemList.Hull_IV, 'B',
@@ -100,7 +97,7 @@ public class ShapedCraftRecipePool {
                     'F', ItemList.Robot_Arm_EV, 'T', ItemList.Energy_LapotronicOrb });
         }
 
-        if (TST_MegaCraftingCenter.areRecipesEnabled()) {
+        if (isCraftingEnabled(TST_MegaCraftingCenter.class)) {
             addCraftingRecipe(
                 GTCMItemList.ExtremeCraftCenter.get(1),
                 new Object[] { "ABA", "BCB", "ABA", 'A', new ItemStack(BlockExtremeAutoCrafter.instance), 'B',

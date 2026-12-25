@@ -379,12 +379,12 @@ class MachineConfigTest {
             .get("industrialmagicmatrix", "enabled", false);
         var machines = TstConfig.read(files, "1.0").machines;
 
-        assertFalse(machines.isEnabled(GT_TileEntity_MegaEggGenerator.class));
-        assertTrue(machines.isEnabled(GT_TileEntity_MiracleTop.class));
-        assertFalse(machines.isEnabled(TST_NetherInterface.class));
-        assertFalse(machines.isEnabled(GT_TileEntity_IndustrialMagicMatrix.class));
-        assertTrue(machines.isEnabled(TST_SkypiercerTower.class));
-        assertThrows(IllegalArgumentException.class, () -> machines.isEnabled(MachineConfigTest.class));
+        assertFalse(machines.isCraftingEnabled(GT_TileEntity_MegaEggGenerator.class));
+        assertTrue(machines.isCraftingEnabled(GT_TileEntity_MiracleTop.class));
+        assertFalse(machines.isCraftingEnabled(TST_NetherInterface.class));
+        assertFalse(machines.isCraftingEnabled(GT_TileEntity_IndustrialMagicMatrix.class));
+        assertTrue(machines.isCraftingEnabled(TST_SkypiercerTower.class));
+        assertThrows(IllegalArgumentException.class, () -> machines.isCraftingEnabled(MachineConfigTest.class));
     }
 
     @Test
@@ -404,14 +404,16 @@ class MachineConfigTest {
             var machines = TstConfig.read(files, "1.0").machines;
 
             assertEquals(local, machines.get(TST_StrangeMatterAggregator.Settings.class).enabled);
-            assertEquals(local && dsp && modular, machines.isEnabled(TST_StrangeMatterAggregator.class));
-            assertEquals(local && dsp, machines.isEnabled(TST_DSPLauncher.class));
-            assertEquals(dsp, machines.isEnabled(TST_DSPReceiver.class));
-            assertEquals(dsp, machines.isEnabled(TST_ArtificialStar.class));
-            assertEquals(local && modular, machines.isEnabled(MM_BottledChaos.class));
-            assertEquals(modular, machines.isEnabled(MM_MassFabricatorGenesis.class));
-            assertEquals(modular, machines.isEnabled(MM_LargeNeutronOscillator.class));
-            assertEquals(modular, machines.isEnabled(MM_DimensionallyTranscendentMatterPlasmaForgePrototypeMK2.class));
+            assertEquals(local && dsp && modular, machines.isCraftingEnabled(TST_StrangeMatterAggregator.class));
+            assertEquals(local && dsp, machines.isCraftingEnabled(TST_DSPLauncher.class));
+            assertEquals(dsp, machines.isCraftingEnabled(TST_DSPReceiver.class));
+            assertEquals(dsp, machines.isCraftingEnabled(TST_ArtificialStar.class));
+            assertEquals(local && modular, machines.isCraftingEnabled(MM_BottledChaos.class));
+            assertEquals(modular, machines.isCraftingEnabled(MM_MassFabricatorGenesis.class));
+            assertEquals(modular, machines.isCraftingEnabled(MM_LargeNeutronOscillator.class));
+            assertEquals(
+                modular,
+                machines.isCraftingEnabled(MM_DimensionallyTranscendentMatterPlasmaForgePrototypeMK2.class));
         }
     }
 
@@ -422,9 +424,9 @@ class MachineConfigTest {
             .get("meteorminer", "enabled", false);
         var disabled = TstConfig.read(files, "1.0").machines;
         var defaults = TstConfig.read(new ConfigFiles(), "1.0").machines;
-        assertTrue(defaults.isEnabled(TST_StarThatNeverWas.class));
+        assertTrue(defaults.isCraftingEnabled(TST_StarThatNeverWas.class));
         assertTrue(disabled.get(TST_StarThatNeverWas.Settings.class).enabled);
-        assertFalse(disabled.isEnabled(TST_StarThatNeverWas.class));
+        assertFalse(disabled.isCraftingEnabled(TST_StarThatNeverWas.class));
     }
 
     @Test
@@ -506,9 +508,12 @@ class MachineConfigTest {
         var config = TstConfig.read(loaded, "1.0");
         var machines = config.machines;
         assertFalse(machines.controllers.enabled);
+        assertEquals(Integer.MAX_VALUE, machines.controllers.parallel(7));
+        assertEquals(256, machines.controllers.speed(7));
+        assertEquals(0.25, machines.controllers.power(7));
         assertFalse(machines.get(MM_MassFabricatorGenesis.Settings.class).enabled);
         assertTrue(machines.get(MM_BottledChaos.Settings.class).enabled);
-        assertFalse(machines.isEnabled(TST_StarThatNeverWas.class));
+        assertFalse(machines.isCraftingEnabled(TST_StarThatNeverWas.class));
         assertTrue(machines.get(TST_LaserMeteorMiner.Settings.class).enabled);
         assertFalse(machines.get(TST_EcoSphereSimulator.Settings.class).enabled);
         assertFalse(machines.get(TST_Computer.Settings.class).enabled);
@@ -523,7 +528,7 @@ class MachineConfigTest {
     }
 
     @Test
-    void independentRegistrationAndRecipeSwitchesUseTheirOwnSettings() {
+    void craftingAndProcessingSwitchesUseTheirOwnSettings() {
         var files = new ConfigFiles();
         var cfg = files.get(Part.MACHINES);
         cfg.get("processingarray", "enabled", false);
@@ -537,6 +542,7 @@ class MachineConfigTest {
         assertFalse(machines.get(TST_IndistinctTentacle.Settings.class).enablePrototype);
         var crafting = machines.get(TST_MegaCraftingCenter.Settings.class);
         assertFalse(crafting.enableRecipes);
+        assertTrue(machines.isCraftingEnabled(TST_MegaCraftingCenter.class));
         assertEquals(8192, crafting.maxMagnification);
         assertEquals(25, machines.get(TST_Disassembler.Settings.class).ticksPerItem);
         assertTrue(machines.get(GTCM_LightningSpire.Settings.class).safePowerGeneration);
@@ -750,7 +756,7 @@ class MachineConfigTest {
         assertTrue(text.contains("# [Machine defaults | 机器默认设置]\n\n    # Enable batch mode"));
         assertTrue(text.contains("\n    # [default: false]\n    B:DEFAULT_BATCH_MODE=false"));
         assertTrue(text.contains("\n    # [default: 100, range: 1 to 2147483647]\n    I:DefaultCycleNum_"));
-        assertTrue(text.contains("# [Modular machines | 模块化机器]\n\n    # Enable modular machines"));
+        assertTrue(text.contains("# [Modular machines | 模块化机器]\n\n    # Enable modular machine and module crafting"));
         assertTrue(text.contains("\n    # [default: true]\n    B:EnableModularizedMachineSystem=true"));
         assertTrue(text.contains("# [Controller tiers T1 to T8 | 控制器 T1 至 T8]\n\n    # Parallel limit per tier"));
         assertTrue(text.contains("# [Normal mode | 普通模式]\n\n    # Maximum parallel recipes"));
@@ -905,7 +911,20 @@ class MachineConfigTest {
     }
 
     @Test
-    void controllersRequireEightTiersOnlyWhenEnabled() {
+    void disablingControllerCraftingPreservesProcessingSettings() {
+        var files = new ConfigFiles();
+        var cfg = files.get(Part.MACHINES);
+        cfg.get("extremecraftcenter", "enabled", false);
+        cfg.get("extremecraftcenter", "cycleTicks", 40);
+        var machines = TstConfig.read(files, "1.0").machines;
+        assertFalse(machines.isCraftingEnabled(TST_MegaCraftingCenter.class));
+        var center = machines.get(TST_MegaCraftingCenter.Settings.class);
+        assertTrue(center.enableRecipes);
+        assertEquals(40, center.cycleTicks);
+    }
+
+    @Test
+    void controllersRequireEightTiersEvenWhenCraftingIsDisabled() {
         ConfigFiles enabled = new ConfigFiles();
         enabled.get(Part.MACHINES)
             .get("modularizedmachinestuffs", "ParallelOfParallelController", new int[] { 17 });
@@ -921,9 +940,7 @@ class MachineConfigTest {
             .get("modularizedmachinestuffs", "EnableModularizedMachineSystem", false);
         disabled.get(Part.MACHINES)
             .get("modularizedmachinestuffs", "ParallelOfParallelController", new int[] { 17 });
-        TstConfig settings = TstConfig.read(disabled, "1");
-        assertFalse(settings.machines.controllers.enabled);
-        assertEquals(17, settings.machines.controllers.parallel(0));
+        assertThrows(IllegalArgumentException.class, () -> TstConfig.read(disabled, "1"));
     }
 
     @Test

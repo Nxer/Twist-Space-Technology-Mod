@@ -85,8 +85,8 @@ public class TST_StarThatNeverWas extends GTCM_MultiMachineBase<TST_StarThatNeve
         }
 
         @Override
-        protected boolean isEnabled(MachineConfig machines) {
-            return super.isEnabled(machines) && machines.isEnabled(TST_LaserMeteorMiner.class);
+        protected boolean isCraftingEnabled(MachineConfig machines) {
+            return super.isCraftingEnabled(machines) && machines.isCraftingEnabled(TST_LaserMeteorMiner.class);
         }
     }
 

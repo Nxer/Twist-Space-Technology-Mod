@@ -12,11 +12,11 @@ public abstract class MachineSettings extends MachineConfig.NamedMachine {
     private final String machineId;
 
     protected MachineSettings(ConfigReader reader, String id) {
-        this(reader, id, Registration.ENABLED);
+        this(reader, id, Crafting.ENABLED);
     }
 
-    protected MachineSettings(ConfigReader reader, String id, Registration registration) {
-        super(reader, id, registration);
+    protected MachineSettings(ConfigReader reader, String id, Crafting crafting) {
+        super(reader, id, crafting);
         machineId = id;
     }
 

@@ -105,7 +105,7 @@ public class TST_IndistinctTentacle extends WirelessEnergyMultiMachineBase<TST_I
         public final boolean enablePrototype = bool(
             "enablePrototype",
             true,
-            "Enable the modular MK-II prototype and its recipe | 启用模块化原型机 MK-II 及其配方");
+            "Enable modular MK-II prototype crafting | 启用模块化原型机 MK-II 合成");
         public final int assemblySpeed = integer("assemblySpeed", 1, 1, 256, "Assembly line speed | 装配线速度倍率");
         public final int componentSpeed = integer(
             "componentSpeed",
@@ -149,7 +149,7 @@ public class TST_IndistinctTentacle extends WirelessEnergyMultiMachineBase<TST_I
         return TstConfig.machine(Settings.class);
     }
 
-    public static boolean isPrototypeEnabled() {
+    public static boolean isPrototypeCraftingEnabled() {
         return TstConfig.machines().controllers.enabled && settings().enablePrototype;
     }
 

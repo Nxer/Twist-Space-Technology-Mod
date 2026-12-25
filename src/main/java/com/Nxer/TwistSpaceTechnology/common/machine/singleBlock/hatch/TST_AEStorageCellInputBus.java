@@ -86,7 +86,7 @@ public class TST_AEStorageCellInputBus extends MTEHatchInputBusME
     public static final class Settings extends MachineSettings {
 
         public Settings(ConfigReader reader) {
-            super(reader, MACHINE_ID, Registration.ALWAYS);
+            super(reader, MACHINE_ID, Crafting.ALWAYS);
             sharedWith(TST_AEStorageCellInputHatch.MACHINE_ID);
         }
 

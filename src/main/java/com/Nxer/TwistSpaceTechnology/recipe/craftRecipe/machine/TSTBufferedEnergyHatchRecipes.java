@@ -13,7 +13,7 @@ import static com.Nxer.TwistSpaceTechnology.common.GTCMItemList.BufferedEnergyHa
 import static com.Nxer.TwistSpaceTechnology.common.GTCMItemList.BufferedEnergyHatchUV;
 import static com.Nxer.TwistSpaceTechnology.common.GTCMItemList.BufferedEnergyHatchUXV;
 import static com.Nxer.TwistSpaceTechnology.common.GTCMItemList.BufferedEnergyHatchZPM;
-import static com.Nxer.TwistSpaceTechnology.config.TstConfig.isEnabled;
+import static com.Nxer.TwistSpaceTechnology.config.TstConfig.isCraftingEnabled;
 import static com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_EV;
 import static com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_HV;
 import static com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_IV;
@@ -203,7 +203,7 @@ public class TSTBufferedEnergyHatchRecipes {
             .eut(RECIPE_UXV)
             .duration(120)
             .addTo(assembler);
-        if (isEnabled(TST_CleanRoom.class)) {
+        if (isCraftingEnabled(TST_CleanRoom.class)) {
             GTModHandler.addCraftingRecipe(
                 GTCMItemList.superCleanRoom.get(1),
                 new Object[] { "COL", "XMP", "COL", 'M', ItemList.Machine_Multi_Cleanroom, 'C',

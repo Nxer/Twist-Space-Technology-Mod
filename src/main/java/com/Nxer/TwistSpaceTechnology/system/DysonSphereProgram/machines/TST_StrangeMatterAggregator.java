@@ -130,8 +130,8 @@ public class TST_StrangeMatterAggregator extends ModularizedMachineSupportAllMod
             "Extra hologram projector stack limit | 自动搭建投影器堆叠额外限制");
 
         @Override
-        protected boolean isEnabled(MachineConfig machines) {
-            return super.isEnabled(machines) && machines.dysonSphere.enabled && machines.controllers.enabled;
+        protected boolean isCraftingEnabled(MachineConfig machines) {
+            return super.isCraftingEnabled(machines) && machines.dysonSphere.enabled && machines.controllers.enabled;
         }
     }
 

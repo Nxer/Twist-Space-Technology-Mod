@@ -103,8 +103,8 @@ public class TST_DSPLauncher extends GTCM_MultiMachineBase<TST_DSPLauncher>
         }
 
         @Override
-        protected boolean isEnabled(MachineConfig machines) {
-            return super.isEnabled(machines) && machines.dysonSphere.enabled;
+        protected boolean isCraftingEnabled(MachineConfig machines) {
+            return super.isCraftingEnabled(machines) && machines.dysonSphere.enabled;
         }
     }
 

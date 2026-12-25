@@ -65,8 +65,8 @@ public class MM_MassFabricatorGenesis extends ModularizedMachineSupportAllModule
         }
 
         @Override
-        protected boolean isEnabled(MachineConfig machines) {
-            return super.isEnabled(machines) && machines.controllers.enabled;
+        protected boolean isCraftingEnabled(MachineConfig machines) {
+            return super.isCraftingEnabled(machines) && machines.controllers.enabled;
         }
     }
 

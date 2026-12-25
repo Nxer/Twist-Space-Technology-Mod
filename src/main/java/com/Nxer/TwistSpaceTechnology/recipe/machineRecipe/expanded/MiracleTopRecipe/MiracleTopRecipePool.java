@@ -1,7 +1,6 @@
 package com.Nxer.TwistSpaceTechnology.recipe.machineRecipe.expanded.MiracleTopRecipe;
 
 import static com.Nxer.TwistSpaceTechnology.common.api.ModItemHandler.ModItem.getModItem;
-import static com.Nxer.TwistSpaceTechnology.config.TstConfig.isEnabled;
 import static com.Nxer.TwistSpaceTechnology.recipe.machineRecipe.expanded.MiracleTopRecipe.MiracleTopRecipeCommon.clearMTRecipeCache;
 import static com.Nxer.TwistSpaceTechnology.recipe.machineRecipe.expanded.MiracleTopRecipe.MiracleTopRecipeCommon.flushMTRecipeCache;
 import static com.Nxer.TwistSpaceTechnology.util.TSTUtils.setStackSize;
@@ -14,7 +13,6 @@ import net.minecraft.item.ItemStack;
 
 import com.Nxer.TwistSpaceTechnology.TwistSpaceTechnology;
 import com.Nxer.TwistSpaceTechnology.common.GTCMItemList;
-import com.Nxer.TwistSpaceTechnology.common.machine.TST_IndistinctTentacle;
 import com.Nxer.TwistSpaceTechnology.common.material.MaterialPool;
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.GTCMRecipe;
 import com.Nxer.TwistSpaceTechnology.config.Config;
@@ -57,35 +55,33 @@ public class MiracleTopRecipePool {
         final ItemStack irisUpgrade = getModItem("SGCraft", "sgIrisUpgrade", 1, 0);
 
         // region Proof Of Heroes
-        if (isEnabled(TST_IndistinctTentacle.class)) {
-            GTValues.RA.stdBuilder()
-                .itemInputs(
-                    GTCMItemList.SpaceWarper.get(64),
-                    getModItem("eternalsingularity", "eternal_singularity", 64),
-                    getModItem("eternalsingularity", "combined_singularity", 64, 15),
-                    ItemList.Timepiece.get(64),
-                    ItemList.GigaChad.get(64),
-                    tectech.thing.CustomItemList.SpacetimeCompressionFieldGeneratorTier8.get(64),
-                    tectech.thing.CustomItemList.TimeAccelerationFieldGeneratorTier8.get(64),
-                    tectech.thing.CustomItemList.StabilisationFieldGeneratorTier8.get(64),
-                    new Object[] { OrePrefixes.circuit.get(Materials.UXV), 64 },
-                    // getModItem("dreamcraft", "item.QuantumCircuit", 64),
-                    ItemList.ZPM6.get(64),
-                    GTCMItemList.IndistinctTentacle.get(64))
-                .fluidInputs(
-                    Materials.Time.getMolten(1000 * 114514),
-                    Materials.Space.getMolten(1000 * 114514),
-                    Materials.MHDCSM.getMolten(1000 * 114514), // MagnetohydrodynamicallyConstrainedStarMatter
-                    GGMaterial.shirabon.getMolten(1000 * 114514),
-                    Materials.Universium.getMolten(1000 * 114514),
-                    Materials.Eternity.getMolten(1000 * 114514),
-                    Materials.PrimordialMatter.getFluid(1000 * 114514))
-                .itemOutputs(GTCMItemList.ProofOfHeroes.get(1))
-                .specialValue(13500)
-                .eut(RECIPE_MAX)
-                .duration(20 * 1919810)
-                .addTo(MT);
-        }
+        GTValues.RA.stdBuilder()
+            .itemInputs(
+                GTCMItemList.SpaceWarper.get(64),
+                getModItem("eternalsingularity", "eternal_singularity", 64),
+                getModItem("eternalsingularity", "combined_singularity", 64, 15),
+                ItemList.Timepiece.get(64),
+                ItemList.GigaChad.get(64),
+                tectech.thing.CustomItemList.SpacetimeCompressionFieldGeneratorTier8.get(64),
+                tectech.thing.CustomItemList.TimeAccelerationFieldGeneratorTier8.get(64),
+                tectech.thing.CustomItemList.StabilisationFieldGeneratorTier8.get(64),
+                new Object[] { OrePrefixes.circuit.get(Materials.UXV), 64 },
+                // getModItem("dreamcraft", "item.QuantumCircuit", 64),
+                ItemList.ZPM6.get(64),
+                GTCMItemList.IndistinctTentacle.get(64))
+            .fluidInputs(
+                Materials.Time.getMolten(1000 * 114514),
+                Materials.Space.getMolten(1000 * 114514),
+                Materials.MHDCSM.getMolten(1000 * 114514), // MagnetohydrodynamicallyConstrainedStarMatter
+                GGMaterial.shirabon.getMolten(1000 * 114514),
+                Materials.Universium.getMolten(1000 * 114514),
+                Materials.Eternity.getMolten(1000 * 114514),
+                Materials.PrimordialMatter.getFluid(1000 * 114514))
+            .itemOutputs(GTCMItemList.ProofOfHeroes.get(1))
+            .specialValue(13500)
+            .eut(RECIPE_MAX)
+            .duration(20 * 1919810)
+            .addTo(MT);
 
         // endregion
 

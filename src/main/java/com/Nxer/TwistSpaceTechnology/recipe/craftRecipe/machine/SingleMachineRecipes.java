@@ -1,6 +1,6 @@
 package com.Nxer.TwistSpaceTechnology.recipe.craftRecipe.machine;
 
-import static com.Nxer.TwistSpaceTechnology.config.TstConfig.isEnabled;
+import static com.Nxer.TwistSpaceTechnology.config.TstConfig.isCraftingEnabled;
 import static com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_UV;
 import static gregtech.api.enums.Mods.AppliedEnergistics2;
 import static gregtech.api.util.GTModHandler.getModItem;
@@ -23,7 +23,7 @@ public class SingleMachineRecipes {
 
     // spotless:off
     public static void loadRecipes() {
-        if (isEnabled(TST_HyperThermalConvector.class)) {
+        if (isCraftingEnabled(TST_HyperThermalConvector.class)) {
             TTRecipeAdder.addResearchableAssemblylineRecipe(
                 ItemRefer.Extreme_Heat_Exchanger.get(1),
                 128_000,

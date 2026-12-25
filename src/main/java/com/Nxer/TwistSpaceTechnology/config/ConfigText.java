@@ -3,7 +3,7 @@ package com.Nxer.TwistSpaceTechnology.config;
 /** Shared bilingual labels for machine settings. */
 public enum ConfigText {
 
-    ENABLE("Enable machine", "启用机器"),
+    ENABLE("Enable machine crafting", "启用机器合成"),
     MAX_PARALLEL("Maximum parallel recipes", "最大并行数"),
     PARALLEL_PER_RING("Parallel recipes per ring", "每环并行数"),
     PARALLEL_PER_PIECE("Parallel recipes per piece", "每层并行数"),

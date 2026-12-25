@@ -70,7 +70,7 @@ public class TST_NetherInterface extends GTCM_MultiMachineBase<TST_NetherInterfa
     public static final class Settings extends MachineSettings {
 
         public Settings(ConfigReader reader) {
-            super(reader, MACHINE_ID, Registration.DISABLED);
+            super(reader, MACHINE_ID, Crafting.DISABLED);
         }
 
         public final int cycleTicks = ticks("cycleTicks", 1200, 1, Integer.MAX_VALUE, "Processing cycle | 处理周期");
