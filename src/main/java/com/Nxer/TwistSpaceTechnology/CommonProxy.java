@@ -13,7 +13,6 @@ import com.Nxer.TwistSpaceTechnology.common.cropsNH.Crops;
 import com.Nxer.TwistSpaceTechnology.common.entity.EntityMountableBlock;
 import com.Nxer.TwistSpaceTechnology.common.ic2Crop.CropInfo;
 import com.Nxer.TwistSpaceTechnology.common.machine.EcoSphere.Mode.Handler.DirectedMobClonerRecipeCache;
-import com.Nxer.TwistSpaceTechnology.common.machine.TST_BigBroArray;
 import com.Nxer.TwistSpaceTechnology.common.machine.singleBlock.hatch.GT_Hatch_RackComputationMonitor;
 import com.Nxer.TwistSpaceTechnology.common.material.BECCondensates;
 import com.Nxer.TwistSpaceTechnology.common.material.MaterialFix;
@@ -124,11 +123,7 @@ public class CommonProxy {
         TST_Network.registryNetwork();
         MaterialFix.load();
         BECCondensates.initializeFluids();
-        TST_BigBroArray.registerUUForArray();
-        TST_BigBroArray.getGeneratorsForArray();
-        TST_BigBroArray.initializeMaterials();
-        TST_BigBroArray.initializeStructure();
-        TST_BigBroArray.addRecipes();
+        LazyStaticsInitLoader.initStaticsOnPostInit();
         DimensionSystemInit.init();
 
         PAHelper.initStatics();

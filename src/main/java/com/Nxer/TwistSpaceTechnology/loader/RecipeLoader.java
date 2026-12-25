@@ -67,6 +67,7 @@ import com.Nxer.TwistSpaceTechnology.recipe.machineRecipe.original.ExtractorReci
 import com.Nxer.TwistSpaceTechnology.recipe.machineRecipe.original.FluidHeaterRecipePool;
 import com.Nxer.TwistSpaceTechnology.recipe.machineRecipe.original.FluidSolidifierRecipePool;
 import com.Nxer.TwistSpaceTechnology.recipe.machineRecipe.original.FusionReactorRecipePool;
+import com.Nxer.TwistSpaceTechnology.recipe.machineRecipe.original.MassFabricatorRecipePool;
 import com.Nxer.TwistSpaceTechnology.recipe.machineRecipe.original.MixerRecipePool;
 import com.Nxer.TwistSpaceTechnology.recipe.machineRecipe.original.NACRecipePool;
 import com.Nxer.TwistSpaceTechnology.recipe.machineRecipe.original.NanoForgeRecipePool;
@@ -189,6 +190,7 @@ public class RecipeLoader {
     }
 
     public static void loadRecipesPostInit() {
+        MassFabricatorRecipePool.loadRecipes();
         IntensifyChemicalDistorterRecipePool.loadRecipePostInit();
     }
 

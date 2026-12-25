@@ -1,6 +1,7 @@
 package com.Nxer.TwistSpaceTechnology.loader;
 
 import com.Nxer.TwistSpaceTechnology.common.machine.MiscHelper;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_BigBroArray;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_MicroSpaceTimeFabricatorio;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_MiracleDoor;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_NetherInterface;
@@ -17,6 +18,10 @@ public class LazyStaticsInitLoader {
 
     public static void initStaticsOnInit() {
         CheckRecipeResults.initStatics();
+    }
+
+    public static void initStaticsOnPostInit() {
+        TST_BigBroArray.initStatics();
     }
 
     public static void initStaticsOnCompleteInit() {

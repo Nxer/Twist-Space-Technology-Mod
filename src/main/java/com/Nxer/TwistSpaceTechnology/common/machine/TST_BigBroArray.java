@@ -1,18 +1,11 @@
 package com.Nxer.TwistSpaceTechnology.common.machine;
 
-import static com.Nxer.TwistSpaceTechnology.common.machine.MiscHelper.scanningLV;
-import static com.Nxer.TwistSpaceTechnology.config.TstConfig.isCraftingEnabled;
 import static gregtech.api.enums.Textures.BlockIcons.MACHINE_CASING_ROBUST_TUNGSTENSTEEL;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_ASSEMBLY_LINE;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_ASSEMBLY_LINE_ACTIVE;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_ASSEMBLY_LINE_ACTIVE_GLOW;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_ASSEMBLY_LINE_GLOW;
 import static gregtech.api.structure.error.StructureErrorRegistry.ENERGY_TIER_EXCEED_GLASS;
-import static gregtech.api.util.GTRecipeBuilder.HOURS;
-import static gregtech.api.util.GTRecipeBuilder.SECONDS;
-import static gregtech.api.util.GTRecipeConstants.AssemblyLine;
-import static gregtech.api.util.GTRecipeConstants.RESEARCH_ITEM;
-import static gregtech.api.util.GTRecipeConstants.SCANNING;
 import static gregtech.common.misc.WirelessNetworkManager.addEUToGlobalEnergyMap;
 
 import java.lang.reflect.Field;
@@ -41,8 +34,6 @@ import net.minecraft.tileentity.TileEntity;
 import net.minecraft.world.WorldServer;
 import net.minecraftforge.common.DimensionManager;
 import net.minecraftforge.common.util.ForgeDirection;
-import net.minecraftforge.fluids.Fluid;
-import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
 
 import org.apache.commons.lang3.StringUtils;
@@ -89,14 +80,10 @@ import emt.tile.solar.Solars;
 import emt.tile.solar.TileEntitySolarBase;
 import goodgenerator.loader.Loaders;
 import gregtech.api.GregTechAPI;
-import gregtech.api.enums.GTValues;
 import gregtech.api.enums.HatchElement;
 import gregtech.api.enums.HeatingCoilLevel;
 import gregtech.api.enums.ItemList;
-import gregtech.api.enums.Materials;
-import gregtech.api.enums.OrePrefixes;
 import gregtech.api.enums.Textures;
-import gregtech.api.enums.TierEU;
 import gregtech.api.interfaces.IIconContainer;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
@@ -117,7 +104,6 @@ import gregtech.api.render.TextureFactory;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.structure.error.StructureErrors;
 import gregtech.api.util.GTModHandler;
-import gregtech.api.util.GTOreDictUnificator;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTStructureUtility;
 import gregtech.api.util.GTUtility;
@@ -126,12 +112,9 @@ import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.common.blocks.BlockCasingsAbstract;
 import gregtech.common.tileentities.machines.MTEHatchCraftingInputME;
 import gregtech.common.tileentities.machines.MTEHatchInputBusME;
-import gregtech.common.tileentities.machines.basic.MTEMassfabricator;
 import gtPlusPlus.core.material.MaterialsAlloy;
 import gtPlusPlus.xmod.gregtech.api.enums.GregtechItemList;
 import io.netty.buffer.ByteBuf;
-import tectech.recipe.TTRecipeAdder;
-import tectech.thing.casing.TTCasingsContainer;
 import tectech.thing.metaTileEntity.hatch.MTEHatchDynamoTunnel;
 import tectech.thing.metaTileEntity.hatch.MTEHatchEnergyTunnel;
 
@@ -247,7 +230,13 @@ public class TST_BigBroArray extends GTCM_MultiMachineBase<TST_BigBroArray> impl
         return super.getStructureDescription(stackSize);
     }
 
-    public static void initializeStructure() {
+    public static void initStatics() {
+        getGeneratorsForArray();
+        initializeMaterials();
+        initializeStructure();
+    }
+
+    private static void initializeStructure() {
 
         for (int i = 0; i < PATTERN_ADDON.length; i++) {
             for (int j = 0; j < PATTERN_ADDON[i].length; j++) {
@@ -823,7 +812,7 @@ public class TST_BigBroArray extends GTCM_MultiMachineBase<TST_BigBroArray> impl
         return result;
     }
 
-    public static void initializeMaterials() {
+    private static void initializeMaterials() {
         MACHINE_CASINGS = IntStream.range(0, tierNamesCasing.length)
             .mapToObj(i -> Pair.of(i, tierNamesCasing[i]))
             .map(pair -> {
@@ -906,26 +895,7 @@ public class TST_BigBroArray extends GTCM_MultiMachineBase<TST_BigBroArray> impl
                 7));
     }
 
-    public static void registerUUForArray() {
-        // some workaround on UU
-        GTValues.RA.stdBuilder()
-            .itemInputs(GTUtility.getIntegratedCircuit(24))
-            .fluidOutputs(Materials.UUMatter.getFluid(1))
-
-            .eut(MTEMassfabricator.BASE_EUT)
-            .duration(MTEMassfabricator.sDurationMultiplier)
-            .addTo(RecipeMaps.massFabFakeRecipes);
-        GTValues.RA.stdBuilder()
-            .itemInputs(GTUtility.getIntegratedCircuit(23))
-            .fluidInputs(Materials.UUAmplifier.getFluid(MTEMassfabricator.sUUAperUUM))
-            .fluidOutputs(Materials.UUMatter.getFluid(1))
-
-            .eut(MTEMassfabricator.BASE_EUT)
-            .duration(MTEMassfabricator.sDurationMultiplier / MTEMassfabricator.sUUASpeedBonus)
-            .addTo(RecipeMaps.massFabFakeRecipes);
-    }
-
-    public static void getGeneratorsForArray() {
+    private static void getGeneratorsForArray() {
         TST_BigBroArray.GENERATORS.put(
             "Diesel",
             new ItemStack[] { ItemList.Generator_Diesel_LV.get(1), ItemList.Generator_Diesel_MV.get(1),
@@ -1309,125 +1279,6 @@ public class TST_BigBroArray extends GTCM_MultiMachineBase<TST_BigBroArray> impl
             rList.addAll(inputsFromME.values());
         }
         return rList;
-    }
-
-    public static void addRecipes() {
-        if (isCraftingEnabled(TST_BigBroArray.class)) {
-            GTValues.RA.stdBuilder()
-                .itemInputs(
-                    GTCMItemList.ResearchOnAncientPA.get(16),
-                    ItemList.Robot_Arm_IV.get(32),
-                    ItemList.Emitter_IV.get(32),
-                    ItemList.Field_Generator_IV.get(32),
-                    GTOreDictUnificator.get(OrePrefixes.wireGt01, Materials.SuperconductorIV, 64),
-                    GTOreDictUnificator.get(OrePrefixes.wireGt01, Materials.SuperconductorIV, 64),
-                    GTOreDictUnificator.get(OrePrefixes.wireGt01, Materials.SuperconductorIV, 64),
-                    GTOreDictUnificator.get(OrePrefixes.wireGt01, Materials.SuperconductorIV, 64))
-                .fluidInputs(MaterialsAlloy.NITINOL_60.getFluidStack(24576))
-                .itemOutputs(GTCMItemList.BigBroArray.get(1))
-
-                .eut(TierEU.RECIPE_IV)
-                .duration(20 * 1200)
-                .addTo(RecipeMaps.assemblerRecipes);
-        }
-
-        GTValues.RA.stdBuilder()
-            .itemInputs(
-                ItemList.Field_Generator_IV.get(2),
-                ItemList.Casing_RobustTungstenSteel.get(1),
-                ItemList.Robot_Arm_IV.get(16),
-                ItemList.Emitter_IV.get(16),
-                GTOreDictUnificator.get(OrePrefixes.wireGt01, Materials.SuperconductorIV, 8),
-                GTOreDictUnificator.get(OrePrefixes.circuit, Materials.IV, 4))
-            .fluidInputs(Materials.SolderingAlloy.getMolten(9216))
-            .itemOutputs(GTCMItemList.ParallelismCasing0.get(1))
-
-            .eut(6400)
-            .duration(20 * 150)
-            .addTo(RecipeMaps.assemblerRecipes);
-
-        GTValues.RA.stdBuilder()
-            .metadata(RESEARCH_ITEM, GTCMItemList.ParallelismCasing0.get(1))
-            .metadata(SCANNING, scanningLV(4 * HOURS))
-            .itemInputs(
-                ItemList.Field_Generator_ZPM.get(2),
-                ItemList.Casing_StableTitanium.get(1),
-                GTCMItemList.ParallelismCasing0.get(4),
-                ItemList.Robot_Arm_ZPM.get(16),
-                ItemList.Emitter_ZPM.get(16),
-                GTOreDictUnificator.get(OrePrefixes.wireGt01, Materials.SuperconductorZPM, 8),
-                new Object[] { OrePrefixes.circuit.get(Materials.UV), 4 })
-            .itemOutputs(GTCMItemList.ParallelismCasing1.get(1))
-            .fluidInputs(
-                Materials.SolderingAlloy.getMolten(9216),
-                new FluidStack(MaterialsAlloy.HELICOPTER.getFluid(), 24576))
-            .duration(600 * SECONDS)
-            .eut((int) TierEU.RECIPE_ZPM)
-            .addTo(AssemblyLine);
-
-        GTValues.RA.stdBuilder()
-            .metadata(RESEARCH_ITEM, GTCMItemList.ParallelismCasing1.get(1))
-            .metadata(SCANNING, scanningLV(8 * HOURS))
-            .itemInputs(
-                ItemList.Field_Generator_UHV.get(4),
-                ItemList.Casing_CleanStainlessSteel.get(1),
-                GTCMItemList.ParallelismCasing1.get(4),
-                ItemList.Robot_Arm_UHV.get(16),
-                ItemList.Emitter_UHV.get(16),
-                GTOreDictUnificator.get(OrePrefixes.wireGt01, Materials.SuperconductorUHV, 8),
-                new Object[] { OrePrefixes.circuit.get(Materials.UHV), 4 })
-            .itemOutputs(GTCMItemList.ParallelismCasing2.get(1))
-            .fluidInputs(
-                new FluidStack(MaterialsAlloy.INDALLOY_140.getFluid(), 9216),
-                new FluidStack(MaterialsAlloy.HELICOPTER.getFluid(), 14400),
-                new FluidStack(MaterialsAlloy.PIKYONIUM.getFluid(), 24576))
-            .duration(1200 * SECONDS)
-            .eut((int) TierEU.RECIPE_UHV)
-            .addTo(AssemblyLine);
-
-        Fluid solderUEV = FluidRegistry.getFluid("molten.mutatedlivingsolder") != null
-            ? FluidRegistry.getFluid("molten.mutatedlivingsolder")
-            : FluidRegistry.getFluid("molten.solderingalloy");
-
-        TTRecipeAdder.addResearchableAssemblylineRecipe(
-            GTCMItemList.ParallelismCasing2.get(1),
-            20000000,
-            2000,
-            31457280,
-            1,
-            new Object[] { ItemList.Casing_Dim_Bridge.get(64), ItemList.Casing_Dim_Injector.get(64),
-                ItemList.Casing_Dim_Trans.get(64),
-                new ItemStack(ItemBlock.getItemFromBlock(TTCasingsContainer.sBlockCasingsTT), 2, 14),
-                GTCMItemList.SolarSail.get(64), GTCMItemList.SolarSail.get(64), GTCMItemList.SolarSail.get(64),
-                GTCMItemList.SolarSail.get(64), ItemList.Casing_FrostProof.get(1),
-                GTCMItemList.ParallelismCasing2.get(16), ItemList.Robot_Arm_UIV.get(16), ItemList.Emitter_UIV.get(16),
-                GTOreDictUnificator.get(OrePrefixes.wireGt01, Materials.SuperconductorUIV, 64),
-                new Object[] { OrePrefixes.circuit.get(Materials.UIV), 8 } },
-            new FluidStack[] { new FluidStack(solderUEV, 9216) },
-            GTCMItemList.ParallelismCasing3.get(1),
-            20 * 1200,
-            31457280);
-
-        TTRecipeAdder.addResearchableAssemblylineRecipe(
-            GTCMItemList.ParallelismCasing3.get(1),
-            200000000,
-            20000,
-            503316480,
-            1,
-            new Object[] { GTCMItemList.SolarSail.get(64), GTCMItemList.SolarSail.get(64),
-                GTCMItemList.SolarSail.get(64), GTCMItemList.SolarSail.get(64), GTCMItemList.SolarSail.get(64),
-                GTCMItemList.SolarSail.get(64), ItemList.Field_Generator_UXV.get(8), ItemList.Casing_SolidSteel.get(1),
-                GTCMItemList.ParallelismCasing3.get(16),
-                tectech.thing.CustomItemList.StabilisationFieldGeneratorTier2.get(4),
-                tectech.thing.CustomItemList.SpacetimeCompressionFieldGeneratorTier2.get(4),
-                tectech.thing.CustomItemList.TimeAccelerationFieldGeneratorTier2.get(4), ItemList.Robot_Arm_UXV.get(16),
-                ItemList.Emitter_UXV.get(16),
-                GTOreDictUnificator.get(OrePrefixes.wireGt01, Materials.SuperconductorUMV, 8),
-                GTOreDictUnificator.get(OrePrefixes.circuit, Materials.UXV, 4) },
-            new FluidStack[] { Materials.SpaceTime.getMolten(9216) },
-            GTCMItemList.ParallelismCasing4.get(1),
-            20 * 1200,
-            503316480);
     }
 
     // endregion
