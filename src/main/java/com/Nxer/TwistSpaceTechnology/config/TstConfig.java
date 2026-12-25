@@ -38,8 +38,9 @@ public final class TstConfig {
     private TstConfig(ConfigFiles files, GeneralConfig general) {
         this.general = general;
         compatibility = new CompatibilityConfig(files.reader(Part.GENERAL));
-        systems = new SystemConfig(files.reader(Part.SYSTEMS), files.reader(Part.DSP));
-        machines = new MachineConfig(files.reader(Part.MACHINES), systems.dysonSphere);
+        ConfigReader dsp = files.reader(Part.DSP);
+        systems = new SystemConfig(files.reader(Part.SYSTEMS), dsp);
+        machines = new MachineConfig(files.reader(Part.MACHINES), files.reader(Part.MODULAR), dsp, systems.dysonSphere);
         thaumcraft = new ThaumcraftConfig(files.reader(Part.THAUMCRAFT), machines);
         recipes = new RecipeConfig(files.reader(Part.GENERAL));
         debug = new DebugConfig(files.reader(Part.GENERAL));

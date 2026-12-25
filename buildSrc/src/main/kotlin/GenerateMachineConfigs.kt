@@ -44,7 +44,12 @@ abstract class GenerateMachineConfigs @Inject constructor(layout: ProjectLayout)
         val ids = mutableMapOf<String, String>()
         val owners = sortedMapOf<String, String>()
         val seenIds = mutableMapOf<String, String>()
-        val configs = sortedMapOf<String, String>()
+        val readers = mapOf(
+            "MachineSettings" to "reader",
+            "ModularMachineSettings" to "modular",
+            "DysonSphereMachineSettings" to "dsp"
+        )
+        val configs = sortedMapOf<String, Pair<String, String>>()
         val messages = sortedMapOf<String, String>()
         val inferredKeys = mutableMapOf<String, Map<Int, String>>()
         val scannerLabels = sortedMapOf<String, Set<String>>()
@@ -62,7 +67,7 @@ abstract class GenerateMachineConfigs @Inject constructor(layout: ProjectLayout)
                     val field = type.members.filterIsInstance<VariableTree>()
                         .firstOrNull { it.name.contentEquals("MACHINE_ID") }
                     val declarations = type.members.filterIsInstance<ClassTree>().filter {
-                        it.extendsClause?.toString()?.substringAfterLast('.') == "MachineSettings"
+                        it.extendsClause?.toString()?.substringAfterLast('.') in readers
                     }
                     require(declarations.size <= 1) { "Multiple machine settings declarations in $path" }
                     val settings = declarations.singleOrNull()
@@ -95,9 +100,10 @@ abstract class GenerateMachineConfigs @Inject constructor(layout: ProjectLayout)
                     if (settings != null) {
                         require(settings.simpleName.contentEquals("Settings") &&
                             settings.modifiers.flags.containsAll(listOf(Modifier.PUBLIC, Modifier.STATIC))) {
-                            "$path must declare public static class Settings extends MachineSettings"
+                            "$path must declare public static class Settings"
                         }
-                        configs[id] = owner
+                        val base = settings.extendsClause.toString().substringAfterLast('.')
+                        configs[id] = owner to readers.getValue(base)
                     }
                 }
                 // Companion files such as GUIs can import their controller's constant.
@@ -126,9 +132,9 @@ abstract class GenerateMachineConfigs @Inject constructor(layout: ProjectLayout)
             writer.appendLine("package $pkg;")
             writer.appendLine("import com.Nxer.TwistSpaceTechnology.config.ConfigReader;")
             writer.appendLine("final class GeneratedMachineConfigs {")
-            writer.appendLine("    static void load(MachineConfig config, ConfigReader reader) {")
-            for (owner in configs.values) {
-                writer.appendLine("        config.register($owner.class, new $owner.Settings(reader));")
+            writer.appendLine("    static void load(MachineConfig config, ConfigReader reader, ConfigReader modular, ConfigReader dsp) {")
+            for ((owner, reader) in configs.values) {
+                writer.appendLine("        config.register($owner.class, new $owner.Settings($reader));")
             }
             writer.appendLine("    }")
             writer.appendLine("}")

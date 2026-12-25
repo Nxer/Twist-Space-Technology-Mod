@@ -35,15 +35,16 @@ When updating TST, reset `GregTech.lang` and the configuration files under `conf
 
 ### Configuration
 
-**Check `Config.cfg` before tuning machines.** `Auto_Reset_Config_Files` defaults to `false`. When enabled, every startup of a `test` or `dirty` build resets the other settings, including per-machine values. The switch stays on until you turn it off. Release builds skip this reset.
-
 | File under `config/TwistSpaceTechnology/` | Settings |
 | --- | --- |
-| `Machines.cfg` | Shared defaults, modular controllers, machine crafting switches and settings, including Bottled Chaos (`bottledchaos`) |
+| `Machines.cfg` | Shared defaults and standard machines |
+| `ModularMachines.cfg` | Modular machines and controllers |
+| `DysonSphere.cfg` | Dyson Sphere system and machines |
 | `Thaumcraft.cfg` | Thaumcraft machines, research and recipes |
 | `Systems.cfg` | Combat stats and space station |
-| `DysonSphere.cfg` | Dyson Sphere crafting switch (`dsp.enabled`), launch, receivers, boosts and artificial star |
-| `General.cfg` | Version, compatibility, recipes, local audio and diagnostics |
-| `Config.cfg` | Persistent automatic reset switch |
+| `General.cfg` | General settings, compatibility, recipes, audio and diagnostics |
+| `Config.cfg` | Automatic reset switch (off by default) |
 
-Each machine’s `enabled` switch controls crafting of the controller and its dedicated hatches. Existing machines keep working. `EnableModularizedMachineSystem` in `Machines.cfg` controls crafting of modular machines and modules.
+Setting `enabled` to `false` disables crafting of the controller and its dedicated hatches. Existing machines keep working.
+
+With `Auto_Reset_Config_Files` enabled, `test` and `dirty` builds reset all other settings on every startup.

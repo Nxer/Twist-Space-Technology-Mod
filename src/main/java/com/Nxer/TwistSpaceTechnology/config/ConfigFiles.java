@@ -27,6 +27,7 @@ final class ConfigFiles {
         CONTROL("Config.cfg", "Persistent configuration controls. Excluded from automatic resets."),
         GENERAL("General.cfg", "Compatibility, recipes, local preferences and diagnostics"),
         MACHINES("Machines.cfg", "Machine settings | 机器设置"),
+        MODULAR("ModularMachines.cfg", "Modular machines | 模块化机器"),
         THAUMCRAFT("Thaumcraft.cfg", "Thaumcraft | 神秘时代"),
         SYSTEMS("Systems.cfg", "Combat stats and space station"),
         DSP("DysonSphere.cfg", "Dyson Sphere Program");
@@ -46,8 +47,9 @@ final class ConfigFiles {
     private final Map<Part, Map<String, String>> machineTitles = new EnumMap<>(Part.class);
 
     ConfigFiles() {
-        machineTitles.put(Part.MACHINES, new HashMap<>());
-        machineTitles.put(Part.THAUMCRAFT, new HashMap<>());
+        for (Part part : new Part[] { Part.MACHINES, Part.MODULAR, Part.THAUMCRAFT, Part.DSP }) {
+            machineTitles.put(part, new HashMap<>());
+        }
     }
 
     static ConfigFiles open(File original, Function<File, Configuration> open) throws IOException {
@@ -142,10 +144,10 @@ final class ConfigFiles {
                 out.newLine();
                 out.newLine();
                 List<String> names = new ArrayList<>(file.getCategoryNames());
-                if (part == Part.MACHINES) {
-                    if (names.remove("modularizedmachinestuffs")) names.add(0, "modularizedmachinestuffs");
-                    if (names.remove("general")) names.add(0, "general");
-                }
+                if (part == Part.MACHINES && names.remove("general")) names.add(0, "general");
+                if (part == Part.MODULAR && names.remove("modularizedmachinestuffs"))
+                    names.add(0, "modularizedmachinestuffs");
+                if (part == Part.DSP && names.remove("dsp")) names.add(0, "dsp");
                 Map<String, String> titles = machineTitles.get(part);
                 for (String name : names) {
                     ConfigCategory category = file.getCategory(name);

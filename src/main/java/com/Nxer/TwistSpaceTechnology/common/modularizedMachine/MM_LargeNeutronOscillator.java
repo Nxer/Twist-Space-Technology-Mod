@@ -26,8 +26,7 @@ import com.Nxer.TwistSpaceTechnology.common.machine.MachineTexture.TSTController
 import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.ModularizedMachineLogic.MultiExecutionCoreMachineSupportAllModuleBase;
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.GTCMRecipe;
 import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
-import com.Nxer.TwistSpaceTechnology.config.machine.MachineConfig;
-import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
+import com.Nxer.TwistSpaceTechnology.config.machine.ModularMachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
 import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
@@ -60,15 +59,10 @@ public class MM_LargeNeutronOscillator
     public static final String MACHINE_ID = "LargeNeutronOscillator";
     private static final MachineText TEXT = new MachineText(MACHINE_ID);
 
-    public static final class Settings extends MachineSettings {
+    public static final class Settings extends ModularMachineSettings {
 
         public Settings(ConfigReader reader) {
             super(reader, MACHINE_ID);
-        }
-
-        @Override
-        protected boolean isCraftingEnabled(MachineConfig machines) {
-            return super.isCraftingEnabled(machines) && machines.controllers.enabled;
         }
     }
 

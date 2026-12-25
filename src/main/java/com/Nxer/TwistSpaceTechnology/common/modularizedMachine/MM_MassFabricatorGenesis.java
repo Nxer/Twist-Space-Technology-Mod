@@ -26,8 +26,7 @@ import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.ModularizedMachin
 import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.ModularizedMachineLogic.ModularizedMachineSupportAllModuleBase;
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.GTCMRecipe;
 import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
-import com.Nxer.TwistSpaceTechnology.config.machine.MachineConfig;
-import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
+import com.Nxer.TwistSpaceTechnology.config.machine.ModularMachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
 import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
@@ -58,15 +57,10 @@ public class MM_MassFabricatorGenesis extends ModularizedMachineSupportAllModule
     public static final String MACHINE_ID = "MassFabricatorGenesis";
     private static final MachineText TEXT = new MachineText(MACHINE_ID);
 
-    public static final class Settings extends MachineSettings {
+    public static final class Settings extends ModularMachineSettings {
 
         public Settings(ConfigReader reader) {
             super(reader, MACHINE_ID);
-        }
-
-        @Override
-        protected boolean isCraftingEnabled(MachineConfig machines) {
-            return super.isCraftingEnabled(machines) && machines.controllers.enabled;
         }
     }
 

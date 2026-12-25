@@ -14,8 +14,7 @@ import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.bottledChaos.Bott
 import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.bottledChaos.BottledChaosStructure;
 import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
 import com.Nxer.TwistSpaceTechnology.config.TstConfig;
-import com.Nxer.TwistSpaceTechnology.config.machine.MachineConfig;
-import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
+import com.Nxer.TwistSpaceTechnology.config.machine.ModularMachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.gtnewhorizon.structurelib.alignment.constructable.ChannelDataAccessor;
@@ -41,7 +40,7 @@ public class MM_BottledChaos extends BottledChaosMachineBase<MM_BottledChaos> im
     public static final String MACHINE_ID = "BottledChaos";
     private static final MachineText TEXT = new MachineText(MACHINE_ID);
 
-    public static final class Settings extends MachineSettings {
+    public static final class Settings extends ModularMachineSettings {
 
         public Settings(ConfigReader reader) {
             super(reader, MACHINE_ID);
@@ -74,11 +73,6 @@ public class MM_BottledChaos extends BottledChaosMachineBase<MM_BottledChaos> im
             2,
             6,
             "Minimum overclock time and fixed wireless duration (seconds) | 超频最短耗时与无线固定耗时（秒）");
-
-        @Override
-        protected boolean isCraftingEnabled(MachineConfig machines) {
-            return super.isCraftingEnabled(machines) && machines.controllers.enabled;
-        }
     }
 
     public static Settings settings() {

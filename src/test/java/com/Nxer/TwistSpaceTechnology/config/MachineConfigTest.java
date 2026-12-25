@@ -394,13 +394,13 @@ class MachineConfigTest {
             boolean modular = (mask & 2) != 0;
             boolean local = (mask & 4) != 0;
             var files = new ConfigFiles();
-            files.get(Part.DSP)
-                .get("dsp", "enabled", dsp);
-            var cfg = files.get(Part.MACHINES);
-            cfg.get("modularizedmachinestuffs", "EnableModularizedMachineSystem", modular);
-            cfg.get("strangematteraggregator", "enabled", local);
-            cfg.get("bottledchaos", "enabled", local);
-            cfg.get("dsplauncher", "enabled", local);
+            var sphere = files.get(Part.DSP);
+            sphere.get("dsp", "enabled", dsp);
+            sphere.get("strangematteraggregator", "enabled", local);
+            sphere.get("dsplauncher", "enabled", local);
+            var modules = files.get(Part.MODULAR);
+            modules.get("modularizedmachinestuffs", "EnableModularizedMachineSystem", modular);
+            modules.get("bottledchaos", "enabled", local);
             var machines = TstConfig.read(files, "1.0").machines;
 
             assertEquals(local, machines.get(TST_StrangeMatterAggregator.Settings.class).enabled);
@@ -463,14 +463,15 @@ class MachineConfigTest {
         files.get(Part.DSP)
             .get("dsp", "enabled", false);
         var cfg = files.get(Part.MACHINES);
-        cfg.get("modularizedmachinestuffs", "EnableModularizedMachineSystem", false);
+        var modules = files.get(Part.MODULAR);
+        modules.get("modularizedmachinestuffs", "EnableModularizedMachineSystem", false);
         cfg.get("netherinterface", "enabled", true);
         cfg.get("incompactcyclotron", "perfectOverclock", true);
-        cfg.get("bottledchaos", "EasySkip", true);
-        cfg.get("bottledchaos", "CycleRecipes", true);
-        cfg.get("bottledchaos", "OneStep", true);
-        cfg.get("bottledchaos", "BottledChaosChainedProcessingSeconds", 27);
-        cfg.get("bottledchaos", "BottledChaosMinimumOverclockSeconds", 4);
+        modules.get("bottledchaos", "EasySkip", true);
+        modules.get("bottledchaos", "CycleRecipes", true);
+        modules.get("bottledchaos", "OneStep", true);
+        modules.get("bottledchaos", "BottledChaosChainedProcessingSeconds", 27);
+        modules.get("bottledchaos", "BottledChaosMinimumOverclockSeconds", 4);
         TstConfig.read(files, "1.0");
         Config.loadSystems(files);
         files.save(original);
@@ -493,12 +494,14 @@ class MachineConfigTest {
             .toFile();
         ConfigFiles files = new ConfigFiles();
         var cfg = files.get(Part.MACHINES);
-        cfg.get("modularizedmachinestuffs", "EnableModularizedMachineSystem", false);
-        cfg.get("massfabricatorgenesis", "enabled", false);
+        var modules = files.get(Part.MODULAR);
+        modules.get("modularizedmachinestuffs", "EnableModularizedMachineSystem", false);
+        modules.get("massfabricatorgenesis", "enabled", false);
         cfg.get("starthatneverwas", "enabled", false);
         cfg.get("ecospheresimulator", "enabled", false);
         cfg.get("astralcomputingarray", "enabled", false);
-        cfg.get("dsplauncher", "enabled", false);
+        files.get(Part.DSP)
+            .get("dsplauncher", "enabled", false);
         files.get(Part.THAUMCRAFT)
             .get("industrialmagicmatrix", "enabled", false);
         TstConfig.read(files, "1.0");
@@ -742,7 +745,7 @@ class MachineConfigTest {
     }
 
     @Test
-    void writesSearchableTitlesAndGroupsInOneFile(@TempDir Path dir) throws IOException {
+    void writesSearchableTitlesAndGroupsBySystem(@TempDir Path dir) throws IOException {
         File original = dir.resolve("TwistSpaceTechnology.cfg")
             .toFile();
         ConfigFiles files = new ConfigFiles();
@@ -756,16 +759,23 @@ class MachineConfigTest {
         assertTrue(text.contains("# [Machine defaults | 机器默认设置]\n\n    # Enable batch mode"));
         assertTrue(text.contains("\n    # [default: false]\n    B:DEFAULT_BATCH_MODE=false"));
         assertTrue(text.contains("\n    # [default: 100, range: 1 to 2147483647]\n    I:DefaultCycleNum_"));
-        assertTrue(text.contains("# [Modular machines | 模块化机器]\n\n    # Enable modular machine and module crafting"));
-        assertTrue(text.contains("\n    # [default: true]\n    B:EnableModularizedMachineSystem=true"));
-        assertTrue(text.contains("# [Controller tiers T1 to T8 | 控制器 T1 至 T8]\n\n    # Parallel limit per tier"));
+        String modular = new String(Files.readAllBytes(folder.resolve("ModularMachines.cfg")), StandardCharsets.UTF_8)
+            .replace("\r\n", "\n");
+        String dsp = new String(Files.readAllBytes(folder.resolve("DysonSphere.cfg")), StandardCharsets.UTF_8);
+        assertTrue(modular.contains("Bottled Chaos | 瓶中混沌"));
+        assertTrue(modular.indexOf("modularizedmachinestuffs {") < modular.indexOf("bottledchaos {"));
+        assertTrue(dsp.indexOf("dsp {") < dsp.indexOf("artificialstar {"));
+        assertTrue(
+            modular.contains("# [Modular machines | 模块化机器]\n\n    # Enable modular machine and module crafting"));
+        assertTrue(modular.contains("\n    # [default: true]\n    B:EnableModularizedMachineSystem=true"));
+        assertTrue(modular.contains("# [Controller tiers T1 to T8 | 控制器 T1 至 T8]\n\n    # Parallel limit per tier"));
         assertTrue(text.contains("# [Normal mode | 普通模式]\n\n    # Maximum parallel recipes"));
         assertFalse(text.contains("allowed:"));
         assertFalse(text.contains("Mode_Default_"));
         assertTrue(text.contains("D:euMultiplier=0.75"));
         assertTrue(text.contains("[default: 8.0, range: 1.0 to 256.0]"));
         assertFalse(text.contains("DurationMultiplier"));
-        assertFalse(text.contains("每行一级"));
+        assertFalse(modular.contains("每行一级"));
         assertTrue(text.contains("Magnetic Drive Pressure Former | 磁驱压力成型机"));
         assertTrue(text.contains("Swelegfyr Blast Furnace | 熯焱高炉"));
         assertTrue(text.contains("Space Apiary | 太空蜂箱"));
@@ -774,12 +784,12 @@ class MachineConfigTest {
         assertTrue(text.contains("Vacuum Filter Extractor | 真空抽滤器"));
         assertTrue(text.contains("太空蜂箱模块 MK-IV"));
         int last = -1;
-        for (String fragment : new String[] { "general {", "modularizedmachinestuffs {",
-            "magneticdrivepressureformer {", "D:extruderSpeedMultiplier=8.0", "I:extruderPerfectOcCoilTier=11",
-            "D:otherSpeedMultiplier=16.0", "spaceapiary {", "I:tier1Parallel=256", "I:tier1Dna=100",
-            "I:tier2Parallel=4096", "I:tier2Dna=25", "I:tier3Parallel=32768", "I:tier3Dna=5",
-            "I:tier4Parallel=2147483646", "I:tier4Dna=1", "swelegfyrblastfurnace {", "I:normalParallel=4096",
-            "D:normalSpeedMultiplier=3.9", "I:passiveParallel=256", "D:passiveSpeedMultiplier=3.9" }) {
+        for (String fragment : new String[] { "general {", "magneticdrivepressureformer {",
+            "D:extruderSpeedMultiplier=8.0", "I:extruderPerfectOcCoilTier=11", "D:otherSpeedMultiplier=16.0",
+            "spaceapiary {", "I:tier1Parallel=256", "I:tier1Dna=100", "I:tier2Parallel=4096", "I:tier2Dna=25",
+            "I:tier3Parallel=32768", "I:tier3Dna=5", "I:tier4Parallel=2147483646", "I:tier4Dna=1",
+            "swelegfyrblastfurnace {", "I:normalParallel=4096", "D:normalSpeedMultiplier=3.9", "I:passiveParallel=256",
+            "D:passiveSpeedMultiplier=3.9" }) {
             int index = text.indexOf(fragment);
             assertTrue(index > last, fragment);
             last = index;
@@ -787,7 +797,8 @@ class MachineConfigTest {
         assertEquals(Integer.MAX_VALUE - 1, settings.machines.get(TST_SpaceApiary.Settings.class).mk4.parallel);
         for (String id : MACHINE_IDS) {
             String category = id.toLowerCase(java.util.Locale.ROOT);
-            assertTrue(text.contains("\n" + category + " {"), id);
+            String header = "\n" + category + " {";
+            assertTrue(text.contains(header) || modular.contains(header) || dsp.contains(header), id);
         }
         assertTrue(text.contains("Parallel recipes per piece | 每层并行数"));
         assertTrue(text.contains("Parallel recipes per ring | 每环并行数"));
@@ -890,7 +901,7 @@ class MachineConfigTest {
     @Test
     void controllersReadTheConfiguredTierValues() {
         ConfigFiles files = new ConfigFiles();
-        var machineFile = files.get(Part.MACHINES);
+        var machineFile = files.get(Part.MODULAR);
         machineFile.get(
             "modularizedmachinestuffs",
             "ParallelOfParallelController",
@@ -926,19 +937,19 @@ class MachineConfigTest {
     @Test
     void controllersRequireEightTiersEvenWhenCraftingIsDisabled() {
         ConfigFiles enabled = new ConfigFiles();
-        enabled.get(Part.MACHINES)
+        enabled.get(Part.MODULAR)
             .get("modularizedmachinestuffs", "ParallelOfParallelController", new int[] { 17 });
         IllegalArgumentException error = assertThrows(
             IllegalArgumentException.class,
             () -> TstConfig.read(enabled, "1"));
         assertTrue(
             error.getMessage()
-                .contains("Machines.cfg / modularizedmachinestuffs.ParallelOfParallelController"));
+                .contains("ModularMachines.cfg / modularizedmachinestuffs.ParallelOfParallelController"));
 
         ConfigFiles disabled = new ConfigFiles();
-        disabled.get(Part.MACHINES)
+        disabled.get(Part.MODULAR)
             .get("modularizedmachinestuffs", "EnableModularizedMachineSystem", false);
-        disabled.get(Part.MACHINES)
+        disabled.get(Part.MODULAR)
             .get("modularizedmachinestuffs", "ParallelOfParallelController", new int[] { 17 });
         assertThrows(IllegalArgumentException.class, () -> TstConfig.read(disabled, "1"));
     }

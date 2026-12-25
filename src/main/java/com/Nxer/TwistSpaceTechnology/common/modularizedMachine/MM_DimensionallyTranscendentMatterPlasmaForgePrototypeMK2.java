@@ -35,8 +35,7 @@ import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.ModularizedMachin
 import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.modularHatches.ExecutionCores.IExecutionCore;
 import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
 import com.Nxer.TwistSpaceTechnology.config.TstConfig;
-import com.Nxer.TwistSpaceTechnology.config.machine.MachineConfig;
-import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
+import com.Nxer.TwistSpaceTechnology.config.machine.ModularMachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
 import com.Nxer.TwistSpaceTechnology.util.text.MachineMessage;
@@ -76,7 +75,7 @@ public class MM_DimensionallyTranscendentMatterPlasmaForgePrototypeMK2
     public static final String MACHINE_ID = "DimensionallyTranscendentMatterPlasmaForgePrototypeMK2";
     private static final MachineText TEXT = new MachineText(MACHINE_ID);
 
-    public static final class Settings extends MachineSettings {
+    public static final class Settings extends ModularMachineSettings {
 
         public Settings(ConfigReader reader) {
             super(reader, MACHINE_ID);
@@ -86,11 +85,6 @@ public class MM_DimensionallyTranscendentMatterPlasmaForgePrototypeMK2
             "minFuelMultiplier",
             0.25d,
             "Minimum fuel consumption multiplier | 最低燃料消耗倍率");
-
-        @Override
-        protected boolean isCraftingEnabled(MachineConfig machines) {
-            return super.isCraftingEnabled(machines) && machines.controllers.enabled;
-        }
     }
 
     public enum Message implements MachineMessage {

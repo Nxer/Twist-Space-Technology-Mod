@@ -23,11 +23,12 @@ public final class MachineConfig {
     private final Map<Class<?>, NamedMachine> byController = new HashMap<>();
     private final Map<Class<?>, NamedMachine> bySettings = new HashMap<>();
 
-    public MachineConfig(ConfigReader reader, SystemConfig.DysonSphere dysonSphere) {
+    public MachineConfig(ConfigReader reader, ConfigReader modular, ConfigReader dsp,
+        SystemConfig.DysonSphere dysonSphere) {
         this.dysonSphere = dysonSphere;
         general = new General(reader);
-        controllers = new Controllers(reader);
-        GeneratedMachineConfigs.load(this, reader);
+        controllers = new Controllers(modular);
+        GeneratedMachineConfigs.load(this, reader, modular, dsp);
     }
 
     <T extends NamedMachine> T register(Class<?> controller, T machine) {

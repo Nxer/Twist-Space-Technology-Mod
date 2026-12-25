@@ -11,6 +11,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 import net.minecraftforge.common.config.Configuration;
@@ -106,7 +107,9 @@ class TstConfigTest {
         assertFalse(original.exists());
         assertFalse(Files.exists(folder.resolve("legacy")));
         var machines = files.get(Part.MACHINES);
-        assertTrue(machines.hasKey("dimensionallytranscendentmatterplasmaforgeprototypemk2", "minFuelMultiplier"));
+        assertTrue(
+            files.get(Part.MODULAR)
+                .hasKey("dimensionallytranscendentmatterplasmaforgeprototypemk2", "minFuelMultiplier"));
         for (String name : machines.getCategoryNames()) {
             for (String key : machines.getCategory(name)
                 .keySet()) {
@@ -121,6 +124,26 @@ class TstConfigTest {
         assertTrue(dsp.contains("[Launch time and energy]"));
         assertTrue(dsp.indexOf("secondsOfLaunchingSolarSail") < dsp.indexOf("EUTOfLaunchingSolarSail"));
         ConfigFiles next = ConfigFiles.open(original, ForgeTestFile::new);
+        var modular = next.get(Part.MODULAR)
+            .getCategoryNames();
+        var sphere = next.get(Part.DSP)
+            .getCategoryNames();
+        assertTrue(
+            modular.containsAll(
+                Arrays.asList(
+                    "modularizedmachinestuffs",
+                    "bottledchaos",
+                    "massfabricatorgenesis",
+                    "largeneutronoscillator",
+                    "dimensionallytranscendentmatterplasmaforgeprototypemk2")));
+        assertTrue(
+            sphere.containsAll(
+                Arrays.asList("dsp", "strangematteraggregator", "dsplauncher", "dspreceiver", "artificialstar")));
+        var ordinary = next.get(Part.MACHINES)
+            .getCategoryNames();
+        assertTrue(Collections.disjoint(ordinary, modular));
+        assertTrue(Collections.disjoint(ordinary, sphere));
+        assertTrue(Collections.disjoint(modular, sphere));
         assertEquals(
             20,
             next.get(Part.DSP)
@@ -133,13 +156,13 @@ class TstConfigTest {
             next.get(Part.SYSTEMS)
                 .hasCategory("bottledchaos"));
         assertTrue(
-            next.get(Part.MACHINES)
+            next.get(Part.MODULAR)
                 .hasKey("bottledchaos", "CycleRecipes"));
         assertTrue(
             next.get(Part.DSP)
                 .hasKey("dsp", "enabled"));
         assertTrue(
-            next.get(Part.MACHINES)
+            next.get(Part.MODULAR)
                 .hasKey("modularizedmachinestuffs", "SpeedMultiplierOfSpeedController"));
         assertFalse(
             next.get(Part.MACHINES)
@@ -181,6 +204,8 @@ class TstConfigTest {
             .get("general", "Auto_Reset_Config_Files", true);
         test.get(Part.MACHINES)
             .get("general", "DEFAULT_BATCH_MODE", true);
+        test.get(Part.MODULAR)
+            .get("modularizedmachinestuffs", "EnableModularizedMachineSystem", false);
         test.get(Part.DSP)
             .get("dsp", "other", 1);
         TstConfig reset = TstConfig.read(test, "1.0-TEST.3");
@@ -190,6 +215,7 @@ class TstConfigTest {
             test.get(Part.DSP)
                 .hasKey("dsp", "other"));
         assertTrue(reset.systems.dysonSphere.enabled);
+        assertTrue(reset.machines.controllers.enabled);
         ConfigFiles dirty = new ConfigFiles();
         dirty.get(Part.MACHINES)
             .get("general", "DEFAULT_BATCH_MODE", true);
