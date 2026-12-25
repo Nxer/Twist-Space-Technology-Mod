@@ -63,6 +63,10 @@ import gtnhlanth.common.register.LanthItemList;
 
 public class GTCMRecipe {
 
+    public static void initStatics() {
+        // Class initialization registers the maps and categories before other mods scan them in LoadComplete.
+    }
+
     private static UnaryOperator<HandlerInfo.Builder> displayMachine(GTCMItemList machine) {
         return builder -> displayMachine(builder, machine);
     }

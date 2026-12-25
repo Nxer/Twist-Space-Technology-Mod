@@ -6,6 +6,7 @@ import com.Nxer.TwistSpaceTechnology.TwistSpaceTechnology;
 import com.Nxer.TwistSpaceTechnology.common.machine.EcoSphere.Mode.Handler.DirectedMobClonerRecipeCache;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_MegaCraftingCenter;
 import com.Nxer.TwistSpaceTechnology.common.material.BECCondensates;
+import com.Nxer.TwistSpaceTechnology.common.recipeMap.GTCMRecipe;
 import com.Nxer.TwistSpaceTechnology.loader.RegistrationPlan.Phase;
 import com.Nxer.TwistSpaceTechnology.recipe.commonRecipe.ShapedCraftRecipePool;
 import com.Nxer.TwistSpaceTechnology.recipe.commonRecipe.SimpleFurnaceFuelPool;
@@ -185,7 +186,7 @@ public class RecipeLoader {
 
     public static void loadRecipesPostInit() {
         MassFabricatorRecipePool.loadRecipes();
-        IntensifyChemicalDistorterRecipePool.loadRecipePostInit();
+        GTCMRecipe.initStatics();
     }
 
     public static boolean hasLoadedRecipesServerStarted = false;
