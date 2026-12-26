@@ -10,7 +10,7 @@ import net.minecraft.item.ItemStack;
 import com.Nxer.TwistSpaceTechnology.common.GTCMItemList;
 import com.Nxer.TwistSpaceTechnology.common.material.MaterialPool;
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.GTCMRecipe;
-import com.Nxer.TwistSpaceTechnology.config.Config;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 import com.dreammaster.item.NHItemList;
 
 import bartworks.system.material.Werkstoff;
@@ -95,7 +95,7 @@ public class MegaUniversalSpaceStationRecipePool {
     // endregion
 
     public static void loadRecipes() {
-        if (Config.activateMegaSpaceStation) {
+        if (TstConfig.systems().spaceStation.enabled) {
             spaceStationStructureBlock = new ItemStack[] { GTCMItemList.spaceStationStructureBlockLV.get(1),
                 GTCMItemList.spaceStationStructureBlockMV.get(1), GTCMItemList.spaceStationStructureBlockHV.get(1),
                 GTCMItemList.spaceStationStructureBlockEV.get(1), GTCMItemList.spaceStationStructureBlockIV.get(1),

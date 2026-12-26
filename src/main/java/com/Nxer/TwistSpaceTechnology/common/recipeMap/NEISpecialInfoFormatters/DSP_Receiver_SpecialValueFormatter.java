@@ -1,5 +1,7 @@
 package com.Nxer.TwistSpaceTechnology.common.recipeMap.NEISpecialInfoFormatters;
 
+import static com.Nxer.TwistSpaceTechnology.recipe.machineRecipe.expanded.DSPRecipePool.PHOTON_ENERGY;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -19,7 +21,8 @@ public class DSP_Receiver_SpecialValueFormatter implements INEISpecialInfoFormat
             // #tr tst.recipe.DSP_ReceiverRecipeMap.special_value_prefix
             // # Equivalence value of EU :
             // #zh_CN 等效于EU :
-            TSTUtils.tr("tst.recipe.DSP_ReceiverRecipeMap.special_value_prefix") + recipeInfo.recipe.mSpecialValue);
+            TSTUtils.tr("tst.recipe.DSP_ReceiverRecipeMap.special_value_prefix")
+                + recipeInfo.recipe.getMetadataOrDefault(PHOTON_ENERGY, (long) recipeInfo.recipe.mSpecialValue));
         return msgs;
     }
 }

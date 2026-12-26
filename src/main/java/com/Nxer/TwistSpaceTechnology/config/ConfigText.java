@@ -9,6 +9,7 @@ public enum ConfigText {
     PARALLEL_PER_PIECE("Parallel recipes per piece", "每层并行数"),
     PERFECT_OVERCLOCK_PIECES("Pieces required for perfect overclocking", "无损超频所需层数"),
     SPEED("Speed multiplier", "速度倍率"),
+    SPEED_PER_COIL_TIER("Speed multiplier per coil tier", "每级线圈速度倍率"),
     SPEED_PER_VOLTAGE_TIER("Speed multiplier per voltage tier", "每级电压速度倍率"),
     POWER("Power multiplier", "功耗倍率"),
     PERFECT_OVERCLOCK("Enable perfect overclocking", "启用无损超频"),

@@ -2,6 +2,7 @@ package com.Nxer.TwistSpaceTechnology.system.DysonSphereProgram.machines;
 
 import static com.Nxer.TwistSpaceTechnology.common.modularizedMachine.ModularizedMachineLogic.ModularizedHatchElement.PowerConsumptionController;
 import static com.Nxer.TwistSpaceTechnology.common.modularizedMachine.ModularizedMachineLogic.ModularizedHatchElement.SpeedController;
+import static com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_MAX;
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlocksTiered;
@@ -17,6 +18,8 @@ import static gtPlusPlus.core.material.MaterialsElements.STANDALONE.HYPOGEN;
 import static tectech.thing.casing.TTCasingsContainer.sBlockCasingsBA0;
 import static tectech.thing.casing.TTCasingsContainer.sBlockCasingsTT;
 
+import java.math.BigDecimal;
+import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -47,7 +50,6 @@ import com.Nxer.TwistSpaceTechnology.common.misc.StructureErrorDefs.SimpleStruct
 import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.ModularizedMachineLogic.ModularHatchTypes;
 import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.ModularizedMachineLogic.ModularizedMachineSupportAllModuleBase;
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.GTCMRecipe;
-import com.Nxer.TwistSpaceTechnology.config.Config;
 import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
 import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 import com.Nxer.TwistSpaceTechnology.config.machine.DysonSphereMachineSettings;
@@ -128,6 +130,113 @@ public class TST_StrangeMatterAggregator extends ModularizedMachineSupportAllMod
             1,
             64,
             "Extra hologram projector stack limit | 自动搭建投影器堆叠额外限制");
+
+        public final long baseEUt = longValue(
+            "baseEUt",
+            RECIPE_MAX * 256L,
+            1,
+            Long.MAX_VALUE,
+            "Base power | 基础功耗 (EU/t)");
+        public final int baseInput = integer("baseInput", 256, 1, Integer.MAX_VALUE, "Base antimatter input | 基础反物质用量");
+
+        public final RingTier tier1 = new RingTier(1, 120 * 20, 24, 1d);
+        public final RingTier tier2 = new RingTier(2, 40 * 20, 144, 0.99d);
+        public final RingTier tier3 = new RingTier(3, 10 * 20, 384, 0.9d);
+
+        public final Maintenance spaceTime = new Maintenance("spaceTime", "SpaceTime | 时空", 576, 1000, 256, 144);
+        public final Maintenance universium = new Maintenance("universium", "Universium | 宇宙素", 96, 50, 1024, 144);
+        public final Maintenance starMatter = new Maintenance(
+            "starMatter",
+            "Magnetohydrodynamically Constrained Star Matter | 磁流体约束恒星物质",
+            16,
+            1,
+            16384,
+            144);
+
+        public RingTier ring(int tier) {
+            return switch (tier) {
+                case 2 -> tier2;
+                case 3 -> tier3;
+                default -> tier1;
+            };
+        }
+
+        public Maintenance maintenance(int tier) {
+            return switch (tier) {
+                case 2 -> universium;
+                case 3 -> starMatter;
+                default -> spaceTime;
+            };
+        }
+
+        public final class RingTier {
+
+            public final int oscillatorTicks;
+            public final int maxConsecutivePoints;
+            public final double auxiliaryRate;
+
+            private RingTier(int tier, int duration, int points, double rate) {
+                section("T" + tier + " rings | T" + tier + " 环");
+                String key = "tier" + tier;
+                // The constraintor multiplies the base duration by its tier (1 to 3).
+                oscillatorTicks = ticks(
+                    key + "OscillatorTicks",
+                    duration,
+                    1,
+                    Integer.MAX_VALUE / 3,
+                    "Oscillator base duration | 时空振荡器基础耗时");
+                maxConsecutivePoints = integer(
+                    key + "MaxConsecutivePoints",
+                    points,
+                    0,
+                    Integer.MAX_VALUE,
+                    "Merger consecutive point limit | 时空归并器连续运行点数上限");
+                auxiliaryRate = positiveDecimal(
+                    key + "AuxiliaryRate",
+                    rate,
+                    "Constraintor auxiliary material consumption | 时空约束器辅助材料消耗倍率");
+            }
+        }
+
+        public final class Maintenance {
+
+            public final int fluidAmount;
+            public final int plasmaMultiplier;
+            public final int rodsPerConstrainer;
+            public final int byproductAmount;
+
+            private Maintenance(String key, String name, int fluid, int plasma, int rods, int byproduct) {
+                section(name);
+                fluidAmount = integer(
+                    key + "MaintenanceFluid",
+                    fluid,
+                    1,
+                    Integer.MAX_VALUE,
+                    "Base maintenance fluid | 基础维护流体用量 (L)");
+                plasmaMultiplier = integer(
+                    key + "PlasmaMultiplier",
+                    plasma,
+                    1,
+                    Integer.MAX_VALUE / baseInput,
+                    "Hydrogen plasma per antimatter | 每份反物质需要的氢等离子体 (L)");
+                rodsPerConstrainer = integer(
+                    key + "RodsPerConstrainer",
+                    rods,
+                    1,
+                    Integer.MAX_VALUE,
+                    "Base rods per annihilation constrainer | 每个湮灭约束器的基础燃料棒产量");
+                byproductAmount = integer(
+                    key + "ByproductAmount",
+                    byproduct,
+                    1,
+                    Integer.MAX_VALUE,
+                    "Base amount per byproduct | 每种副产物的基础产量 (L)");
+            }
+
+            public int basePlasma() {
+                return baseInput * plasmaMultiplier;
+            }
+        }
 
         @Override
         protected boolean isCraftingEnabled(MachineConfig machines) {
@@ -702,7 +811,7 @@ public class TST_StrangeMatterAggregator extends ModularizedMachineSupportAllMod
         }
 
         calculateParametersWithStructure();
-        if (!wirelessMode && getMaxInputEu() < Config.PowerConsume_StrangeMatterAggregator) {
+        if (!wirelessMode && getMaxInputEu() < settings().baseEUt) {
             return false;
         }
 
@@ -711,25 +820,8 @@ public class TST_StrangeMatterAggregator extends ModularizedMachineSupportAllMod
     // endregion
 
     // region Processing Logic
-    /**
-     * <p>
-     * 0. Molten SpaceTime 576L
-     * <p>
-     * 1. Molten Universium 96L
-     * <p>
-     * 2. Megneto Constrained Star Matter 16L
-     */
+    // Both arrays use maintenance fluid tier minus one.
     protected static Fluid[] SpaceTimeMaintenanceConsumablesFluids;
-
-    /**
-     * Byproduct fluids when continuous operation. Selected by SpaceTimeMaintenanceConsumablesFluids tier.
-     * <p>
-     * 1. Molten Infinity 144L and molten Hypogen 144L
-     * <p>
-     * 2. Molten SpaceTime 144L and molten Shirabon 144L
-     * <p>
-     * 2. Molten Universium 144L
-     */
     protected static Fluid[][] ByproductFluids;
 
     protected static TST_ItemID CoreElement;
@@ -768,14 +860,14 @@ public class TST_StrangeMatterAggregator extends ModularizedMachineSupportAllMod
     /**
      * Maintenance Fluid consumption amount per run
      */
-    protected int maintenanceFluidConsumption = Config.MaintenanceFluidConsumption_T1SpaceTime_StrangeMatterAggregator;
+    protected int maintenanceFluidConsumption = settings().spaceTime.fluidAmount;
 
     /**
      * Byproduct fluids output base amount set by structure and maintenance fluid tier.
      * <p>
      * Actual output amount is this * consecutivePoint
      */
-    protected int byproductOutputBaseAmount = 0;
+    protected long byproductOutputBaseAmount = 0;
 
     protected int oscillatorTier = -1;
     protected int oscillatorPiece = 0;
@@ -789,49 +881,44 @@ public class TST_StrangeMatterAggregator extends ModularizedMachineSupportAllMod
     /**
      * Maximum number of consecutive running points
      */
-    protected int maxConsecutivePoint = Config.MaxConsecutivePoint_T1SpaceTimeMerger_StrangeMatterAggregator;
+    protected int maxConsecutivePoint = settings().tier1.maxConsecutivePoints;
 
     /**
      * The auxiliary materials are like StellarConstructionFrameMaterial, Tesseract,
      */
-    protected double auxiliaryMaterialConsumptionRate = 1d;
+    protected double auxiliaryMaterialConsumptionRate = settings().tier1.auxiliaryRate;
 
     /**
      * Basic recipe time cost
      */
-    protected int recipeTime = Config.RecipeTime_T1SpaceTimeOscillator_StrangeMatterAggregator;
+    protected int recipeTime = settings().tier1.oscillatorTicks;
 
     /**
      * Basic EU/t of running
      */
-    protected long powerConsumption = Config.PowerConsume_StrangeMatterAggregator;
-
-    /**
-     * Total EU consumption in every progress, used in wireless mode.
-     */
-    protected long totalPowerConsumption = powerConsumption * recipeTime;
+    protected long powerConsumption = settings().baseEUt;
 
     /**
      * Basic amount of input materials, for example inputFactor = 256 then input 256 anti-matter and hydrogen plasma can
      * make one recipe
      */
-    protected double inputFactor = Config.BaseInputValue_StrangeMatterAggregator;
+    protected double inputFactor = settings().baseInput;
 
     /**
      * How many parallels one tesseract can hold.
      */
-    protected int tesseractFactor = Config.BasicRodAmountPerConstrainerProduce_SpaceTime_StrangeMatterAggregator;
+    protected int tesseractFactor = settings().spaceTime.rodsPerConstrainer;
 
     /**
      * How many fuel rods one Annihilation Constrainer or one Core Element can produce.
      */
-    protected long constrainerFactor = Config.BasicRodAmountPerConstrainerProduce_SpaceTime_StrangeMatterAggregator;
+    protected long constrainerFactor = settings().spaceTime.rodsPerConstrainer;
 
     /**
      * Fluid's multiplier of amount about inputFactor, for example inputFactor = 10, fluidConsumptionFactor = 1000 then
      * fluid amount = 10 * 1000
      */
-    protected int fluidConsumptionFactor = Config.FluidInputMultiply_SpaceTimeMaintenance_StrangeMatterAggregator;
+    protected int fluidConsumptionFactor = settings().spaceTime.plasmaMultiplier;
 
     /**
      * Current consecutive running point
@@ -869,9 +956,9 @@ public class TST_StrangeMatterAggregator extends ModularizedMachineSupportAllMod
     public static void initStatics() {
         // spotless:off
         SpaceTimeMaintenanceConsumablesFluids = new Fluid[] {
-            Materials.SpaceTime.getMolten(576).getFluid(),
-            Materials.Universium.getMolten(96).getFluid(),
-            Materials.MHDCSM.getMolten(16) .getFluid()
+            Materials.SpaceTime.getMolten(1).getFluid(),
+            Materials.Universium.getMolten(1).getFluid(),
+            Materials.MHDCSM.getMolten(1).getFluid()
         };
 
         ByproductFluids = new Fluid[][] {
@@ -895,36 +982,13 @@ public class TST_StrangeMatterAggregator extends ModularizedMachineSupportAllMod
         // set wireless mode
         wirelessMode = mEnergyHatches.isEmpty() && mExoticEnergyHatches.isEmpty();
 
-        // set max consecutive multiplier limit by space time merger tier
-        maxConsecutivePoint = switch (mergerTier) {
-            case 2 -> Config.MaxConsecutivePoint_T2SpaceTimeMerger_StrangeMatterAggregator;
-            case 3 -> Config.MaxConsecutivePoint_T3SpaceTimeMerger_StrangeMatterAggregator;
-            default -> Config.MaxConsecutivePoint_T1SpaceTimeMerger_StrangeMatterAggregator;
-        };
-
-        // set auxiliary material consumption rate by constraintor tier
-        auxiliaryMaterialConsumptionRate = switch (constraintorTier) {
-            case 2 -> Config.AuxiliaryMaterialConsumptionRate_T2SpaceTimeConstraintor_StrangeMatterAggregator;
-            case 3 -> Config.AuxiliaryMaterialConsumptionRate_T3SpaceTimeConstraintor_StrangeMatterAggregator;
-            default -> Config.AuxiliaryMaterialConsumptionRate_T1SpaceTimeConstraintor_StrangeMatterAggregator;
-        };
-
-        // set recipe time by oscillator tier and constraintor tier
-        recipeTime = constraintorTier * switch (oscillatorTier) {
-            case 2 -> Config.RecipeTime_T2SpaceTimeOscillator_StrangeMatterAggregator;
-            case 3 -> Config.RecipeTime_T3SpaceTimeOscillator_StrangeMatterAggregator;
-            default -> Config.RecipeTime_T1SpaceTimeOscillator_StrangeMatterAggregator;
-        };
-
-        // set input factor by oscillator piece
-        inputFactor = 1d + (Config.BaseInputValue_StrangeMatterAggregator - 1) / Math.pow(oscillatorPiece, 0.5);
-
-        // set power consumption parameter by merger tier and piece
-        powerConsumption = (long) (mergerTier * Math.pow(mergerPiece, 0.7d)
-            * Config.PowerConsume_StrangeMatterAggregator);
-        if (wirelessMode) {
-            totalPowerConsumption = powerConsumption * recipeTime;
-        }
+        var cfg = settings();
+        maxConsecutivePoint = cfg.ring(mergerTier).maxConsecutivePoints;
+        consecutivePoint = Math.min(consecutivePoint, maxConsecutivePoint);
+        auxiliaryMaterialConsumptionRate = cfg.ring(constraintorTier).auxiliaryRate;
+        recipeTime = constraintorTier * cfg.ring(oscillatorTier).oscillatorTicks;
+        inputFactor = 1d + (cfg.baseInput - 1) / Math.pow(oscillatorPiece, 0.5);
+        powerConsumption = (long) (mergerTier * Math.pow(mergerPiece, 0.7d) * cfg.baseEUt);
 
         calculateParametersWithSettings();
     }
@@ -937,41 +1001,19 @@ public class TST_StrangeMatterAggregator extends ModularizedMachineSupportAllMod
         final int tierIndex = spaceTimeMaintenanceFluidTier - 1;
 
         spaceTimeMaintenanceFluidInUse = SpaceTimeMaintenanceConsumablesFluids[tierIndex];
-        // maintenanceFluidConsumption = base * (oscillatorTier * oscillatorPiece)^0.8 / constraintorPiece
-        final int base = switch (spaceTimeMaintenanceFluidTier) {
-            case 2 -> Config.MaintenanceFluidConsumption_T2Universium_StrangeMatterAggregator;
-            case 3 -> Config.MaintenanceFluidConsumption_T3MagnetoConstrainedStarMatter_StrangeMatterAggregator;
-            default -> Config.MaintenanceFluidConsumption_T1SpaceTime_StrangeMatterAggregator;
-        };
+        var maintenance = settings().maintenance(spaceTimeMaintenanceFluidTier);
         maintenanceFluidConsumption = (int) Math
-            .max(1d, base * Math.pow(oscillatorTier * oscillatorPiece, 0.8d) / constraintorPiece);
+            .max(1d, maintenance.fluidAmount * Math.pow(oscillatorTier * oscillatorPiece, 0.8d) / constraintorPiece);
 
-        tesseractFactor = switch (spaceTimeMaintenanceFluidTier) {
-            case 2 -> Config.BasicRodAmountPerConstrainerProduce_Universium_StrangeMatterAggregator;
-            case 3 -> Config.BasicRodAmountPerConstrainerProduce_MagnetoConstrainedStarMatter_StrangeMatterAggregator;
-            default -> Config.BasicRodAmountPerConstrainerProduce_SpaceTime_StrangeMatterAggregator;
-        };
-
+        tesseractFactor = maintenance.rodsPerConstrainer;
         constrainerFactor = (long) oscillatorTier * oscillatorPiece
             * constraintorTier
             * constraintorPiece
             * mergerTier
             * mergerPiece
             * tesseractFactor;
-
-        fluidConsumptionFactor = switch (spaceTimeMaintenanceFluidTier) {
-            case 2 -> Config.FluidInputMultiply_UniversiumMaintenance_StrangeMatterAggregator;
-            case 3 -> Config.FluidInputMultiply_MagnetoConstrainedStarMatterMaintenance_StrangeMatterAggregator;
-            default -> Config.FluidInputMultiply_SpaceTimeMaintenance_StrangeMatterAggregator;
-        };
-
-        // set byproduct output base amount by merger piece and space-time maintenance fluid tier
-        byproductOutputBaseAmount = mergerPiece * switch (spaceTimeMaintenanceFluidTier) {
-            case 2 -> Config.ByproductBaseAmount_T2_StrangeMatterAggregator;
-            case 3 -> Config.ByproductBaseAmount_T3_StrangeMatterAggregator;
-            default -> Config.ByproductBaseAmount_T1_StrangeMatterAggregator;
-        };
-
+        fluidConsumptionFactor = maintenance.plasmaMultiplier;
+        byproductOutputBaseAmount = (long) mergerPiece * maintenance.byproductAmount;
     }
 
     @Override
@@ -1014,11 +1056,26 @@ public class TST_StrangeMatterAggregator extends ModularizedMachineSupportAllMod
         }
     }
 
+    private BigInteger wirelessCost() {
+        // Preserve the original float rounding for ordinary recipes.
+        if (powerConsumption <= Long.MAX_VALUE / recipeTime) {
+            float cost = getEuModifier() * (powerConsumption * recipeTime);
+            if (cost < Long.MAX_VALUE) return BigInteger.valueOf((long) cost);
+        }
+        return BigDecimal.valueOf(powerConsumption)
+            .multiply(BigDecimal.valueOf(recipeTime))
+            .multiply(BigDecimal.valueOf(getEuModifier()))
+            .toBigInteger();
+    }
+
     protected CheckRecipeResult setRunning() {
         if (wirelessMode) {
             lEUt = 0;
-            if (!addEUToGlobalEnergyMap(ownerUUID, (long) (-1 * getEuModifier() * totalPowerConsumption))) {
-                return CheckRecipeResultRegistry.insufficientPower((long) (getEuModifier() * totalPowerConsumption));
+            BigInteger cost = wirelessCost();
+            if (!addEUToGlobalEnergyMap(ownerUUID, cost.negate())) {
+                return CheckRecipeResultRegistry.insufficientPower(
+                    cost.min(BigInteger.valueOf(Long.MAX_VALUE))
+                        .longValue());
             }
         } else {
             lEUt = -(long) (getEuModifier() * powerConsumption);
@@ -1112,7 +1169,7 @@ public class TST_StrangeMatterAggregator extends ModularizedMachineSupportAllMod
         long antiMatterRodMaxOutput = annihilationConstrainerAmount * constrainerFactor;
 
         // output rod amount of one recipe
-        long rodAmountRecipe = 1 + consecutivePoint;
+        long rodAmountRecipe = 1L + consecutivePoint;
 
         // set power and progressing time which means process succeed to start
         CheckRecipeResult setPower = setRunning();
@@ -1218,7 +1275,7 @@ public class TST_StrangeMatterAggregator extends ModularizedMachineSupportAllMod
 
         // output productions
         List<ItemStack> outputItems = new ArrayList<>();
-        long byproductAmount = (long) byproductOutputBaseAmount * consecutivePoint;
+        long byproductAmount = byproductOutputBaseAmount * consecutivePoint;
 
         // check Core Element
         if (coreElementAmount > 0) {
@@ -1846,6 +1903,7 @@ public class TST_StrangeMatterAggregator extends ModularizedMachineSupportAllMod
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
+        var cfg = settings();
         return TEXT.tooltip()
             // spotless:off
             // #tr
@@ -1933,9 +1991,9 @@ public class TST_StrangeMatterAggregator extends ModularizedMachineSupportAllMod
             // #zh_CN 在主机UI内设置使用的时空维护流体:
             .addInfo(19)
             // #tr
-            // # {\SPACE}T1 = 576L Molten SpaceTime | T2 = 96L Molten Universium | T3 = 16L Molten Magnetohydrodynamically Constrained Star Matter
-            // #zh_CN {\SPACE}T1 = 576L 熔融时空 | T2 = 96L 熔融宇宙素 | T3 = 16L 熔融磁流体约束恒星物质
-            .addInfo(20)
+            // # {\SPACE}T1 = %sL Molten SpaceTime | T2 = %sL Molten Universium | T3 = %sL Molten Magnetohydrodynamically Constrained Star Matter
+            // #zh_CN {\SPACE}T1 = %sL 熔融时空 | T2 = %sL 熔融宇宙素 | T3 = %sL 熔融磁流体约束恒星物质
+            .addInfo(20, cfg.spaceTime.fluidAmount, cfg.universium.fluidAmount, cfg.starMatter.fluidAmount)
             // #tr
             // # Using Advanced SpaceTime Maintenance Fluid increases num of fuel rods can be crafted per Annihilation Constrainer and Core Element,
             // #zh_CN 使用高级时空维护流体可以提高每个湮灭约束器和核心素可以制作的燃料棒数量,

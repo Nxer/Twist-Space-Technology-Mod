@@ -992,9 +992,9 @@ tst.dyson.shared.data_cell.get_dsp_solar_sail=太阳帆:
 tst.dyson.shared.data_cell.get_info_data=戴森球信息:
 tst.dyson.shared.program_name=§9戴森球计划
 tst.dyson.shared.rise_of_the_dark_fog=§0§l黑雾崛起
-tst.dyson.shared.tooltip.info.01=戴森球产能点数 = 每太阳帆产出 (默认 524288) * 太阳帆数量 * (节点数量 + 1)^0.8
-tst.dyson.shared.tooltip.info.02=每个节点可以吸附 (默认) 256 太阳帆.
-tst.dyson.shared.tooltip.info.03=如果未吸附的太阳帆数量超过2048,
+tst.dyson.shared.tooltip.info.01=戴森球产能点数 = %s * 太阳帆数量 * (节点数量 + 1)^0.8
+tst.dyson.shared.tooltip.info.02=每个节点可以吸附 %s 张太阳帆.
+tst.dyson.shared.tooltip.info.03=如果未吸附的太阳帆数量超过 %s,
 tst.dyson.shared.tooltip.info.04=超过的部分可能会损毁.
 tst.dyson.shared.tooltip.info.05=每30 分钟有 1/5000 几率触发太阳帆损毁事件.
 tst.dyson.shared.tooltip.info.06=在损毁事件里, 每个戴森球都有 1/4 几率损毁太阳帆.
@@ -1073,7 +1073,7 @@ tst.machine.ArtificialStar.tooltip.machine_type=戴森球计划: 湮灭发电机
 tst.machine.ArtificialStar.tooltip.structure.01=输出系数 = 时间场等级^0.25 * 空间场等级^0.25 * 1.588186^(稳定场等级 - 2)
 tst.machine.ArtificialStar.tooltip.structure.02=实际输出EU = 配方数值 * 输出系数 * 连续运行奖励系数
 tst.machine.ArtificialStar.tooltip.structure.03=原料回收概率 = 时间场等级 * 空间场等级 * 稳定场等级 / 1000
-tst.machine.ArtificialStar.tooltip.structure.04=输入的燃料将会一次性消耗掉, 然后运行 6.4s (默认), 并输出对应数值的 EU.
+tst.machine.ArtificialStar.tooltip.structure.04=每轮发电耗时 %s 秒, 开始时一次性消耗全部燃料.
 tst.machine.ArtificialStar.tooltip.structure.05=在连续运行时, 每次运行连续运行奖励系数提高 1% .
 tst.machine.ArtificialStar.tooltip.structure.06=连续运行奖励系数最大值 150% , 中断后降到 100% .
 tst.machine.ArtificialStar.waila.current_generation=当前发电:
@@ -1447,8 +1447,8 @@ tst.machine.DSPLauncher.tooltip.launch.01=发射太阳帆增加当前星系戴�
 tst.machine.DSPLauncher.tooltip.launch.02=发射小型运载火箭增加当前星系戴森球的节点数量.
 tst.machine.DSPLauncher.tooltip.machine_type=戴森球计划: 垂直发射井
 tst.machine.DSPLauncher.tooltip.structure.01=最终处理时间 = 配方时间 /( 加速轨道等级 * 过载模式参数 )
-tst.machine.DSPLauncher.tooltip.structure.02=过载模式参数 = t ^ [ 1 / (1000*900/t + 5) ] ; t = 过载模式时间 (秒)
-tst.machine.DSPLauncher.tooltip.structure.03=每个空间翘曲器提供(默认)15分钟的过载模式.
+tst.machine.DSPLauncher.tooltip.structure.02=过载倍率 = %s * (1 + t ^ (1 / (%s * 900 / t + 5))), t 为剩余过载秒数
+tst.machine.DSPLauncher.tooltip.structure.03=每个空间翘曲器提供 %s 秒过载时间.
 tst.machine.DSPLauncher.tooltip.structure.04=输入的空间翘曲器会立刻被消耗.
 tst.machine.DSPLauncher.tooltip.structure.05=转换成剩余的过载模式时间.
 tst.machine.DSPReceiver.info.01=实际接收 EU/t:
@@ -1465,19 +1465,19 @@ tst.machine.DSPReceiver.tooltip.info.02=§5§l你的手中掌握着星云法师�
 tst.machine.DSPReceiver.tooltip.info.03=接收从戴森云或戴森球上传输回来的高能射线.
 tst.machine.DSPReceiver.tooltip.info.04=可以将接收到的能量直接输出到无线EU电网或动力仓, 或者存储为临界状态的光子.
 tst.machine.DSPReceiver.tooltip.info.05=在控制器方块内放置编程电路可以限制请求功率的比率.
-tst.machine.DSPReceiver.tooltip.info.06=同时, 最大请求功率 §61024§7A Max (默认).
+tst.machine.DSPReceiver.tooltip.info.06=基础产能点数上限为 §6%s§7.
 tst.machine.DSPReceiver.tooltip.info.07=实际输出功率受恒星系数和行星系数影响.
 tst.machine.DSPReceiver.tooltip.info.08=输入引力透镜将启用增强模式. 提高实际输出功率.
 tst.machine.DSPReceiver.tooltip.info.09=未安装动力仓时自动进入无线电力网络模式.
 tst.machine.DSPReceiver.tooltip.machine_type=戴森球计划: 射线接收站
 tst.machine.DSPReceiver.tooltip.structure.01=请求比率 = 编程电路编号 / 堆叠数量
-tst.machine.DSPReceiver.tooltip.structure.02=实际产生EU = 已占用产能点数 * 恒星系数 * 行星系数 * 1 或 4 在增强模式时
+tst.machine.DSPReceiver.tooltip.structure.02=实际功率 = 已占用产能点数 * 恒星系数 * 行星系数 (增强时再乘以 %s)
 tst.machine.DSPReceiver.tooltip.structure.03=私人维度归类于主世界(地球).
-tst.machine.DSPReceiver.tooltip.structure.04=每个引力透镜可以提供 (默认) 10 分钟的增强模式.
+tst.machine.DSPReceiver.tooltip.structure.04=每个引力透镜提供 %s 秒增强时间.
 tst.machine.DSPReceiver.tooltip.structure.05=输入的引力透镜会立刻被消耗.
 tst.machine.DSPReceiver.tooltip.structure.06=转换成剩余的增强模式时间.
-tst.machine.DSPReceiver.tooltip.structure.07=在控制器内放入 §b§l§o星阵§7 可以使此机器请求超过1024A Max的能量点数.
-tst.machine.DSPReceiver.tooltip.structure.08=最终请求能量点数上限 = 星阵数量^2 * 2048A Max
+tst.machine.DSPReceiver.tooltip.structure.07=在控制器内放入 §b§l§o星阵§7 可以提高产能点数上限.
+tst.machine.DSPReceiver.tooltip.structure.08=最终产能点数上限 = 基础上限 * 2 * 星阵数量^2
 tst.machine.DSPReceiver.waila.energy_receiving=接收能源:
 tst.machine.DualInputBuffer.tier.iv.name=输入总成 (IV)
 tst.machine.DualInputBuffer.tier.luv.name=输入总成 (LuV)
@@ -1612,10 +1612,9 @@ tst.machine.GiantVacuumDryingFurnace.name=巨型真空干燥炉
 tst.machine.GiantVacuumDryingFurnace.tooltip.info.01=巨型真空干燥炉的控制器方块
 tst.machine.GiantVacuumDryingFurnace.tooltip.info.02=§9利用真空技术的力量进行工业干燥!!!
 tst.machine.GiantVacuumDryingFurnace.tooltip.info.03=该设备由真空泵、主体结构和干燥塔三部分组成
-tst.machine.GiantVacuumDryingFurnace.tooltip.info.04=并行 = 线圈等级 * 层数 * 32
-tst.machine.GiantVacuumDryingFurnace.tooltip.info.05=每超出一级电压, 所需时间为原来的§c80%§7, 线圈每升高一级处理速度增加§c50%§7
+tst.machine.GiantVacuumDryingFurnace.tooltip.info.04=并行 = 线圈等级 * 层数 * %s
+tst.machine.GiantVacuumDryingFurnace.tooltip.info.05=速度倍率 = 线圈等级 * §c%s§7 * §c%s§7 ^ 电压等级
 tst.machine.GiantVacuumDryingFurnace.tooltip.info.06=由螺丝刀切换模式
-tst.machine.GiantVacuumDryingFurnace.tooltip.info.07=注意你的电量小伙子,巨型真空干燥塔耗能200%
 tst.machine.GiantVacuumDryingFurnace.tooltip.info.08=真的会有人需要这台机器来处理太空冰淇淋吗？
 tst.machine.GiantVacuumDryingFurnace.tooltip.info.09=能量舱口必须放置在主框架内
 tst.machine.GiantVacuumDryingFurnace.tooltip.machine_type=真空干燥炉 | 化学脱水机
@@ -1692,8 +1691,8 @@ tst.machine.IncompactCyclotron.tooltip.info.02=粒子在电场下被加速到§e
 tst.machine.IncompactCyclotron.tooltip.info.03=但是你随时可以取出加工的粒子
 tst.machine.IncompactCyclotron.tooltip.info.04=这太神奇了！
 tst.machine.IncompactCyclotron.tooltip.info.05=得益于工艺的升级
-tst.machine.IncompactCyclotron.tooltip.info.06=加速器拥有了额外100%的额外加速,以及256并行
-tst.machine.IncompactCyclotron.tooltip.info.07=但是需要额外60%的供电来运行
+tst.machine.IncompactCyclotron.tooltip.info.06=处理速度为原来的%s, 最多%s并行
+tst.machine.IncompactCyclotron.tooltip.info.07=功耗为配方要求的%s
 tst.machine.IncompactCyclotron.tooltip.machine_type=粒子加速器
 tst.machine.IndistinctTentacle.message.component_tier=部件等级
 tst.machine.IndistinctTentacle.message.component_tier.scan=§b部件等级： %s
@@ -2472,7 +2471,7 @@ tst.machine.StrangeMatterAggregator.tooltip.info.16=副产物产出：层数越�
 tst.machine.StrangeMatterAggregator.tooltip.info.17=耗电：等级越高层数越多耗电越高
 tst.machine.StrangeMatterAggregator.tooltip.info.18=    §9---------------- §b§l时空维护流体 §r§9----------------
 tst.machine.StrangeMatterAggregator.tooltip.info.19=在主机UI内设置使用的时空维护流体:
-tst.machine.StrangeMatterAggregator.tooltip.info.20= T1 = 576L 熔融时空 | T2 = 96L 熔融宇宙素 | T3 = 16L 熔融磁流体约束恒星物质
+tst.machine.StrangeMatterAggregator.tooltip.info.20= T1 = %sL 熔融时空 | T2 = %sL 熔融宇宙素 | T3 = %sL 熔融磁流体约束恒星物质
 tst.machine.StrangeMatterAggregator.tooltip.info.21=使用高级时空维护流体可以提高每个湮灭约束器和核心素可以制作的燃料棒数量,
 tst.machine.StrangeMatterAggregator.tooltip.info.22= 并降低辅助材料和流体原料的消耗量. 副产物类型取决于使用的时空维护流体.
 tst.machine.StrangeMatterAggregator.tooltip.info.23=T1: 熔融无尽和熔融海珀珍; T2: 熔融时空和熔融调律源金; T3: 熔融宇宙素;
@@ -2706,7 +2705,6 @@ tst.recipe.StrangeMatterAggregatorRecipeMap.description.second_slot=由右侧输
 tst.recipe.StrangeMatterAggregatorRecipeMap.description.special_slot=由右侧输入总线输入, 将一部分产物升级为2级产物, 比率与湮灭约束器相同
 tst.recipe.StrangeMatterAggregatorRecipeMap.description.third_slot=辅助材料, 从通用输入总线输入, 每并行只消耗1个
 tst.recipe.StrangeMatterAggregatorRecipeMap.name=奇异物质聚合
-tst.recipe.StrangeMatterAggregatorRecipeMap.power=消耗功率
 tst.recipe.SuperWaterPurifierVisualRecipeMap.name=超净水生成器
 tst.recipe.TombOfTheDragonRecipeMap.name=巨型装配线
 tst.recipe.TreeGrowthSimulatorWithoutToolFakeRecipes.any_sapling=任意有效树苗

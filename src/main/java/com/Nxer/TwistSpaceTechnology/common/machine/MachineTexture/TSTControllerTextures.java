@@ -15,6 +15,8 @@ import gregtech.api.render.TextureFactory;
  */
 public final class TSTControllerTextures {
 
+    public static final int SPACE_ELEVATOR_BASE_CASING_INDEX = 4096;
+
     private final ITexture[] sides;
     private final ITexture[] front;
 

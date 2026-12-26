@@ -1,8 +1,5 @@
 package com.Nxer.TwistSpaceTechnology.common.machine;
 
-import static com.Nxer.TwistSpaceTechnology.config.Config.Parallel_PerPiece_GiantVacuumDryingFurnace;
-import static com.Nxer.TwistSpaceTechnology.config.Config.SpeedBonus_MultiplyPerVoltageTier_GiantVacuumDryingFurnace;
-import static com.Nxer.TwistSpaceTechnology.config.Config.SpeedMultiplier_CoilTier_GiantVacuumDryingFurnace;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.Structure.textFrontCenter;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.transpose;
@@ -33,11 +30,11 @@ import org.jetbrains.annotations.NotNull;
 import com.Nxer.TwistSpaceTechnology.common.machine.MachineTexture.TSTControllerTextures;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_MultiMachineBase;
 import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
 import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
-import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
 import com.cleanroommc.modularui.drawable.UITexture;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
@@ -74,6 +71,22 @@ public class TST_GiantVacuumDryingFurnace extends GTCM_MultiMachineBase<TST_Gian
         public Settings(ConfigReader reader) {
             super(reader, MACHINE_ID);
         }
+
+        public final int parallelPerPiece = parallelPerPiece(32, Integer.MAX_VALUE);
+        public final float speedPerCoilTier = speedPerCoilTier(0.5f);
+        public final float speedPerVoltageTier = speedPerVoltageTier(1.25f);
+
+        public int parallel(int pieces, int coilTier) {
+            return (int) Math.min((long) pieces * coilTier * parallelPerPiece, Integer.MAX_VALUE);
+        }
+
+        public float durationMultiplier(int coilTier, int voltageTier) {
+            return (float) Math.pow(1f / speedPerVoltageTier, voltageTier) / (coilTier * speedPerCoilTier);
+        }
+    }
+
+    private static Settings settings() {
+        return TstConfig.machine(Settings.class);
     }
 
     // region Class Constructor
@@ -379,14 +392,10 @@ public class TST_GiantVacuumDryingFurnace extends GTCM_MultiMachineBase<TST_Gian
             return;
         }
 
-        // parallel = piece * 32
-        maxParallel = (int) Math
-            .min((long) piece * getCoilTier() * Parallel_PerPiece_GiantVacuumDryingFurnace, Integer.MAX_VALUE);
-
-        // speed bonus = 0.8^voltageTier
-        speedBonus = (float) (Math.pow(SpeedBonus_MultiplyPerVoltageTier_GiantVacuumDryingFurnace, getTotalPowerTier()))
-            / (getCoilTier() * SpeedMultiplier_CoilTier_GiantVacuumDryingFurnace);
-
+        var cfg = settings();
+        int coilTier = getCoilTier();
+        maxParallel = cfg.parallel(piece, coilTier);
+        speedBonus = cfg.durationMultiplier(coilTier, getTotalPowerTier());
     }
     // endregion
 
@@ -484,44 +493,41 @@ public class TST_GiantVacuumDryingFurnace extends GTCM_MultiMachineBase<TST_Gian
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        final TSTMultiblockTooltipBuilder tt = new TSTMultiblockTooltipBuilder();
-        // spotless:off
-        // #tr tst.machine.GiantVacuumDryingFurnace.tooltip.machine_type
-        // # Vacuum Furnace | Dehydrator
-        // #zh_CN 真空干燥炉 | 化学脱水机
-        tt.addMachineType(TSTUtils.tr("tst.machine.GiantVacuumDryingFurnace.tooltip.machine_type"))
-            // #tr tst.machine.GiantVacuumDryingFurnace.tooltip.info.01
+        var cfg = settings();
+        return TEXT.tooltip()
+            // spotless:off
+            // #tr
+            // # Vacuum Furnace | Dehydrator
+            // #zh_CN 真空干燥炉 | 化学脱水机
+            .addMachineType()
+            // #tr
             // # Controller block for the Giant Vacuum Drying Furnace
             // #zh_CN 巨型真空干燥炉的控制器方块
-            .addInfo(TSTUtils.tr("tst.machine.GiantVacuumDryingFurnace.tooltip.info.01"))
-            // #tr tst.machine.GiantVacuumDryingFurnace.tooltip.info.02
+            .addInfo(1)
+            // #tr
             // # §9Harness the power of vacuum technology for industrial drying!!!
             // #zh_CN §9利用真空技术的力量进行工业干燥!!!
-            .addInfo(TSTUtils.tr("tst.machine.GiantVacuumDryingFurnace.tooltip.info.02"))
-            // #tr tst.machine.GiantVacuumDryingFurnace.tooltip.info.03
+            .addInfo(2)
+            // #tr
             // # This machine consists of vacuum pump, main structure, drying tower three parts.
             // #zh_CN 该设备由真空泵、主体结构和干燥塔三部分组成
-            .addInfo(TSTUtils.tr("tst.machine.GiantVacuumDryingFurnace.tooltip.info.03"))
-            // #tr tst.machine.GiantVacuumDryingFurnace.tooltip.info.04
-            // # parallel = coil * piece * 32
-            // #zh_CN 并行 = 线圈等级 * 层数 * 32
-            .addInfo(TSTUtils.tr("tst.machine.GiantVacuumDryingFurnace.tooltip.info.04"))
-            // #tr tst.machine.GiantVacuumDryingFurnace.tooltip.info.05
-            // # Every additional voltage step reduces the time to 80% of the original and The processing speed increases by 50% for each step of the coil
-            // #zh_CN 每超出一级电压, 所需时间为原来的§c80%§7, 线圈每升高一级处理速度增加§c50%§7
-            .addInfo(TSTUtils.tr("tst.machine.GiantVacuumDryingFurnace.tooltip.info.05"))
-            // #tr tst.machine.GiantVacuumDryingFurnace.tooltip.info.06
+            .addInfo(3)
+            // #tr
+            // # Parallel recipes = coil tier * layers * %s
+            // #zh_CN 并行 = 线圈等级 * 层数 * %s
+            .addInfo(4, cfg.parallelPerPiece)
+            // #tr
+            // # Speed = coil tier * %s * %s ^ voltage tier
+            // #zh_CN 速度倍率 = 线圈等级 * §c%s§7 * §c%s§7 ^ 电压等级
+            .addInfo(5, cfg.speedPerCoilTier, cfg.speedPerVoltageTier)
+            // #tr
             // # Switch modes using a screwdriver
             // #zh_CN 由螺丝刀切换模式
-            .addInfo(TSTUtils.tr("tst.machine.GiantVacuumDryingFurnace.tooltip.info.06"))
-            // #tr tst.machine.GiantVacuumDryingFurnace.tooltip.info.07
-            // # Every additional voltage step reduces the time to 80% of the original
-            // #zh_CN 注意你的电量小伙子,巨型真空干燥塔耗能200%
-            .addInfo(TSTUtils.tr("tst.machine.GiantVacuumDryingFurnace.tooltip.info.07"))
-            // #tr tst.machine.GiantVacuumDryingFurnace.tooltip.info.08
+            .addInfo(6)
+            // #tr
             // # Would anyone really need this machine to handle space ice cream?
             // #zh_CN 真的会有人需要这台机器来处理太空冰淇淋吗？
-            .addInfo(TSTUtils.tr("tst.machine.GiantVacuumDryingFurnace.tooltip.info.08"))
+            .addInfo(8)
             .beginStructureBlock("11x23x(8+7xn)", true)
             .addController(textFrontCenter)
 
@@ -539,7 +545,6 @@ public class TST_GiantVacuumDryingFurnace extends GTCM_MultiMachineBase<TST_Gian
 
             .toolTipFinisher();
         // spotless:on
-        return tt;
     }
 
     // endregion

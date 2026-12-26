@@ -29,7 +29,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 
 import com.Nxer.TwistSpaceTechnology.common.GTCMItemList;
-import com.Nxer.TwistSpaceTechnology.config.Config;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 
 import cpw.mods.fml.common.registry.GameRegistry;
 
@@ -585,7 +585,7 @@ public class ItemRegister {
         GTCMItemList.BottledChaosEarlyAccess.set(MetaItem01.registerVariantWithTooltips(51,
             new String[]{tr("item.tst.MetaItem01.51.tooltip.1"), tr("item.tst.MetaItem01.51.tooltip.2")}));
 
-        if (Config.activateMegaSpaceStation) {
+        if (TstConfig.systems().spaceStation.enabled) {
             // #tr item.tst.MetaItem01.176.name
             // # High-dimensional extend
             // #zh_CN High-dimensional extend

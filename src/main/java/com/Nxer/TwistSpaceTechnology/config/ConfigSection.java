@@ -1,5 +1,6 @@
 package com.Nxer.TwistSpaceTechnology.config;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -81,7 +82,11 @@ public abstract class ConfigSection {
     }
 
     protected final double decimal(String key, double fallback, double min, double max, String comment) {
-        return scalar(key, fallback, Type.DOUBLE, comment, min + " to " + max, raw -> {
+        String range = BigDecimal.valueOf(min)
+            .toPlainString() + " to "
+            + BigDecimal.valueOf(max)
+                .toPlainString();
+        return scalar(key, fallback, Type.DOUBLE, comment, range, raw -> {
             double value = Double.parseDouble(raw);
             if (!Double.isFinite(value) || value < min || value > max) throw new IllegalArgumentException();
             return value;
@@ -108,6 +113,16 @@ public abstract class ConfigSection {
         return scalar(key, fallback, Type.DOUBLE, comment, "a positive finite multiplier", raw -> {
             float value = Float.parseFloat(raw);
             if (value <= 0 || !Float.isFinite(value) || !Float.isFinite(1f / value)) {
+                throw new IllegalArgumentException();
+            }
+            return value;
+        });
+    }
+
+    protected final double positiveDecimal(String key, double fallback, String comment) {
+        return scalar(key, fallback, Type.DOUBLE, comment, "a positive finite number", raw -> {
+            double value = Double.parseDouble(raw);
+            if (value <= 0 || !Double.isFinite(value) || !Double.isFinite(1d / value)) {
                 throw new IllegalArgumentException();
             }
             return value;

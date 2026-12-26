@@ -8,7 +8,7 @@ import java.util.Map;
 
 import net.minecraftforge.fluids.FluidStack;
 
-import com.Nxer.TwistSpaceTechnology.config.Config;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 
 import bartworks.system.material.WerkstoffLoader;
 import cpw.mods.fml.common.Loader;
@@ -65,7 +65,7 @@ public class StellarMaterialSiphonRecipePool {
     }
 
     public static void loadRecipes() {
-        if (Config.activateMegaSpaceStation) {
+        if (TstConfig.systems().spaceStation.enabled) {
             addPumpingRecipes();
         }
     }

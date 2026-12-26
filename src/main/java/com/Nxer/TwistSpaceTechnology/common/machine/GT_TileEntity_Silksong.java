@@ -69,10 +69,7 @@ public class GT_TileEntity_Silksong extends WirelessEnergyMultiMachineBase<GT_Ti
         }
 
         public final int parallelPerPiece = parallelPerPiece(32, 65536);
-        public final float speedPerCoilTier = positiveMultiplier(
-            "speedPerCoilTier",
-            1f,
-            "Speed multiplier per coil tier | 每级线圈速度倍率");
+        public final float speedPerCoilTier = speedPerCoilTier(1f);
         public final float speedPerVoltageTier = speedPerVoltageTier(1f / 0.85f);
     }
 

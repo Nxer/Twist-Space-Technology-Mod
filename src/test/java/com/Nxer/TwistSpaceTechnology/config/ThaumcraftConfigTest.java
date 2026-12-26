@@ -25,7 +25,6 @@ class ThaumcraftConfigTest {
     void writesIndependentMachineSectionsAndKeepsOriginalDefaults(@TempDir Path dir) throws IOException {
         ConfigFiles files = new ConfigFiles();
         var tc = TstConfig.read(files, "1").thaumcraft;
-        Config.loadSystems(files);
         files.save(
             dir.resolve("TwistSpaceTechnology.cfg")
                 .toFile());

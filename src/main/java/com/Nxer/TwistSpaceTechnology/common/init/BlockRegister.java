@@ -26,7 +26,7 @@ import com.Nxer.TwistSpaceTechnology.common.tile.TileLargeSolarBoilerRender;
 import com.Nxer.TwistSpaceTechnology.common.tile.TilePowerChair;
 import com.Nxer.TwistSpaceTechnology.common.tile.TileStar;
 import com.Nxer.TwistSpaceTechnology.common.tile.TileStarContainment;
-import com.Nxer.TwistSpaceTechnology.config.Config;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 
 import cpw.mods.fml.common.registry.GameRegistry;
@@ -83,7 +83,7 @@ public class BlockRegister {
             TstMetaBlockItem.class,
             TstBlocks.BottledChaosCapacity.unlocalizedName);
 
-        if (Config.activateMegaSpaceStation) {
+        if (TstConfig.systems().spaceStation.enabled) {
             GameRegistry.registerBlock(
                 SpaceStationStructureBlock,
                 TstMetaBlockItem.class,
@@ -774,7 +774,7 @@ public class BlockRegister {
         // endregion
         // ---------------------------------------------------------------------------------------------------------------------------//
         // region MegaSpaceStation
-        if (Config.activateMegaSpaceStation) {
+        if (TstConfig.systems().spaceStation.enabled) {
 
             // #tr tile.tst.space_station_structure_block.0.name
             // # SpaceStationStructureBlock LV Tier

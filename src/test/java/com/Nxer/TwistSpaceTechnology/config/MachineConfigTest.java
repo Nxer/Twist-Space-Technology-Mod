@@ -47,6 +47,7 @@ import com.Nxer.TwistSpaceTechnology.common.machine.TST_CoreDeviceOfHumanPowerGe
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_DeployedNanoCore;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_EcoSphereSimulator;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_EyeOfWood;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_GiantVacuumDryingFurnace;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_HephaestusAtelier;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_IncompactCyclotron;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_IndistinctTentacle;
@@ -110,6 +111,63 @@ class MachineConfigTest {
         TST_BeeEngineer.MACHINE_ID, TST_StarcoreMiner.MACHINE_ID, TST_EyeOfWood.MACHINE_ID,
         TST_LaserMeteorMiner.MACHINE_ID, TST_NetherInterface.MACHINE_ID, TST_StrangeMatterAggregator.MACHINE_ID,
         TST_BloodyHell.MACHINE_ID, TST_CleanRoom.MACHINE_ID };
+
+    @Test
+    void cyclotronAndDryingFurnaceUseSpeedAndPreserveDefaultDurations() {
+        var machines = TstConfig.read(new ConfigFiles(), "1.0").machines;
+        var cyclotron = machines.get(TST_IncompactCyclotron.Settings.class);
+        assertEquals(256, cyclotron.parallel);
+        assertEquals(1.6f, cyclotron.euMultiplier);
+        assertEquals(0.5f, 1f / cyclotron.speedMultiplier);
+        var furnace = machines.get(TST_GiantVacuumDryingFurnace.Settings.class);
+        for (int coil = 1; coil <= 15; coil++) {
+            assertEquals(3 * coil * 32, furnace.parallel(3, coil));
+            for (int voltage = 0; voltage <= 15; voltage++) {
+                assertEquals(
+                    (float) Math.pow(0.8f, voltage) / (coil * 0.5f),
+                    furnace.durationMultiplier(coil, voltage));
+            }
+        }
+    }
+
+    @Test
+    void invalidMachineMultipliersAreReportedTogether() {
+        ConfigFiles files = new ConfigFiles();
+        var cfg = files.get(Part.MACHINES);
+        cfg.get("incompactcyclotron", "parallel", 0);
+        cfg.get("incompactcyclotron", "euMultiplier", -1d);
+        cfg.get("incompactcyclotron", "speedMultiplier", 0d);
+        cfg.get("giantvacuumdryingfurnace", "parallelPerPiece", 0);
+        cfg.get("giantvacuumdryingfurnace", "speedPerCoilTier", "NaN");
+        cfg.get("giantvacuumdryingfurnace", "speedPerVoltageTier", "1e-45");
+        String errors = assertThrows(IllegalArgumentException.class, () -> TstConfig.read(files, "1.0")).getMessage();
+        for (String key : new String[] { "incompactcyclotron.parallel", "incompactcyclotron.euMultiplier",
+            "incompactcyclotron.speedMultiplier", "giantvacuumdryingfurnace.parallelPerPiece",
+            "giantvacuumdryingfurnace.speedPerCoilTier", "giantvacuumdryingfurnace.speedPerVoltageTier" }) {
+            assertTrue(errors.contains("Machines.cfg / " + key), errors);
+        }
+    }
+
+    @Test
+    void cyclotronAndDryingFurnaceReadIndependentParameters() {
+        ConfigFiles files = new ConfigFiles();
+        var cfg = files.get(Part.MACHINES);
+        cfg.get("incompactcyclotron", "parallel", 477);
+        cfg.get("incompactcyclotron", "speedMultiplier", 4d);
+        cfg.get("incompactcyclotron", "euMultiplier", 1.25d);
+        cfg.get("giantvacuumdryingfurnace", "parallelPerPiece", 111);
+        cfg.get("giantvacuumdryingfurnace", "speedPerCoilTier", 0.25d);
+        cfg.get("giantvacuumdryingfurnace", "speedPerVoltageTier", 2d);
+        var machines = TstConfig.read(files, "1.0").machines;
+        var cyclotron = machines.get(TST_IncompactCyclotron.Settings.class);
+        assertEquals(477, cyclotron.parallel);
+        assertEquals(1.25f, cyclotron.euMultiplier);
+        assertEquals(0.25f, 1f / cyclotron.speedMultiplier);
+        var furnace = machines.get(TST_GiantVacuumDryingFurnace.Settings.class);
+        assertEquals(666, furnace.parallel(2, 3));
+        assertEquals(Integer.MAX_VALUE, furnace.parallel(Integer.MAX_VALUE, 3));
+        assertEquals(0.125f, furnace.durationMultiplier(4, 3));
+    }
 
     @Test
     void registrationUsesTheOriginalCaseSensitiveNameKeys() {
@@ -473,7 +531,6 @@ class MachineConfigTest {
         modules.get("bottledchaos", "BottledChaosChainedProcessingSeconds", 27);
         modules.get("bottledchaos", "BottledChaosMinimumOverclockSeconds", 4);
         TstConfig.read(files, "1.0");
-        Config.loadSystems(files);
         files.save(original);
 
         var config = TstConfig.read(ConfigFiles.open(original, ForgeTestFile::new), "1.0");
@@ -750,7 +807,6 @@ class MachineConfigTest {
             .toFile();
         ConfigFiles files = new ConfigFiles();
         TstConfig settings = TstConfig.read(files, "1.0");
-        Config.loadSystems(files);
         files.save(original);
 
         Path folder = dir.resolve("TwistSpaceTechnology");

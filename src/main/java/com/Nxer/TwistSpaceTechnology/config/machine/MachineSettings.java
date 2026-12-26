@@ -48,6 +48,10 @@ public abstract class MachineSettings extends MachineConfig.NamedMachine {
         return positiveMultiplier("speedMultiplier", fallback, ConfigText.SPEED.text);
     }
 
+    protected final float speedPerCoilTier(float fallback) {
+        return positiveMultiplier("speedPerCoilTier", fallback, ConfigText.SPEED_PER_COIL_TIER.text);
+    }
+
     protected final float speedPerVoltageTier(float fallback) {
         return positiveMultiplier("speedPerVoltageTier", fallback, ConfigText.SPEED_PER_VOLTAGE_TIER.text);
     }

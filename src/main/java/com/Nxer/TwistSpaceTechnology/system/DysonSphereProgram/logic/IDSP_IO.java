@@ -7,12 +7,22 @@ import static com.Nxer.TwistSpaceTechnology.system.DysonSphereProgram.logic.DSP_
 
 import java.util.HashMap;
 
+import net.minecraft.item.ItemStack;
+
 import com.Nxer.TwistSpaceTechnology.TwistSpaceTechnology;
 
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.interfaces.tileentity.IHasWorldObjectAndCoords;
 
 public interface IDSP_IO {
+
+    static long consumeTimedItems(long ticks, int secondsPerItem, ItemStack items) {
+        if (secondsPerItem == 0 || items.stackSize <= 0) return ticks;
+        long ticksPerItem = secondsPerItem * 20L;
+        int count = (int) Math.min(items.stackSize, (Long.MAX_VALUE - ticks) / ticksPerItem);
+        items.stackSize -= count;
+        return ticks + ticksPerItem * count;
+    }
 
     default void joinUserTeam(String userUUID, String userUUIDTeam) {
         DSP_TeamName.put(userUUID, getOrInitTeamName(userUUIDTeam));

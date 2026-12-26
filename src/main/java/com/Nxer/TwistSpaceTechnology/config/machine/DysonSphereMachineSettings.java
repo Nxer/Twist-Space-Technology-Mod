@@ -12,6 +12,11 @@ public abstract class DysonSphereMachineSettings extends MachineSettings {
         super(reader, id, crafting);
     }
 
+    protected final int secondsAsTicks(String key, double fallback, String comment) {
+        double seconds = decimal(key, fallback, 1d / 20, Integer.MAX_VALUE / 20d, comment + " (s)");
+        return (int) (seconds * 20);
+    }
+
     @Override
     protected boolean isCraftingEnabled(MachineConfig machines) {
         return super.isCraftingEnabled(machines) && machines.dysonSphere.enabled;

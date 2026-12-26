@@ -101,7 +101,6 @@ class TstConfigTest {
             .toFile();
         ConfigFiles files = ConfigFiles.open(original, ForgeTestFile::new);
         TstConfig.read(files, "1.0");
-        Config.loadSystems(files);
         files.save(original);
         Path folder = dir.resolve("TwistSpaceTechnology");
         assertFalse(original.exists());
@@ -121,8 +120,8 @@ class TstConfigTest {
             assertTrue(Files.isRegularFile(folder.resolve(part.path)), part.path);
         }
         String dsp = new String(Files.readAllBytes(folder.resolve("DysonSphere.cfg")), StandardCharsets.UTF_8);
-        assertTrue(dsp.contains("[Launch time and energy]"));
-        assertTrue(dsp.indexOf("secondsOfLaunchingSolarSail") < dsp.indexOf("EUTOfLaunchingSolarSail"));
+        assertTrue(dsp.contains("[Launch time and energy | 发射耗时与功耗]"));
+        assertTrue(dsp.indexOf("solarSailSeconds") < dsp.indexOf("solarSailEUt"));
         ConfigFiles next = ConfigFiles.open(original, ForgeTestFile::new);
         var modular = next.get(Part.MODULAR)
             .getCategoryNames();
@@ -145,7 +144,7 @@ class TstConfigTest {
         assertTrue(Collections.disjoint(ordinary, sphere));
         assertTrue(Collections.disjoint(modular, sphere));
         assertEquals(
-            20,
+            4,
             next.get(Part.DSP)
                 .getCategory("dsp")
                 .size());

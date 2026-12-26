@@ -992,9 +992,9 @@ tst.dyson.shared.data_cell.get_dsp_solar_sail=Solar Sail:
 tst.dyson.shared.data_cell.get_info_data=Dyson Sphere Data:
 tst.dyson.shared.program_name=§9Dyson Sphere Program
 tst.dyson.shared.rise_of_the_dark_fog=§0§lRise of the Dark Fog
-tst.dyson.shared.tooltip.info.01=Dyson Sphere Energy Credit = Solar Sail Output (default 524288) * Solar Sail amount * (Node + 1)^0.8
-tst.dyson.shared.tooltip.info.02=Every Node can absorb (default) 256 Solar Sails.
-tst.dyson.shared.tooltip.info.03=If unabsorbed solar sails amount is larger than 2048,
+tst.dyson.shared.tooltip.info.01=Dyson Sphere power points = %s * solar sails * (nodes + 1)^0.8
+tst.dyson.shared.tooltip.info.02=Each node can absorb %s solar sails.
+tst.dyson.shared.tooltip.info.03=If the number of unabsorbed solar sails exceeds %s,
 tst.dyson.shared.tooltip.info.04=the excess may be destroyed.
 tst.dyson.shared.tooltip.info.05=Every 30 minutes has 1/5000 chance to decrease Solar Sail amount.
 tst.dyson.shared.tooltip.info.06=In decreasing, every Dyson Sphere has 1/4 chance to destroyed Solar Sail amount.
@@ -1073,7 +1073,7 @@ tst.machine.ArtificialStar.tooltip.machine_type=Dyson Sphere Program: Annihilati
 tst.machine.ArtificialStar.tooltip.structure.01=Output multiplier = tTime^0.25 * tDim^0.25 * 1.588186^(tStabilisation - 2)
 tst.machine.ArtificialStar.tooltip.structure.02=Actual Generating EU = recipe value * output multiplier * Rewards for continuous operation
 tst.machine.ArtificialStar.tooltip.structure.03=Recovering probability = tTime * tDim * tStabilisation / 1000
-tst.machine.ArtificialStar.tooltip.structure.04=Input fuels will be consumed at once, process 6.4s (default), and output the corresponding EU.
+tst.machine.ArtificialStar.tooltip.structure.04=Consumes all fuel at the start of each %s s cycle.
 tst.machine.ArtificialStar.tooltip.structure.05=Rewards multiplier 1% increase per run when continuous operation.
 tst.machine.ArtificialStar.tooltip.structure.06=Maximum is 150%, Minimum is 100% when uncontinuous.
 tst.machine.ArtificialStar.waila.current_generation=Current Generating:
@@ -1447,8 +1447,8 @@ tst.machine.DSPLauncher.tooltip.launch.01=Launching Solar Sail increase Solar Sa
 tst.machine.DSPLauncher.tooltip.launch.02=Launching Small Launch Vehicle increase Node amount of current Galaxy's Dyson Sphere.
 tst.machine.DSPLauncher.tooltip.machine_type=Dyson Sphere Program: Launch Site
 tst.machine.DSPLauncher.tooltip.structure.01=Final progress time = recipe time / ( module tier * overload mode parameter )
-tst.machine.DSPLauncher.tooltip.structure.02=Overload Parameter = t ^ [ 1 / (1000*900/t + 5) ] ; t = Overload Time (second)
-tst.machine.DSPLauncher.tooltip.structure.03=Every Space Warper will provide (default) 15 minutes of overload mode.
+tst.machine.DSPLauncher.tooltip.structure.02=Overload multiplier = %s * (1 + t ^ (1 / (%s * 900 / t + 5))), t = remaining seconds
+tst.machine.DSPLauncher.tooltip.structure.03=Each space warper provides %s s of overload.
 tst.machine.DSPLauncher.tooltip.structure.04=Input Space Warper will be consumed immediately.
 tst.machine.DSPLauncher.tooltip.structure.05=Converted to remaining time of overload mode.
 tst.machine.DSPReceiver.info.01=Generating EU/t:
@@ -1465,19 +1465,19 @@ tst.machine.DSPReceiver.tooltip.info.02=§5§lYou hold in your hands the true po
 tst.machine.DSPReceiver.tooltip.info.03=Receive high-energy rays transmitted back from the Dyson Cloud or the Dyson Sphere.
 tst.machine.DSPReceiver.tooltip.info.04=The received energy can be exported directly to the Wireless EU Net or Dynamo Hatches or stored as Critical Photons.
 tst.machine.DSPReceiver.tooltip.info.05=Ratio of the requesting from Dyson Sphere power point can be limited by putting Integrated Circuit into controller block.
-tst.machine.DSPReceiver.tooltip.info.06=At the same time, the maximum requested power point is §61024§7A Max (default).
+tst.machine.DSPReceiver.tooltip.info.06=Base power point limit: §6%s§7.
 tst.machine.DSPReceiver.tooltip.info.07=Actual output power is affected by stellar and planetary coefficients.
 tst.machine.DSPReceiver.tooltip.info.08=Inputting Gravitational Lens will enable intensify mode. Increase actual output power.
 tst.machine.DSPReceiver.tooltip.info.09=Joining the wireless EU network when without installing a dynamo hatch.
 tst.machine.DSPReceiver.tooltip.machine_type=Dyson Sphere Program: Ray Receiving Station
 tst.machine.DSPReceiver.tooltip.structure.01=Requesting ratio = Integrated Circuit Number / Stack Size
-tst.machine.DSPReceiver.tooltip.structure.02=Actual Generating EU = used power point * stellar coefficient * planet coefficient * 1 or 2 in intensify mode
+tst.machine.DSPReceiver.tooltip.structure.02=EU/t = used power points * stellar coefficient * planet coefficient (* %s when boosted)
 tst.machine.DSPReceiver.tooltip.structure.03=Personal Dimension was been classified as Overworld(Earth).
-tst.machine.DSPReceiver.tooltip.structure.04=Every Gravitational Lens will provide (default) 10 minutes of intensify mode.
+tst.machine.DSPReceiver.tooltip.structure.04=Each gravitational lens provides %s s of boosted generation.
 tst.machine.DSPReceiver.tooltip.structure.05=Input Gravitational Lens will be consumed immediately.
 tst.machine.DSPReceiver.tooltip.structure.06=Converted to remaining time of intensify mode.
-tst.machine.DSPReceiver.tooltip.structure.07=Put §b§l§oAstral Array Fabricator§7 into controller slot then this machine can request over 1024A Max power point.
-tst.machine.DSPReceiver.tooltip.structure.08=Final requesting power point limit = Astral Array Fabricator amount^2 * 2048A Max
+tst.machine.DSPReceiver.tooltip.structure.07=Place an §b§l§oAstral Array Fabricator§7 in the controller to raise the limit.
+tst.machine.DSPReceiver.tooltip.structure.08=Power point limit = base limit * 2 * number of Astral Array Fabricators^2
 tst.machine.DSPReceiver.waila.energy_receiving=Energy Receiving:
 tst.machine.DualInputBuffer.tier.iv.name=Dual Input Buffer (IV)
 tst.machine.DualInputBuffer.tier.luv.name=Dual Input Buffer (LuV)
@@ -1612,10 +1612,9 @@ tst.machine.GiantVacuumDryingFurnace.name=Giant Vacuum Drying Furnace
 tst.machine.GiantVacuumDryingFurnace.tooltip.info.01=Controller block for the Giant Vacuum Drying Furnace
 tst.machine.GiantVacuumDryingFurnace.tooltip.info.02=§9Harness the power of vacuum technology for industrial drying!!!
 tst.machine.GiantVacuumDryingFurnace.tooltip.info.03=This machine consists of vacuum pump, main structure, drying tower three parts.
-tst.machine.GiantVacuumDryingFurnace.tooltip.info.04=parallel = coil * piece * 32
-tst.machine.GiantVacuumDryingFurnace.tooltip.info.05=Every additional voltage step reduces the time to 80% of the original and The processing speed increases by 50% for each step of the coil
+tst.machine.GiantVacuumDryingFurnace.tooltip.info.04=Parallel recipes = coil tier * layers * %s
+tst.machine.GiantVacuumDryingFurnace.tooltip.info.05=Speed = coil tier * %s * %s ^ voltage tier
 tst.machine.GiantVacuumDryingFurnace.tooltip.info.06=Switch modes using a screwdriver
-tst.machine.GiantVacuumDryingFurnace.tooltip.info.07=Every additional voltage step reduces the time to 80% of the original
 tst.machine.GiantVacuumDryingFurnace.tooltip.info.08=Would anyone really need this machine to handle space ice cream?
 tst.machine.GiantVacuumDryingFurnace.tooltip.info.09=Energy Hatch must be placed in the main frame.
 tst.machine.GiantVacuumDryingFurnace.tooltip.machine_type=Vacuum Furnace | Dehydrator
@@ -1692,8 +1691,8 @@ tst.machine.IncompactCyclotron.tooltip.info.02=The particles are accelerated to 
 tst.machine.IncompactCyclotron.tooltip.info.03=But you can extract the accelerated particles at any time.
 tst.machine.IncompactCyclotron.tooltip.info.04="That's incredible!"
 tst.machine.IncompactCyclotron.tooltip.info.05=Thanks to the upgrade of technology
-tst.machine.IncompactCyclotron.tooltip.info.06=The accelerator upgraded 100% speedup and 256 parallel
-tst.machine.IncompactCyclotron.tooltip.info.07=But it requires additional 60% of power to work
+tst.machine.IncompactCyclotron.tooltip.info.06=Runs at %s speed with up to %s parallel recipes
+tst.machine.IncompactCyclotron.tooltip.info.07=Uses %s of the recipe EU/t
 tst.machine.IncompactCyclotron.tooltip.machine_type=Particle Accelerator
 tst.machine.IndistinctTentacle.message.component_tier=Component Tier
 tst.machine.IndistinctTentacle.message.component_tier.scan=§bComponent Tier: %s
@@ -2472,7 +2471,7 @@ tst.machine.StrangeMatterAggregator.tooltip.info.16=Byproduct outputs: the more 
 tst.machine.StrangeMatterAggregator.tooltip.info.17=Power Consumption: higher tier, more rings, the higher the power consumption
 tst.machine.StrangeMatterAggregator.tooltip.info.18=    §9---------------- §b§lSpaceTime Maintenance Fluid §r§9----------------
 tst.machine.StrangeMatterAggregator.tooltip.info.19=Setting the used SpaceTime maintenance fluid tier within the machine UI:
-tst.machine.StrangeMatterAggregator.tooltip.info.20= T1 = 576L Molten SpaceTime | T2 = 96L Molten Universium | T3 = 16L Molten Magnetohydrodynamically Constrained Star Matter
+tst.machine.StrangeMatterAggregator.tooltip.info.20= T1 = %sL Molten SpaceTime | T2 = %sL Molten Universium | T3 = %sL Molten Magnetohydrodynamically Constrained Star Matter
 tst.machine.StrangeMatterAggregator.tooltip.info.21=Using Advanced SpaceTime Maintenance Fluid increases num of fuel rods can be crafted per Annihilation Constrainer and Core Element,
 tst.machine.StrangeMatterAggregator.tooltip.info.22=  and reduce the consumption of fluid materials and auxiliary materials. The type of byproducts depends on the SpaceTime maintenance fluid used.
 tst.machine.StrangeMatterAggregator.tooltip.info.23=T1: Molten Infinity and Molten Hypogen; T2: Molten SpaceTime and Molten Shirabon; T3: Molten Universium;
@@ -2706,7 +2705,6 @@ tst.recipe.StrangeMatterAggregatorRecipeMap.description.second_slot=input from t
 tst.recipe.StrangeMatterAggregatorRecipeMap.description.special_slot=input from the right input bus, upgrades a portion of the product to T2 product, same ratio as the annihilation constrainer
 tst.recipe.StrangeMatterAggregatorRecipeMap.description.third_slot=auxiliary material, input from general input bus, only consume 1 per parallel
 tst.recipe.StrangeMatterAggregatorRecipeMap.name=Strange Matter Aggregation
-tst.recipe.StrangeMatterAggregatorRecipeMap.power=Usage
 tst.recipe.SuperWaterPurifierVisualRecipeMap.name=Super Water Purifier
 tst.recipe.TombOfTheDragonRecipeMap.name=Mega Assembly Line
 tst.recipe.TreeGrowthSimulatorWithoutToolFakeRecipes.any_sapling=Any valid sapling

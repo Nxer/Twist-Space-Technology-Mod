@@ -6,6 +6,7 @@ import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.EnumChatFormatting;
 
 import com.Nxer.TwistSpaceTechnology.Tags;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 
 /**
@@ -376,20 +377,26 @@ public class TSTSharedLocalization {
         // #zh_CN {\BLUE}戴森球计划
         public static final String DSPName = TSTUtils.tr("tst.dyson.shared.program_name");
 
-        // #tr tst.dyson.shared.tooltip.info.01
-        // # Dyson Sphere Energy Credit = Solar Sail Output (default 524288) * Solar Sail amount * (Node + 1)^0.8
-        // #zh_CN 戴森球产能点数 = 每太阳帆产出 (默认 524288) * 太阳帆数量 * (节点数量 + 1)^0.8
-        public static final String Tooltip_DSPInfo_00 = TSTUtils.tr("tst.dyson.shared.tooltip.info.01");
+        public static String solarSailPower() {
+            // #tr tst.dyson.shared.tooltip.info.01
+            // # Dyson Sphere power points = %s * solar sails * (nodes + 1)^0.8
+            // #zh_CN 戴森球产能点数 = %s * 太阳帆数量 * (节点数量 + 1)^0.8
+            return TSTUtils.tr("tst.dyson.shared.tooltip.info.01", TstConfig.systems().dysonSphere.solarSailPowerPoint);
+        }
 
-        // #tr tst.dyson.shared.tooltip.info.02
-        // # Every Node can absorb (default) 256 Solar Sails.
-        // #zh_CN 每个节点可以吸附 (默认) 256 太阳帆.
-        public static final String Tooltip_DSPInfo_01 = TSTUtils.tr("tst.dyson.shared.tooltip.info.02");
+        public static String solarSailsPerNode() {
+            // #tr tst.dyson.shared.tooltip.info.02
+            // # Each node can absorb %s solar sails.
+            // #zh_CN 每个节点可以吸附 %s 张太阳帆.
+            return TSTUtils.tr("tst.dyson.shared.tooltip.info.02", TstConfig.systems().dysonSphere.solarSailCanHoldPerNode);
+        }
 
-        // #tr tst.dyson.shared.tooltip.info.03
-        // # If unabsorbed solar sails amount is larger than 2048,
-        // #zh_CN 如果未吸附的太阳帆数量超过2048,
-        public static final String Tooltip_DSPInfo_02 = TSTUtils.tr("tst.dyson.shared.tooltip.info.03");
+        public static String solarSailReserve() {
+            // #tr tst.dyson.shared.tooltip.info.03
+            // # If the number of unabsorbed solar sails exceeds %s,
+            // #zh_CN 如果未吸附的太阳帆数量超过 %s,
+            return TSTUtils.tr("tst.dyson.shared.tooltip.info.03", TstConfig.systems().dysonSphere.solarSailCanHoldDefault);
+        }
 
         // #tr tst.dyson.shared.tooltip.info.04
         // # the excess may be destroyed.

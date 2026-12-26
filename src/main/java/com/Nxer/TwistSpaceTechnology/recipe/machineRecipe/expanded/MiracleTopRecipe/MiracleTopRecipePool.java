@@ -15,7 +15,7 @@ import com.Nxer.TwistSpaceTechnology.TwistSpaceTechnology;
 import com.Nxer.TwistSpaceTechnology.common.GTCMItemList;
 import com.Nxer.TwistSpaceTechnology.common.material.MaterialPool;
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.GTCMRecipe;
-import com.Nxer.TwistSpaceTechnology.config.Config;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 import com.Nxer.TwistSpaceTechnology.util.recipes.TST_RecipeBuilder;
 
 import goodgenerator.items.GGMaterial;
@@ -214,7 +214,7 @@ public class MiracleTopRecipePool {
         loadFlaskRecipe();
 
         // endregion
-        if (Config.activateMegaSpaceStation) {
+        if (TstConfig.systems().spaceStation.enabled) {
             loadMaxRecipe();
         }
     }

@@ -155,7 +155,7 @@ public final class MachineConfig {
         }
 
         protected final float power(float fallback) {
-            return floating("euMultiplier", fallback, ConfigText.POWER.text);
+            return positiveMultiplier("euMultiplier", fallback, ConfigText.POWER.text);
         }
     }
 
