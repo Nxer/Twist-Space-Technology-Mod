@@ -65,7 +65,7 @@ public class TST_Scavenger extends GTCM_MultiMachineBase<TST_Scavenger> {
             super(reader, MACHINE_ID);
         }
 
-        public final float euMultiplier = power(0.6f);
+        public final double euMultiplier = decimalPower(0.6f);
         public final boolean perfectOverclock = perfectOverclock(false);
         public final float speedPerVoltageTier = speedPerVoltageTier(1.25f);
     }
@@ -190,7 +190,7 @@ public class TST_Scavenger extends GTCM_MultiMachineBase<TST_Scavenger> {
 
     @Override
     protected float getEuModifier() {
-        return settings().euMultiplier;
+        return (float) settings().euMultiplier;
     }
 
     @Override

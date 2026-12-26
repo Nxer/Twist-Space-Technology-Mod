@@ -61,6 +61,10 @@ public final class MachineText {
         return percent(new BigDecimal(Float.toString(multiplier)));
     }
 
+    public static String percent(double multiplier) {
+        return percent(BigDecimal.valueOf(multiplier));
+    }
+
     public static String durationReduction(float speedMultiplier) {
         return percent(BigDecimal.ONE.subtract(new BigDecimal(Float.toString(1f / speedMultiplier))));
     }

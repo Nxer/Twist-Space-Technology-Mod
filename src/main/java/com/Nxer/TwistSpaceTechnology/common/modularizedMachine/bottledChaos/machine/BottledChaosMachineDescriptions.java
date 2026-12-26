@@ -15,7 +15,7 @@ import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.fluids.FluidStack;
 
-import com.Nxer.TwistSpaceTechnology.common.machine.GT_TileEntity_HolySeparator;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_GiantVacuumDryingFurnace;
 import com.Nxer.TwistSpaceTechnology.common.misc.OverclockType;
 import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.bottledChaos.machine.BottledChaosMachineParameters.Machine;
 import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.bottledChaos.machine.BottledChaosMachineParameters.Profile;
@@ -119,9 +119,10 @@ public final class BottledChaosMachineDescriptions {
             source,
             pool,
             1,
+            // At LV both T and P are one, so the preview gives the coefficients of tier-dependent formulas.
             new BottledChaosMachineParameters.Context(
-                32,
-                32,
+                GTValues.V[VoltageIndex.LV],
+                GTValues.V[VoltageIndex.LV],
                 new ItemStack[0],
                 new FluidStack[0],
                 1,
@@ -192,7 +193,9 @@ public final class BottledChaosMachineDescriptions {
         boolean variableTime = false;
         if (machine != null) switch (machine) {
             case AUTO_CRAFTER -> parallel = "2 x max(1, T)";
-            case BREWERY, CHEMICAL_BATH, MAGNETAR_SEPARATOR, ELECTROLYZER, SIFTER -> parallel = "4T";
+            case BREWERY, CHEMICAL_BATH, ELECTROLYZER, SIFTER -> parallel = "4T";
+            case MAGNETAR_SEPARATOR, MANUFACTURING -> parallel += "T";
+            case CRYSTALLINE -> parallel += "P";
             case FLUID_HEATER, MIXER -> parallel = "8T";
             case BENDING -> parallel = "6T";
             case CUTTER -> {
@@ -203,17 +206,8 @@ public final class BottledChaosMachineDescriptions {
                 time = "1/(1 + P)";
                 variableTime = true;
             }
-            case HOLY_SEPARATOR -> {
-                time = number(1f / TstConfig.machine(GT_TileEntity_HolySeparator.Settings.class).speedPerVoltageTier)
-                    + "^P";
-                variableTime = true;
-            }
-            case PHYSICAL_SWITCHER, MOLECULE -> {
-                time = "0.9^P";
-                variableTime = true;
-            }
-            case MAGNETIC_MIXER, SCAVENGER -> {
-                time = "0.8^P";
+            case HOLY_SEPARATOR, PHYSICAL_SWITCHER, MOLECULE, MAGNETIC_MIXER, SCAVENGER, MAGNETIC_DOMAIN -> {
+                time = number(base.timeMultiplier()) + "^P";
                 variableTime = true;
             }
             case ALLOY_BLAST -> restrictions = text("input_voltage_limit");
@@ -228,8 +222,6 @@ public final class BottledChaosMachineDescriptions {
                 }
                 oc = clock(4, 2);
             }
-            case CRYSTALLINE -> parallel = ((long) u.glass * u.field) + "P";
-            case MANUFACTURING -> parallel = "2T";
             case BLAST_FURNACE -> {
                 eu = text("thermal_eu", "0.95");
                 special = text("voltage_heat", structure == null ? 0 : structure.heat());
@@ -248,15 +240,14 @@ public final class BottledChaosMachineDescriptions {
             case ADVANCED_DISTILLATION -> {
                 if (pool == RecipeMaps.distilleryRecipes) parallel = (2L * (shape / 3)) + "T";
             }
-            case MAGNETIC_DOMAIN -> {
-                time = "0.75^P";
-                variableTime = true;
-            }
             case FORGE_HAMMER -> parallel = (6L * Math.max(1, u.solenoid)) + "T";
             case MACERATOR -> parallel = (shape > 1 ? "8" : "2") + "T";
-            case MEGA_MACERATOR -> time = u.glass >= VoltageIndex.UMV ? number(0.125 / quantitySpeed)
-                : text("macerator_time", tierName(u.glass), number(0.125 / quantitySpeed), number(1d / quantitySpeed));
-            case GIANT_DRYER -> time = number(2d / ((u.coil.getTier() + 1) * quantitySpeed)) + " x 0.8^P";
+            case GIANT_DRYER -> {
+                var settings = TstConfig.machine(TST_GiantVacuumDryingFurnace.Settings.class);
+                time = number(settings.durationMultiplier(u.coil.getTier() + 1, 0) / quantitySpeed) + " x "
+                    + number(1f / settings.speedPerVoltageTier)
+                    + "^P";
+            }
             case DEHYDRATOR -> {
                 if (recipeHeat) eu = "0.5 x " + text("thermal_eu", "0.95");
             }
@@ -360,6 +351,10 @@ public final class BottledChaosMachineDescriptions {
                 eu = number(runtime.getDouble("eu"));
             if (machine != Machine.INDISTINCT) oc = clock(runtime.getDouble("power"), runtime.getDouble("divisor"));
             if (machine == Machine.BLAST_FURNACE) special = text("thermal_oc");
+        }
+        // Both previews sample a ULV recipe. Recipes at the glass tier do not receive its speed bonus.
+        if (machine == Machine.MEGA_MACERATOR && u.glass > VoltageIndex.ULV && u.glass < VoltageIndex.UMV) {
+            time = text("macerator_time", tierName(u.glass), time, number(1d / quantitySpeed));
         }
         // #tr item.tst.bottledchaos.machine_module.info.parallel
         // # Duration normalization basis: %s

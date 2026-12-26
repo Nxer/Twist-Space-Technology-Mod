@@ -82,7 +82,7 @@ public class GT_TileEntity_MagneticDrivePressureFormer
         }
 
         public final int parallel = parallel("parallel", 1024, 65536);
-        public final float euMultiplier = power(0.75f);
+        public final double euMultiplier = decimalPower(0.75f);
         public final int coilSpeedFactor = integer(
             "coilSpeedFactor",
             1,
@@ -341,7 +341,7 @@ public class GT_TileEntity_MagneticDrivePressureFormer
 
     @Override
     protected float getEuModifier() {
-        return settings().euMultiplier;
+        return (float) settings().euMultiplier;
     }
 
     @Override

@@ -68,7 +68,11 @@ public class TST_IndustrialMagnetarSeparator extends GTCM_MultiMachineBase<TST_I
             Integer.MAX_VALUE - 1,
             "Parallel multiplier | 并行倍率");
         public final float speedMultiplier = speed(4f);
-        public final float euMultiplier = power(0.8f);
+        public final double euMultiplier = decimalPower(0.8f);
+
+        public int parallel(int voltageTier) {
+            return (int) Math.min(Integer.MAX_VALUE, (long) parallelMultiplier * voltageTier);
+        }
     }
 
     private static Settings settings() {
@@ -165,12 +169,12 @@ public class TST_IndustrialMagnetarSeparator extends GTCM_MultiMachineBase<TST_I
 
     @Override
     public int getMaxParallelRecipes() {
-        return settings().parallelMultiplier * GTUtility.getTier(this.getMaxInputVoltage());
+        return settings().parallel(GTUtility.getTier(getMaxInputVoltage()));
     }
 
     @Override
     protected float getEuModifier() {
-        return settings().euMultiplier;
+        return (float) settings().euMultiplier;
     }
 
     @Override

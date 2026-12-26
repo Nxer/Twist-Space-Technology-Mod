@@ -93,9 +93,6 @@ public class TST_IndistinctTentacle extends WirelessEnergyMultiMachineBase<TST_I
     public static final String MACHINE_ID = "IndistinctTentacle";
     private static final MachineText TEXT = new MachineText(MACHINE_ID);
 
-    private static final int ASTRAL_ARRAY_TICKS = 20;
-    private static final int ASTRAL_ARRAY_EU_MULTIPLIER = 64;
-
     public static final class Settings extends MachineSettings {
 
         public Settings(ConfigReader reader) {
@@ -117,6 +114,18 @@ public class TST_IndistinctTentacle extends WirelessEnergyMultiMachineBase<TST_I
         public final int preciseSpeed = integer("preciseSpeed", 4, 1, 256, "Precise assembler speed | 精密组装机速度倍率");
         public final int parallel = parallel("parallel", 256, 65536);
         public final int wirelessTicks = ticks("wirelessTicks", 512, 1, 65536, "Wireless processing cycle | 无线处理周期");
+        public final int astralArrayTicks = ticks(
+            "astralArrayTicks",
+            20,
+            1,
+            65536,
+            "Wireless cycle with an Astral Array Fabricator | 星阵无线处理周期");
+        public final int astralArrayEuMultiplier = integer(
+            "astralArrayEuMultiplier",
+            64,
+            1,
+            Integer.MAX_VALUE,
+            "Wireless EU cost multiplier with an Astral Array Fabricator | 星阵无线耗电倍率");
         public final int wirelessComponentTier = integer(
             "wirelessComponentTier",
             12,
@@ -478,16 +487,18 @@ public class TST_IndistinctTentacle extends WirelessEnergyMultiMachineBase<TST_I
     protected void prepareProcessing() {
         super.prepareProcessing();
         checkAstralArray();
-        extraEuCostMultiplier = hasAstralArray ? ASTRAL_ARRAY_EU_MULTIPLIER : 1;
+        extraEuCostMultiplier = hasAstralArray ? settings().astralArrayEuMultiplier : 1;
     }
 
+    @Override
     public int getExtraEUCostMultiplier() {
         return extraEuCostMultiplier;
     }
 
     @Override
     public int getWirelessModeProcessingTime() {
-        return hasAstralArray ? ASTRAL_ARRAY_TICKS : settings().wirelessTicks;
+        var cfg = settings();
+        return hasAstralArray ? cfg.astralArrayTicks : cfg.wirelessTicks;
     }
 
     // endregion
@@ -624,7 +635,7 @@ public class TST_IndistinctTentacle extends WirelessEnergyMultiMachineBase<TST_I
             // #tr
             // # the Progressing time will be fixed at %ss, and EU cost increase to %s times.
             // #zh_CN 则处理时间固定为%ss, 同时耗能提高到{\RED}%s{\GRAY}倍.
-            .addStructureInfo(9, ASTRAL_ARRAY_TICKS / 20d, ASTRAL_ARRAY_EU_MULTIPLIER)
+            .addStructureInfo(9, cfg.astralArrayTicks / 20d, cfg.astralArrayEuMultiplier)
             .addStructureInfo(EnumChatFormatting.GOLD + "-----------------------------------------")
             .addStructureInfo(Tooltip_DoNotNeedMaintenance)
             .addInputBus(textUseBlueprint, 2)

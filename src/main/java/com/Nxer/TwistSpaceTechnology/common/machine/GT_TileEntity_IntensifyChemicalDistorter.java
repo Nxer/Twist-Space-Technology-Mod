@@ -85,12 +85,6 @@ public class GT_TileEntity_IntensifyChemicalDistorter
             super(reader, MACHINE_ID);
         }
 
-        public final int defaultMode = integer(
-            "defaultMode",
-            0,
-            0,
-            2,
-            "Default mode: 0 ICD, 1 Reactor, 2 Plant | 默认模式: 0 扭曲仪, 1 反应釜, 2 化工厂");
         public final int icdParallel = integer("icdParallel", 16, 1, 32767, "ICD parallel limit | 扭曲仪模式并行上限");
         public final int icdSpeedMultiplier = integer(
             "icdSpeedMultiplier",
@@ -113,13 +107,11 @@ public class GT_TileEntity_IntensifyChemicalDistorter
     // region Class Constructor
     public GT_TileEntity_IntensifyChemicalDistorter(int id) {
         super(id, TEXT);
-        machineMode = settings().defaultMode;
         registerTooltipCredits(ID.NXER);
     }
 
     public GT_TileEntity_IntensifyChemicalDistorter(String aName) {
         super(aName, TEXT);
-        machineMode = settings().defaultMode;
     }
 
     @Override

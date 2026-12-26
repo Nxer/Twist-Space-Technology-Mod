@@ -44,6 +44,11 @@ public abstract class MachineSettings extends MachineConfig.NamedMachine {
         return integer("perfectOverclockPieces", fallback, 1, max, ConfigText.PERFECT_OVERCLOCK_PIECES.text);
     }
 
+    // Keep the decimal value when normalizing source recipes. Math.ceil(0.8f * 10d) would charge 9 EU/t.
+    protected final double decimalPower(float fallback) {
+        return Double.parseDouble(Float.toString(power(fallback)));
+    }
+
     protected final float speed(float fallback) {
         return positiveMultiplier("speedMultiplier", fallback, ConfigText.SPEED.text);
     }

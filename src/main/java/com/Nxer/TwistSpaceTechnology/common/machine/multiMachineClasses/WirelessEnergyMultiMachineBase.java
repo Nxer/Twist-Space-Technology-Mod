@@ -198,6 +198,7 @@ public abstract class WirelessEnergyMultiMachineBase<T extends WirelessEnergyMul
         }
 
         if (!addEUToGlobalEnergyMap(ownerUUID, costEU.multiply(NEGATIVE_ONE))) {
+            if (costEU.bitLength() >= Long.SIZE) return CheckRecipeResultRegistry.insufficientStartupPower(costEU);
             return CheckRecipeResultRegistry.insufficientPower(costEU.longValue());
         }
 

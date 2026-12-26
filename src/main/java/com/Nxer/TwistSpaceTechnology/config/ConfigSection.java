@@ -101,6 +101,14 @@ public abstract class ConfigSection {
         });
     }
 
+    protected final float floating(String key, float fallback, float min, float max, String comment) {
+        return scalar(key, fallback, Type.DOUBLE, comment, min + " to " + max, raw -> {
+            float value = Float.parseFloat(raw);
+            if (!Float.isFinite(value) || value < min || value > max) throw new IllegalArgumentException();
+            return value;
+        });
+    }
+
     protected final float nonNegativeFloat(String key, float fallback, String comment) {
         return scalar(key, fallback, Type.DOUBLE, comment, "a non-negative finite float", raw -> {
             float value = Float.parseFloat(raw);

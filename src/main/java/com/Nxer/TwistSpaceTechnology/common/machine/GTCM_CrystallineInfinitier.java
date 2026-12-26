@@ -80,8 +80,6 @@ public class GTCM_CrystallineInfinitier extends GTCM_MultiMachineBase<GTCM_Cryst
     public static final String MACHINE_ID = "CrystallineInfinitier";
     private static final MachineText TEXT = new MachineText(MACHINE_ID);
 
-    private static final int CHEMICAL_BATH_SPEED = 16;
-
     public static final class Settings extends MachineSettings {
 
         public Settings(ConfigReader reader) {
@@ -100,6 +98,12 @@ public class GTCM_CrystallineInfinitier extends GTCM_MultiMachineBase<GTCM_Cryst
             1,
             64,
             "Crystalline Infinitier speed multiplier | 晶胞模式速度倍率");
+        public final int chemicalBathSpeedMultiplier = integer(
+            "chemicalBathSpeedMultiplier",
+            16,
+            1,
+            64,
+            "Chemical bath speed multiplier | 化学浸洗机速度倍率");
         public final boolean perfectCrystalRecipeNonCyclized = bool(
             "perfectCrystalRecipeNonCyclized",
             false,
@@ -111,6 +115,18 @@ public class GTCM_CrystallineInfinitier extends GTCM_MultiMachineBase<GTCM_Cryst
             1,
             11,
             "Field tier required for perfect overclocking | 无损超频所需力场等级");
+
+        public int speedMultiplier(int mode) {
+            return switch (mode) {
+                case 1 -> crystalSpeedMultiplier;
+                case 2 -> chemicalBathSpeedMultiplier;
+                default -> autoclaveSpeedMultiplier;
+            };
+        }
+
+        public int parallel(int glassTier, int fieldTier, int powerTier) {
+            return (int) Math.min(Integer.MAX_VALUE, (long) glassTier * fieldTier * powerTier * parallelMultiplier);
+        }
     }
 
     private static Settings settings() {
@@ -273,9 +289,7 @@ public class GTCM_CrystallineInfinitier extends GTCM_MultiMachineBase<GTCM_Cryst
         }
 
         euModifier = 1.0F / Math.max(fieldGeneratorTier, 1);
-        maxParallel = (int) Math.min(
-            Integer.MAX_VALUE,
-            (long) glassTier * fieldGeneratorTier * getTotalPowerTier() * settings().parallelMultiplier);
+        maxParallel = settings().parallel(glassTier, fieldGeneratorTier, getTotalPowerTier());
         enablePerfectOverclock = fieldGeneratorTier >= settings().perfectOverclockFieldTier;
 
     }
@@ -320,13 +334,8 @@ public class GTCM_CrystallineInfinitier extends GTCM_MultiMachineBase<GTCM_Cryst
     }
 
     @Override
-    public void setMachineMode(int index) {
-        super.setMachineMode(index);
-        this.speedBonus = switch (machineMode) {
-            case 0 -> 1F / settings().autoclaveSpeedMultiplier;
-            case 2 -> 1F / CHEMICAL_BATH_SPEED;
-            default -> 1F / settings().crystalSpeedMultiplier;
-        };
+    protected float getSpeedBonus() {
+        return 1f / settings().speedMultiplier(machineMode);
     }
 
     @Override
@@ -462,7 +471,11 @@ public class GTCM_CrystallineInfinitier extends GTCM_MultiMachineBase<GTCM_Cryst
         // #tr
         // # Speed: Autoclave {\RED}%s{\GRAY} | Crystalline Infinitier {\RED}%s{\GRAY} | Chemical Bath {\RED}%s{\GRAY}.
         // #zh_CN 速度: 高压釜 {\RED}%s{\GRAY} | 晶胞铸造器 {\RED}%s{\GRAY} | 化学浸洗机 {\RED}%s{\GRAY}.
-        tt.addInfo(6, MachineText.percent(cfg.autoclaveSpeedMultiplier), MachineText.percent(cfg.crystalSpeedMultiplier), MachineText.percent(CHEMICAL_BATH_SPEED))
+        tt.addInfo(
+            6,
+            MachineText.percent(cfg.autoclaveSpeedMultiplier),
+            MachineText.percent(cfg.crystalSpeedMultiplier),
+            MachineText.percent(cfg.chemicalBathSpeedMultiplier))
             .addInfo(TSTSharedLocalization.MachineTooltip.Tooltip_GlassTierLimitEnergyHatchTier)
             .addInfo(TSTSharedLocalization.MachineTooltip.textScrewdriverChangeMode)
             .beginStructureBlock(shape)

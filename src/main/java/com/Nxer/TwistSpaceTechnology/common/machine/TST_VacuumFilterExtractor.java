@@ -71,7 +71,7 @@ public class TST_VacuumFilterExtractor extends GTCM_MultiMachineBase<TST_VacuumF
             super(reader, MACHINE_ID);
         }
 
-        public final float euMultiplier = power(0.5f);
+        public final double euMultiplier = decimalPower(0.5f);
     }
 
     private static Settings settings() {
@@ -232,7 +232,7 @@ public class TST_VacuumFilterExtractor extends GTCM_MultiMachineBase<TST_VacuumF
 
     @Override
     protected float getEuModifier() {
-        return settings().euMultiplier;
+        return (float) settings().euMultiplier;
     }
 
     @Override

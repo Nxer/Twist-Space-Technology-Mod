@@ -31,6 +31,7 @@ import org.jetbrains.annotations.NotNull;
 import com.Nxer.TwistSpaceTechnology.common.machine.MachineTexture.TSTControllerTextures;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_MultiMachineBase;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.processingLogics.GTCM_ProcessingLogic;
+import com.Nxer.TwistSpaceTechnology.common.misc.OverclockType;
 import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
 import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
@@ -82,6 +83,19 @@ public class TST_MegaMacerator extends GTCM_MultiMachineBase<TST_MegaMacerator> 
         public final int tier2Parallel = parallel("tier2Parallel", 32768, Integer.MAX_VALUE - 1);
         public final float speedMultiplier = speed(8f);
         public final boolean perfectOverclock = perfectOverclock(false);
+
+        public int parallel(int tier) {
+            return switch (tier) {
+                case 1 -> tier1Parallel;
+                case 2 -> tier2Parallel;
+                case 3 -> Integer.MAX_VALUE;
+                default -> -1;
+            };
+        }
+
+        public float durationMultiplier(int glassTier, int recipeTier) {
+            return glassTier >= 12 || glassTier > recipeTier ? 1f / speedMultiplier : 1f;
+        }
     }
 
     public enum Message implements MachineMessage {
@@ -280,21 +294,12 @@ public class TST_MegaMacerator extends GTCM_MultiMachineBase<TST_MegaMacerator> 
 
     @Override
     public int getMaxParallelRecipes() {
-        switch (mBlockTier) {
-            case (1):
-                return settings().tier1Parallel;
-            case (2):
-                return settings().tier2Parallel;
-            case (3):
-                return Integer.MAX_VALUE;
-            default:
-                return -1;
-        }
+        return settings().parallel(mBlockTier);
     }
 
     @Override
     protected float getSpeedBonus() {
-        return glassTier >= 12 || glassTier > mRecipeTier ? 1f / settings().speedMultiplier : 1f;
+        return settings().durationMultiplier(glassTier, mRecipeTier);
     }
 
     @Override
@@ -314,10 +319,12 @@ public class TST_MegaMacerator extends GTCM_MultiMachineBase<TST_MegaMacerator> 
             @Override
             protected CheckRecipeResult validateRecipe(@NotNull GTRecipe recipe) {
                 mRecipeTier = GTUtility.getTier(recipe.mEUt);
-                setSpeedBonus(getSpeedBonus());
                 if (glassTier < 12 && glassTier < mRecipeTier) {
                     return CheckRecipeResultRegistry.insufficientMachineTier(mRecipeTier);
                 }
+                setSpeedBonus(getSpeedBonus());
+                setOverclockType(
+                    isEnablePerfectOverclock() ? OverclockType.PerfectOverclock : OverclockType.NormalOverclock);
                 return CheckRecipeResultRegistry.SUCCESSFUL;
             }
 

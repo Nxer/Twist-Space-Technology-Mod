@@ -91,9 +91,12 @@ public class TST_ManufacturingCenter extends GTPPMultiBlockBase<TST_Manufacturin
             "speedPerCoreTier",
             0.5f,
             "Speed increase per core tier | 每级核心速度增量");
-        public final double powerReductionPerCoreTier = nonNegativeFloat(
+        // Even the highest core tier must leave a positive EU cost.
+        public final double powerReductionPerCoreTier = floating(
             "powerReductionPerCoreTier",
             0.15f,
+            0f,
+            Math.nextDown(1f / (VoltageIndex.UV - LOWEST_CORE_TIER)),
             "Power reduction per core tier | 每级核心功耗减免");
         public final int parallelPerVoltageTier = integer(
             "parallelPerVoltageTier",
@@ -101,6 +104,18 @@ public class TST_ManufacturingCenter extends GTPPMultiBlockBase<TST_Manufacturin
             1,
             Integer.MAX_VALUE,
             "Parallel per voltage tier | 每级电压并行");
+
+        public int parallel(int voltageTier) {
+            return (int) Math.min(Integer.MAX_VALUE, (long) parallelPerVoltageTier * voltageTier);
+        }
+
+        public double durationMultiplier(int coreTier) {
+            return 1.0 / (1 + baseSpeedBonus + speedPerCoreTier * (coreTier - LOWEST_CORE_TIER));
+        }
+
+        public double euMultiplier(int coreTier) {
+            return 1.0 - powerReductionPerCoreTier * Math.max(0, coreTier - LOWEST_CORE_TIER);
+        }
     }
 
     public enum Message implements MachineMessage {
@@ -261,7 +276,7 @@ public class TST_ManufacturingCenter extends GTPPMultiBlockBase<TST_Manufacturin
 
     @Override
     public int getMaxParallelRecipes() {
-        return (settings().parallelPerVoltageTier * GTUtility.getTier(this.getMaxInputVoltage()));
+        return settings().parallel(GTUtility.getTier(getMaxInputVoltage()));
     }
 
     @Override
@@ -309,8 +324,9 @@ public class TST_ManufacturingCenter extends GTPPMultiBlockBase<TST_Manufacturin
         logic.setAvailableVoltage(getAverageInputVoltage());
         logic.setAvailableAmperage(getMaxInputAmps());
         logic.setAmperageOC(mEnergyHatches.size() > 1);
-        logic.setSpeedBonus(getSpeedBonusAtCurrentCore());
-        logic.setEuModifier(getEuModifierAtCurrentCore());
+        var cfg = settings();
+        logic.setSpeedBonus(cfg.durationMultiplier(coreTier));
+        logic.setEuModifier(cfg.euMultiplier(coreTier));
     }
 
     private RecipeMap<?> getRecipeMapAtCurrentMode() {
@@ -323,15 +339,6 @@ public class TST_ManufacturingCenter extends GTPPMultiBlockBase<TST_Manufacturin
 
     private long getMaxVoltageTierAtCurrentMode() {
         return GTValues.V[coreTier];
-    }
-
-    private double getSpeedBonusAtCurrentCore() {
-        var cfg = settings();
-        return 1.0 / (1 + cfg.baseSpeedBonus + cfg.speedPerCoreTier * (coreTier - LOWEST_CORE_TIER));
-    }
-
-    private double getEuModifierAtCurrentCore() {
-        return 1.0 - (settings().powerReductionPerCoreTier * Math.max(0, coreTier - LOWEST_CORE_TIER));
     }
 
     @Override

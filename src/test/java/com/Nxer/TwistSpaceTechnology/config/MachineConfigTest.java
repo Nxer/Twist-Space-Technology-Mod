@@ -140,10 +140,16 @@ class MachineConfigTest {
         cfg.get("giantvacuumdryingfurnace", "parallelPerPiece", 0);
         cfg.get("giantvacuumdryingfurnace", "speedPerCoilTier", "NaN");
         cfg.get("giantvacuumdryingfurnace", "speedPerVoltageTier", "1e-45");
+        cfg.get("crystallineinfinitier", "chemicalBathSpeedMultiplier", 65);
+        cfg.get("indistincttentacle", "astralArrayTicks", 0);
+        cfg.get("indistincttentacle", "astralArrayEuMultiplier", -1);
+        cfg.get("manufacturingcenter", "powerReductionPerCoreTier", 0.5d);
         String errors = assertThrows(IllegalArgumentException.class, () -> TstConfig.read(files, "1.0")).getMessage();
         for (String key : new String[] { "incompactcyclotron.parallel", "incompactcyclotron.euMultiplier",
             "incompactcyclotron.speedMultiplier", "giantvacuumdryingfurnace.parallelPerPiece",
-            "giantvacuumdryingfurnace.speedPerCoilTier", "giantvacuumdryingfurnace.speedPerVoltageTier" }) {
+            "giantvacuumdryingfurnace.speedPerCoilTier", "giantvacuumdryingfurnace.speedPerVoltageTier",
+            "crystallineinfinitier.chemicalBathSpeedMultiplier", "indistincttentacle.astralArrayTicks",
+            "indistincttentacle.astralArrayEuMultiplier", "manufacturingcenter.powerReductionPerCoreTier" }) {
             assertTrue(errors.contains("Machines.cfg / " + key), errors);
         }
     }
@@ -384,7 +390,6 @@ class MachineConfigTest {
             new int[] { 100, 200, 300, 400, 500, 1000, 2000, 4000, 7000, 10000, 14000, 19000, 25000, 32000 },
             photon.upgradeSpeedIncrements);
         var chemical = machines.get(GT_TileEntity_IntensifyChemicalDistorter.Settings.class);
-        assertEquals(0, chemical.defaultMode);
         assertEquals(16, chemical.icdParallel);
         assertEquals(1024, chemical.lcrParallel);
         var center = machines.get(TST_ManufacturingCenter.Settings.class);
@@ -400,6 +405,142 @@ class MachineConfigTest {
         assertTrue(machines.get(TST_MegaDigester.Settings.class).enabled);
         assertTrue(machines.get(TST_IndustrialMagnetarSeparator.Settings.class).enabled);
         assertFalse(machines.get(GTCM_CrystallineInfinitier.Settings.class).perfectCrystalRecipeNonCyclized);
+    }
+
+    @Test
+    void chemicalBathAndAstralArrayKeepTheirDefaults() {
+        var machines = TstConfig.read(new ConfigFiles(), "1.0").machines;
+        var crystal = machines.get(GTCM_CrystallineInfinitier.Settings.class);
+        assertEquals(4, crystal.speedMultiplier(0));
+        assertEquals(1, crystal.speedMultiplier(1));
+        assertEquals(16, crystal.speedMultiplier(2));
+        var tentacle = machines.get(TST_IndistinctTentacle.Settings.class);
+        assertEquals(512, tentacle.wirelessTicks);
+        assertEquals(20, tentacle.astralArrayTicks);
+        assertEquals(64, tentacle.astralArrayEuMultiplier);
+    }
+
+    @Test
+    void chemicalBathAndAstralArraySurviveRestart(@TempDir Path dir) throws IOException {
+        var files = new ConfigFiles();
+        var cfg = files.get(Part.MACHINES);
+        cfg.get("crystallineinfinitier", "autoclaveSpeedMultiplier", 5);
+        cfg.get("crystallineinfinitier", "crystalSpeedMultiplier", 3);
+        cfg.get("crystallineinfinitier", "chemicalBathSpeedMultiplier", 12);
+        cfg.get("indistincttentacle", "wirelessTicks", 420);
+        cfg.get("indistincttentacle", "astralArrayTicks", 35);
+        cfg.get("indistincttentacle", "astralArrayEuMultiplier", 19);
+        File original = dir.resolve("TwistSpaceTechnology.cfg")
+            .toFile();
+        TstConfig.read(files, "1.0");
+        files.save(original);
+
+        var machines = TstConfig.read(ConfigFiles.open(original, ForgeTestFile::new), "1.0").machines;
+        var crystal = machines.get(GTCM_CrystallineInfinitier.Settings.class);
+        assertEquals(5, crystal.speedMultiplier(0));
+        assertEquals(3, crystal.speedMultiplier(1));
+        assertEquals(12, crystal.speedMultiplier(2));
+        var tentacle = machines.get(TST_IndistinctTentacle.Settings.class);
+        assertEquals(420, tentacle.wirelessTicks);
+        assertEquals(35, tentacle.astralArrayTicks);
+        assertEquals(19, tentacle.astralArrayEuMultiplier);
+
+        var crystalText = new MachineText(GTCM_CrystallineInfinitier.MACHINE_ID);
+        var tentacleText = new MachineText(TST_IndistinctTentacle.MACHINE_ID);
+        for (String locale : new String[] { "en_US", "zh_CN" }) {
+            var lang = translations(locale);
+            String speeds = String.format(
+                lang.getProperty(crystalText.key("info.06")),
+                MachineText.percent(crystal.autoclaveSpeedMultiplier),
+                MachineText.percent(crystal.crystalSpeedMultiplier),
+                MachineText.percent(crystal.chemicalBathSpeedMultiplier));
+            assertTrue(speeds.contains("500%") && speeds.contains("300%") && speeds.contains("1200%"), speeds);
+            String astral = String.format(
+                lang.getProperty(tentacleText.key("structure.09")),
+                tentacle.astralArrayTicks / 20d,
+                tentacle.astralArrayEuMultiplier);
+            assertTrue(astral.contains("1.75") && astral.contains("19"), astral);
+        }
+    }
+
+    @Test
+    void sourceMachinesAndBottledChaosShareTierCalculations() {
+        var files = new ConfigFiles();
+        var cfg = files.get(Part.MACHINES);
+        cfg.get("crystallineinfinitier", "parallelMultiplier", 3);
+        cfg.get("manufacturingcenter", "parallelPerVoltageTier", 7);
+        cfg.get("manufacturingcenter", "baseSpeedBonus", 0.5);
+        cfg.get("manufacturingcenter", "speedPerCoreTier", 0.25);
+        cfg.get("manufacturingcenter", "powerReductionPerCoreTier", 0.125);
+        cfg.get("industrialmagnetarseparator", "parallelMultiplier", 13);
+        cfg.get("megamacerator", "tier1Parallel", 17);
+        cfg.get("megamacerator", "tier2Parallel", 65);
+        cfg.get("megamacerator", "speedMultiplier", 4d);
+        var machines = TstConfig.read(files, "1.0").machines;
+
+        assertEquals(
+            90,
+            machines.get(GTCM_CrystallineInfinitier.Settings.class)
+                .parallel(2, 3, 5));
+        assertEquals(
+            39,
+            machines.get(TST_IndustrialMagnetarSeparator.Settings.class)
+                .parallel(3));
+        var center = machines.get(TST_ManufacturingCenter.Settings.class);
+        assertEquals(21, center.parallel(3));
+        assertEquals(1d / 1.5, center.durationMultiplier(5));
+        assertEquals(0.5, center.durationMultiplier(7));
+        assertEquals(1d, center.euMultiplier(5));
+        assertEquals(0.75, center.euMultiplier(7));
+
+        var macerator = machines.get(TST_MegaMacerator.Settings.class);
+        assertEquals(17, macerator.parallel(1));
+        assertEquals(65, macerator.parallel(2));
+        assertEquals(Integer.MAX_VALUE, macerator.parallel(3));
+        assertEquals(1f, macerator.durationMultiplier(7, 7));
+        assertEquals(0.25f, macerator.durationMultiplier(8, 7));
+        assertEquals(0.25f, macerator.durationMultiplier(12, 14));
+    }
+
+    @Test
+    void manufacturingCenterKeepsPositivePowerAtTheHighestCoreTier() {
+        var files = new ConfigFiles();
+        files.get(Part.MACHINES)
+            .get("manufacturingcenter", "powerReductionPerCoreTier", 0.3333333d);
+        var center = TstConfig.read(files, "1.0").machines.get(TST_ManufacturingCenter.Settings.class);
+        assertTrue(center.euMultiplier(8) > 0);
+        assertTrue(center.euMultiplier(8) < 0.000001);
+    }
+
+    @Test
+    void sourcePowerMultipliersDoNotRoundUpExactEnergyCosts() {
+        var files = new ConfigFiles();
+        var cfg = files.get(Part.MACHINES);
+        cfg.get("vacuumfilterextractor", "euMultiplier", 0.3d);
+        cfg.get("magneticdrivepressureformer", "euMultiplier", 0.6d);
+        var machines = TstConfig.read(files, "1.0").machines;
+        assertEquals(8d, Math.ceil(10 * machines.get(TST_IndustrialMagnetarSeparator.Settings.class).euMultiplier));
+        assertEquals(6d, Math.ceil(10 * machines.get(TST_Scavenger.Settings.class).euMultiplier));
+        assertEquals(3d, Math.ceil(10 * machines.get(TST_VacuumFilterExtractor.Settings.class).euMultiplier));
+        var former = machines.get(GT_TileEntity_MagneticDrivePressureFormer.Settings.class);
+        assertEquals(6d, Math.ceil(10 * former.euMultiplier));
+    }
+
+    @Test
+    void voltageTierParallelLimitsSaturateBeforeConversionToInt() {
+        var files = new ConfigFiles();
+        var cfg = files.get(Part.MACHINES);
+        cfg.get("manufacturingcenter", "parallelPerVoltageTier", Integer.MAX_VALUE);
+        cfg.get("industrialmagnetarseparator", "parallelMultiplier", Integer.MAX_VALUE - 1);
+        var machines = TstConfig.read(files, "1.0").machines;
+        assertEquals(
+            Integer.MAX_VALUE,
+            machines.get(TST_ManufacturingCenter.Settings.class)
+                .parallel(2));
+        assertEquals(
+            Integer.MAX_VALUE,
+            machines.get(TST_IndustrialMagnetarSeparator.Settings.class)
+                .parallel(2));
     }
 
     @Test
@@ -498,6 +639,9 @@ class MachineConfigTest {
         assertTrue(machines.get(TST_MegaCraftingCenter.Settings.class).enabled);
         assertFalse(machines.get(TST_NetherInterface.Settings.class).enabled);
         assertFalse(machines.get(TST_IncompactCyclotron.Settings.class).perfectOverclock);
+        assertFalse(
+            files.get(Part.MACHINES)
+                .hasKey("intensifychemicaldistorter", "defaultMode"));
         assertFalse(
             files.get(Part.MACHINES)
                 .hasKey("bloodyhell", "enableBloodHatch"));
@@ -933,7 +1077,7 @@ class MachineConfigTest {
             assertEquals(5, apiary.mk3.dna);
             assertEquals(55, apiary.mk4.parallel);
             assertEquals(5, former.extruderPerfectOcCoilTier);
-            assertEquals(0.6f, former.euMultiplier);
+            assertEquals(0.6d, former.euMultiplier);
             assertEquals(2.75 * 5, former.speedMultiplier(true, 2));
             assertEquals(16.0 * 5, former.speedMultiplier(false, 2));
             files.save(original);
