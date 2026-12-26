@@ -500,6 +500,16 @@ public class ItemRegister {
         // # Excellent energy storage chip
         // #zh_CN 优秀的储能芯片
         GTCMItemList.PerfectEngravedLaptronChip.set(MetaItem01.registerVariantWithTooltips(40,new String[]{ tr("item.tst.MetaItem01.40.tooltip")}));
+
+        // #tr item.tst.MetaItem01.41.name
+        // # Miracle Top Completion Upgrade Chip
+        // #zh_CN 奇迹顶点完备化升级芯片
+
+        // #tr item.tst.MetaItem01.41.tooltip
+        // # Right-click the Miracle Top (Experimental) with it to switch the controller to its second shape
+        // #zh_CN 手持它右键奇迹顶点（试验型），将主机切换为第二形态
+        GTCMItemList.MiracleTopCompletionUpgradeChip
+            .set(MetaItem01.registerVariantWithTooltips(41, new String[] { tr("item.tst.MetaItem01.41.tooltip") }));
         // #tr item.tst.MetaItem01.42.name
         // # Swelegfyr Upgrade Chip
         // #zh_CN 熯焱高炉升级芯片

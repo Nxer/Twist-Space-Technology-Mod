@@ -69,6 +69,7 @@ import com.Nxer.TwistSpaceTechnology.common.machine.TST_MegaSolarPanelFactory;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_MegaStoneBreaker;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_MicroSpaceTimeFabricatorio;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_MiracleDoor;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_MiracleTop_Exp;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_NetherInterface;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_PrimordialDisjunctus;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_ProcessingArray;
@@ -845,6 +846,12 @@ public final class MachineLoader {
             GTCMItemList.MegaDigester
                 .set(new TST_MegaDigester(19083, "NameMegaDigester", TSTUtils.tr("tst.machine.MegaDigester.name")));
         }
+
+        // #tr tst.machine.MiracleTopExp.name
+        // # Miracle Top (Experimental)
+        // #zh_CN 奇迹顶点（试验型）
+        GTCMItemList.MiracleTopExp
+            .set(new TST_MiracleTop_Exp(19085, "NameMiracleTopExp", TSTUtils.tr("tst.machine.MiracleTopExp.name")));
 
         // endregion
 
