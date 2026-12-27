@@ -49,7 +49,7 @@ public class CircuitAssemblerRecipePool {
                 CustomItemList.DATApipe.get(16),
                 GTOreDictUnificator.get(OrePrefixes.bolt, Materials.Infinity, 48))
             .fluidInputs(MaterialMisc.MUTATED_LIVING_SOLDER.getFluidStack(144 * 2))
-            .itemOutputs(ItemList.Circuit_OpticalProcessor.get(4)) // Normally 16, Sync with the NAC Nerf to 4
+            .itemOutputs(ItemList.Circuit_OpticalProcessor.get(16))
             .special(ItemList.CircuitImprint_OpticalProcessor.get(0))
             .eut(RECIPE_UIV)
             .duration(20 * 60 * 4)
