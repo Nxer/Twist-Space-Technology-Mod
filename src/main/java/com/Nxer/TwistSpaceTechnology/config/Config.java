@@ -182,6 +182,34 @@ public class Config {
     public static int SpeedUpMultiplier_PerRing_MiracleTop = 4;
     public static int Parallel_PerRing_MiracleTop = 128;
     public static int RingsAmount_EnablePerfectOverclock_MiracleTop = 8;
+    // The second shape works in wireless mode: how long one batch takes, in ticks. Parallel is not limited there, and
+    // the batches one processing may hold are shared by every wireless machine (DefaultCycleNum of the base class).
+    public static int TickPerProgressing_WirelessMode_MiracleTop = 64;
+    // Recipes whose first output is one of these take the Completion Upgrade, which the first shape refuses. Each entry
+    // is modid:registeredName[:meta], the meta as the game shows the item: a GregTech meta item's number counts from
+    // 32000 (the Raw Manifold Bud is ID 279 of gt.metaitem.03, so its meta is 32279). Only generated recipes are
+    // looked at.
+    public static String[] CompletionUpgradeRequiredOutputs_MiracleTop = { "dreamcraft:PlanckCircuit",
+        "gregtech:gt.metaitem.03:32279" };
+    // Defaults of the dynamic structure animation of the second shape: what a controller starts with, the player
+    // sets each machine's own in its settings. The bounds of a setting are the bounds of its entry here; they are
+    // kept once more as constants in TST_MiracleTop_Exp, for the settings to clamp by, and have to agree.
+    // Speeds in degrees per tick, waits in ticks, the radius in blocks.
+    public static double SphereFieldSpeed_RenderDefault_MiracleTop = 0.5;
+    public static int SphereFieldOpacity_RenderDefault_MiracleTop = 100;
+    public static int SphereFieldScale_RenderDefault_MiracleTop = 100;
+    public static int SphereFieldMembrane_RenderDefault_MiracleTop = 20;
+    public static double SphereRadius_RenderDefault_MiracleTop = 3.5;
+    public static boolean SailsTurning_RenderDefault_MiracleTop = true;
+    public static double SailsTurningSpeed_RenderDefault_MiracleTop = 0.2;
+    public static double SailsTurningTilt_RenderDefault_MiracleTop = 0;
+    public static double SailsTurningAzimuth_RenderDefault_MiracleTop = 0;
+    public static boolean SailsTwisting_RenderDefault_MiracleTop = true;
+    public static double SailsTwistingSpeed_RenderDefault_MiracleTop = 2;
+    public static boolean SailsTwistRandomWait_RenderDefault_MiracleTop = true;
+    public static int SailsTwistWait_RenderDefault_MiracleTop = 200;
+    public static int SailsTwistLeastWait_RenderDefault_MiracleTop = 100;
+    public static int SailsTwistLongestWait_RenderDefault_MiracleTop = 400;
     // endregion
 
     // region Physical Form Switcher
@@ -842,6 +870,24 @@ public class Config {
         SpeedUpMultiplier_PerRing_MiracleTop = configuration.getInt("SpeedUpMultiplier_PerRing_MiracleTop", MiracleTop, SpeedUpMultiplier_PerRing_MiracleTop, 1, 64, "Speed Up amount of per Ring. Type: int");
         Parallel_PerRing_MiracleTop = configuration.getInt("Parallel_PerRing_MiracleTop", MiracleTop, Parallel_PerRing_MiracleTop, 1, 65536, "Parallel per Ring add. Type: int");
         RingsAmount_EnablePerfectOverclock_MiracleTop = configuration.getInt("RingsAmount_EnablePerfectOverclock_MiracleTop", MiracleTop, RingsAmount_EnablePerfectOverclock_MiracleTop, 1, 16, "How many Rings can enable Perfect overclock. Type: int");
+        TickPerProgressing_WirelessMode_MiracleTop = configuration.getInt("TickPerProgressing_WirelessMode_MiracleTop", MiracleTop, TickPerProgressing_WirelessMode_MiracleTop, 1, 72000, "Second shape, wireless mode: ticks per batch. Type: int");
+        CompletionUpgradeRequiredOutputs_MiracleTop = configuration.getStringList("CompletionUpgradeRequiredOutputs_MiracleTop", MiracleTop, CompletionUpgradeRequiredOutputs_MiracleTop, "First outputs of the recipes that need the Completion Upgrade, each as modid:registeredName[:meta] with the meta the game shows for the item. Only generated recipes are marked. Type: string list");
+        // Dynamic structure animation of the second shape, as a controller starts with it. Type: see each line.
+        SphereFieldSpeed_RenderDefault_MiracleTop = configuration.getFloat("SphereFieldSpeed_RenderDefault_MiracleTop", MiracleTop, (float) SphereFieldSpeed_RenderDefault_MiracleTop, 0F, 30F, "Force field sphere: turn per tick, in degrees. Type: double");
+        SphereFieldOpacity_RenderDefault_MiracleTop = configuration.getInt("SphereFieldOpacity_RenderDefault_MiracleTop", MiracleTop, SphereFieldOpacity_RenderDefault_MiracleTop, 0, 100, "Force field sphere: opacity, in percent. Type: int");
+        SphereFieldScale_RenderDefault_MiracleTop = configuration.getInt("SphereFieldScale_RenderDefault_MiracleTop", MiracleTop, SphereFieldScale_RenderDefault_MiracleTop, 25, 400, "Force field sphere: pattern size, in percent. Type: int");
+        SphereFieldMembrane_RenderDefault_MiracleTop = configuration.getInt("SphereFieldMembrane_RenderDefault_MiracleTop", MiracleTop, SphereFieldMembrane_RenderDefault_MiracleTop, 0, 100, "Force field sphere: film strength, in percent. Type: int");
+        SphereRadius_RenderDefault_MiracleTop = configuration.getFloat("SphereRadius_RenderDefault_MiracleTop", MiracleTop, (float) SphereRadius_RenderDefault_MiracleTop, 0.5F, 15F, "Force field sphere: radius, in blocks. Type: double");
+        SailsTurning_RenderDefault_MiracleTop = configuration.getBoolean("SailsTurning_RenderDefault_MiracleTop", MiracleTop, SailsTurning_RenderDefault_MiracleTop, "Gravity Sails: whether the whole turns by default. Type: boolean");
+        SailsTurningSpeed_RenderDefault_MiracleTop = configuration.getFloat("SailsTurningSpeed_RenderDefault_MiracleTop", MiracleTop, (float) SailsTurningSpeed_RenderDefault_MiracleTop, 0F, 10F, "Gravity Sails: turn of the whole per tick, in degrees. Type: double");
+        SailsTurningTilt_RenderDefault_MiracleTop = configuration.getFloat("SailsTurningTilt_RenderDefault_MiracleTop", MiracleTop, (float) SailsTurningTilt_RenderDefault_MiracleTop, 0F, 180F, "Gravity Sails: how far the axis leans from straight up, in degrees. Type: double");
+        SailsTurningAzimuth_RenderDefault_MiracleTop = configuration.getFloat("SailsTurningAzimuth_RenderDefault_MiracleTop", MiracleTop, (float) SailsTurningAzimuth_RenderDefault_MiracleTop, 0F, 360F, "Gravity Sails: where the axis leans to, 0 south, 90 west. Type: double");
+        SailsTwisting_RenderDefault_MiracleTop = configuration.getBoolean("SailsTwisting_RenderDefault_MiracleTop", MiracleTop, SailsTwisting_RenderDefault_MiracleTop, "Gravity Sails: whether the halves twist by default. Type: boolean");
+        SailsTwistingSpeed_RenderDefault_MiracleTop = configuration.getFloat("SailsTwistingSpeed_RenderDefault_MiracleTop", MiracleTop, (float) SailsTwistingSpeed_RenderDefault_MiracleTop, 0.1F, 30F, "Gravity Sails: turn of a twist per tick, in degrees. Type: double");
+        SailsTwistRandomWait_RenderDefault_MiracleTop = configuration.getBoolean("SailsTwistRandomWait_RenderDefault_MiracleTop", MiracleTop, SailsTwistRandomWait_RenderDefault_MiracleTop, "Gravity Sails: whether twists wait a random length by default, as against a fixed one. Type: boolean");
+        SailsTwistWait_RenderDefault_MiracleTop = configuration.getInt("SailsTwistWait_RenderDefault_MiracleTop", MiracleTop, SailsTwistWait_RenderDefault_MiracleTop, 0, 72000, "Gravity Sails: fixed wait between two twists, in ticks. Type: int");
+        SailsTwistLeastWait_RenderDefault_MiracleTop = configuration.getInt("SailsTwistLeastWait_RenderDefault_MiracleTop", MiracleTop, SailsTwistLeastWait_RenderDefault_MiracleTop, 0, 72000, "Gravity Sails: shortest wait between two twists, in ticks. Type: int");
+        SailsTwistLongestWait_RenderDefault_MiracleTop = configuration.getInt("SailsTwistLongestWait_RenderDefault_MiracleTop", MiracleTop, SailsTwistLongestWait_RenderDefault_MiracleTop, 0, 72000, "Gravity Sails: longest wait between two twists, in ticks. Type: int");
         // endregion
 
         // region Magnetic Drive Pressure Former

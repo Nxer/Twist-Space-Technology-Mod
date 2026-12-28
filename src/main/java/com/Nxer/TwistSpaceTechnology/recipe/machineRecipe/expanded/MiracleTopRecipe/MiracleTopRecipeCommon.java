@@ -1,5 +1,6 @@
 package com.Nxer.TwistSpaceTechnology.recipe.machineRecipe.expanded.MiracleTopRecipe;
 
+import static com.Nxer.TwistSpaceTechnology.config.Config.CompletionUpgradeRequiredOutputs_MiracleTop;
 import static com.Nxer.TwistSpaceTechnology.recipe.machineRecipe.expanded.MiracleTopRecipe.MiracleTopRecipeInitialization.circuitGTOreDict;
 import static com.Nxer.TwistSpaceTechnology.recipe.machineRecipe.expanded.MiracleTopRecipe.MiracleTopRecipeInitialization.circuitItemWrappedMap;
 import static com.Nxer.TwistSpaceTechnology.recipe.machineRecipe.expanded.MiracleTopRecipe.MiracleTopRecipeInitialization.recipeComparisonWhitelist;
@@ -25,17 +26,21 @@ import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.oredict.OreDictionary;
 
+import com.Nxer.TwistSpaceTechnology.TwistSpaceTechnology;
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.GTCMRecipe;
+import com.Nxer.TwistSpaceTechnology.common.recipeMap.metadata.CompletionUpgradeRequiredKey;
 import com.Nxer.TwistSpaceTechnology.util.recipes.TST_RecipeBuilder;
 import com.Nxer.TwistSpaceTechnology.util.rewrites.TST_ItemID;
 
 import bartworks.util.BWUtil;
+import cpw.mods.fml.common.registry.GameRegistry;
 import gregtech.api.enums.GTValues;
 import gregtech.api.enums.ItemList;
 import gregtech.api.enums.Materials;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.objects.ItemData;
 import gregtech.api.recipe.RecipeMap;
+import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTOreDictUnificator;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
@@ -277,24 +282,102 @@ public final class MiracleTopRecipeCommon {
         MT_RECIPE_CACHE.clear();
     }
 
-    // Register queued MT recipes and clear the cache.
+    // Register queued MT recipes and clear the cache. One whose first output is a target takes the Completion Upgrade
+    // mark, which the first shape of the controller refuses the recipe by.
     static void flushMTRecipeCache() {
         ArrayList<GTRecipe> recipes = new ArrayList<>();
         for (List<GTRecipe> recipeGroup : MT_RECIPE_CACHE.values()) {
             recipes.addAll(recipeGroup);
         }
         // MiracleTopRecipeExporter.export(recipes); // Test
+        CompletionUpgradeTargets.ItemRef[] targets = loadCompletionUpgradeTargets();
+        boolean[] matched = new boolean[targets.length];
+        int marked = 0;
         for (GTRecipe recipe : recipes) {
-            TST_RecipeBuilder.builder()
+            int target = CompletionUpgradeTargets.indexOfTarget(targets, firstOutputOf(recipe));
+            TST_RecipeBuilder builder = TST_RecipeBuilder.builder()
                 .itemInputs(recipe.mInputs)
                 .fluidInputs(recipe.mFluidInputs)
                 .itemOutputs(recipe.mOutputs)
                 .eut(recipe.mEUt)
                 .duration(recipe.mDuration)
-                .recipeCategory(recipe.getRecipeCategory())
-                .addTo(MT);
+                .recipeCategory(recipe.getRecipeCategory());
+            if (target >= 0) {
+                builder.metadata(CompletionUpgradeRequiredKey.INSTANCE, true);
+                matched[target] = true;
+                marked++;
+            }
+            builder.addTo(MT);
         }
         MT_RECIPE_CACHE.clear();
+        TwistSpaceTechnology.LOG.info(
+            "Miracle Top: {} of {} generated recipes take the Completion Upgrade (targets: {}).",
+            marked,
+            recipes.size(),
+            targets.length);
+        for (int i = 0; i < targets.length; i++) {
+            if (!matched[i]) reportTargetWithoutRecipe(targets[i], recipes);
+        }
+    }
+
+    // Say what keeps a target from taking effect: no generated recipe outputs it, they output it with another meta,
+    // or none has it as its first output.
+    private static void reportTargetWithoutRecipe(CompletionUpgradeTargets.ItemRef target,
+        ArrayList<GTRecipe> recipes) {
+        ArrayList<List<CompletionUpgradeTargets.ItemRef>> outputsOfRecipes = new ArrayList<>();
+        for (GTRecipe recipe : recipes) {
+            ArrayList<CompletionUpgradeTargets.ItemRef> outputs = new ArrayList<>();
+            if (recipe.mOutputs != null) {
+                for (ItemStack output : recipe.mOutputs) outputs.add(outputRef(output));
+            }
+            outputsOfRecipes.add(outputs);
+        }
+        for (String note : CompletionUpgradeTargets.whyUnmatched(target, outputsOfRecipes)) {
+            TwistSpaceTechnology.LOG.warn(
+                "CompletionUpgradeRequiredOutputs_MiracleTop: no generated recipe has \"{}\" as its first output. {}",
+                target.entry(),
+                note);
+        }
+    }
+
+    // The targets of the Completion Upgrade as the config names them. An entry not written as told, or naming no item,
+    // is reported and left out: a typo in a config file is no reason to keep the game from starting.
+    private static CompletionUpgradeTargets.ItemRef[] loadCompletionUpgradeTargets() {
+        ArrayList<CompletionUpgradeTargets.ItemRef> targets = new ArrayList<>();
+        for (String entry : CompletionUpgradeRequiredOutputs_MiracleTop) {
+            CompletionUpgradeTargets.ItemRef target = CompletionUpgradeTargets.parse(entry);
+            if (target == null) {
+                TwistSpaceTechnology.LOG.warn(
+                    "CompletionUpgradeRequiredOutputs_MiracleTop: \"{}\" is not written as modid:registeredName[:meta], left out.",
+                    entry);
+                continue;
+            }
+            if (GTModHandler.getModItem(target.mod(), target.name(), 1, target.meta()) == null) {
+                TwistSpaceTechnology.LOG
+                    .warn("CompletionUpgradeRequiredOutputs_MiracleTop: no item \"{}\", left out.", entry);
+                continue;
+            }
+            targets.add(target);
+        }
+        if (targets.isEmpty()) {
+            TwistSpaceTechnology.LOG.warn(
+                "CompletionUpgradeRequiredOutputs_MiracleTop names no item: no generated recipe takes the Completion Upgrade.");
+        }
+        return targets.toArray(new CompletionUpgradeTargets.ItemRef[0]);
+    }
+
+    // The first output of a recipe, as a config entry would name it. Null when there is none.
+    private static CompletionUpgradeTargets.ItemRef firstOutputOf(GTRecipe recipe) {
+        if (recipe.mOutputs == null || recipe.mOutputs.length == 0) return null;
+        return outputRef(recipe.mOutputs[0]);
+    }
+
+    // An item stack as a config entry would name it. Null when it has none.
+    private static CompletionUpgradeTargets.ItemRef outputRef(ItemStack output) {
+        if (output == null) return null;
+        GameRegistry.UniqueIdentifier id = GameRegistry.findUniqueIdentifierFor(output.getItem());
+        if (id == null) return null;
+        return new CompletionUpgradeTargets.ItemRef(id.modId, id.name, output.getItemDamage());
     }
 
     // Compare recipes with the same output, unless the output is listed to keep every recipe.

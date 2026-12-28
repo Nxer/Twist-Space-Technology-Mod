@@ -25,6 +25,11 @@ import gregtech.api.GregTechAPI;
  * solid tube back and switches the animation off: a carrier can only be lost to something outside the machine, see
  * {@link com.Nxer.TwistSpaceTechnology.common.machine.TST_MiracleTop_Exp}. The machine's own virtualise and restore run
  * with those updates switched off, so they never set one off themselves.
+ * <p>
+ * The carrier of the second shape stands alone in the middle of the emptied bubble, and a machine update only travels
+ * from machine block to machine block: the one it causes goes no further than the six cells of air round it. So the
+ * carrier also calls at its controller, a place the machine names to it when it hands over its parameters, and the
+ * update travels from there.
  */
 public class BlockMiracleTopRender extends Block {
 
@@ -48,6 +53,11 @@ public class BlockMiracleTopRender extends Block {
     public void breakBlock(World aWorld, int aX, int aY, int aZ, Block aBlock, int aMetaData) {
         if (GregTechAPI.isMachineBlock(this, aMetaData)) {
             GregTechAPI.causeMachineUpdate(aWorld, aX, aY, aZ);
+            // The carrier still has its tile entity at this point; it goes once this call is done.
+            TileEntity tileEntity = aWorld.getTileEntity(aX, aY, aZ);
+            if (tileEntity instanceof TileMiracleTopRender carrier && carrier.hasHost()) {
+                GregTechAPI.causeMachineUpdate(aWorld, carrier.getHostX(), carrier.getHostY(), carrier.getHostZ());
+            }
         }
     }
 

@@ -1,11 +1,25 @@
 package com.Nxer.TwistSpaceTechnology.common.machine.miracletop;
 
+import static com.Nxer.TwistSpaceTechnology.common.machine.miracletop.MiracleTopRingGeometry.CARRIER;
+import static com.Nxer.TwistSpaceTechnology.common.machine.miracletop.MiracleTopRingGeometry.MAX_RINGS;
+import static com.Nxer.TwistSpaceTechnology.common.machine.miracletop.MiracleTopSecondFormGeometry.AXIS_X;
+import static com.Nxer.TwistSpaceTechnology.common.machine.miracletop.MiracleTopSecondFormGeometry.AXIS_Y;
+import static com.Nxer.TwistSpaceTechnology.common.machine.miracletop.MiracleTopSecondFormGeometry.AXIS_Z;
+import static com.Nxer.TwistSpaceTechnology.common.machine.miracletop.MiracleTopSecondFormGeometry.CARRIER_FRAME;
+import static com.Nxer.TwistSpaceTechnology.common.machine.miracletop.MiracleTopSecondFormGeometry.CARRIER_OFFSET;
+import static com.Nxer.TwistSpaceTechnology.common.machine.miracletop.MiracleTopSecondFormGeometry.CORE_AIR_PIECE;
 import static com.Nxer.TwistSpaceTechnology.common.machine.miracletop.MiracleTopSecondFormGeometry.CORE_OFFSET;
 import static com.Nxer.TwistSpaceTechnology.common.machine.miracletop.MiracleTopSecondFormGeometry.CORE_PIECE;
 import static com.Nxer.TwistSpaceTechnology.common.machine.miracletop.MiracleTopSecondFormGeometry.CORE_SHAPE;
+import static com.Nxer.TwistSpaceTechnology.common.machine.miracletop.MiracleTopSecondFormGeometry.CORE_SHAPE_AIR;
 import static com.Nxer.TwistSpaceTechnology.common.machine.miracletop.MiracleTopSecondFormGeometry.SAILS;
+import static com.Nxer.TwistSpaceTechnology.common.machine.miracletop.MiracleTopSecondFormGeometry.SAILS_AIR;
+import static com.Nxer.TwistSpaceTechnology.common.machine.miracletop.MiracleTopSecondFormGeometry.SAIL_AIR_PIECES;
 import static com.Nxer.TwistSpaceTechnology.common.machine.miracletop.MiracleTopSecondFormGeometry.SAIL_PIECES;
 import static com.Nxer.TwistSpaceTechnology.common.machine.miracletop.MiracleTopSecondFormGeometry.SAIL_SIZE;
+import static com.Nxer.TwistSpaceTechnology.common.machine.miracletop.MiracleTopSecondFormGeometry.previewBuildsSecondShape;
+import static com.Nxer.TwistSpaceTechnology.common.machine.miracletop.MiracleTopSecondFormGeometry.sailCellMinCorner;
+import static com.Nxer.TwistSpaceTechnology.common.machine.miracletop.MiracleTopSecondFormGeometry.sailSign;
 import static com.Nxer.TwistSpaceTechnology.common.machine.miracletop.MiracleTopSecondFormLiteral.AIR;
 import static com.Nxer.TwistSpaceTechnology.common.machine.miracletop.MiracleTopSecondFormLiteral.BEAM;
 import static com.Nxer.TwistSpaceTechnology.common.machine.miracletop.MiracleTopSecondFormLiteral.BOUNDARY_CONSTRICTOR;
@@ -42,7 +56,8 @@ import com.gtnewhorizon.structurelib.alignment.enumerable.ExtendedFacing;
  * The second shape of the Miracle Top (Experimental) as {@link MiracleTopSecondFormLiteral} writes it out: that the
  * literals are what the rules of the implementation note come to, and that the eight sails
  * {@link MiracleTopSecondFormGeometry} derives stand where they should, around the core, which is built on the back of
- * the controller whichever way it faces.
+ * the controller whichever way it faces; and at which level of a preview the second shape starts, right where the
+ * stacked rings stop growing.
  *
  * <p>
  * Cells are named by where they stand, counted from the centre of the bubble: {@code x, y, z}, with {@code y} up. The
@@ -56,6 +71,11 @@ class MiracleTopSecondFormGeometryTest {
     private static final ForgeDirection[] FACINGS = { ForgeDirection.DOWN, ForgeDirection.UP, ForgeDirection.NORTH,
         ForgeDirection.SOUTH, ForgeDirection.WEST, ForgeDirection.EAST };
     private static final double REACH = 27.5;
+    /**
+     * The gravity beam: the three cells of its diagonal nearest the heart of a sail. The two towards the core were
+     * taken off, because a sail turning about a tilted axis ran the inner end of its beam into the frame of the core.
+     */
+    private static final int BEAM_FIRST = 6, BEAM_LAST = 8;
     private static final char BLANK = ' ';
     private static final int[][] AXIS_ORDERS = { { 0, 1, 2 }, { 0, 2, 1 }, { 1, 0, 2 }, { 1, 2, 0 }, { 2, 0, 1 },
         { 2, 1, 0 } };
@@ -175,6 +195,13 @@ class MiracleTopSecondFormGeometryTest {
             }
         }
         return cells;
+    }
+
+    /** The gravity beam laid along the diagonal from its first cell to its last. */
+    private static void putGravityBeam(Map<Long, Character> cells) {
+        for (int t = BEAM_FIRST; t <= BEAM_LAST; t++) {
+            cells.put(key(t, t, t), BEAM);
+        }
     }
 
     /** Cells of the bubble: within reach of the centre, counted from it. */
@@ -317,9 +344,7 @@ class MiracleTopSecondFormGeometryTest {
     @Test
     void theSailIsWhatTheRulesComeTo() {
         Map<Long, Character> expected = sailByRule();
-        for (int t = 4; t <= 8; t++) {
-            expected.put(key(t, t, t), BEAM);
-        }
+        putGravityBeam(expected);
         assertSameCells(expected, sailLiteral(), "the sail");
     }
 
@@ -332,8 +357,8 @@ class MiracleTopSecondFormGeometryTest {
         assertEquals(150, count(cells, BOUNDARY_CONSTRICTOR), "boundary constrictors");
         assertEquals(120, count(cells, IRIS), "iris");
         assertEquals(2, count(cells, SINGULARITY), "singularity");
-        assertEquals(5, count(cells, BEAM), "gravity beam");
-        assertEquals(1475 + 5, cells.size(), "blocks in a sail");
+        assertEquals(3, count(cells, BEAM), "gravity beam");
+        assertEquals(1475 + 3, cells.size(), "blocks in a sail");
     }
 
     @Test
@@ -445,7 +470,7 @@ class MiracleTopSecondFormGeometryTest {
                 taken.add(cell);
             }
         }
-        assertEquals(8L * 1480, cells, "blocks in the eight sails");
+        assertEquals(8L * (1475 + 3), cells, "blocks in the eight sails");
         assertEquals(8, SAIL_PIECES.length, "sail pieces");
         assertEquals("secondFormSail" + 5 + "MiracleTopExp", SAIL_PIECES[5], "the name of a sail piece");
     }
@@ -508,8 +533,8 @@ class MiracleTopSecondFormGeometryTest {
         }
     }
 
-    @Test
-    void theGravityBeamsStopShortOfTheBubble() {
+    /** Cells of the eight gravity beams as the machine places them, named from the centre of the bubble. */
+    private static Set<Long> gravityBeams() {
         Set<Long> beams = new HashSet<>();
         for (int sail = 0; sail < 8; sail++) {
             for (Map.Entry<Long, Character> cell : placed(SAILS[sail], MiracleTopSecondFormGeometry.sailOffset(sail))
@@ -526,13 +551,75 @@ class MiracleTopSecondFormGeometryTest {
                 }
             }
         }
-        assertEquals(40, beams.size(), "cells of the eight gravity beams");
-        for (long beam : beams) {
-            int x = (int) (beam >> 14) - 64, y = (int) ((beam >> 7) & 127) - 64, z = (int) (beam & 127) - 64;
-            assertTrue(
-                offBubble(x, y, z, bubble()) >= 2,
-                "the beam cell " + x + "," + y + "," + z + " touches the bubble");
+        return beams;
+    }
+
+    /** Distance of the middle of a cell from the centre of the bubble, which the cells are named from. */
+    private static double offCentre(long cell) {
+        int[] at = xyz(cell);
+        return Math.sqrt((double) at[0] * at[0] + (double) at[1] * at[1] + (double) at[2] * at[2]);
+    }
+
+    /** How far the corner of a cell nearest to the centre of the bubble is from it, or the one farthest off. */
+    private static double cornerDistance(long cell, boolean farthest) {
+        int[] at = xyz(cell);
+        double best = farthest ? 0 : Double.MAX_VALUE;
+        for (int dx = -1; dx <= 1; dx += 2) {
+            for (int dy = -1; dy <= 1; dy += 2) {
+                for (int dz = -1; dz <= 1; dz += 2) {
+                    double x = at[0] + 0.5 * dx, y = at[1] + 0.5 * dy, z = at[2] + 0.5 * dz;
+                    double distance = Math.sqrt(x * x + y * y + z * z);
+                    best = farthest ? Math.max(best, distance) : Math.min(best, distance);
+                }
+            }
         }
+        return best;
+    }
+
+    @Test
+    void theGravityBeamsStopShortOfTheBubble() {
+        Set<Long> beams = gravityBeams();
+        assertEquals(3 * 8, beams.size(), "cells of the eight gravity beams");
+        // The innermost cell of a beam stands at (6, 6, 6). The nearest cell of the bubble is its corner (2, 2, 2),
+        // four cells off, so three cells of the gap lie between a beam and the bubble.
+        for (long beam : beams) {
+            int[] at = xyz(beam);
+            assertTrue(
+                offBubble(at[0], at[1], at[2], bubble()) >= 4,
+                "the beam cell " + at[0]
+                    + ","
+                    + at[1]
+                    + ","
+                    + at[2]
+                    + " comes nearer to the bubble than three cells of gap");
+        }
+    }
+
+    @Test
+    void theGravityBeamsClearTheCoreHoweverTheSailsTurn() {
+        // The sails turn about an axis through the centre of the bubble, beams included, and the axis may be tilted.
+        // A turn keeps every point as far from the centre as it was, so the beams clear the core on every axis once
+        // the nearest corner of every beam cell lies further out than the farthest corner of any solid cell of the
+        // core. The bubble and the gap are left out of it: the first is not there once the machine is virtualised,
+        // the second is air.
+        double nearestOfBeams = Double.MAX_VALUE, furthestOfCore = 0;
+        for (long beam : gravityBeams()) {
+            nearestOfBeams = Math.min(nearestOfBeams, cornerDistance(beam, false));
+        }
+        for (Map.Entry<Long, Character> cell : coreByRule().entrySet()) {
+            if (cell.getValue() == BUBBLE || cell.getValue() == AIR) continue;
+            furthestOfCore = Math.max(furthestOfCore, cornerDistance(cell.getKey(), true));
+        }
+        assertTrue(
+            nearestOfBeams > furthestOfCore,
+            "a corner of a beam cell lies " + (furthestOfCore - nearestOfBeams)
+                + " cells beyond the farthest corner of the core");
+        // Of every beam the innermost cell lies six cells off the centre on every axis.
+        int innermost = 0;
+        for (long beam : gravityBeams()) {
+            if (Math.abs(offCentre(beam) - BEAM_FIRST * Math.sqrt(3)) < 1e-9) innermost++;
+        }
+        assertEquals(8, innermost, "beams whose innermost cell lies at six cells off every axis");
     }
 
     @Test
@@ -541,6 +628,100 @@ class MiracleTopSecondFormGeometryTest {
         for (String sail : SAIL_PIECES) {
             assertFalse(sail.equals(CORE_PIECE), "a sail is named like the core");
         }
+    }
+
+    // endregion
+
+    // region The shape while the machine is virtualised
+
+    @Test
+    void aSailWhileVirtualisedIsAirWhereverItHeldABlockAndCarelessNowhereElse() {
+        for (int sail = 0; sail < 8; sail++) {
+            String[][] solid = SAILS[sail], hollow = SAILS_AIR[sail];
+            assertEquals(solid.length, hollow.length, "rows of sail " + sail);
+            for (int b = 0; b < solid.length; b++) {
+                assertEquals(solid[b].length, hollow[b].length, "slices of sail " + sail);
+                // Counted the other way round: whatever block a cell named, it now names air; a blank stays blank.
+                for (int c = 0; c < solid[b].length; c++) {
+                    assertEquals(solid[b][c].replaceAll("[^ ]", String.valueOf(AIR)), hollow[b][c], "sail " + sail);
+                }
+            }
+        }
+    }
+
+    @Test
+    void theCoreWhileVirtualisedHasNoBubbleAndTheCarrierInTheMiddleOfIt() {
+        String[][] hollow = CORE_SHAPE_AIR;
+        for (int b = 0; b < CORE_SHAPE.length; b++) {
+            for (int c = 0; c < CORE_SHAPE[b].length; c++) {
+                String expected = CORE_SHAPE[b][c].replace(String.valueOf(BUBBLE), String.valueOf(AIR));
+                // Row, slice and cell of the middle of the bubble, counted from where the piece starts.
+                if (b == CORE_RADIUS && c == CORE_RADIUS) {
+                    int middle = CORE_RADIUS;
+                    assertTrue(expected.charAt(middle) == AIR, "the middle of the bubble is not bubble");
+                    expected = expected.substring(0, middle) + CARRIER + expected.substring(middle + 1);
+                }
+                assertEquals(expected, hollow[b][c], "row " + b + ", slice " + c);
+            }
+        }
+        assertEquals(1, countCells(hollow, CARRIER), "cells the carrier takes");
+        assertEquals(0, countCells(hollow, BUBBLE), "cells of bubble left");
+        // The frame, the rods and the controller are looked at as before. The gap keeps its 308 cells of air; what
+        // is air beyond them is the 179 cells of the bubble, bar the one the carrier took.
+        assertEquals(countCells(CORE_SHAPE, HATCH), countCells(hollow, HATCH), "frame and rod cells");
+        assertEquals(
+            308,
+            countCells(hollow, AIR) + countCells(hollow, CARRIER) - 179,
+            "cells of the gap that have to stay empty");
+        assertEquals(countCells(CORE_SHAPE, CONTROLLER), countCells(hollow, CONTROLLER), "controller cells");
+        // A solid shape never names the carrier: it is placed by virtualising and written over by restoring.
+        assertEquals(0, countCells(CORE_SHAPE, CARRIER), "carrier cells in the solid core");
+        for (String[][] sail : SAILS) {
+            assertEquals(0, countCells(sail, CARRIER), "carrier cells in a solid sail");
+        }
+    }
+
+    @Test
+    void thePiecesWhileVirtualisedAreNamedApartFromTheSolidOnes() {
+        assertEquals("secondFormCoreAirMiracleTopExp", CORE_AIR_PIECE);
+        assertEquals(8, SAIL_AIR_PIECES.length);
+        for (int sail = 0; sail < 8; sail++) {
+            assertEquals("secondFormSailAir" + sail + "MiracleTopExp", SAIL_AIR_PIECES[sail]);
+            assertFalse(SAIL_AIR_PIECES[sail].equals(SAIL_PIECES[sail]), "an air piece is named like a solid one");
+        }
+    }
+
+    @Test
+    void everySailLiesWhollyOnOneSideOfEachPlaneThroughTheMiddle() {
+        Set<Long> corners = new HashSet<>();
+        for (int sail = 0; sail < 8; sail++) {
+            for (long placedAt : placed(SAILS[sail], MiracleTopSecondFormGeometry.sailOffset(sail)).keySet()) {
+                // A placed cell is counted back from the controller: right, down and back. For a controller facing up
+                // right is +x, back is straight down, and the controller is five cells above the middle.
+                int[] back = xyz(placedAt);
+                int[] stands = { back[0], CORE_RADIUS - back[2], back[1] };
+                int[] signs = { Integer.signum(stands[0]), Integer.signum(stands[1]), Integer.signum(stands[2]) };
+                assertTrue(signs[0] != 0 && signs[1] != 0 && signs[2] != 0, "sail " + sail + " has a cell on a plane");
+                for (int axis = 0; axis < 3; axis++) {
+                    assertEquals(signs[axis], sailSign(sail, axis), "sail " + sail + ", axis " + axis);
+                }
+                corners.add(key(signs[0], signs[1], signs[2]));
+            }
+        }
+        assertEquals(8, corners.size(), "the eight sails lie in eight different corners");
+    }
+
+    /** How many cells of a piece name a symbol. */
+    private static int countCells(String[][] shape, char symbol) {
+        int count = 0;
+        for (String[] row : shape) {
+            for (String slice : row) {
+                for (char cell : slice.toCharArray()) {
+                    if (cell == symbol) count++;
+                }
+            }
+        }
+        return count;
     }
 
     // endregion
@@ -556,9 +737,7 @@ class MiracleTopSecondFormGeometryTest {
     private static Map<Long, Character> shapeByRule() {
         Map<Long, Character> cells = coreByRule();
         Map<Long, Character> sail = sailByRule();
-        for (int t = 4; t <= 8; t++) {
-            sail.put(key(t, t, t), BEAM);
-        }
+        putGravityBeam(sail);
         for (int number = 0; number < 8; number++) {
             for (Map.Entry<Long, Character> cell : sail.entrySet()) {
                 int[] at = xyz(cell.getKey());
@@ -642,6 +821,79 @@ class MiracleTopSecondFormGeometryTest {
         for (ForgeDirection facing : FACINGS) {
             assertSameCells(drawnInWorld(drawn, facing), shapeInWorld(facing), "a controller facing " + facing.name());
         }
+    }
+
+    // endregion
+
+    // region The frame the carrier uses
+
+    /**
+     * The carrier faces the way the literal is drawn, the controller on top looking up. Then the carrier stands right
+     * below the controller, and every block of every sail at the cell the literal names: {@code (±x, ±y, ±z)} counted
+     * from the carrier, mirrored the way the number of the sail says. That is the frame the sail meshes are baked in
+     * and {@code MiracleTopSailMotion.pose} turns them in.
+     */
+    @Test
+    void theCarrierHasTheControllerRightAboveItInTheFrameItFaces() {
+        int[] carrier = new int[3];
+        CARRIER_FRAME.getWorldOffset(CARRIER_OFFSET, carrier);
+        // Facing is up, so the controller looks at the sky and the core hangs below it.
+        assertEquals(ForgeDirection.UP, CARRIER_FRAME.getDirection());
+        assertEquals(key(0, -CORE_RADIUS, 0), key(carrier[0], carrier[1], carrier[2]));
+    }
+
+    @Test
+    void everySailBlockIsBakedWhereTheLiteralDrawsItRoundTheCarrier() {
+        Map<Long, Character> writtenOut = sailLiteral();
+        for (int sail = 0; sail < 8; sail++) {
+            int signX = sailSign(sail, AXIS_X), signY = sailSign(sail, AXIS_Y), signZ = sailSign(sail, AXIS_Z);
+            for (Map.Entry<Long, Character> block : writtenOut.entrySet()) {
+                int[] at = xyz(block.getKey());
+                int[] inPiece = cellOfSail(sail, at[0], at[1], at[2]);
+                int[] corner = sailCellMinCorner(sail, inPiece[0], inPiece[1], inPiece[2]);
+                // A block mirrored through the middle of the bubble stands at the opposite cell, not one off it: a
+                // twist done has to land every block exactly where a block of another sail stands.
+                assertEquals(
+                    key(signX * at[0], signY * at[1], signZ * at[2]),
+                    key(corner[0], corner[1], corner[2]),
+                    "sail " + sail + ", block " + at[0] + "," + at[1] + "," + at[2]);
+            }
+        }
+    }
+
+    // endregion
+
+    // region The level the preview shows each shape at
+
+    /** Levels a preview tries at the most, from a single projector up. */
+    private static final int LEVELS_TRIED = 64;
+
+    @Test
+    void theStackedRingsTakeTheLevelsBelowTheirFullCount() {
+        // The rings grow by one a level: two at the first, MAX_RINGS at level MAX_RINGS - 1.
+        for (int level = 1; level < MAX_RINGS; level++) {
+            assertFalse(previewBuildsSecondShape(level), "level " + level);
+        }
+    }
+
+    @Test
+    void theSecondShapeStartsWhereTheRingsAreComplete() {
+        // One level later and the rings would lay out nothing new in between. The scan behind the tier slider stops at
+        // the first level like that, and the second shape would never be reached.
+        assertTrue(previewBuildsSecondShape(MAX_RINGS));
+    }
+
+    @Test
+    void theSecondShapeStaysOnEveryLevelFromThereOn() {
+        for (int level = MAX_RINGS; level <= LEVELS_TRIED; level++) {
+            assertTrue(previewBuildsSecondShape(level), "level " + level);
+        }
+    }
+
+    @Test
+    void aPreviewThatLaidNothingOutGoesByTheRings() {
+        // A machine in a preview world before any build told it its trigger stack.
+        assertFalse(previewBuildsSecondShape(0));
     }
 
     // endregion

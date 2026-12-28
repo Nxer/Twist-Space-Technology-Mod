@@ -1,9 +1,6 @@
 package com.Nxer.TwistSpaceTechnology.common.machine;
 
 import static com.Nxer.TwistSpaceTechnology.common.GTCMItemList.MiracleTopCompletionUpgradeChip;
-import static com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum.Parallel_PerRing_MiracleTop;
-import static com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum.RingsAmount_EnablePerfectOverclock_MiracleTop;
-import static com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum.SpeedUpMultiplier_PerRing_MiracleTop;
 import static com.Nxer.TwistSpaceTechnology.common.machine.miracletop.MiracleTopRingGeometry.AIR;
 import static com.Nxer.TwistSpaceTechnology.common.machine.miracletop.MiracleTopRingGeometry.CARRIER;
 import static com.Nxer.TwistSpaceTechnology.common.machine.miracletop.MiracleTopRingGeometry.CARRIER_OFFSET_A;
@@ -17,11 +14,18 @@ import static com.Nxer.TwistSpaceTechnology.common.machine.miracletop.MiracleTop
 import static com.Nxer.TwistSpaceTechnology.common.machine.miracletop.MiracleTopRingGeometry.ringCellOffset;
 import static com.Nxer.TwistSpaceTechnology.common.machine.miracletop.MiracleTopRingGeometry.tubeGlassOf;
 import static com.Nxer.TwistSpaceTechnology.common.machine.miracletop.MiracleTopRingGeometry.withoutTubeGlass;
+import static com.Nxer.TwistSpaceTechnology.common.machine.miracletop.MiracleTopSecondFormGeometry.CARRIER_CELL;
+import static com.Nxer.TwistSpaceTechnology.common.machine.miracletop.MiracleTopSecondFormGeometry.CARRIER_OFFSET;
+import static com.Nxer.TwistSpaceTechnology.common.machine.miracletop.MiracleTopSecondFormGeometry.CORE_AIR_PIECE;
 import static com.Nxer.TwistSpaceTechnology.common.machine.miracletop.MiracleTopSecondFormGeometry.CORE_OFFSET;
 import static com.Nxer.TwistSpaceTechnology.common.machine.miracletop.MiracleTopSecondFormGeometry.CORE_PIECE;
 import static com.Nxer.TwistSpaceTechnology.common.machine.miracletop.MiracleTopSecondFormGeometry.CORE_SHAPE;
+import static com.Nxer.TwistSpaceTechnology.common.machine.miracletop.MiracleTopSecondFormGeometry.CORE_SHAPE_AIR;
 import static com.Nxer.TwistSpaceTechnology.common.machine.miracletop.MiracleTopSecondFormGeometry.SAILS;
+import static com.Nxer.TwistSpaceTechnology.common.machine.miracletop.MiracleTopSecondFormGeometry.SAILS_AIR;
+import static com.Nxer.TwistSpaceTechnology.common.machine.miracletop.MiracleTopSecondFormGeometry.SAIL_AIR_PIECES;
 import static com.Nxer.TwistSpaceTechnology.common.machine.miracletop.MiracleTopSecondFormGeometry.SAIL_PIECES;
+import static com.Nxer.TwistSpaceTechnology.common.machine.miracletop.MiracleTopSecondFormGeometry.previewBuildsSecondShape;
 import static com.Nxer.TwistSpaceTechnology.common.machine.miracletop.MiracleTopSecondFormGeometry.sailOffset;
 import static com.Nxer.TwistSpaceTechnology.common.machine.miracletop.MiracleTopSecondFormLiteral.BEAM;
 import static com.Nxer.TwistSpaceTechnology.common.machine.miracletop.MiracleTopSecondFormLiteral.BOUNDARY_CONSTRICTOR;
@@ -29,6 +33,26 @@ import static com.Nxer.TwistSpaceTechnology.common.machine.miracletop.MiracleTop
 import static com.Nxer.TwistSpaceTechnology.common.machine.miracletop.MiracleTopSecondFormLiteral.CONSTRICTOR;
 import static com.Nxer.TwistSpaceTechnology.common.machine.miracletop.MiracleTopSecondFormLiteral.IRIS;
 import static com.Nxer.TwistSpaceTechnology.common.machine.miracletop.MiracleTopSecondFormLiteral.SINGULARITY;
+import static com.Nxer.TwistSpaceTechnology.common.machine.miracletop.MiracleTopSecondFormLiteral.SKELETON;
+import static com.Nxer.TwistSpaceTechnology.config.Config.Parallel_PerRing_MiracleTop;
+import static com.Nxer.TwistSpaceTechnology.config.Config.RingsAmount_EnablePerfectOverclock_MiracleTop;
+import static com.Nxer.TwistSpaceTechnology.config.Config.SailsTurningAzimuth_RenderDefault_MiracleTop;
+import static com.Nxer.TwistSpaceTechnology.config.Config.SailsTurningSpeed_RenderDefault_MiracleTop;
+import static com.Nxer.TwistSpaceTechnology.config.Config.SailsTurningTilt_RenderDefault_MiracleTop;
+import static com.Nxer.TwistSpaceTechnology.config.Config.SailsTurning_RenderDefault_MiracleTop;
+import static com.Nxer.TwistSpaceTechnology.config.Config.SailsTwistLeastWait_RenderDefault_MiracleTop;
+import static com.Nxer.TwistSpaceTechnology.config.Config.SailsTwistLongestWait_RenderDefault_MiracleTop;
+import static com.Nxer.TwistSpaceTechnology.config.Config.SailsTwistRandomWait_RenderDefault_MiracleTop;
+import static com.Nxer.TwistSpaceTechnology.config.Config.SailsTwistWait_RenderDefault_MiracleTop;
+import static com.Nxer.TwistSpaceTechnology.config.Config.SailsTwistingSpeed_RenderDefault_MiracleTop;
+import static com.Nxer.TwistSpaceTechnology.config.Config.SailsTwisting_RenderDefault_MiracleTop;
+import static com.Nxer.TwistSpaceTechnology.config.Config.SpeedUpMultiplier_PerRing_MiracleTop;
+import static com.Nxer.TwistSpaceTechnology.config.Config.SphereFieldMembrane_RenderDefault_MiracleTop;
+import static com.Nxer.TwistSpaceTechnology.config.Config.SphereFieldOpacity_RenderDefault_MiracleTop;
+import static com.Nxer.TwistSpaceTechnology.config.Config.SphereFieldScale_RenderDefault_MiracleTop;
+import static com.Nxer.TwistSpaceTechnology.config.Config.SphereFieldSpeed_RenderDefault_MiracleTop;
+import static com.Nxer.TwistSpaceTechnology.config.Config.SphereRadius_RenderDefault_MiracleTop;
+import static com.Nxer.TwistSpaceTechnology.config.Config.TickPerProgressing_WirelessMode_MiracleTop;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.isAir;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.transpose;
@@ -50,13 +74,17 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 
+import javax.annotation.Nonnull;
+
 import net.minecraft.block.Block;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.ChatComponentText;
 import net.minecraft.util.ChunkCoordinates;
+import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldServer;
@@ -69,8 +97,12 @@ import com.Nxer.TwistSpaceTechnology.TwistSpaceTechnology;
 import com.Nxer.TwistSpaceTechnology.common.init.TstBlocks;
 import com.Nxer.TwistSpaceTechnology.common.machine.MachineTexture.TSTControllerTextures;
 import com.Nxer.TwistSpaceTechnology.common.machine.UI.MUI2.TST_Gui_MiracleTopExp;
-import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_MultiMachineBase;
+import com.Nxer.TwistSpaceTechnology.common.machine.miracletop.MiracleTopSailMotion;
+import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.WirelessEnergyMultiMachineBase;
+import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.processingLogics.GTCM_ProcessingLogic;
+import com.Nxer.TwistSpaceTechnology.common.misc.OverclockType;
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.GTCMRecipe;
+import com.Nxer.TwistSpaceTechnology.common.recipeMap.metadata.CompletionUpgradeRequiredKey;
 import com.Nxer.TwistSpaceTechnology.common.tile.TileMiracleTopRender;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
@@ -89,12 +121,17 @@ import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity.SkipGenerateDescription;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.logic.ProcessingLogic;
 import gregtech.api.modularui2.GTGuiTextures;
 import gregtech.api.recipe.RecipeMap;
+import gregtech.api.recipe.check.CheckRecipeResult;
+import gregtech.api.recipe.check.SimpleCheckRecipeResult;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.threads.RunnableMachineUpdate;
+import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTStructureUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
+import gregtech.api.util.OverclockCalculator;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
 import gtPlusPlus.core.block.ModBlocks;
 import gtPlusPlus.core.util.minecraft.ItemUtils;
@@ -112,7 +149,7 @@ import tectech.thing.block.BlockQuantumGlass;
  * virtualised.
  */
 @SkipGenerateDescription
-public class TST_MiracleTop_Exp extends GTCM_MultiMachineBase<TST_MiracleTop_Exp> {
+public class TST_MiracleTop_Exp extends WirelessEnergyMultiMachineBase<TST_MiracleTop_Exp> {
 
     // region Class Constructor
     public TST_MiracleTop_Exp(int aID, String aName, String aNameRegional) {
@@ -214,9 +251,12 @@ public class TST_MiracleTop_Exp extends GTCM_MultiMachineBase<TST_MiracleTop_Exp
                 .addShape(STRUCTURE_PIECE_TUBE_AIR, transpose(TUBE_MAIN_AIR))
                 .addShape(STRUCTURE_PIECE_MIDDLE_TUBE, transpose(TUBE_MIDDLE))
                 .addShape(STRUCTURE_PIECE_MIDDLE_TUBE_AIR, transpose(TUBE_MIDDLE_AIR))
-                .addShape(CORE_PIECE, transpose(CORE_SHAPE));
+                .addShape(CORE_PIECE, transpose(CORE_SHAPE))
+                // The second shape as it stands while the machine is virtualised.
+                .addShape(CORE_AIR_PIECE, transpose(CORE_SHAPE_AIR));
             for (int sail = 0; sail < SAIL_PIECES.length; sail++) {
                 builder.addShape(SAIL_PIECES[sail], transpose(SAILS[sail]));
+                builder.addShape(SAIL_AIR_PIECES[sail], transpose(SAILS_AIR[sail]));
             }
             STRUCTURE_DEFINITION = builder.addElement('A', ringElement('A'))
                 .addElement('B', ofBlock(sBlockCasingsTT, 7))
@@ -265,6 +305,7 @@ public class TST_MiracleTop_Exp extends GTCM_MultiMachineBase<TST_MiracleTop_Exp
     @Override
     public void construct(ItemStack stackSize, boolean hintsOnly) {
         if (!hintsOnly && renderActive) return;
+        notePreviewTrigger(stackSize);
 
         if (buildsSecondForm(stackSize)) {
             buildSecondForm(stackSize, hintsOnly);
@@ -312,8 +353,13 @@ public class TST_MiracleTop_Exp extends GTCM_MultiMachineBase<TST_MiracleTop_Exp
     private boolean buildsSecondForm(ItemStack stackSize) {
         // A preview browses the shapes by trigger stack, on a machine of its own that has no chip to ask about.
         // A controller standing in the world builds the shape it knows, whatever stack the projector was given.
-        return GregTechAPI.isDummyWorld(getBaseMetaTileEntity().getWorld()) ? stackSize.stackSize >= SECOND_FORM_TIER
+        return GregTechAPI.isDummyWorld(getBaseMetaTileEntity().getWorld())
+            ? previewBuildsSecondShape(stackSize.stackSize)
             : secondFormUnlocked;
+    }
+
+    private void notePreviewTrigger(ItemStack trigger) {
+        if (GregTechAPI.isDummyWorld(getBaseMetaTileEntity().getWorld())) previewTriggerSize = trigger.stackSize;
     }
 
     /** Lays the second shape out, for real or as hints. */
@@ -362,6 +408,7 @@ public class TST_MiracleTop_Exp extends GTCM_MultiMachineBase<TST_MiracleTop_Exp
     @Override
     public int survivalConstruct(ItemStack stackSize, int elementBudget, ISurvivalBuildEnvironment env) {
         if (this.mMachine || this.renderActive) return -1;
+        notePreviewTrigger(stackSize);
 
         if (buildsSecondForm(stackSize)) {
             return survivalBuildSecondForm(stackSize, elementBudget, env);
@@ -448,7 +495,16 @@ public class TST_MiracleTop_Exp extends GTCM_MultiMachineBase<TST_MiracleTop_Exp
 
     @Override
     public void checkMachine(IGregTechTileEntity aBaseMetaTileEntity, ItemStack aStack, List<StructureError> errors) {
+        // A preview builds its shape on a machine of its own and runs this on the way, after every piece it placed.
+        // All it asks is whether the shape it laid out stands.
+        if (GregTechAPI.isDummyWorld(aBaseMetaTileEntity.getWorld())) {
+            checkPreviewedShape(errors);
+            return;
+        }
+
         repairMachine();
+        // The second shape is wireless mode and no other shape is. Every check sets it anew, whatever the file saved.
+        wirelessMode = secondFormUnlocked;
         // Reset on every check and only set again when the structure passed under the facing of this very moment.
         structureChecked = false;
 
@@ -462,11 +518,39 @@ public class TST_MiracleTop_Exp extends GTCM_MultiMachineBase<TST_MiracleTop_Exp
             return;
         }
 
+        if (!firstShapeStands(errors)) return;
+
+        structureChecked = true;
+        applyRingParameters();
+    }
+
+    /**
+     * A preview lays out its shape by trigger stack and checks it after every piece it places, on a machine of its own
+     * that has no chip, no animation and nothing to repair. Only the shape it laid out is looked at. Nothing of a
+     * machine standing in the world is done here, and nothing is tied to the shape: the preview only shows it.
+     * <p>
+     * A check that passes takes the hatches of the shape into the machine. GregTech gives a hatch the casing texture
+     * of the machine as it does, which is what the preview shows in place of the hatches it laid out.
+     */
+    private void checkPreviewedShape(List<StructureError> errors) {
+        if (previewBuildsSecondShape(previewTriggerSize)) {
+            secondShapeStands(errors);
+        } else {
+            firstShapeStands(errors);
+        }
+    }
+
+    /**
+     * Whether the stacked rings stand complete, from the main core to the end piece, counting the rings there are into
+     * {@link #amountRings}. A check that runs while the rings are still being built stops at the first middle ring
+     * that is missing; what that leaves behind is cleared, so that nothing buries what is wrong with the end piece.
+     */
+    private boolean firstShapeStands(List<StructureError> errors) {
         this.amountRings = 1;
 
         if (!checkPiece(STRUCTURE_PIECE_MAIN_CORE, baseHorizontalOffSet, baseVerticalOffSet, baseDepthOffSet, errors)
             || !checkPiece(STRUCTURE_PIECE_RING, baseHorizontalOffSet, baseVerticalOffSet, baseDepthOffSet, errors)) {
-            return;
+            return false;
         }
 
         while (amountRings <= 14) {
@@ -484,15 +568,18 @@ public class TST_MiracleTop_Exp extends GTCM_MultiMachineBase<TST_MiracleTop_Exp
         int endDepth = baseDepthOffSet - this.amountRings * 8;
         if (!checkPiece(STRUCTURE_PIECE_END_CORE, baseHorizontalOffSet, baseVerticalOffSet, endDepth, errors)
             || !checkPiece(STRUCTURE_PIECE_RING, baseHorizontalOffSet, baseVerticalOffSet, endDepth, errors)) {
-            return;
+            return false;
         }
 
         this.amountRings++;
-        structureChecked = true;
-        applyRingParameters();
+        return true;
     }
 
     private void checkMachineVirtualized(List<StructureError> errors) {
+        if (secondFormUnlocked) {
+            checkSecondFormVirtualized(errors);
+            return;
+        }
         if (renderedRings < 2 || renderedRings > 16) {
             failVirtualisedStructure();
             return;
@@ -597,31 +684,62 @@ public class TST_MiracleTop_Exp extends GTCM_MultiMachineBase<TST_MiracleTop_Exp
 
     /**
      * The second shape: the core right behind the controller and the eight sails round it. Every piece is looked at,
-     * so that whatever is wrong with it is reported. It has no rings: {@link #structureChecked} stays false and
-     * nothing is ever virtualised. No values are tied to it yet, so the ring values are left as they are.
+     * so that whatever is wrong with it is reported. No values are tied to it yet, so the ring values are left as
+     * they are.
      */
     private void checkMachineSecondForm(List<StructureError> errors) {
-        checkPiece(CORE_PIECE, CORE_OFFSET[0], CORE_OFFSET[1], CORE_OFFSET[2], errors);
+        if (secondShapeStands(errors)) structureChecked = true;
+    }
+
+    /** Whether the second shape stands: the core right behind the controller and the eight sails round it. */
+    private boolean secondShapeStands(List<StructureError> errors) {
+        boolean intact = checkPiece(CORE_PIECE, CORE_OFFSET[0], CORE_OFFSET[1], CORE_OFFSET[2], errors);
         for (int sail = 0; sail < SAIL_PIECES.length; sail++) {
             int[] offset = sailOffset(sail);
-            checkPiece(SAIL_PIECES[sail], offset[0], offset[1], offset[2], errors);
+            intact &= checkPiece(SAIL_PIECES[sail], offset[0], offset[1], offset[2], errors);
         }
+        return intact;
+    }
+
+    /**
+     * The second shape as it stands while the machine is virtualised: the sails and the bubble gone, the carrier in
+     * the middle of where the bubble was. Every piece is looked at, so that whatever is wrong with it is reported,
+     * a stray block in the room a sail was taken out of included. A room that fails ends the way the first shape's
+     * does, see {@link #failVirtualisedStructure}.
+     */
+    private void checkSecondFormVirtualized(List<StructureError> errors) {
+        boolean intact = checkPiece(CORE_AIR_PIECE, CORE_OFFSET[0], CORE_OFFSET[1], CORE_OFFSET[2], errors);
+        for (int sail = 0; sail < SAIL_AIR_PIECES.length; sail++) {
+            int[] offset = sailOffset(sail);
+            intact &= checkPiece(SAIL_AIR_PIECES[sail], offset[0], offset[1], offset[2], errors);
+        }
+        if (!intact) {
+            failVirtualisedStructure();
+            return;
+        }
+        structureChecked = true;
+        ensureRendererSynced();
     }
     // endregion
 
     // region Second shape
     /**
-     * Structure level the preview shows the second shape at: NEI offers a trigger stack of this size. The first shape
-     * takes the levels below it, a ring each, and is complete with sixteen rings at {@code SECOND_FORM_TIER - 1}. The
-     * preview stops at the first level that lays out nothing new, so the second shape has to follow right there.
-     */
-    public static final int SECOND_FORM_TIER = 16;
-
-    /**
      * Whether the completion chip has been used on this controller. From then on it only knows the second shape, the
      * core with the eight sails. There is no way back.
      */
     private boolean secondFormUnlocked = false;
+
+    /**
+     * Trigger stack the preview is building with. A preview has no chip to ask about, so the shape is chosen by the
+     * stack; the build is handed that stack, the structure check it runs after every piece is not, so the stack is
+     * kept here for it. Only ever written in a preview world.
+     */
+    private int previewTriggerSize = 0;
+
+    /** Whether the completion chip has been used on this controller: then it knows the second shape only. */
+    public boolean isSecondFormUnlocked() {
+        return secondFormUnlocked;
+    }
 
     @Override
     public boolean onRightclick(IGregTechTileEntity aBaseMetaTileEntity, EntityPlayer aPlayer, ForgeDirection side,
@@ -661,6 +779,44 @@ public class TST_MiracleTop_Exp extends GTCM_MultiMachineBase<TST_MiracleTop_Exp
         // #zh_CN 主机已切换为第二形态. 请拆下叠层环，搭建引力帆.
         aPlayer.addChatMessage(new ChatComponentText(TSTUtils.tr("tst.machine.MiracleTopExp.second_form.upgraded")));
     }
+
+    /**
+     * The mark of the completion chip on the controller as an item. A controller taken up in survival keeps it, and
+     * set down again it takes its second shape at once, the way a Swelegfyr Blast Furnace keeps its tier and an
+     * Industrial Macerator its own: GregTech hands the item's tag to {@link #initDefaultModes} on placing the
+     * controller, and asks {@link #setItemNBT} for such a tag when it is taken up.
+     */
+    private static final String SECOND_FORM_ITEM_TAG = "secondFormUnlocked";
+
+    @Override
+    public void initDefaultModes(NBTTagCompound aNBT) {
+        super.initDefaultModes(aNBT);
+        if (aNBT != null) {
+            secondFormUnlocked = aNBT.getBoolean(SECOND_FORM_ITEM_TAG);
+        }
+    }
+
+    @Override
+    public void setItemNBT(NBTTagCompound aNBT) {
+        super.setItemNBT(aNBT);
+        if (secondFormUnlocked) {
+            aNBT.setBoolean(SECOND_FORM_ITEM_TAG, true);
+        }
+    }
+
+    @Override
+    public void addAdditionalTooltipInformation(ItemStack stack, List<String> tooltip) {
+        super.addAdditionalTooltipInformation(stack, tooltip);
+        if (stack.hasTagCompound() && stack.getTagCompound()
+            .hasKey(SECOND_FORM_ITEM_TAG)) {
+            // Right under the item name, so that a controller which has had its chip is told from one that has not at
+            // a glance.
+            // #tr tst.machine.MiracleTopExp.tooltip.second_form
+            // # Upgraded to the second shape with the Completion Upgrade Chip
+            // #zh_CN 已使用完备化升级芯片升级至第二形态
+            tooltip.add(1, EnumChatFormatting.AQUA + TSTUtils.tr("tst.machine.MiracleTopExp.tooltip.second_form"));
+        }
+    }
     // endregion
 
     // region Dynamic Ring Rendering Lifecycle
@@ -686,6 +842,64 @@ public class TST_MiracleTop_Exp extends GTCM_MultiMachineBase<TST_MiracleTop_Exp
     private float barrierOpacity = DEFAULT_BARRIER_OPACITY;
     private float barrierScale = DEFAULT_BARRIER_SCALE;
     private float barrierMembrane = DEFAULT_BARRIER_MEMBRANE;
+
+    // region Second shape: parameters
+    /**
+     * Bounds of the settings of the second shape, for the settings to clamp what is entered by. The entries of
+     * {@code Config} that give the defaults keep the same bounds, written out there.
+     */
+    public static final double MIN_SAILS_TURNING_SPEED = 0.0, MAX_SAILS_TURNING_SPEED = 10.0;
+    public static final double MIN_AXIS_TILT = 0.0, MAX_AXIS_TILT = 180.0;
+    public static final double MIN_AXIS_AZIMUTH = 0.0, MAX_AXIS_AZIMUTH = 360.0;
+    public static final double MIN_TWIST_SPEED = 0.1, MAX_TWIST_SPEED = 30.0;
+    public static final int MIN_TWIST_WAIT = 0, MAX_TWIST_WAIT = 72000;
+    public static final double MIN_SPHERE_FIELD_OPACITY = 0.0, MAX_SPHERE_FIELD_OPACITY = 1.0;
+    public static final double MIN_SPHERE_FIELD_SCALE = 0.25, MAX_SPHERE_FIELD_SCALE = 4.0;
+    public static final double MIN_SPHERE_FIELD_MEMBRANE = 0.0, MAX_SPHERE_FIELD_MEMBRANE = 1.0;
+    public static final double MIN_SPHERE_RADIUS = 0.5, MAX_SPHERE_RADIUS = 15.0;
+
+    /**
+     * Facing the carrier of the second shape goes by, whichever way the controller faces: the shape is the same from
+     * every side.
+     */
+    public static final ExtendedFacing SECOND_FORM_FACING = ExtendedFacing.DEFAULT;
+
+    // The force field sphere round the core. Speeds in degrees per tick; opacity, pattern size and film in shares.
+    private float sphereFieldSpeed = (float) SphereFieldSpeed_RenderDefault_MiracleTop;
+    private float sphereFieldOpacity = SphereFieldOpacity_RenderDefault_MiracleTop / 100F;
+    private float sphereFieldScale = SphereFieldScale_RenderDefault_MiracleTop / 100F;
+    private float sphereFieldMembrane = SphereFieldMembrane_RenderDefault_MiracleTop / 100F;
+    private float sphereRadius = (float) SphereRadius_RenderDefault_MiracleTop;
+    // The turn of the whole about one axis through the middle of the bubble.
+    private boolean sailsTurning = SailsTurning_RenderDefault_MiracleTop;
+    private float sailsTurningSpeed = (float) SailsTurningSpeed_RenderDefault_MiracleTop;
+    private float sailsTurningTilt = (float) SailsTurningTilt_RenderDefault_MiracleTop;
+    private float sailsTurningAzimuth = (float) SailsTurningAzimuth_RenderDefault_MiracleTop;
+    // The twists of the halves of the cube. Waits in ticks.
+    private boolean sailsTwisting = SailsTwisting_RenderDefault_MiracleTop;
+    private float sailsTwistingSpeed = (float) SailsTwistingSpeed_RenderDefault_MiracleTop;
+    private boolean twistRandomWait = SailsTwistRandomWait_RenderDefault_MiracleTop;
+    private int twistWait = SailsTwistWait_RenderDefault_MiracleTop;
+    private int twistLeastWait = SailsTwistLeastWait_RenderDefault_MiracleTop;
+    private int twistLongestWait = SailsTwistLongestWait_RenderDefault_MiracleTop;
+    /**
+     * World tick the sequence of twists runs from: the one the machine was virtualised at, or the one its twists were
+     * last set at. Every client works the sequence out from this tick and the settings, so all of them see the same
+     * twists.
+     */
+    private long twistStartTick;
+    /**
+     * How far the whole had turned, in degrees, at {@link #turnStartTick}. Switched off, this is where it stands;
+     * switched on, it goes on from there, see {@link MiracleTopSailMotion#turnDegrees}.
+     */
+    private float sailsTurnAngle;
+    /**
+     * World tick the turn of the whole counts on from: the one the machine was virtualised at, or the one the turn was
+     * last switched on or off, or its speed last set. The server notes it, and every client works out alike how far
+     * the whole has turned since.
+     */
+    private long turnStartTick;
+    // endregion
 
     public boolean isAnimationEnabled() {
         return !rendererDisabled;
@@ -794,11 +1008,266 @@ public class TST_MiracleTop_Exp extends GTCM_MultiMachineBase<TST_MiracleTop_Exp
         }
     }
 
-    /** Cell of the invisible carrier block, for a machine standing with {@code facing}. */
+    // region Second shape: settings
+
+    /** The value kept within its bounds. */
+    private static float clamp(double value, double least, double longest) {
+        return (float) Math.max(least, Math.min(longest, value));
+    }
+
+    /** The value kept within its bounds, as a whole number of ticks. */
+    private static int clampTicks(double value) {
+        return (int) clamp(value, MIN_TWIST_WAIT, MAX_TWIST_WAIT);
+    }
+
+    /**
+     * The twists were set: their sequence begins anew at this tick. It has to be one tick for every client alike, so
+     * it is the server that notes it, and the settings carry it to the clients from there.
+     */
+    private void twistsBeginAnew() {
+        IGregTechTileEntity base = getBaseMetaTileEntity();
+        if (base != null && base.getWorld() != null && base.isServerSide()) {
+            this.twistStartTick = base.getWorld()
+                .getTotalWorldTime();
+        }
+        if (renderActive) {
+            ensureRendererSynced();
+        }
+    }
+
+    /**
+     * Something the turn depends on is about to change, see {@link #anchorTheTurn(long)}: the turn is anchored at this
+     * tick, the change is made, and only then are the carriers told. The order is the point. Told before the change
+     * was made, they kept drawing the whole by what it was, a click behind: the switch seemed to do nothing, and the
+     * whole stopped a click later, where the click before had left it.
+     */
+    private void changeTheTurn(Runnable change) {
+        IGregTechTileEntity base = getBaseMetaTileEntity();
+        if (base != null && base.getWorld() != null && base.isServerSide()) {
+            anchorTheTurn(
+                base.getWorld()
+                    .getTotalWorldTime());
+        }
+        change.run();
+        if (renderActive) {
+            ensureRendererSynced();
+        }
+    }
+
+    /**
+     * The turn is about to stop, or to go on at another speed: what the whole has turned by {@code tick} is kept as the
+     * angle it stands at, and from here the turn counts on. So it stops where it is, goes on from there when switched
+     * back on, and does not jump when its speed is set. The server works it out, for the same reason as with
+     * {@link #twistsBeginAnew}.
+     */
+    private void anchorTheTurn(long tick) {
+        this.sailsTurnAngle = (float) MiracleTopSailMotion
+            .turnDegrees(this.sailsTurning, this.sailsTurningSpeed, this.sailsTurnAngle, this.turnStartTick, tick, 0F);
+        this.turnStartTick = tick;
+    }
+
+    /** Turn of the force field sphere per tick, in degrees. */
+    public double getSphereFieldSpeed() {
+        return sphereFieldSpeed;
+    }
+
+    public void setSphereFieldSpeed(double speed) {
+        float clamped = clamp(speed, MIN_RING_SPEED, MAX_RING_SPEED);
+        if (Float.compare(this.sphereFieldSpeed, clamped) == 0) return;
+        this.sphereFieldSpeed = clamped;
+        if (renderActive) {
+            ensureRendererSynced();
+        }
+    }
+
+    /** Share of the lattice's own alpha the sphere is drawn with, 0 to 1. */
+    public double getSphereFieldOpacity() {
+        return sphereFieldOpacity;
+    }
+
+    public void setSphereFieldOpacity(double opacity) {
+        float clamped = clamp(opacity, MIN_SPHERE_FIELD_OPACITY, MAX_SPHERE_FIELD_OPACITY);
+        if (Float.compare(this.sphereFieldOpacity, clamped) == 0) return;
+        this.sphereFieldOpacity = clamped;
+        if (renderActive) {
+            ensureRendererSynced();
+        }
+    }
+
+    /** Size of the hexagons of the sphere relative to the texture, 1 being as drawn. */
+    public double getSphereFieldScale() {
+        return sphereFieldScale;
+    }
+
+    public void setSphereFieldScale(double scale) {
+        float clamped = clamp(scale, MIN_SPHERE_FIELD_SCALE, MAX_SPHERE_FIELD_SCALE);
+        if (Float.compare(this.sphereFieldScale, clamped) == 0) return;
+        this.sphereFieldScale = clamped;
+        if (renderActive) {
+            ensureRendererSynced();
+        }
+    }
+
+    /** Alpha of the film between the lines of the lattice of the sphere, 0 to 1. */
+    public double getSphereFieldMembrane() {
+        return sphereFieldMembrane;
+    }
+
+    public void setSphereFieldMembrane(double membrane) {
+        float clamped = clamp(membrane, MIN_SPHERE_FIELD_MEMBRANE, MAX_SPHERE_FIELD_MEMBRANE);
+        if (Float.compare(this.sphereFieldMembrane, clamped) == 0) return;
+        this.sphereFieldMembrane = clamped;
+        if (renderActive) {
+            ensureRendererSynced();
+        }
+    }
+
+    /** Radius of the force field sphere, in blocks. */
+    public double getSphereRadius() {
+        return sphereRadius;
+    }
+
+    public void setSphereRadius(double radius) {
+        float clamped = clamp(radius, MIN_SPHERE_RADIUS, MAX_SPHERE_RADIUS);
+        if (Float.compare(this.sphereRadius, clamped) == 0) return;
+        this.sphereRadius = clamped;
+        if (renderActive) {
+            ensureRendererSynced();
+        }
+    }
+
+    public boolean isSailsTurning() {
+        return sailsTurning;
+    }
+
+    public void setSailsTurning(boolean turning) {
+        if (this.sailsTurning == turning) return;
+        // While it was turning, the whole stops where it has got to; switched on again, it goes on from there.
+        changeTheTurn(() -> this.sailsTurning = turning);
+    }
+
+    /** Turn of the whole of the sails per tick, in degrees. */
+    public double getSailsTurningSpeed() {
+        return sailsTurningSpeed;
+    }
+
+    public void setSailsTurningSpeed(double speed) {
+        float clamped = clamp(speed, MIN_SAILS_TURNING_SPEED, MAX_SAILS_TURNING_SPEED);
+        if (Float.compare(this.sailsTurningSpeed, clamped) == 0) return;
+        // By another speed the whole would jump to where that speed has it by now; it turns on from where it stands.
+        changeTheTurn(() -> this.sailsTurningSpeed = clamped);
+    }
+
+    /** How far the axis the whole turns about leans from straight up, in degrees. */
+    public double getSailsTurningTilt() {
+        return sailsTurningTilt;
+    }
+
+    public void setSailsTurningTilt(double tilt) {
+        float clamped = clamp(tilt, MIN_AXIS_TILT, MAX_AXIS_TILT);
+        if (Float.compare(this.sailsTurningTilt, clamped) == 0) return;
+        this.sailsTurningTilt = clamped;
+        // About another axis the whole stands turned by as much as before: how far it has turned does not depend on
+        // where the axis leans.
+        if (renderActive) {
+            ensureRendererSynced();
+        }
+    }
+
+    /** Where the axis the whole turns about leans to, in degrees: 0 south, 90 west, 180 north, 270 east. */
+    public double getSailsTurningAzimuth() {
+        return sailsTurningAzimuth;
+    }
+
+    public void setSailsTurningAzimuth(double azimuth) {
+        float clamped = clamp(azimuth, MIN_AXIS_AZIMUTH, MAX_AXIS_AZIMUTH);
+        if (Float.compare(this.sailsTurningAzimuth, clamped) == 0) return;
+        this.sailsTurningAzimuth = clamped;
+        if (renderActive) {
+            ensureRendererSynced();
+        }
+    }
+
+    public boolean isSailsTwisting() {
+        return sailsTwisting;
+    }
+
+    public void setSailsTwisting(boolean twisting) {
+        if (this.sailsTwisting == twisting) return;
+        this.sailsTwisting = twisting;
+        twistsBeginAnew();
+    }
+
+    /** Turn of a twist per tick, in degrees. */
+    public double getSailsTwistingSpeed() {
+        return sailsTwistingSpeed;
+    }
+
+    public void setSailsTwistingSpeed(double speed) {
+        float clamped = clamp(speed, MIN_TWIST_SPEED, MAX_TWIST_SPEED);
+        if (Float.compare(this.sailsTwistingSpeed, clamped) == 0) return;
+        this.sailsTwistingSpeed = clamped;
+        twistsBeginAnew();
+    }
+
+    /** Whether twists wait a length drawn from a range, as against the one fixed length. */
+    public boolean isTwistRandomWait() {
+        return twistRandomWait;
+    }
+
+    public void setTwistRandomWait(boolean random) {
+        if (this.twistRandomWait == random) return;
+        this.twistRandomWait = random;
+        twistsBeginAnew();
+    }
+
+    /** Ticks from one twist being done to the next beginning, when the wait is the fixed length. */
+    public int getTwistWait() {
+        return twistWait;
+    }
+
+    public void setTwistWait(double wait) {
+        int clamped = clampTicks(wait);
+        if (this.twistWait == clamped) return;
+        this.twistWait = clamped;
+        twistsBeginAnew();
+    }
+
+    public int getTwistLeastWait() {
+        return twistLeastWait;
+    }
+
+    public void setTwistLeastWait(double wait) {
+        int clamped = clampTicks(wait);
+        if (this.twistLeastWait == clamped) return;
+        this.twistLeastWait = clamped;
+        twistsBeginAnew();
+    }
+
+    public int getTwistLongestWait() {
+        return twistLongestWait;
+    }
+
+    public void setTwistLongestWait(double wait) {
+        int clamped = clampTicks(wait);
+        if (this.twistLongestWait == clamped) return;
+        this.twistLongestWait = clamped;
+        twistsBeginAnew();
+    }
+
+    // endregion
+
+    /**
+     * Cell of the invisible carrier block, for a machine standing with {@code facing}. The first shape keeps it in a
+     * cell of the tube glass of the controller's ring, the second in the middle of the bubble, straight behind the
+     * controller.
+     */
     private ChunkCoordinates getRenderPos(ExtendedFacing facing) {
         IGregTechTileEntity base = getBaseMetaTileEntity();
         int[] worldOffset = new int[3];
-        facing.getWorldOffset(new int[] { CARRIER_OFFSET_A, CARRIER_OFFSET_B, CARRIER_OFFSET_C }, worldOffset);
+        int[] cell = secondFormUnlocked ? CARRIER_OFFSET
+            : new int[] { CARRIER_OFFSET_A, CARRIER_OFFSET_B, CARRIER_OFFSET_C };
+        facing.getWorldOffset(cell, worldOffset);
         return new ChunkCoordinates(
             base.getXCoord() + worldOffset[0],
             base.getYCoord() + worldOffset[1],
@@ -812,35 +1281,47 @@ public class TST_MiracleTop_Exp extends GTCM_MultiMachineBase<TST_MiracleTop_Exp
         boolean wasUpdateEnabled = RunnableMachineUpdate.isEnabled();
         RunnableMachineUpdate.setEnabled(false);
         try {
-            for (int i = 0; i < this.amountRings; i++) {
-                buildPiece(
-                    STRUCTURE_PIECE_RING_AIR,
-                    null,
-                    false,
-                    baseHorizontalOffSet,
-                    baseVerticalOffSet,
-                    baseDepthOffSet - i * 8);
-            }
-            // The quantum glass around the centre column gives way to the force field the client draws there. The
-            // controller's ring only has the five slices behind its casing plate, and the last ring is the end cap and
-            // has no tube at all, hence one shape for the first ring and none for the last. The first of these pieces
-            // puts the carrier in place of one glass cell.
-            for (int i = 0; i < tubeRingCount(this.amountRings); i++) {
-                buildPiece(
-                    i == 0 ? STRUCTURE_PIECE_TUBE_AIR : STRUCTURE_PIECE_MIDDLE_TUBE_AIR,
-                    null,
-                    false,
-                    baseHorizontalOffSet,
-                    baseVerticalOffSet,
-                    baseDepthOffSet - i * 8);
+            if (secondFormUnlocked) {
+                writeSecondForm(getExtendedFacing(), true, world);
+            } else {
+                for (int i = 0; i < this.amountRings; i++) {
+                    buildPiece(
+                        STRUCTURE_PIECE_RING_AIR,
+                        null,
+                        false,
+                        baseHorizontalOffSet,
+                        baseVerticalOffSet,
+                        baseDepthOffSet - i * 8);
+                }
+                // The quantum glass around the centre column gives way to the force field the client draws there. The
+                // controller's ring only has the five slices behind its casing plate, and the last ring is the end cap
+                // and
+                // has no tube at all, hence one shape for the first ring and none for the last. The first of these
+                // pieces
+                // puts the carrier in place of one glass cell.
+                for (int i = 0; i < tubeRingCount(this.amountRings); i++) {
+                    buildPiece(
+                        i == 0 ? STRUCTURE_PIECE_TUBE_AIR : STRUCTURE_PIECE_MIDDLE_TUBE_AIR,
+                        null,
+                        false,
+                        baseHorizontalOffSet,
+                        baseVerticalOffSet,
+                        baseDepthOffSet - i * 8);
+                }
             }
         } finally {
             RunnableMachineUpdate.setEnabled(wasUpdateEnabled);
         }
 
-        this.renderedRings = this.amountRings;
+        this.renderedRings = secondFormUnlocked ? 0 : this.amountRings;
         this.renderedFacing = getExtendedFacing();
         this.renderActive = true;
+        // The twists and the turn of the second shape start now, so that every client sees them from the beginning.
+        if (secondFormUnlocked) {
+            this.twistStartTick = world.getTotalWorldTime();
+            // The whole goes on turning from where it had got to while it was solid.
+            anchorTheTurn(this.twistStartTick);
+        }
         syncRenderTileEntity(getRenderPos(this.renderedFacing));
     }
 
@@ -858,7 +1339,11 @@ public class TST_MiracleTop_Exp extends GTCM_MultiMachineBase<TST_MiracleTop_Exp
         boolean wasUpdateEnabled = RunnableMachineUpdate.isEnabled();
         RunnableMachineUpdate.setEnabled(false);
         try {
-            if (facing.equals(getExtendedFacing())) {
+            if (secondFormUnlocked) {
+                // Cell by cell under the facing the sails were virtualised under, whichever way the controller faces
+                // by now: the second shape is written the same way going out and coming back.
+                writeSecondForm(facing, false, world);
+            } else if (facing.equals(getExtendedFacing())) {
                 for (int i = 0; i < ringsToRestore; i++) {
                     buildPiece(
                         STRUCTURE_PIECE_RING,
@@ -929,6 +1414,76 @@ public class TST_MiracleTop_Exp extends GTCM_MultiMachineBase<TST_MiracleTop_Exp
         return Math.max(rings, 2) - 1;
     }
 
+    /**
+     * Block of a cell of the second shape by its symbol: what the structure check looks for there, and what putting
+     * the shape back writes.
+     */
+    private static Pair<Block, Integer> secondFormBlock(char symbol) {
+        return switch (symbol) {
+            case SKELETON -> Pair.of((Block) sBlockCasingsTT, 4);
+            case CONSTRICTOR -> Pair.of(TstBlocks.MetaBlockGlow01, 1);
+            case BOUNDARY_CONSTRICTOR -> Pair.of(TstBlocks.MetaBlockGlow01, 2);
+            case IRIS -> Pair.of(TstBlocks.MetaBlockGlass01, 1);
+            case BEAM -> Pair.of(TstBlocks.MetaBlockGlow01, 3);
+            case SINGULARITY -> Pair.of(TstBlocks.MetaBlockGlow01, 4);
+            default -> throw new IllegalArgumentException("no block for the cell '" + symbol + "' of the second shape");
+        };
+    }
+
+    /**
+     * Takes the second shape out of the world for the animation, or puts it back, for a controller facing
+     * {@code facing}. Taken out, the eight sails and the bubble are gone and the carrier stands in the middle of the
+     * room the bubble leaves; put back, every block of them is written over whatever came to stand in its cell since.
+     * The frame, the rods, the gap and the controller are not touched either way.
+     * <p>
+     * Written cell by cell rather than piece by piece. The core piece counts cells a hatch may stand in among its
+     * own, and building the piece would put casing there over the hatch. And a restore has to follow the facing the
+     * shape was virtualised under, which the pieces only follow while the controller still faces that way.
+     */
+    private void writeSecondForm(ExtendedFacing facing, boolean takenOut, World world) {
+        IGregTechTileEntity base = getBaseMetaTileEntity();
+        int x = base.getXCoord(), y = base.getYCoord(), z = base.getZCoord();
+        int[] cell = new int[3], at = new int[3];
+        Pair<Block, Integer> waveguide = Pair
+            .of(Casings.ElectromagneticWaveguide.getBlock(), Casings.ElectromagneticWaveguide.getBlockMeta());
+        Pair<Block, Integer> carrier = Pair.of(TstBlocks.BlockMiracleTopRender, 0);
+        Pair<Block, Integer> empty = Pair.of((Block) Blocks.air, 0);
+        for (int b = 0; b < CORE_SHAPE.length; b++) {
+            for (int c = 0; c < CORE_SHAPE[b].length; c++) {
+                for (int a = 0; a < CORE_SHAPE[b][c].length(); a++) {
+                    if (CORE_SHAPE[b][c].charAt(a) != BUBBLE) continue;
+                    cell[0] = a - CORE_OFFSET[0];
+                    cell[1] = b - CORE_OFFSET[1];
+                    cell[2] = c - CORE_OFFSET[2];
+                    facing.getWorldOffset(cell, at);
+                    // The middle cell of the bubble is where the carrier stands while the shape is taken out.
+                    boolean middle = a == CARRIER_CELL && b == CARRIER_CELL && c == CARRIER_CELL;
+                    Pair<Block, Integer> block = !takenOut ? waveguide : middle ? carrier : empty;
+                    world.setBlock(x + at[0], y + at[1], z + at[2], block.getLeft(), block.getRight(), 2);
+                }
+            }
+        }
+        for (int sail = 0; sail < SAILS.length; sail++) {
+            String[][] shape = SAILS[sail];
+            int[] offsets = sailOffset(sail);
+            for (int b = 0; b < shape.length; b++) {
+                for (int c = 0; c < shape[b].length; c++) {
+                    for (int a = 0; a < shape[b][c].length(); a++) {
+                        char symbol = shape[b][c].charAt(a);
+                        if (symbol == AIR) continue;
+                        cell[0] = a - offsets[0];
+                        cell[1] = b - offsets[1];
+                        cell[2] = c - offsets[2];
+                        facing.getWorldOffset(cell, at);
+                        // A blank cell is left alone both ways: a block that stands there was never the machine's.
+                        Pair<Block, Integer> block = takenOut ? empty : secondFormBlock(symbol);
+                        world.setBlock(x + at[0], y + at[1], z + at[2], block.getLeft(), block.getRight(), 2);
+                    }
+                }
+            }
+        }
+    }
+
     /** Facing the carrier and the rings belong to: the one they were virtualised under. */
     private ExtendedFacing renderFacing() {
         return renderedFacing != null ? renderedFacing : getExtendedFacing();
@@ -949,18 +1504,44 @@ public class TST_MiracleTop_Exp extends GTCM_MultiMachineBase<TST_MiracleTop_Exp
         World world = getBaseMetaTileEntity().getWorld();
         if (world == null) return;
         TileEntity te = world.getTileEntity(pos.posX, pos.posY, pos.posZ);
-        if (te instanceof TileMiracleTopRender renderTile) {
-            renderTile.setRenderParameters(
-                this.renderedRings,
+        if (!(te instanceof TileMiracleTopRender renderTile)) return;
+        // The carrier is told where its controller stands, for the day something from outside takes it: see
+        // BlockMiracleTopRender.
+        IGregTechTileEntity base = getBaseMetaTileEntity();
+        renderTile.setHost(base.getXCoord(), base.getYCoord(), base.getZCoord());
+        if (secondFormUnlocked) {
+            renderTile.setSecondFormParameters(
                 renderFacing(),
-                this.oddRingSpeed,
-                this.evenRingSpeed,
-                this.alternateDirection,
-                this.barrierSpeed,
-                this.barrierOpacity,
-                this.barrierScale,
-                this.barrierMembrane);
+                this.sphereFieldSpeed,
+                this.sphereFieldOpacity,
+                this.sphereFieldScale,
+                this.sphereFieldMembrane,
+                this.sphereRadius,
+                this.sailsTurning,
+                this.sailsTurningSpeed,
+                this.sailsTurningTilt,
+                this.sailsTurningAzimuth,
+                this.sailsTwisting,
+                this.sailsTwistingSpeed,
+                this.twistRandomWait,
+                this.twistWait,
+                this.twistLeastWait,
+                this.twistLongestWait,
+                this.twistStartTick,
+                this.turnStartTick,
+                this.sailsTurnAngle);
+            return;
         }
+        renderTile.setRenderParameters(
+            this.renderedRings,
+            renderFacing(),
+            this.oddRingSpeed,
+            this.evenRingSpeed,
+            this.alternateDirection,
+            this.barrierSpeed,
+            this.barrierOpacity,
+            this.barrierScale,
+            this.barrierMembrane);
     }
 
     @Override
@@ -1074,12 +1655,89 @@ public class TST_MiracleTop_Exp extends GTCM_MultiMachineBase<TST_MiracleTop_Exp
         return StatCollector.translateToLocal("tst.machine.MiracleTop.mode." + machineMode);
     }
 
+    /**
+     * The processing logic of the wireless base as it is written there, with one check more: a recipe that takes the
+     * Completion Upgrade is refused outside the second shape, and the controller says so.
+     */
+    @Override
+    protected ProcessingLogic createProcessingLogic() {
+        return new GTCM_ProcessingLogic() {
+
+            @NotNull
+            @Override
+            public CheckRecipeResult process() {
+                setEuModifier(getEuModifier());
+                setSpeedBonus(getSpeedBonus());
+                setOverclockType(
+                    isEnablePerfectOverclock() ? OverclockType.PerfectOverclock : OverclockType.NormalOverclock);
+                return super.process();
+            }
+
+            @Nonnull
+            @Override
+            protected OverclockCalculator createOverclockCalculator(@Nonnull GTRecipe recipe) {
+                return wirelessMode ? OverclockCalculator.ofNoOverclock(recipe)
+                    : super.createOverclockCalculator(recipe);
+            }
+
+            @Nonnull
+            @Override
+            protected CheckRecipeResult validateRecipe(@Nonnull GTRecipe recipe) {
+                if (!wirelessMode && recipe.getMetadataOrDefault(CompletionUpgradeRequiredKey.INSTANCE, false)) {
+                    return REQUIRES_COMPLETION_UPGRADE;
+                }
+                return super.validateRecipe(recipe);
+            }
+        }.setMaxParallelSupplier(this::getTrueParallel);
+    }
+
+    /** What the controller answers when its first shape is given a recipe that takes the Completion Upgrade. */
+    // #tr GT5U.gui.text.recipe_result.tst.requires_completion_upgrade
+    // # Requires the Completion Upgrade (second shape) to run this recipe
+    // #zh_CN 需要完备化升级（第二形态）才能运行此配方
+    private static final CheckRecipeResult REQUIRES_COMPLETION_UPGRADE = SimpleCheckRecipeResult
+        .ofFailure(CompletionUpgradeRequiredKey.RESULT_KEY);
+
+    // Wireless mode: the parallel has no limit, a batch takes a fixed time whatever the recipe, and the EU comes from
+    // the owner's wireless network at the recipe's own numbers. So there is nothing there to speed up, to discount or
+    // to overclock.
+    @Override
+    public int getMaxParallelRecipes() {
+        return wirelessMode ? Integer.MAX_VALUE : super.getMaxParallelRecipes();
+    }
+
+    @Override
+    protected float getEuModifier() {
+        return wirelessMode ? 1 : super.getEuModifier();
+    }
+
+    @Override
+    protected float getSpeedBonus() {
+        return wirelessMode ? 1 : super.getSpeedBonus();
+    }
+
+    @Override
+    protected boolean isEnablePerfectOverclock() {
+        return !wirelessMode && super.isEnablePerfectOverclock();
+    }
+
+    @Override
+    public int getWirelessModeProcessingTime() {
+        return TickPerProgressing_WirelessMode_MiracleTop;
+    }
+
+    /** How the controller tells the player it is in wireless mode, and how long a batch takes there. */
+    // #tr tst.machine.MiracleTopExp.info.wireless_mode
+    // # Wireless mode: %s ticks per batch
+    // #zh_CN 无线模式：每批 %s tick
     @Override
     public String[] getInfoData() {
         String[] origin = super.getInfoData();
         String[] ret = new String[origin.length + 1];
         System.arraycopy(origin, 0, ret, 0, origin.length);
-        ret[origin.length] = "Speed up multiplier: " + this.amountRings * SpeedUpMultiplier_PerRing_MiracleTop;
+        ret[origin.length] = wirelessMode
+            ? TSTUtils.tr("tst.machine.MiracleTopExp.info.wireless_mode", TickPerProgressing_WirelessMode_MiracleTop)
+            : "Speed up multiplier: " + this.amountRings * SpeedUpMultiplier_PerRing_MiracleTop;
         return ret;
     }
     // endregion
@@ -1102,6 +1760,24 @@ public class TST_MiracleTop_Exp extends GTCM_MultiMachineBase<TST_MiracleTop_Exp
         aNBT.setFloat("barrierScale", barrierScale);
         aNBT.setFloat("barrierMembrane", barrierMembrane);
         aNBT.setBoolean("secondFormUnlocked", secondFormUnlocked);
+        aNBT.setFloat("sphereFieldSpeed", sphereFieldSpeed);
+        aNBT.setFloat("sphereFieldOpacity", sphereFieldOpacity);
+        aNBT.setFloat("sphereFieldScale", sphereFieldScale);
+        aNBT.setFloat("sphereFieldMembrane", sphereFieldMembrane);
+        aNBT.setFloat("sphereRadius", sphereRadius);
+        aNBT.setBoolean("sailsTurning", sailsTurning);
+        aNBT.setFloat("sailsTurningSpeed", sailsTurningSpeed);
+        aNBT.setFloat("sailsTurningTilt", sailsTurningTilt);
+        aNBT.setFloat("sailsTurningAzimuth", sailsTurningAzimuth);
+        aNBT.setBoolean("sailsTwisting", sailsTwisting);
+        aNBT.setFloat("sailsTwistingSpeed", sailsTwistingSpeed);
+        aNBT.setBoolean("twistRandomWait", twistRandomWait);
+        aNBT.setInteger("twistWait", twistWait);
+        aNBT.setInteger("twistLeastWait", twistLeastWait);
+        aNBT.setInteger("twistLongestWait", twistLongestWait);
+        aNBT.setLong("twistStartTick", twistStartTick);
+        aNBT.setLong("turnStartTick", turnStartTick);
+        aNBT.setFloat("sailsTurnAngle", sailsTurnAngle);
     }
 
     @Override
@@ -1126,6 +1802,36 @@ public class TST_MiracleTop_Exp extends GTCM_MultiMachineBase<TST_MiracleTop_Exp
         // A machine saved before the film had a strength starts with the one it is first drawn with.
         barrierMembrane = aNBT.hasKey("barrierMembrane") ? aNBT.getFloat("barrierMembrane") : DEFAULT_BARRIER_MEMBRANE;
         secondFormUnlocked = aNBT.getBoolean("secondFormUnlocked");
+        // A machine saved before the second shape had settings keeps the ones it starts with.
+        sphereFieldSpeed = aNBT.hasKey("sphereFieldSpeed") ? aNBT.getFloat("sphereFieldSpeed")
+            : (float) SphereFieldSpeed_RenderDefault_MiracleTop;
+        sphereFieldOpacity = aNBT.hasKey("sphereFieldOpacity") ? aNBT.getFloat("sphereFieldOpacity")
+            : SphereFieldOpacity_RenderDefault_MiracleTop / 100F;
+        sphereFieldScale = aNBT.hasKey("sphereFieldScale") ? aNBT.getFloat("sphereFieldScale")
+            : SphereFieldScale_RenderDefault_MiracleTop / 100F;
+        sphereFieldMembrane = aNBT.hasKey("sphereFieldMembrane") ? aNBT.getFloat("sphereFieldMembrane")
+            : SphereFieldMembrane_RenderDefault_MiracleTop / 100F;
+        sphereRadius = aNBT.hasKey("sphereRadius") ? aNBT.getFloat("sphereRadius")
+            : (float) SphereRadius_RenderDefault_MiracleTop;
+        sailsTurning = !aNBT.hasKey("sailsTurning") || aNBT.getBoolean("sailsTurning");
+        sailsTurningSpeed = aNBT.hasKey("sailsTurningSpeed") ? aNBT.getFloat("sailsTurningSpeed")
+            : (float) SailsTurningSpeed_RenderDefault_MiracleTop;
+        sailsTurningTilt = aNBT.hasKey("sailsTurningTilt") ? aNBT.getFloat("sailsTurningTilt")
+            : (float) SailsTurningTilt_RenderDefault_MiracleTop;
+        sailsTurningAzimuth = aNBT.hasKey("sailsTurningAzimuth") ? aNBT.getFloat("sailsTurningAzimuth")
+            : (float) SailsTurningAzimuth_RenderDefault_MiracleTop;
+        sailsTwisting = !aNBT.hasKey("sailsTwisting") || aNBT.getBoolean("sailsTwisting");
+        sailsTwistingSpeed = aNBT.hasKey("sailsTwistingSpeed") ? aNBT.getFloat("sailsTwistingSpeed")
+            : (float) SailsTwistingSpeed_RenderDefault_MiracleTop;
+        twistRandomWait = !aNBT.hasKey("twistRandomWait") || aNBT.getBoolean("twistRandomWait");
+        twistWait = aNBT.hasKey("twistWait") ? aNBT.getInteger("twistWait") : SailsTwistWait_RenderDefault_MiracleTop;
+        twistLeastWait = aNBT.hasKey("twistLeastWait") ? aNBT.getInteger("twistLeastWait")
+            : SailsTwistLeastWait_RenderDefault_MiracleTop;
+        twistLongestWait = aNBT.hasKey("twistLongestWait") ? aNBT.getInteger("twistLongestWait")
+            : SailsTwistLongestWait_RenderDefault_MiracleTop;
+        twistStartTick = aNBT.getLong("twistStartTick");
+        turnStartTick = aNBT.getLong("turnStartTick");
+        sailsTurnAngle = aNBT.getFloat("sailsTurnAngle");
     }
 
     @Override
