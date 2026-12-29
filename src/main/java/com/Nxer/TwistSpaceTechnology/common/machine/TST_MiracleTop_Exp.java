@@ -34,7 +34,13 @@ import static com.Nxer.TwistSpaceTechnology.common.machine.miracletop.MiracleTop
 import static com.Nxer.TwistSpaceTechnology.common.machine.miracletop.MiracleTopSecondFormLiteral.IRIS;
 import static com.Nxer.TwistSpaceTechnology.common.machine.miracletop.MiracleTopSecondFormLiteral.SINGULARITY;
 import static com.Nxer.TwistSpaceTechnology.common.machine.miracletop.MiracleTopSecondFormLiteral.SKELETON;
+import static com.Nxer.TwistSpaceTechnology.config.Config.BarrierMembrane_RenderDefault_MiracleTop;
+import static com.Nxer.TwistSpaceTechnology.config.Config.BarrierOpacity_RenderDefault_MiracleTop;
+import static com.Nxer.TwistSpaceTechnology.config.Config.BarrierScale_RenderDefault_MiracleTop;
+import static com.Nxer.TwistSpaceTechnology.config.Config.BarrierSpeed_RenderDefault_MiracleTop;
 import static com.Nxer.TwistSpaceTechnology.config.Config.Parallel_PerRing_MiracleTop;
+import static com.Nxer.TwistSpaceTechnology.config.Config.RingSpeed_RenderDefault_MiracleTop;
+import static com.Nxer.TwistSpaceTechnology.config.Config.RingsAlternateDirection_RenderDefault_MiracleTop;
 import static com.Nxer.TwistSpaceTechnology.config.Config.RingsAmount_EnablePerfectOverclock_MiracleTop;
 import static com.Nxer.TwistSpaceTechnology.config.Config.SailsTurningAzimuth_RenderDefault_MiracleTop;
 import static com.Nxer.TwistSpaceTechnology.config.Config.SailsTurningSpeed_RenderDefault_MiracleTop;
@@ -52,6 +58,7 @@ import static com.Nxer.TwistSpaceTechnology.config.Config.SphereFieldOpacity_Ren
 import static com.Nxer.TwistSpaceTechnology.config.Config.SphereFieldScale_RenderDefault_MiracleTop;
 import static com.Nxer.TwistSpaceTechnology.config.Config.SphereFieldSpeed_RenderDefault_MiracleTop;
 import static com.Nxer.TwistSpaceTechnology.config.Config.SphereRadius_RenderDefault_MiracleTop;
+import static com.Nxer.TwistSpaceTechnology.config.Config.StructureAnimation_RenderDefault_MiracleTop;
 import static com.Nxer.TwistSpaceTechnology.config.Config.TickPerProgressing_WirelessMode_MiracleTop;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.isAir;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
@@ -186,23 +193,18 @@ public class TST_MiracleTop_Exp extends WirelessEnergyMultiMachineBase<TST_Mirac
     private static final String STRUCTURE_PIECE_MIDDLE_TUBE = "middleTubeMiracleTopExp";
     private static final String STRUCTURE_PIECE_MIDDLE_TUBE_AIR = "middleTubeAirMiracleTopExp";
 
+    /**
+     * Bounds of the settings of the first shape, for the settings to clamp what is entered by. The entries of
+     * {@code Config} that give the defaults keep the same bounds, written out there.
+     */
     public static final double MIN_RING_SPEED = 0.0;
     public static final double MAX_RING_SPEED = 30.0;
-    private static final float DEFAULT_RING_SPEED = 1.0F;
     public static final double MIN_BARRIER_OPACITY = 0.0;
     public static final double MAX_BARRIER_OPACITY = 1.0;
     public static final double MIN_BARRIER_SCALE = 0.25;
     public static final double MAX_BARRIER_SCALE = 4.0;
     public static final double MIN_BARRIER_MEMBRANE = 0.0;
     public static final double MAX_BARRIER_MEMBRANE = 1.0;
-    /**
-     * Force field as first drawn: a turn in 36 seconds, the lattice at its own strength and size, and a film of a
-     * fifth between its lines.
-     */
-    public static final float DEFAULT_BARRIER_SPEED = 0.5F;
-    public static final float DEFAULT_BARRIER_OPACITY = 1.0F;
-    public static final float DEFAULT_BARRIER_SCALE = 1.0F;
-    public static final float DEFAULT_BARRIER_MEMBRANE = 0.2F;
     private static IStructureDefinition<TST_MiracleTop_Exp> STRUCTURE_DEFINITION = null;
 
     /** Air, in the alphabet of the shapes that name it. */
@@ -823,7 +825,8 @@ public class TST_MiracleTop_Exp extends WirelessEnergyMultiMachineBase<TST_Mirac
 
     // region Dynamic Ring Rendering Lifecycle
     private boolean renderActive = false;
-    private boolean rendererDisabled = false;
+    // The settings of the first shape, as the config gives them until the player sets the machine's own.
+    private boolean rendererDisabled = !StructureAnimation_RenderDefault_MiracleTop;
     private int renderedRings = 0;
     /**
      * Facing the carrier and the rings were virtualised under. Putting them back has to use it, not whatever the
@@ -837,13 +840,13 @@ public class TST_MiracleTop_Exp extends WirelessEnergyMultiMachineBase<TST_Mirac
      * new facing.
      */
     private boolean structureChecked = false;
-    private float oddRingSpeed = DEFAULT_RING_SPEED;
-    private float evenRingSpeed = DEFAULT_RING_SPEED;
-    private boolean alternateDirection = true;
-    private float barrierSpeed = DEFAULT_BARRIER_SPEED;
-    private float barrierOpacity = DEFAULT_BARRIER_OPACITY;
-    private float barrierScale = DEFAULT_BARRIER_SCALE;
-    private float barrierMembrane = DEFAULT_BARRIER_MEMBRANE;
+    private float oddRingSpeed = (float) RingSpeed_RenderDefault_MiracleTop;
+    private float evenRingSpeed = (float) RingSpeed_RenderDefault_MiracleTop;
+    private boolean alternateDirection = RingsAlternateDirection_RenderDefault_MiracleTop;
+    private float barrierSpeed = (float) BarrierSpeed_RenderDefault_MiracleTop;
+    private float barrierOpacity = BarrierOpacity_RenderDefault_MiracleTop / 100F;
+    private float barrierScale = BarrierScale_RenderDefault_MiracleTop / 100F;
+    private float barrierMembrane = BarrierMembrane_RenderDefault_MiracleTop / 100F;
 
     // region Second shape: parameters
     /**
@@ -1788,21 +1791,28 @@ public class TST_MiracleTop_Exp extends WirelessEnergyMultiMachineBase<TST_Mirac
         machineMode = aNBT.getByte("mode");
         amountRings = aNBT.getInteger("amountRings");
         renderActive = aNBT.getBoolean("renderActive");
-        rendererDisabled = aNBT.getBoolean("rendererDisabled");
+        rendererDisabled = aNBT.hasKey("rendererDisabled") ? aNBT.getBoolean("rendererDisabled")
+            : !StructureAnimation_RenderDefault_MiracleTop;
         renderedRings = aNBT.getInteger("renderedRings");
         int facing = aNBT.getInteger("renderedFacing");
         renderedFacing = renderActive && facing >= 0 && facing < ExtendedFacing.VALUES.length
             ? ExtendedFacing.VALUES[facing]
             : null;
-        oddRingSpeed = aNBT.hasKey("oddRingSpeed") ? aNBT.getFloat("oddRingSpeed") : DEFAULT_RING_SPEED;
-        evenRingSpeed = aNBT.hasKey("evenRingSpeed") ? aNBT.getFloat("evenRingSpeed") : DEFAULT_RING_SPEED;
-        alternateDirection = !aNBT.hasKey("alternateDirection") || aNBT.getBoolean("alternateDirection");
-        // A machine saved before the force field had settings keeps the ones it was first drawn with.
-        barrierSpeed = aNBT.hasKey("barrierSpeed") ? aNBT.getFloat("barrierSpeed") : DEFAULT_BARRIER_SPEED;
-        barrierOpacity = aNBT.hasKey("barrierOpacity") ? aNBT.getFloat("barrierOpacity") : DEFAULT_BARRIER_OPACITY;
-        barrierScale = aNBT.hasKey("barrierScale") ? aNBT.getFloat("barrierScale") : DEFAULT_BARRIER_SCALE;
-        // A machine saved before the film had a strength starts with the one it is first drawn with.
-        barrierMembrane = aNBT.hasKey("barrierMembrane") ? aNBT.getFloat("barrierMembrane") : DEFAULT_BARRIER_MEMBRANE;
+        // A machine saved before a setting of the first shape existed starts with the one the config gives.
+        oddRingSpeed = aNBT.hasKey("oddRingSpeed") ? aNBT.getFloat("oddRingSpeed")
+            : (float) RingSpeed_RenderDefault_MiracleTop;
+        evenRingSpeed = aNBT.hasKey("evenRingSpeed") ? aNBT.getFloat("evenRingSpeed")
+            : (float) RingSpeed_RenderDefault_MiracleTop;
+        alternateDirection = aNBT.hasKey("alternateDirection") ? aNBT.getBoolean("alternateDirection")
+            : RingsAlternateDirection_RenderDefault_MiracleTop;
+        barrierSpeed = aNBT.hasKey("barrierSpeed") ? aNBT.getFloat("barrierSpeed")
+            : (float) BarrierSpeed_RenderDefault_MiracleTop;
+        barrierOpacity = aNBT.hasKey("barrierOpacity") ? aNBT.getFloat("barrierOpacity")
+            : BarrierOpacity_RenderDefault_MiracleTop / 100F;
+        barrierScale = aNBT.hasKey("barrierScale") ? aNBT.getFloat("barrierScale")
+            : BarrierScale_RenderDefault_MiracleTop / 100F;
+        barrierMembrane = aNBT.hasKey("barrierMembrane") ? aNBT.getFloat("barrierMembrane")
+            : BarrierMembrane_RenderDefault_MiracleTop / 100F;
         secondFormUnlocked = aNBT.getBoolean("secondFormUnlocked");
         // A machine saved before the second shape had settings keeps the ones it starts with.
         sphereFieldSpeed = aNBT.hasKey("sphereFieldSpeed") ? aNBT.getFloat("sphereFieldSpeed")
@@ -1815,17 +1825,20 @@ public class TST_MiracleTop_Exp extends WirelessEnergyMultiMachineBase<TST_Mirac
             : SphereFieldMembrane_RenderDefault_MiracleTop / 100F;
         sphereRadius = aNBT.hasKey("sphereRadius") ? aNBT.getFloat("sphereRadius")
             : (float) SphereRadius_RenderDefault_MiracleTop;
-        sailsTurning = !aNBT.hasKey("sailsTurning") || aNBT.getBoolean("sailsTurning");
+        sailsTurning = aNBT.hasKey("sailsTurning") ? aNBT.getBoolean("sailsTurning")
+            : SailsTurning_RenderDefault_MiracleTop;
         sailsTurningSpeed = aNBT.hasKey("sailsTurningSpeed") ? aNBT.getFloat("sailsTurningSpeed")
             : (float) SailsTurningSpeed_RenderDefault_MiracleTop;
         sailsTurningTilt = aNBT.hasKey("sailsTurningTilt") ? aNBT.getFloat("sailsTurningTilt")
             : (float) SailsTurningTilt_RenderDefault_MiracleTop;
         sailsTurningAzimuth = aNBT.hasKey("sailsTurningAzimuth") ? aNBT.getFloat("sailsTurningAzimuth")
             : (float) SailsTurningAzimuth_RenderDefault_MiracleTop;
-        sailsTwisting = !aNBT.hasKey("sailsTwisting") || aNBT.getBoolean("sailsTwisting");
+        sailsTwisting = aNBT.hasKey("sailsTwisting") ? aNBT.getBoolean("sailsTwisting")
+            : SailsTwisting_RenderDefault_MiracleTop;
         sailsTwistingSpeed = aNBT.hasKey("sailsTwistingSpeed") ? aNBT.getFloat("sailsTwistingSpeed")
             : (float) SailsTwistingSpeed_RenderDefault_MiracleTop;
-        twistRandomWait = !aNBT.hasKey("twistRandomWait") || aNBT.getBoolean("twistRandomWait");
+        twistRandomWait = aNBT.hasKey("twistRandomWait") ? aNBT.getBoolean("twistRandomWait")
+            : SailsTwistRandomWait_RenderDefault_MiracleTop;
         twistWait = aNBT.hasKey("twistWait") ? aNBT.getInteger("twistWait") : SailsTwistWait_RenderDefault_MiracleTop;
         twistLeastWait = aNBT.hasKey("twistLeastWait") ? aNBT.getInteger("twistLeastWait")
             : SailsTwistLeastWait_RenderDefault_MiracleTop;

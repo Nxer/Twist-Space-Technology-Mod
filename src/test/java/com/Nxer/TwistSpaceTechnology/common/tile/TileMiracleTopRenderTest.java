@@ -1,5 +1,11 @@
 package com.Nxer.TwistSpaceTechnology.common.tile;
 
+import static com.Nxer.TwistSpaceTechnology.config.Config.BarrierMembrane_RenderDefault_MiracleTop;
+import static com.Nxer.TwistSpaceTechnology.config.Config.BarrierOpacity_RenderDefault_MiracleTop;
+import static com.Nxer.TwistSpaceTechnology.config.Config.BarrierScale_RenderDefault_MiracleTop;
+import static com.Nxer.TwistSpaceTechnology.config.Config.BarrierSpeed_RenderDefault_MiracleTop;
+import static com.Nxer.TwistSpaceTechnology.config.Config.RingSpeed_RenderDefault_MiracleTop;
+import static com.Nxer.TwistSpaceTechnology.config.Config.RingsAlternateDirection_RenderDefault_MiracleTop;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -21,10 +27,23 @@ import com.gtnewhorizon.structurelib.alignment.enumerable.ExtendedFacing;
  * <p>
  * Every value handed over here is unlike the one the tile starts with, so that a value left at its start cannot pass
  * for one that was handed over, whichever link of the chain dropped it.
+ *
+ * <p>
+ * The settings of the first shape have their start in the config, as their machine has: a carrier handed none takes
+ * them from there, new or loaded from a save made before the rings had settings, and what a carrier was saved with
+ * goes before them.
  */
 class TileMiracleTopRenderTest {
 
     private static final ExtendedFacing FACING = ExtendedFacing.UP_CLOCKWISE_VERTICAL;
+
+    // The rings and their force field as the config gives them in the tests below: unlike what the carrier starts
+    // with where the config is left alone, and unlike what a test saves a carrier with.
+    private static final float CONFIG_RING_SPEED = 2.5F, CONFIG_BARRIER_SPEED = 3.25F;
+    private static final int CONFIG_OPACITY = 60, CONFIG_SCALE = 150, CONFIG_MEMBRANE = 35;
+    // The same settings as a machine hands them over.
+    private static final float ODD_SPEED = 1.5F, EVEN_SPEED = 2F, SAVED_BARRIER_SPEED = 0.75F;
+    private static final float SAVED_OPACITY = 0.5F, SAVED_SCALE = 1.25F, SAVED_MEMBRANE = 0.1F;
 
     // The force field sphere.
     private static final float SPHERE_SPEED = 0.75F, SPHERE_OPACITY = 0.5F, SPHERE_SCALE = 1.25F;
@@ -99,6 +118,105 @@ class TileMiracleTopRenderTest {
         assertEquals(5, carrier.getRingCount());
         // And stays that way over a save.
         assertFalse(savedAndLoaded(carrier).isSecondForm());
+    }
+
+    @Test
+    void aNewCarrierStartsTheFirstShapeAsTheConfigGivesIt() {
+        ConfigOfTheFirstShape asFound = new ConfigOfTheFirstShape();
+        letTheConfigGiveTheFirstShape();
+        try {
+            assertTheFirstShapeAsTheConfigGivesIt(new TileMiracleTopRender());
+        } finally {
+            asFound.restore();
+        }
+    }
+
+    @Test
+    void aCarrierSavedWithoutTheSettingsOfTheFirstShapeTakesThemFromTheConfig() {
+        ConfigOfTheFirstShape asFound = new ConfigOfTheFirstShape();
+        letTheConfigGiveTheFirstShape();
+        try {
+            // What a carrier was saved with before the rings had any setting: none of them in it.
+            TileMiracleTopRender loaded = new TileMiracleTopRender();
+            loaded.readFromNBT(new NBTTagCompound());
+            assertTheFirstShapeAsTheConfigGivesIt(loaded);
+        } finally {
+            asFound.restore();
+        }
+    }
+
+    @Test
+    void theSettingsOfTheFirstShapeACarrierWasSavedWithGoBeforeTheConfig() {
+        TileMiracleTopRender saved = new TileMiracleTopRender();
+        saved.setRenderParameters(
+            3,
+            FACING,
+            ODD_SPEED,
+            EVEN_SPEED,
+            true,
+            SAVED_BARRIER_SPEED,
+            SAVED_OPACITY,
+            SAVED_SCALE,
+            SAVED_MEMBRANE);
+        NBTTagCompound withItsSettings = new NBTTagCompound();
+        saved.writeToNBT(withItsSettings);
+
+        ConfigOfTheFirstShape asFound = new ConfigOfTheFirstShape();
+        letTheConfigGiveTheFirstShape();
+        try {
+            TileMiracleTopRender loaded = new TileMiracleTopRender();
+            loaded.readFromNBT(withItsSettings);
+
+            assertEquals(ODD_SPEED, loaded.getOddRingSpeed());
+            assertEquals(EVEN_SPEED, loaded.getEvenRingSpeed());
+            assertTrue(loaded.isAlternateDirection());
+            assertEquals(SAVED_BARRIER_SPEED, loaded.getBarrierSpeed());
+            assertEquals(SAVED_OPACITY, loaded.getBarrierOpacity());
+            assertEquals(SAVED_SCALE, loaded.getBarrierScale());
+            assertEquals(SAVED_MEMBRANE, loaded.getBarrierMembrane());
+        } finally {
+            asFound.restore();
+        }
+    }
+
+    private static void assertTheFirstShapeAsTheConfigGivesIt(TileMiracleTopRender carrier) {
+        assertEquals(CONFIG_RING_SPEED, carrier.getOddRingSpeed());
+        assertEquals(CONFIG_RING_SPEED, carrier.getEvenRingSpeed());
+        assertFalse(carrier.isAlternateDirection());
+        assertEquals(CONFIG_BARRIER_SPEED, carrier.getBarrierSpeed());
+        // Opacity, pattern size and film are shares inside the carrier; the config gives them in percent.
+        assertEquals(CONFIG_OPACITY / 100F, carrier.getBarrierOpacity());
+        assertEquals(CONFIG_SCALE / 100F, carrier.getBarrierScale());
+        assertEquals(CONFIG_MEMBRANE / 100F, carrier.getBarrierMembrane());
+    }
+
+    private static void letTheConfigGiveTheFirstShape() {
+        RingSpeed_RenderDefault_MiracleTop = CONFIG_RING_SPEED;
+        RingsAlternateDirection_RenderDefault_MiracleTop = false;
+        BarrierSpeed_RenderDefault_MiracleTop = CONFIG_BARRIER_SPEED;
+        BarrierOpacity_RenderDefault_MiracleTop = CONFIG_OPACITY;
+        BarrierScale_RenderDefault_MiracleTop = CONFIG_SCALE;
+        BarrierMembrane_RenderDefault_MiracleTop = CONFIG_MEMBRANE;
+    }
+
+    /** The entries of the config for the first shape as they were, for a test to put back whatever it changed. */
+    private static final class ConfigOfTheFirstShape {
+
+        private final double ringSpeed = RingSpeed_RenderDefault_MiracleTop;
+        private final boolean alternate = RingsAlternateDirection_RenderDefault_MiracleTop;
+        private final double barrierSpeed = BarrierSpeed_RenderDefault_MiracleTop;
+        private final int opacity = BarrierOpacity_RenderDefault_MiracleTop;
+        private final int scale = BarrierScale_RenderDefault_MiracleTop;
+        private final int membrane = BarrierMembrane_RenderDefault_MiracleTop;
+
+        void restore() {
+            RingSpeed_RenderDefault_MiracleTop = ringSpeed;
+            RingsAlternateDirection_RenderDefault_MiracleTop = alternate;
+            BarrierSpeed_RenderDefault_MiracleTop = barrierSpeed;
+            BarrierOpacity_RenderDefault_MiracleTop = opacity;
+            BarrierScale_RenderDefault_MiracleTop = scale;
+            BarrierMembrane_RenderDefault_MiracleTop = membrane;
+        }
     }
 
     private static TileMiracleTopRender carrierOfTheSecondShape() {

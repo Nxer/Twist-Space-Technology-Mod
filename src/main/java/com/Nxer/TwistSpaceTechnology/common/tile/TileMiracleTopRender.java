@@ -1,5 +1,12 @@
 package com.Nxer.TwistSpaceTechnology.common.tile;
 
+import static com.Nxer.TwistSpaceTechnology.config.Config.BarrierMembrane_RenderDefault_MiracleTop;
+import static com.Nxer.TwistSpaceTechnology.config.Config.BarrierOpacity_RenderDefault_MiracleTop;
+import static com.Nxer.TwistSpaceTechnology.config.Config.BarrierScale_RenderDefault_MiracleTop;
+import static com.Nxer.TwistSpaceTechnology.config.Config.BarrierSpeed_RenderDefault_MiracleTop;
+import static com.Nxer.TwistSpaceTechnology.config.Config.RingSpeed_RenderDefault_MiracleTop;
+import static com.Nxer.TwistSpaceTechnology.config.Config.RingsAlternateDirection_RenderDefault_MiracleTop;
+
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.network.NetworkManager;
 import net.minecraft.network.Packet;
@@ -7,7 +14,6 @@ import net.minecraft.network.play.server.S35PacketUpdateTileEntity;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.AxisAlignedBB;
 
-import com.Nxer.TwistSpaceTechnology.common.machine.TST_MiracleTop_Exp;
 import com.gtnewhorizon.structurelib.alignment.enumerable.ExtendedFacing;
 
 /**
@@ -56,13 +62,14 @@ public class TileMiracleTopRender extends TileEntity {
 
     private int ringCount = 2;
     private int extendedFacingOrdinal = ExtendedFacing.DEFAULT.ordinal();
-    private float oddRingSpeed = 1.0F;
-    private float evenRingSpeed = 1.0F;
-    private boolean alternateDirection = true;
-    private float barrierSpeed = TST_MiracleTop_Exp.DEFAULT_BARRIER_SPEED;
-    private float barrierOpacity = TST_MiracleTop_Exp.DEFAULT_BARRIER_OPACITY;
-    private float barrierScale = TST_MiracleTop_Exp.DEFAULT_BARRIER_SCALE;
-    private float barrierMembrane = TST_MiracleTop_Exp.DEFAULT_BARRIER_MEMBRANE;
+    // The settings of the first shape, as the config gives them until the machine hands its own over.
+    private float oddRingSpeed = (float) RingSpeed_RenderDefault_MiracleTop;
+    private float evenRingSpeed = (float) RingSpeed_RenderDefault_MiracleTop;
+    private boolean alternateDirection = RingsAlternateDirection_RenderDefault_MiracleTop;
+    private float barrierSpeed = (float) BarrierSpeed_RenderDefault_MiracleTop;
+    private float barrierOpacity = BarrierOpacity_RenderDefault_MiracleTop / 100F;
+    private float barrierScale = BarrierScale_RenderDefault_MiracleTop / 100F;
+    private float barrierMembrane = BarrierMembrane_RenderDefault_MiracleTop / 100F;
     /** Whether this carrier draws the second shape. Then the rings have no say in what is drawn. */
     private boolean secondForm = false;
     private float sphereFieldSpeed;
@@ -392,17 +399,22 @@ public class TileMiracleTopRender extends TileEntity {
         super.readFromNBT(compound);
         ringCount = compound.getInteger(TAG_RING_COUNT);
         extendedFacingOrdinal = compound.getInteger(TAG_FACING);
-        oddRingSpeed = compound.hasKey(TAG_ODD_SPEED) ? compound.getFloat(TAG_ODD_SPEED) : 1.0F;
-        evenRingSpeed = compound.hasKey(TAG_EVEN_SPEED) ? compound.getFloat(TAG_EVEN_SPEED) : 1.0F;
-        alternateDirection = !compound.hasKey(TAG_ALTERNATE) || compound.getBoolean(TAG_ALTERNATE);
+        // A carrier saved before a setting of the rings existed starts with the one the config gives, as its machine
+        // does.
+        oddRingSpeed = compound.hasKey(TAG_ODD_SPEED) ? compound.getFloat(TAG_ODD_SPEED)
+            : (float) RingSpeed_RenderDefault_MiracleTop;
+        evenRingSpeed = compound.hasKey(TAG_EVEN_SPEED) ? compound.getFloat(TAG_EVEN_SPEED)
+            : (float) RingSpeed_RenderDefault_MiracleTop;
+        alternateDirection = compound.hasKey(TAG_ALTERNATE) ? compound.getBoolean(TAG_ALTERNATE)
+            : RingsAlternateDirection_RenderDefault_MiracleTop;
         barrierSpeed = compound.hasKey(TAG_BARRIER_SPEED) ? compound.getFloat(TAG_BARRIER_SPEED)
-            : TST_MiracleTop_Exp.DEFAULT_BARRIER_SPEED;
+            : (float) BarrierSpeed_RenderDefault_MiracleTop;
         barrierOpacity = compound.hasKey(TAG_BARRIER_OPACITY) ? compound.getFloat(TAG_BARRIER_OPACITY)
-            : TST_MiracleTop_Exp.DEFAULT_BARRIER_OPACITY;
+            : BarrierOpacity_RenderDefault_MiracleTop / 100F;
         barrierScale = compound.hasKey(TAG_BARRIER_SCALE) ? compound.getFloat(TAG_BARRIER_SCALE)
-            : TST_MiracleTop_Exp.DEFAULT_BARRIER_SCALE;
+            : BarrierScale_RenderDefault_MiracleTop / 100F;
         barrierMembrane = compound.hasKey(TAG_BARRIER_MEMBRANE) ? compound.getFloat(TAG_BARRIER_MEMBRANE)
-            : TST_MiracleTop_Exp.DEFAULT_BARRIER_MEMBRANE;
+            : BarrierMembrane_RenderDefault_MiracleTop / 100F;
         secondForm = compound.getBoolean(TAG_SECOND_FORM);
         // A carrier saved before the second shape had settings stands in for the first, which has no use for them.
         sphereFieldSpeed = compound.getFloat(TAG_SPHERE_SPEED);

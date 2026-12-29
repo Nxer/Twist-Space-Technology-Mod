@@ -191,10 +191,19 @@ public class Config {
     // looked at.
     public static String[] CompletionUpgradeRequiredOutputs_MiracleTop = { "dreamcraft:PlanckCircuit",
         "gregtech:gt.metaitem.03:32279" };
-    // Defaults of the dynamic structure animation of the second shape: what a controller starts with, the player
-    // sets each machine's own in its settings. The bounds of a setting are the bounds of its entry here; they are
-    // kept once more as constants in TST_MiracleTop_Exp, for the settings to clamp by, and have to agree.
-    // Speeds in degrees per tick, waits in ticks, the radius in blocks.
+    // Defaults of the dynamic structure animation: what a controller starts with, the player sets each machine's own
+    // in its settings. The bounds of a setting are the bounds of its entry here; they are kept once more as constants
+    // in TST_MiracleTop_Exp, for the settings to clamp by, and have to agree.
+    // The first shape, the rings and their force field. The switch of the animation goes for both shapes. Speeds in
+    // degrees per tick.
+    public static boolean StructureAnimation_RenderDefault_MiracleTop = true;
+    public static double RingSpeed_RenderDefault_MiracleTop = 1;
+    public static boolean RingsAlternateDirection_RenderDefault_MiracleTop = true;
+    public static double BarrierSpeed_RenderDefault_MiracleTop = 0.5;
+    public static int BarrierOpacity_RenderDefault_MiracleTop = 100;
+    public static int BarrierScale_RenderDefault_MiracleTop = 100;
+    public static int BarrierMembrane_RenderDefault_MiracleTop = 20;
+    // The second shape. Speeds in degrees per tick, waits in ticks, the radius in blocks.
     public static double SphereFieldSpeed_RenderDefault_MiracleTop = 0.5;
     public static int SphereFieldOpacity_RenderDefault_MiracleTop = 100;
     public static int SphereFieldScale_RenderDefault_MiracleTop = 100;
@@ -872,6 +881,14 @@ public class Config {
         RingsAmount_EnablePerfectOverclock_MiracleTop = configuration.getInt("RingsAmount_EnablePerfectOverclock_MiracleTop", MiracleTop, RingsAmount_EnablePerfectOverclock_MiracleTop, 1, 16, "How many Rings can enable Perfect overclock. Type: int");
         TickPerProgressing_WirelessMode_MiracleTop = configuration.getInt("TickPerProgressing_WirelessMode_MiracleTop", MiracleTop, TickPerProgressing_WirelessMode_MiracleTop, 1, 72000, "Second shape, wireless mode: ticks per batch. Type: int");
         CompletionUpgradeRequiredOutputs_MiracleTop = configuration.getStringList("CompletionUpgradeRequiredOutputs_MiracleTop", MiracleTop, CompletionUpgradeRequiredOutputs_MiracleTop, "First outputs of the recipes that need the Completion Upgrade, each as modid:registeredName[:meta] with the meta the game shows for the item. Only generated recipes are marked. Type: string list");
+        // Dynamic structure animation of the first shape, as a controller starts with it. Type: see each line.
+        StructureAnimation_RenderDefault_MiracleTop = configuration.getBoolean("StructureAnimation_RenderDefault_MiracleTop", MiracleTop, StructureAnimation_RenderDefault_MiracleTop, "Dynamic structure animation, of either shape: whether a controller starts with it on. Type: boolean");
+        RingSpeed_RenderDefault_MiracleTop = configuration.getFloat("RingSpeed_RenderDefault_MiracleTop", MiracleTop, (float) RingSpeed_RenderDefault_MiracleTop, 0F, 30F, "Rings: turn of a ring per tick, in degrees, the odd and the even rings alike. Type: double");
+        RingsAlternateDirection_RenderDefault_MiracleTop = configuration.getBoolean("RingsAlternateDirection_RenderDefault_MiracleTop", MiracleTop, RingsAlternateDirection_RenderDefault_MiracleTop, "Rings: whether the even rings turn against the odd ones by default. Type: boolean");
+        BarrierSpeed_RenderDefault_MiracleTop = configuration.getFloat("BarrierSpeed_RenderDefault_MiracleTop", MiracleTop, (float) BarrierSpeed_RenderDefault_MiracleTop, 0F, 30F, "Force field of the rings: turn per tick, in degrees. Type: double");
+        BarrierOpacity_RenderDefault_MiracleTop = configuration.getInt("BarrierOpacity_RenderDefault_MiracleTop", MiracleTop, BarrierOpacity_RenderDefault_MiracleTop, 0, 100, "Force field of the rings: opacity, in percent. Type: int");
+        BarrierScale_RenderDefault_MiracleTop = configuration.getInt("BarrierScale_RenderDefault_MiracleTop", MiracleTop, BarrierScale_RenderDefault_MiracleTop, 25, 400, "Force field of the rings: pattern size, in percent. Type: int");
+        BarrierMembrane_RenderDefault_MiracleTop = configuration.getInt("BarrierMembrane_RenderDefault_MiracleTop", MiracleTop, BarrierMembrane_RenderDefault_MiracleTop, 0, 100, "Force field of the rings: film strength, in percent. Type: int");
         // Dynamic structure animation of the second shape, as a controller starts with it. Type: see each line.
         SphereFieldSpeed_RenderDefault_MiracleTop = configuration.getFloat("SphereFieldSpeed_RenderDefault_MiracleTop", MiracleTop, (float) SphereFieldSpeed_RenderDefault_MiracleTop, 0F, 30F, "Force field sphere: turn per tick, in degrees. Type: double");
         SphereFieldOpacity_RenderDefault_MiracleTop = configuration.getInt("SphereFieldOpacity_RenderDefault_MiracleTop", MiracleTop, SphereFieldOpacity_RenderDefault_MiracleTop, 0, 100, "Force field sphere: opacity, in percent. Type: int");
