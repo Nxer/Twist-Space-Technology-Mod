@@ -1191,7 +1191,7 @@ public class TST_SwelegfyrBlastFurnace extends GTCM_MultiMachineBase<TST_Swelegf
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         var cfg = settings();
-        return cfg.text.tooltip()
+        return cfg.tooltip()
             // spotless:off
             // #tr
             // # Blast Furnace

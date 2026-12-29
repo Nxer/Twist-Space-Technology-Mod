@@ -211,7 +211,7 @@ public class TST_IndustrialMagnetarSeparator extends GTCM_MultiMachineBase<TST_I
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         var cfg = settings();
-        return cfg.text.tooltip()
+        return cfg.tooltip()
             // spotless:off
             // #tr
             // # Electromagnetic Separator

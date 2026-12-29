@@ -448,7 +448,7 @@ public class GT_TileEntity_MagneticDomainConstructor
     protected MultiblockTooltipBuilder createTooltip() {
         var cfg = settings();
         // spotless:off
-        return cfg.text.tooltip()
+        return cfg.tooltip()
             // #tr
             // # Electromagnetic Separator | Electromagnetic Polarizer
             // #zh_CN 电磁离析机 | 磁化机

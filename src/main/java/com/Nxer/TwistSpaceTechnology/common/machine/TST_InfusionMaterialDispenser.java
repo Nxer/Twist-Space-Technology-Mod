@@ -31,11 +31,9 @@ import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_Mul
 import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
 import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 import com.Nxer.TwistSpaceTechnology.config.machine.ThaumcraftMachineSettings;
-import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.recipes.ResultInsufficientPedestals;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
 import com.Nxer.TwistSpaceTechnology.util.text.Style;
-import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
@@ -255,9 +253,6 @@ public class TST_InfusionMaterialDispenser extends GTCM_MultiMachineBase<TST_Inf
         if (infusionState == STATE_INFUSING) {
             // Utilize the working time of only 1 tick to frequently check the working status.
             if (targetMatrix.crafting) {
-                // #tr GT5U.gui.text.recipe_result.infusioning
-                // # {\GREEN}Infusioning
-                // #zh_CN {\GREEN}正在注魔
                 return SimpleCheckRecipeResult.ofSuccess("infusioning");
             } else {
                 // If the infusion is not crafted at all, all the items will be recycled. This wasn't in my plan,
@@ -470,54 +465,54 @@ public class TST_InfusionMaterialDispenser extends GTCM_MultiMachineBase<TST_Inf
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        final TSTMultiblockTooltipBuilder tt = new TSTMultiblockTooltipBuilder();
-        // spotless:off
-        // #tr tst.machine.InfusionMaterialDispenser.tooltip.machine_type
-        // #en_US Infusion Altar Automation
-        // #zh_CN 注魔祭坛自动化
-        tt.addMachineType(TSTUtils.tr("tst.machine.InfusionMaterialDispenser.tooltip.machine_type"))
-            // #tr tst.machine.InfusionMaterialDispenser.tooltip.info.01
+        var cfg = settings();
+        return cfg.tooltip()
+            // spotless:off
+            // #tr
+            // #en_US Infusion Altar Automation
+            // #zh_CN 注魔祭坛自动化
+            .addMachineType()
+            // #tr
             // #en_US Controller block for the Infusion Material Dispenser
             // #zh_CN 注魔分配器的控制器方块
-            .addInfo(TSTUtils.tr("tst.machine.InfusionMaterialDispenser.tooltip.info.01"))
-            // #tr tst.machine.InfusionMaterialDispenser.tooltip.info.02
+            .addInfo(1)
+            // #tr
             // #en_US §5Automatic distribution? What? That's impossible!
             // #zh_CN §5自动分配? 什么? 这不可能!
-            .addInfo(TSTUtils.tr("tst.machine.InfusionMaterialDispenser.tooltip.info.02"))
+            .addInfo(2)
             .addInfo(textSpace)
-            // #tr tst.machine.InfusionMaterialDispenser.tooltip.info.03
+            // #tr
             // #en_US Fills the pedestals, starts the infusion and collects the result.
             // #zh_CN 自动在基座上摆放材料, 启动注魔并收取成品.
-            .addInfo(TSTUtils.tr("tst.machine.InfusionMaterialDispenser.tooltip.info.03"))
-            // #tr tst.machine.InfusionMaterialDispenser.tooltip.info.04
+            .addInfo(3)
+            // #tr
             // #en_US Each infusion uses the machine owner's current research.
             // #zh_CN 每次注魔时读取机主的研究进度.
-            .addInfo(TSTUtils.tr("tst.machine.InfusionMaterialDispenser.tooltip.info.04"))
-            // #tr tst.machine.InfusionMaterialDispenser.tooltip.info.05
+            .addInfo(4)
+            // #tr
             // #en_US Use a screwdriver on the controller to rescan the pedestals.
             // #zh_CN 用螺丝刀右键控制器可重新扫描基座.
-            .addInfo(TSTUtils.tr("tst.machine.InfusionMaterialDispenser.tooltip.info.05"))
-            // #tr tst.machine.InfusionMaterialDispenser.tooltip.info.06
+            .addInfo(5)
+            // #tr
             // #en_US Supply essentia and stabilize the altar as usual.
             // #zh_CN 仍需为祭坛供应源质并维持稳定.
-            .addInfo(TSTUtils.tr("tst.machine.InfusionMaterialDispenser.tooltip.info.06"))
-            // #tr tst.machine.InfusionMaterialDispenser.tooltip.info.07
+            .addInfo(6)
+            // #tr
             // #en_US §eSend one set of ingredients at a time, central item first.
             // #zh_CN §e每次只送入一份材料, 中央物品放在首格.
-            .addInfo(TSTUtils.tr("tst.machine.InfusionMaterialDispenser.tooltip.info.07"))
+            .addInfo(7)
             .beginStructureBlock(true, shape)
-            // #tr tst.machine.InfusionMaterialDispenser.tooltip.structure.01
+            // #tr
             // #en_US §bDirectly above the Runic Matrix
             // #zh_CN §b紧贴符文矩阵正上方
-            .addController(TSTUtils.tr("tst.machine.InfusionMaterialDispenser.tooltip.structure.01"))
-            // #tr tst.machine.InfusionMaterialDispenser.tooltip.structure.02
+            .addController(cfg.text.structure(1))
+            // #tr
             // #en_US §bAny Magic Casing
             // #zh_CN §b任意魔法机械方块
-            .addInputBus(TSTUtils.tr("tst.machine.InfusionMaterialDispenser.tooltip.structure.02"))
-            .addOutputBus(TSTUtils.tr("tst.machine.InfusionMaterialDispenser.tooltip.structure.02"))
+            .addInputBus(cfg.text.structure(2))
+            .addOutputBus(cfg.text.structure(2))
             .toolTipFinisher();
         // spotless:on
-        return tt;
     }
 
     @Override

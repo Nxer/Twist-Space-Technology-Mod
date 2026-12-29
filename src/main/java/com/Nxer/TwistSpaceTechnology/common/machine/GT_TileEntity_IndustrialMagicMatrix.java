@@ -780,7 +780,7 @@ public class GT_TileEntity_IndustrialMagicMatrix extends GTCM_MultiMachineBase<G
         var cfg = settings();
         var parallels = cfg.parallelByTier;
         // spotless:off
-        return cfg.text.tooltip()
+        return cfg.tooltip()
             // #tr
             // # Magic Matrix
             // #zh_CN 注魔矩阵

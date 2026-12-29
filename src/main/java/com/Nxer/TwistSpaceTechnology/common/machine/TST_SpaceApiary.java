@@ -306,7 +306,7 @@ public abstract class TST_SpaceApiary extends TileEntityModuleBase implements TS
     protected MultiblockTooltipBuilder createTooltip() {
         var cfg = settings();
         var tier = apiaryTier();
-        var tt = cfg.text.tooltip()
+        var tt = cfg.tooltip()
             // spotless:off
             // #tr
             // # Module that adds Space Apiary Operations to the Space Elevator

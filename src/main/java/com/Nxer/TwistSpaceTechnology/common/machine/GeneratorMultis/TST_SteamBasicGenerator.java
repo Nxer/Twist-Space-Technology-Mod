@@ -35,7 +35,6 @@ import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
-import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
@@ -313,34 +312,34 @@ public class TST_SteamBasicGenerator extends GTCM_MultiMachineBase<TST_SteamBasi
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        final TSTMultiblockTooltipBuilder tt = new TSTMultiblockTooltipBuilder();
-        // spotless:off
-        // #tr tst.machine.SteamBasicGenerator.tooltip.machine_type
-        // # Steam generator
-        // #zh_CN 蒸汽发电机
-        tt.addMachineType(TSTUtils.tr("tst.machine.SteamBasicGenerator.tooltip.machine_type"))
-            // #tr tst.machine.SteamBasicGenerator.tooltip.info.01
+        var cfg = settings();
+        return cfg.tooltip()
+            // spotless:off
+            // #tr
+            // # Steam generator
+            // #zh_CN 蒸汽发电机
+            .addMachineType()
+            // #tr
             // # Converts steam into EU
             // #zh_CN 将蒸汽转换成EU
-            .addInfo(TSTUtils.tr("tst.machine.SteamBasicGenerator.tooltip.info.01"))
-            // #tr tst.machine.SteamBasicGenerator.tooltip.info.02
+            .addInfo(1)
+            // #tr
             // # Base rate:§6 1L of Steam -> 0.71 EU§7
             // #zh_CN 基础比率:§6 1L 蒸汽 -> 0.71 EU§7
-            .addInfo(TSTUtils.tr("tst.machine.SteamBasicGenerator.tooltip.info.02"))
-            // #tr tst.machine.SteamBasicGenerator.tooltip.info.03
+            .addInfo(2)
+            // #tr
             // # Fuel Efficiency:§c 142%§7
             // #zh_CN 燃料效率:§c 142%§7
-            .addInfo(TSTUtils.tr("tst.machine.SteamBasicGenerator.tooltip.info.03"))
-            // #tr tst.machine.SteamBasicGenerator.tooltip.info.04
+            .addInfo(3)
+            // #tr
             // # Accepts 1 to 8 LV dynamo hatches, or a single 1A MV or HV dynamo hatch
             // #zh_CN 兼容1-8个LV动力仓，或1个1A的MV或HV动力仓
-            .addInfo(TSTUtils.tr("tst.machine.SteamBasicGenerator.tooltip.info.04"))
+            .addInfo(4)
             .beginStructureBlock(shapeMain)
             .addInputHatch(TSTSharedLocalization.Structure.textUseBlueprint, 1)
             .addDynamoHatch(TSTSharedLocalization.Structure.textUseBlueprint, 1)
             .toolTipFinisher();
         // spotless:on
-        return tt;
     }
 
     // endregion

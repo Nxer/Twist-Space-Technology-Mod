@@ -1716,7 +1716,7 @@ public class TST_LaserMeteorMiner extends MTEExtendedPowerMultiBlockBase<TST_Las
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         var cfg = settings();
-        return cfg.text.tooltip()
+        return cfg.tooltip()
             // spotless:off
             // #tr
             // # Meteor Miner

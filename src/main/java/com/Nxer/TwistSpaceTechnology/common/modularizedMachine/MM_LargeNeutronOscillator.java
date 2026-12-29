@@ -246,7 +246,8 @@ public class MM_LargeNeutronOscillator
     // region Tooltip
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        return settings().text.tooltip()
+        var cfg = settings();
+        return cfg.tooltip()
             // spotless:off
             // #tr
             // # {\WHITE}Modularized Machine {\GRAY}- {\YELLOW}Neutron Activator

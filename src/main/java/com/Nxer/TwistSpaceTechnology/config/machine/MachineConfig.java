@@ -6,7 +6,10 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Set;
 
 import com.Nxer.TwistSpaceTechnology.TwistSpaceTechnology;
 import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
@@ -20,7 +23,7 @@ public final class MachineConfig {
     public final Controllers controllers;
     public final EssentiaDiscretizer essentiaDiscretizer;
     public final SystemConfig.DysonSphere dysonSphere;
-    private final Map<Class<?>, MachineDefaults> byOwner = new HashMap<>();
+    private final Map<Class<?>, MachineDefaults> byOwner = new LinkedHashMap<>();
     private final Map<Class<?>, MachineDefaults> bySettings = new HashMap<>();
 
     public MachineConfig(ConfigReader reader, ConfigReader modular, ConfigReader dsp, ConfigReader thaumcraft,
@@ -28,11 +31,7 @@ public final class MachineConfig {
         this.dysonSphere = dysonSphere;
         controllers = new Controllers(modular);
         GeneratedMachineConfigs.load(this, reader, modular, dsp, thaumcraft);
-        byOwner.forEach((owner, machine) -> {
-            for (Class<?> base = findBase(owner); base != null; base = findBase(base)) {
-                machine.inherit(byOwner.get(base));
-            }
-        });
+        inheritDefaults(byOwner);
         essentiaDiscretizer = new EssentiaDiscretizer(thaumcraft);
     }
 
@@ -47,10 +46,24 @@ public final class MachineConfig {
         }
     }
 
+    private static void inheritDefaults(Map<Class<?>, MachineDefaults> owners) {
+        Set<Class<?>> resolved = new HashSet<>();
+        for (Class<?> owner : owners.keySet()) resolve(owner, owners, resolved);
+    }
+
+    private static void resolve(Class<?> owner, Map<Class<?>, MachineDefaults> owners, Set<Class<?>> resolved) {
+        if (!resolved.add(owner)) return;
+        Class<?> base = findBase(owner, owners);
+        if (base == null) return;
+        resolve(base, owners, resolved);
+        owners.get(owner)
+            .inherit(owners.get(base));
+    }
+
     // A concrete controller's settings belong to that identity, even if another controller subclasses it.
-    private Class<?> findBase(Class<?> owner) {
+    private static Class<?> findBase(Class<?> owner, Map<Class<?>, MachineDefaults> owners) {
         for (Class<?> type = owner.getSuperclass(); type != null; type = type.getSuperclass()) {
-            MachineDefaults settings = byOwner.get(type);
+            MachineDefaults settings = owners.get(type);
             if (settings != null && !(settings instanceof MachineSettings)) return type;
         }
         return null;
@@ -67,7 +80,7 @@ public final class MachineConfig {
     public MachineDefaults.Processing processing(Class<?> controller) {
         MachineDefaults machine = byOwner.get(controller);
         if (machine == null) {
-            Class<?> base = findBase(controller);
+            Class<?> base = findBase(controller, byOwner);
             if (base != null) machine = byOwner.get(base);
         }
         return machine == null ? MachineDefaults.Processing.INHERITED : machine.processing;

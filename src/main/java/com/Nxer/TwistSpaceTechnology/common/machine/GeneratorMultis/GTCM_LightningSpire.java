@@ -614,7 +614,8 @@ public class GTCM_LightningSpire extends TST_GeneratorBase<GTCM_LightningSpire>
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        return settings().text.tooltip()
+        var cfg = settings();
+        return cfg.tooltip()
             // spotless:off
             // #tr
             // # Multi Lightning Rod

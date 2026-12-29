@@ -47,9 +47,7 @@ import com.Nxer.TwistSpaceTechnology.common.tile.TileLargeSolarBoilerRender;
 import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
 import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
-import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
-import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
 import com.google.common.collect.ImmutableList;
 import com.gtnewhorizon.structurelib.alignment.IAlignmentLimits;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
@@ -627,104 +625,96 @@ public class TST_LargeSolarBoiler extends GTCM_MultiMachineBase<TST_LargeSolarBo
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        final TSTMultiblockTooltipBuilder tt = new TSTMultiblockTooltipBuilder();
-        // spotless:off
-        tt.addMachineType(
-            // #tr tst.machine.LargeSolarBoiler.tooltip.machine_type
+        var cfg = settings();
+        return cfg.tooltip()
+            // spotless:off
+            // #tr
             // # Solar Boiler
             // #zh_CN 太阳能锅炉
-            TSTUtils.tr("tst.machine.LargeSolarBoiler.tooltip.machine_type"))
+            .addMachineType()
+            // #tr
+            // # Steam Power by the Sun.
+            // #zh_CN 蒸汽版太阳神之力.
+            .addInfo(1)
+            // #tr
+            // # Works similarly to the singleblock version.
+            // #zh_CN 与单方块版本运行模式类似.
+            .addInfo(2)
+            // #tr
+            // # Has §6Heat§7 and §6Calcification§7 mechanics.
+            // #zh_CN 有§6热量§7和§6钙化§7机制.
+            .addInfo(3)
             .addInfo(
-                // #tr tst.machine.LargeSolarBoiler.tooltip.info.01
-                // # Steam Power by the Sun.
-                // #zh_CN 蒸汽版太阳神之力.
-                TSTUtils.tr("tst.machine.LargeSolarBoiler.tooltip.info.01"))
-            .addInfo(
-                // #tr tst.machine.LargeSolarBoiler.tooltip.info.02
-                // # Works similarly to the singleblock version.
-                // #zh_CN 与单方块版本运行模式类似.
-                TSTUtils.tr("tst.machine.LargeSolarBoiler.tooltip.info.02"))
-            .addInfo(
-                // #tr tst.machine.LargeSolarBoiler.tooltip.info.03
-                // # Has §6Heat§7 and §6Calcification§7 mechanics.
-                // #zh_CN 有§6热量§7和§6钙化§7机制.
-                TSTUtils.tr("tst.machine.LargeSolarBoiler.tooltip.info.03"))
-            .addInfo(
-                // #tr tst.machine.LargeSolarBoiler.tooltip.info.04
+                // #tr
                 // # On a clear day, it will quickly
                 // #zh_CN 在白天晴天时, 机器将快速升温,
-                TSTUtils.tr("tst.machine.LargeSolarBoiler.tooltip.info.04") + " (" + heatIncreaseSpeed * 100 + "%/s) "
-                // #tr tst.machine.LargeSolarBoiler.tooltip.info.05
+                cfg.text.info(4) + " (" + heatIncreaseSpeed * 100 + "%/s) "
+                // #tr
                 // # increase its temperature until it reaches its maximum.
                 // #zh_CN , 直到达到最大温度.
-                    + TSTUtils.tr("tst.machine.LargeSolarBoiler.tooltip.info.05"))
+                    + cfg.text.info(5))
             .addInfo(
-                // #tr tst.machine.LargeSolarBoiler.tooltip.info.06
+                // #tr
                 // # At night or in bad weather, it will cool down slowly
                 // #zh_CN 在夜晚或非晴天时, 机器将缓慢降温
-                TSTUtils.tr("tst.machine.LargeSolarBoiler.tooltip.info.06") + " (" + heatDecreaseSpeed * 100 + "%/s).")
+                cfg.text.info(6) + " (" + heatDecreaseSpeed * 100 + "%/s).")
+            // #tr
+            // # The controller needs a clear view of the sky to heat up.
+            // #zh_CN 控制器上方不允许遮挡.
+            .addInfo(7)
             .addInfo(
-                // #tr tst.machine.LargeSolarBoiler.tooltip.info.07
-                // # The controller needs a clear view of the sky to heat up.
-                // #zh_CN 控制器上方不允许遮挡.
-                TSTUtils.tr("tst.machine.LargeSolarBoiler.tooltip.info.07"))
-            .addInfo(
-                // #tr tst.machine.LargeSolarBoiler.tooltip.info.08
+                // #tr
                 // # After
                 // #zh_CN 运行
-                TSTUtils.tr("tst.machine.LargeSolarBoiler.tooltip.info.08") + " "
+                cfg.text.info(8) + " "
                     + EnumChatFormatting.GREEN
                     + String.format("%.1f ", calcificationDelayTicks / 20.0 / 60.0 / 60.0)
                     + EnumChatFormatting.GRAY
-                    // #tr tst.machine.LargeSolarBoiler.tooltip.info.09
+                    // #tr
                     // # hours will start to calcify during its work, at max level reducing steam output to:
                     // #zh_CN 小时之后机器将逐渐发生钙化, 直到将蒸汽产出率降低至原产出的:
-                    + TSTUtils.tr("tst.machine.LargeSolarBoiler.tooltip.info.09")
+                    + cfg.text.info(9)
                     + " "
                     + EnumChatFormatting.GREEN
                     + String.format("%.2f%%", 100.0 / calcificationFactor)
                     + EnumChatFormatting.GRAY
                     + ".")
             .addInfo(
-                // #tr tst.machine.LargeSolarBoiler.tooltip.info.10
+                // #tr
                 // # It will take
                 // #zh_CN 大约需要
-                TSTUtils.tr("tst.machine.LargeSolarBoiler.tooltip.info.10") + " "
+                cfg.text.info(10) + " "
                     + EnumChatFormatting.GREEN
                     + String.format("%.1f ", calcificationTimeSeconds / 60.0 / 60.0)
                     + EnumChatFormatting.GRAY
-                    // #tr tst.machine.LargeSolarBoiler.tooltip.info.11
+                    // #tr
                     // # hours to reach max level of calcification. Use button in GUI to clear the machine.
                     // #zh_CN 小时达到最大钙化程度. 在GUI内手动点击按钮清除机器的钙化.
-                    + TSTUtils.tr("tst.machine.LargeSolarBoiler.tooltip.info.11"))
-            .addInfo(
-                // #tr tst.machine.LargeSolarBoiler.tooltip.info.12
-                // # Use §bdistilled water§7 to prevent calcification.
-                // #zh_CN 使用§b蒸馏水§7不会提高钙化程度.
-                TSTUtils.tr("tst.machine.LargeSolarBoiler.tooltip.info.12"))
+                    + cfg.text.info(11))
+            // #tr
+            // # Use §bdistilled water§7 to prevent calcification.
+            // #zh_CN 使用§b蒸馏水§7不会提高钙化程度.
+            .addInfo(12)
             .addSeparator()
-            .addInfo(
-                // #tr tst.machine.LargeSolarBoiler.tooltip.info.13
-                // # Will §cExplode§7 if water is added when heat is equal or above 50%
-                // #zh_CN 当温度达到50%后再加水会引起§c爆炸§7.
-                TSTUtils.tr("tst.machine.LargeSolarBoiler.tooltip.info.13"))
+            // #tr
+            // # Will §cExplode§7 if water is added when heat is equal or above 50%
+            // #zh_CN 当温度达到50%后再加水会引起§c爆炸§7.
+            .addInfo(13)
             .addSeparator()
-            .addInfo(
-                // #tr tst.machine.LargeSolarBoiler.tooltip.info.14
-                // # Has two tiers: §6Bronze§7 and §8Steel§7
-                // #zh_CN 拥有两个等级: §6青铜§7 | §8钢§7
-                TSTUtils.tr("tst.machine.LargeSolarBoiler.tooltip.info.14"))
-            .addInfo(
-                // #tr tst.machine.LargeSolarBoiler.tooltip.info.15
-                // # Max steam production:
-                // #zh_CN 最大蒸汽产速:
-                TSTUtils.tr("tst.machine.LargeSolarBoiler.tooltip.info.15"))
+            // #tr
+            // # Has two tiers: §6Bronze§7 and §8Steel§7
+            // #zh_CN 拥有两个等级: §6青铜§7 | §8钢§7
+            .addInfo(14)
+            // #tr
+            // # Max steam production:
+            // #zh_CN 最大蒸汽产速:
+            .addInfo(15)
             .addInfo(
                 "  - "
-                    // #tr tst.machine.LargeSolarBoiler.tooltip.info.16
+                    // #tr
                     // # §6Bronze§7:
                     // #zh_CN §6青铜§7:
-                    + TSTUtils.tr("tst.machine.LargeSolarBoiler.tooltip.info.16")
+                    + cfg.text.info(16)
                     + " "
                     + EnumChatFormatting.WHITE
                     + steamProductionBronze
@@ -732,10 +722,10 @@ public class TST_LargeSolarBoiler extends GTCM_MultiMachineBase<TST_LargeSolarBo
                     + EnumChatFormatting.GRAY)
             .addInfo(
                 "  - "
-                    // #tr tst.machine.LargeSolarBoiler.tooltip.info.17
+                    // #tr
                     // # §8Steel§7:
                     // #zh_CN §8钢§7:
-                    + TSTUtils.tr("tst.machine.LargeSolarBoiler.tooltip.info.17")
+                    + cfg.text.info(17)
                     + " "
                     + EnumChatFormatting.WHITE
                     + steamProductionSteel
@@ -744,7 +734,6 @@ public class TST_LargeSolarBoiler extends GTCM_MultiMachineBase<TST_LargeSolarBo
             .beginStructureBlock(shapeMain)
             .toolTipFinisher();
         // spotless:on
-        return tt;
     }
 
     // endregion

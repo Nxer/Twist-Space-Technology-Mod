@@ -343,7 +343,7 @@ public class GT_TileEntity_PhysicalFormSwitcher extends GTCM_MultiMachineBase<GT
     protected MultiblockTooltipBuilder createTooltip() {
         var cfg = settings();
         // spotless:off
-        return cfg.text.tooltip()
+        return cfg.tooltip()
             // #tr
             // # Fluid Solidifier | Fluid Extractor
             // #zh_CN 流体固化器 | 流体提取机

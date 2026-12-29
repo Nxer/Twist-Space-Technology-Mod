@@ -13,21 +13,35 @@ import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 /** Shared declarations for machine families. A base has neither a controller identity nor a crafting switch. */
 public abstract class MachineDefaults extends ConfigSection {
 
-    final Processing processing = new Processing();
+    /** Effective read-only values, including overrides inherited from machine families. */
+    public final Processing processing = new Processing();
 
     protected MachineDefaults(ConfigReader reader, String category, String heading) {
         super(reader, category, heading);
     }
 
-    // Applied once at startup, from the nearest base outwards. Omitted keys do not duplicate the parent in the file.
+    // The nearest base has already inherited its own defaults. Only read overrides the player actually supplied.
     final void inherit(MachineDefaults parent) {
         Processing defaults = parent.processing;
-        if (processing.parallel == 0) processing.parallel = defaults.parallel;
-        if (processing.duration == 0) processing.duration = defaults.duration;
-        if (processing.perfectOverclock == null) processing.perfectOverclock = defaults.perfectOverclock;
-        if (processing.power == 0 && defaults.power > 0) {
-            if (hasKey("euMultiplier")) power(defaults.power);
+        if (processing.modes.isEmpty()) {
+            if (defaults.parallel > 0 && !declares("parallel")) {
+                processing.parallelMax = defaults.parallelMax;
+                processing.parallel = hasOverride("parallel")
+                    ? parallel("parallel", defaults.parallel, defaults.parallelMax)
+                    : defaults.parallel;
+            }
+            if (defaults.speed > 0 && !declares("speedMultiplier")) {
+                processing.setSpeed(hasOverride("speedMultiplier") ? speedValue(defaults.speed) : defaults.speed);
+            }
+        }
+        if (defaults.power > 0 && !declares("euMultiplier")) {
+            if (hasOverride("euMultiplier")) power(defaults.power);
             else processing.power = defaults.power;
+        }
+        if (defaults.perfectOverclock != null && !declares("perfectOverclock")) {
+            processing.perfectOverclock = hasOverride("perfectOverclock")
+                ? perfectOverclockValue(defaults.perfectOverclock)
+                : defaults.perfectOverclock;
         }
     }
 
@@ -65,14 +79,13 @@ public abstract class MachineDefaults extends ConfigSection {
 
     // Standard declarations also supply the controller defaults. Read raw values for custom formulas.
     protected final int parallel(int fallback, int max) {
+        processing.parallelMax = max;
         processing.parallel = parallel("parallel", fallback, max);
         return processing.parallel;
     }
 
     protected final float speed(float fallback) {
-        float multiplier = speedValue(fallback);
-        processing.duration = 1f / multiplier;
-        return multiplier;
+        return processing.setSpeed(speedValue(fallback));
     }
 
     protected final float power(float fallback) {
@@ -109,10 +122,18 @@ public abstract class MachineDefaults extends ConfigSection {
 
         // Numeric configuration values are strictly positive. Both boolean values are valid overrides.
         private int parallel;
+        private int parallelMax;
+        private float speed;
         private float duration;
         private float power;
         private Boolean perfectOverclock;
         private final List<Mode> modes = new ArrayList<>();
+
+        private float setSpeed(float multiplier) {
+            speed = multiplier;
+            duration = 1f / multiplier;
+            return multiplier;
+        }
 
         private Mode mode(int index) {
             return modes.get(index >= 0 && index < modes.size() ? index : 0);
@@ -126,6 +147,12 @@ public abstract class MachineDefaults extends ConfigSection {
         public float durationOr(float current, int modeIndex) {
             if (!modes.isEmpty()) return mode(modeIndex).duration;
             return duration > 0 ? duration : current;
+        }
+
+        // GT rounds steam recipe durations up. Widening 1f / 3f would turn 60 ticks into 21.
+        public double durationOr(double current, int modeIndex) {
+            float multiplier = modes.isEmpty() ? speed : mode(modeIndex).speedMultiplier;
+            return multiplier > 0 ? 1d / multiplier : current;
         }
 
         public float powerOr(float current) {

@@ -434,7 +434,7 @@ public class TST_MicroSpaceTimeFabricatorio extends GTCM_MultiMachineBase<TST_Mi
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         var cfg = settings();
-        return cfg.text.tooltip()
+        return cfg.tooltip()
             // spotless:off
             // #tr
             // # Artificial SpaceTime Fabricator

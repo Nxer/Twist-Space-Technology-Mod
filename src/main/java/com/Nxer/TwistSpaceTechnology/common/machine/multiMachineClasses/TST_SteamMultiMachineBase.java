@@ -38,8 +38,13 @@ public abstract class TST_SteamMultiMachineBase<T extends TST_SteamMultiMachineB
         }
     }
 
-    private final MachineDefaults.Processing processing = TstConfig.machines()
-        .processing(getClass());
+    private MachineDefaults.Processing configuredProcessing;
+
+    protected final MachineDefaults.Processing configuredProcessing() {
+        if (configuredProcessing == null) configuredProcessing = TstConfig.machines()
+            .processing(getClass());
+        return configuredProcessing;
+    }
 
     public TST_SteamMultiMachineBase(String aName) {
         super(aName);
@@ -106,15 +111,17 @@ public abstract class TST_SteamMultiMachineBase<T extends TST_SteamMultiMachineB
             @Nonnull
             protected OverclockCalculator createOverclockCalculator(@NotNull GTRecipe recipe) {
                 return OverclockCalculator.ofNoOverclock(recipe)
-                    .setEUtDiscount(processing.powerOr(1F));
+                    .setDurationModifier(speedBoost)
+                    .setEUtDiscount(configuredProcessing().powerOr(1F));
             }
 
-        }.setMaxParallelSupplier(this::getTrueParallel);
+        }.setSpeedBonusSupplier(() -> configuredProcessing().durationOr(1D, 0))
+            .setMaxParallelSupplier(this::getTrueParallel);
     }
 
     @Override
     public int getMaxParallelRecipes() {
-        return processing.parallelOr(16, 0);
+        return configuredProcessing().parallelOr(16, 0);
     }
 
     // endregion

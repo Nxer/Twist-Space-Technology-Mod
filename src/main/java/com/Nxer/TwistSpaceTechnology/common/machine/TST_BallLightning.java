@@ -858,7 +858,7 @@ public class TST_BallLightning extends GTCM_MultiMachineBase<TST_BallLightning> 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         var cfg = settings();
-        return cfg.text.tooltip()
+        return cfg.tooltip()
             // spotless:off
             // #tr
             // # (Plasma / Electric) Arc Furnace / Fusion Reactor / Star Kernel Generator

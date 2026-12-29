@@ -1,11 +1,15 @@
 package com.Nxer.TwistSpaceTechnology.config;
 
 import static java.util.Arrays.asList;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BiConsumer;
 
 import net.minecraft.util.EnumChatFormatting;
@@ -59,6 +63,34 @@ class MachineTooltipTest {
         finish.setAccessible(true);
         finish.invoke(tooltip, divider);
         return info;
+    }
+
+    @Test
+    void animatedSubtitleOnlyReplacesItsOwnLineAndLeavesTheCacheIntact() throws ReflectiveOperationException {
+        var frame = new AtomicReference<>("subtitle");
+        var tooltip = body().addInfoAll("subtitle", "before")
+            .addAnimatedSubtitle("subtitle", frame::get)
+            .addInfo("detail");
+        var cached = lines(tooltip).toArray(new String[0]);
+        var information = MultiblockTooltipBuilder.class.getDeclaredField("iArray");
+        information.setAccessible(true);
+        information.set(tooltip, cached);
+
+        assertSame(cached, tooltip.getInformation());
+        frame.set("animation");
+        assertArrayEquals(
+            new String[] { "body", "subtitle", "before", "animation", "detail" },
+            tooltip.getInformation());
+        assertArrayEquals(new String[] { "body", "subtitle", "before", "subtitle", "detail" }, cached);
+        frame.set("subtitle");
+        assertSame(cached, tooltip.getInformation());
+    }
+
+    @Test
+    void aSecondAnimatedSubtitleIsRejectedWithoutAddingALine() throws ReflectiveOperationException {
+        var tooltip = body().addAnimatedSubtitle("first", () -> "animated");
+        assertThrows(IllegalStateException.class, () -> tooltip.addAnimatedSubtitle("second", () -> "other"));
+        assertEquals(asList("body", "first"), lines(tooltip));
     }
 
     @Test

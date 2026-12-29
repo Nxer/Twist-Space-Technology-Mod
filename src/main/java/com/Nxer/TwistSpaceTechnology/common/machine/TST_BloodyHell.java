@@ -1129,7 +1129,8 @@ public class TST_BloodyHell extends GTCM_MultiMachineBase<TST_BloodyHell>
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        return settings().text.tooltip()
+        var cfg = settings();
+        return cfg.tooltip()
             // spotless:off
             // #tr
             // # Altar of Blood | Alchemic Chemistry Set | Ritual of Binding

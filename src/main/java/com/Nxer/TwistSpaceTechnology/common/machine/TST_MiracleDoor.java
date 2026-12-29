@@ -588,7 +588,7 @@ public class TST_MiracleDoor extends WirelessEnergyMultiMachineBase<TST_MiracleD
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         var cfg = settings();
-        var tt = cfg.text.tooltip();
+        var tt = cfg.tooltip();
         // spotless:off
         // #tr
         // # Stellar Forge | Stellar Forge : Alloy Smelter

@@ -596,7 +596,7 @@ public class TST_IndustrialAlchemyTower extends GTCM_MultiMachineBase<TST_Indust
     protected MultiblockTooltipBuilder createTooltip() {
         var cfg = settings();
         // spotless:off
-        return cfg.text.tooltip()
+        return cfg.tooltip()
             // #tr
             // # Alchemy Tower
             // #zh_CN 炼金塔

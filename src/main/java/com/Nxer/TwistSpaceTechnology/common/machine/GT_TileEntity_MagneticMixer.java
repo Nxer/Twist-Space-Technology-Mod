@@ -264,7 +264,7 @@ public class GT_TileEntity_MagneticMixer extends GTCM_MultiMachineBase<GT_TileEn
     protected MultiblockTooltipBuilder createTooltip() {
         var cfg = settings();
         // spotless:off
-        return cfg.text.tooltip()
+        return cfg.tooltip()
             // #tr
             // # Mixer
             // #zh_CN 搅拌机

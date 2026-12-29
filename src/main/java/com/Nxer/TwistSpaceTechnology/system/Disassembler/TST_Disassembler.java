@@ -488,7 +488,8 @@ public class TST_Disassembler extends GTCM_MultiMachineBase<TST_Disassembler> {
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        return settings().text.tooltip()
+        var cfg = settings();
+        return cfg.tooltip()
             // spotless:off
             // #tr
             // # Disassembler

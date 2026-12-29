@@ -31,7 +31,6 @@ import com.Nxer.TwistSpaceTechnology.common.block.meta.BottledChaosCapacityBlock
 import com.Nxer.TwistSpaceTechnology.common.init.TstBlocks;
 import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.MM_BottledChaos;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
-import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.IStructureElement;
@@ -338,9 +337,10 @@ public final class BottledChaosPrototypeStructure extends BottledChaosStructure 
     @Override
     public MultiblockTooltipBuilder getTooltip() {
         if (tooltip == null) {
+            var cfg = MM_BottledChaos.settings();
             // spotless:off
-            tooltip = new TSTMultiblockTooltipBuilder()
-                .addMachineType(TSTUtils.tr("tst.machine.BottledChaos.tooltip.machine_type"))
+            tooltip = cfg.tooltip()
+                .addMachineType()
                 // #tr tst.machine.BottledChaosPrototype.tooltip.info.1
                 // # Controller block for the Recipe Chain Validation Prototype
                 // #zh_CN 配方链验证原型机的控制方块

@@ -803,7 +803,7 @@ public class TST_ArtificialStar extends GTCM_MultiMachineBase<TST_ArtificialStar
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         var cfg = settings();
-        final TSTMultiblockTooltipBuilder tt = cfg.text.tooltip();
+        final TSTMultiblockTooltipBuilder tt = cfg.tooltip();
         // spotless:off
         // #tr
         // # Dyson Sphere Program: Annihilation Generator

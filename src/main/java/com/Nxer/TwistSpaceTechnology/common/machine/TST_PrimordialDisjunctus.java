@@ -772,7 +772,7 @@ public class TST_PrimordialDisjunctus extends GTCM_MultiMachineBase<TST_Primordi
     protected MultiblockTooltipBuilder createTooltip() {
         var cfg = settings();
         // spotless:off
-        return cfg.text.tooltip()
+        return cfg.tooltip()
             // #tr
             // # Primal Essentia Extractor
             // #zh_CN 原始源质提取机

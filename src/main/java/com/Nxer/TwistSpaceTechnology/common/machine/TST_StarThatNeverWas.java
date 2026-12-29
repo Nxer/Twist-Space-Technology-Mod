@@ -8,7 +8,6 @@ import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.Stru
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.Structure.textUseBlueprint;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Random;
@@ -40,7 +39,6 @@ import com.Nxer.TwistSpaceTechnology.config.machine.MachineConfig;
 import com.Nxer.TwistSpaceTechnology.config.machine.ThaumcraftMachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
 import com.Nxer.TwistSpaceTechnology.util.text.Style;
-import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
 import com.cleanroommc.modularui.drawable.UITexture;
 import com.gtnewhorizon.structurelib.StructureLibAPI;
 import com.gtnewhorizon.structurelib.alignment.IAlignmentLimits;
@@ -1094,14 +1092,15 @@ public class TST_StarThatNeverWas extends GTCM_MultiMachineBase<TST_StarThatNeve
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        // #tr tst.machine.StarThatNeverWas.tooltip.flavor
+        var cfg = settings();
+        // #tr tooltip.flavor
         // # {\WHITE}A Mineable {\BOLD}%s{\RESET}
         // #zh_CN {\WHITE}一个可开采的{\BOLD}%s{\RESET}
-        String subtitleFormat = tr("tst.machine.StarThatNeverWas.tooltip.flavor");
-        // #tr tst.machine.StarThatNeverWas.tooltip.flavor.emphasis
+        String subtitleFormat = cfg.text.tr("tooltip.flavor");
+        // #tr tooltip.flavor.emphasis
         // # Lie
         // #zh_CN 谎言
-        String emphasis = tr("tst.machine.StarThatNeverWas.tooltip.flavor.emphasis");
+        String emphasis = cfg.text.tr("tooltip.flavor.emphasis");
         String subtitle = String.format(subtitleFormat, emphasis);
         long animationStart = System.nanoTime();
         Supplier<String> animatedSubtitle = Style.of(word -> {
@@ -1117,59 +1116,46 @@ public class TST_StarThatNeverWas extends GTCM_MultiMachineBase<TST_StarThatNeve
             return String.format(subtitleFormat, scrambled);
         })
             .apply(emphasis);
-        TSTMultiblockTooltipBuilder tooltip = new TSTMultiblockTooltipBuilder() {
-
-            @Override
-            public String[] getInformation() {
-                String[] lines = super.getInformation();
-                String currentSubtitle = animatedSubtitle.get();
-                if (subtitle.equals(currentSubtitle)) return lines;
-                int index = Arrays.asList(lines)
-                    .indexOf(subtitle);
-                if (index < 0) return lines;
-                lines = lines.clone();
-                lines[index] = currentSubtitle;
-                return lines;
-            }
-        };
-        // #tr tst.machine.StarThatNeverWas.tooltip.machine_type
-        // # Meteor Ritual
-        // #zh_CN 陨星仪式
-        tooltip.addMachineType(tr("tst.machine.StarThatNeverWas.tooltip.machine_type"))
-            // #tr tst.machine.StarThatNeverWas.tooltip.controller
+        return cfg.tooltip()
+            // spotless:off
+            // #tr
+            // # Meteor Ritual
+            // #zh_CN 陨星仪式
+            .addMachineType()
+            // #tr
             // # Controller block for The Star That Never Was
             // #zh_CN 未曾存在之星的控制方块
-            .addInfo(tr("tst.machine.StarThatNeverWas.tooltip.controller"))
-            .addInfo(subtitle)
+            .addControllerInfo()
+            .addAnimatedSubtitle(subtitle, animatedSubtitle)
             .addInfo("")
-            // #tr tst.machine.StarThatNeverWas.tooltip.info.1
+            // #tr
             // # The meteor focus determines which virtual star the ritual forms.
             // #zh_CN 陨星标志物决定仪式生成哪一种虚拟星体.
-            .addInfo(tr("tst.machine.StarThatNeverWas.tooltip.info.1"))
-            // #tr tst.machine.StarThatNeverWas.tooltip.info.2
+            .addInfo(1)
+            // #tr
             // # The ritual consumes Octuple Compressed Cobblestone and Life Essence to form the star.
             // #zh_CN 仪式消耗八重压缩圆石和生命本源, 在井口凝聚星体.
-            .addInfo(tr("tst.machine.StarThatNeverWas.tooltip.info.2"))
-            // #tr tst.machine.StarThatNeverWas.tooltip.info.3
+            .addInfo(2)
+            // #tr
             // # Requires a linked Laser Meteor Miner to extract ore from the virtual star.
             // #zh_CN 开采虚拟星体需要联动激光陨星采矿场.
-            .addInfo(tr("tst.machine.StarThatNeverWas.tooltip.info.3"))
-            // #tr tst.machine.StarThatNeverWas.tooltip.info.4
+            .addInfo(3)
+            // #tr
             // # Mineral Seed Cores expand the radius. Base parallel is 1.
             // #zh_CN 矿母种核可扩大开采半径. 基础并行为 1.
-            .addInfo(tr("tst.machine.StarThatNeverWas.tooltip.info.4"))
-            // #tr tst.machine.StarThatNeverWas.tooltip.info.5
+            .addInfo(4)
+            // #tr
             // # Infinity Glass above the miner unlocks drone nodes for extra parallel.
             // #zh_CN 矿机上方换用无尽玻璃, 解锁无人机接入节点以提高并行.
-            .addInfo(tr("tst.machine.StarThatNeverWas.tooltip.info.5"))
-            // #tr tst.machine.StarThatNeverWas.tooltip.info.6
+            .addInfo(5)
+            // #tr
             // # The required startup power rises in tiers with the star's radius.
             // #zh_CN 启动功率门槛随星体半径分档提高.
-            .addInfo(tr("tst.machine.StarThatNeverWas.tooltip.info.6"))
-            // #tr tst.machine.StarThatNeverWas.tooltip.info.7
+            .addInfo(6)
+            // #tr
             // # Batch mode delivers ore at the end. Stepwise mode delivers after each cut.
             // #zh_CN 整批开采结束后交付矿石, 分次开采每步交付.
-            .addInfo(tr("tst.machine.StarThatNeverWas.tooltip.info.7"))
+            .addInfo(7)
             .addSeparator()
             .addInfo(tr("tst.machine.EcoSphereSimulator.tooltip.info.13"))
             .addInfo(oversizedStructureWarning())
@@ -1182,14 +1168,14 @@ public class TST_StarThatNeverWas extends GTCM_MultiMachineBase<TST_StarThatNeve
             .addOtherStructurePart(HatchElement.Energy.getDisplayName(), getBlueprintWithDot(1, 2), 1, 2)
             .addStructureInfo(Tooltip_DoNotNeedMaintenance)
             .addStructureInfo(Text_SeparatingLine)
-            // #tr tst.machine.StarThatNeverWas.tooltip.structure.1
+            // #tr
             // # {\WHITE}Drone Hub
             // #zh_CN {\WHITE}无人机中枢
-            .addStructureInfo(tr("tst.machine.StarThatNeverWas.tooltip.structure.1"))
+            .addStructureInfo(cfg.text.structure(1))
             .addOtherStructurePart(HatchElement.InputBus.getDisplayName(), getBlueprintWithDot(3), 3)
             .addOtherStructurePart(HatchElement.OutputBus.getDisplayName(), getBlueprintWithDot(4), 4)
             .addOtherStructurePart(HatchElement.InputHatch.getDisplayName(), getBlueprintWithDot(5), 5)
             .toolTipFinisher();
-        return tooltip;
+        // spotless:on
     }
 }

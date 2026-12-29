@@ -78,7 +78,6 @@ import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 import com.Nxer.TwistSpaceTechnology.config.machine.ThaumcraftMachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
 import com.Nxer.TwistSpaceTechnology.util.text.Style;
-import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
 import com.cleanroommc.modularui.drawable.UITexture;
 import com.gtnewhorizon.structurelib.StructureLibAPI;
 import com.gtnewhorizon.structurelib.alignment.IAlignmentLimits;
@@ -1408,75 +1407,76 @@ public class TST_EcoSphereSimulator extends GTCM_MultiMachineBase<TST_EcoSphereS
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        final TSTMultiblockTooltipBuilder tt = new TSTMultiblockTooltipBuilder();
-        // spotless:off
-        // #tr tst.machine.EcoSphereSimulator.tooltip.machine_type
-        // # Arboreal Genesis | Aquatic Simulation | Artificial Greenhouse | Directed Mob Cloning
-        // #zh_CN 原木拟生 | 水域模拟 | 人工温室 | 定向克隆
-        tt.addMachineType(tr("tst.machine.EcoSphereSimulator.tooltip.machine_type"))
-            // #tr tst.machine.EcoSphereSimulator.tooltip.controller
+        var cfg = settings();
+        return cfg.tooltip()
+            // spotless:off
+            // #tr
+            // # Arboreal Genesis | Aquatic Simulation | Artificial Greenhouse | Directed Mob Cloning
+            // #zh_CN 原木拟生 | 水域模拟 | 人工温室 | 定向克隆
+            .addMachineType()
+            // #tr
             // # Controller block for the Eco-Sphere Simulator
             // #zh_CN 拟似生态圈的控制方块
-            .addInfo(tr("tst.machine.EcoSphereSimulator.tooltip.controller"))
-            // #tr tst.machine.EcoSphereSimulator.tooltip.info.01
+            .addControllerInfo()
+            // #tr
             // # {\NULL}
             // #zh_CN {\NULL}
-            .addInfo(tr("tst.machine.EcoSphereSimulator.tooltip.info.01"))
-            // #tr tst.machine.EcoSphereSimulator.tooltip.info.02
+            .addInfo(1)
+            // #tr
             // # {\WHITE}Hark to the whispers of all creation......
             // #zh_CN {\WHITE}聆听万物之声......
-            .addInfo(tr("tst.machine.EcoSphereSimulator.tooltip.info.02"))
-            // #tr tst.machine.EcoSphereSimulator.tooltip.info.03
+            .addInfo(2)
+            // #tr
             // # {\WHITE}Yet, save the bees, for they do buzz too loudly.
             // #zh_CN {\WHITE}等一下, 蜜蜂除外. 它实在是太吵了.
-            .addInfo(tr("tst.machine.EcoSphereSimulator.tooltip.info.03"))
-            // #tr tst.machine.EcoSphereSimulator.tooltip.info.04
+            .addInfo(3)
+            // #tr
             // # {\NULL}
             // #zh_CN {\NULL}
-            .addInfo(tr("tst.machine.EcoSphereSimulator.tooltip.info.04"))
-            // #tr tst.machine.EcoSphereSimulator.tooltip.info.05
+            .addInfo(4)
+            // #tr
             // # {\AQUA}The thaumaturges' latest masterpiece in the Integration of Magic and Electrical Engineering
             // #zh_CN {\AQUA}神秘使在魔电一体化领域的又一力作
-            .addInfo(tr("tst.machine.EcoSphereSimulator.tooltip.info.05"))
-            // #tr tst.machine.EcoSphereSimulator.tooltip.info.06
+            .addInfo(5)
+            // #tr
             // # {\AQUA}Reproduce selected environmental and biological processes from simple materials
             // #zh_CN {\AQUA}以简单材料复现特定环境与生物过程
-            .addInfo(tr("tst.machine.EcoSphereSimulator.tooltip.info.06"))
+            .addInfo(6)
             .addSeparator()
-            // #tr tst.machine.EcoSphereSimulator.tooltip.info.07
+            // #tr
             // # {\GOLD}Features a unique method of overclocking
             // #zh_CN {\GOLD}拥有独特的超频增益方式
-            .addInfo(tr("tst.machine.EcoSphereSimulator.tooltip.info.07"))
-            // #tr tst.machine.EcoSphereSimulator.tooltip.info.08
+            .addInfo(7)
+            // #tr
             // # Each protocol has a fixed base cycle time
             // #zh_CN 每种协议拥有固定的基础循环时间
-            .addInfo(tr("tst.machine.EcoSphereSimulator.tooltip.info.08"))
-            // #tr tst.machine.EcoSphereSimulator.tooltip.info.09
+            .addInfo(8)
+            // #tr
             // # Higher input power increases recipe parallelism nonlinearly
             // #zh_CN 更高的输入功率会非线性提高配方并行
-            .addInfo(tr("tst.machine.EcoSphereSimulator.tooltip.info.09"))
-            // #tr tst.machine.EcoSphereSimulator.tooltip.info.10
+            .addInfo(9)
+            // #tr
             // # Install an execution protocol in the controller to select the simulation
             // #zh_CN 将执行协议装入主机以选择模拟内容
-            .addInfo(tr("tst.machine.EcoSphereSimulator.tooltip.info.10"))
-            // #tr tst.machine.EcoSphereSimulator.tooltip.info.11
+            .addInfo(10)
+            // #tr
             // # Operating media enter through input hatches; fluid-habitat protocols reproduce them in the chamber
             // #zh_CN 运行介质由输入仓送入; 流体栖息地协议会在舱室内将其复现
-            .addInfo(tr("tst.machine.EcoSphereSimulator.tooltip.info.11"))
-            // #tr tst.machine.EcoSphereSimulator.tooltip.info.12
+            .addInfo(11)
+            // #tr
             // # Requires one Eco-Sphere Input Interface and one Eco-Sphere Upgrade Interface
             // #zh_CN 必须安装一个生态圈输入接口与一个生态圈升级接口
-            .addInfo(tr("tst.machine.EcoSphereSimulator.tooltip.info.12"))
+            .addInfo(12)
             .addSeparator()
-            // #tr tst.machine.EcoSphereSimulator.tooltip.info.13
+            // #tr
             // # This multiblock can only output to ME output buses/hatches
             // #zh_CN 这台多方块机器只支持ME输出总线/输出仓
-            .addInfo(tr("tst.machine.EcoSphereSimulator.tooltip.info.13"))
+            .addInfo(13)
             .beginStructureBlock(shape)
-            // #tr tst.machine.EcoSphereSimulator.tooltip.structure.01
+            // #tr
             // # The complete blueprint includes the animated fluid area marked as air
             // #zh_CN 完整蓝图包含以空气标注的动态流体区域
-            .addStructureInfo(tr("tst.machine.EcoSphereSimulator.tooltip.structure.01"))
+            .addStructureInfo(1)
 
             // .addStructureInfo(Text_SeparatingLine)
             .addInputHatch(getBlueprintWithDot(1), 1)
@@ -1484,18 +1484,17 @@ public class TST_EcoSphereSimulator extends GTCM_MultiMachineBase<TST_EcoSphereS
             .addInputBus(getBlueprintWithDot(1), 1)
             .addOutputBus(getBlueprintWithDot(1), 1)
             .addEnergyHatch(getBlueprintWithDot(2), 2)
-            // #tr tst.machine.EcoSphereSimulator.tooltip.structure.02
+            // #tr
             // # Eco-Sphere Input and Upgrade Interfaces
             // #zh_CN 生态圈输入接口与升级接口
-            .addOtherStructurePart(tr("tst.machine.EcoSphereSimulator.tooltip.structure.02"), getBlueprintWithDot(3), 3)
-            // #tr tst.machine.EcoSphereSimulator.tooltip.structure.03
+            .addOtherStructurePart(cfg.text.structure(2), getBlueprintWithDot(3), 3)
+            // #tr
             // # Animated fluid area; no blocks are required
             // #zh_CN 动态流体区域; 无需放置方块
-            .addOtherStructurePart(tr("tst.machine.EcoSphereSimulator.tooltip.structure.03"), getBlueprintWithDot(4), 4)
+            .addOtherStructurePart(cfg.text.structure(3), getBlueprintWithDot(4), 4)
             .addStructureInfo(Tooltip_DoNotNeedMaintenance)
             .toolTipFinisher();
         // spotless:on
-        return tt;
     }
 
     @Override

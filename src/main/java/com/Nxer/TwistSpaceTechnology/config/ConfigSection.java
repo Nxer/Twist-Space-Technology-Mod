@@ -16,16 +16,22 @@ public abstract class ConfigSection {
 
     private final ConfigReader reader;
     private final String category;
+    final boolean startsCategory;
     private String heading;
 
     protected ConfigSection(ConfigReader reader, String category, String heading) {
         this.reader = reader;
         this.category = category.toLowerCase(Locale.ROOT);
         this.heading = heading;
+        startsCategory = reader.isMachineFile() && !heading.isEmpty();
     }
 
-    protected final boolean hasKey(String key) {
-        return reader.hasKey(category, key);
+    protected final boolean declares(String key) {
+        return reader.declaredBy(category, key) == this;
+    }
+
+    protected final boolean hasOverride(String key) {
+        return reader.hasOverride(category, key);
     }
 
     protected final void title(String text) {
@@ -175,7 +181,7 @@ public abstract class ConfigSection {
             help = comment + " [default: " + initial + (type == Type.BOOLEAN ? "]" : ", allowed: " + expected + "]");
         }
         // The typed Forge getters may replace malformed values before we can report them.
-        Property property = reader.claim(category, key)
+        Property property = reader.claim(category, key, this)
             .get(category, key, initial, describe(help), type);
         if (!property.isList()) {
             try {
@@ -190,7 +196,7 @@ public abstract class ConfigSection {
     }
 
     protected final List<String> stringList(String key, String[] fallback, String comment) {
-        Property property = reader.claim(category, key)
+        Property property = reader.claim(category, key, this)
             .get(category, key, fallback, describe(comment), Type.STRING);
         if (!property.isList()) reader.invalid(category, key, "expected a string list");
         String[] values = property.isList() ? property.getStringList() : fallback;
@@ -198,7 +204,7 @@ public abstract class ConfigSection {
     }
 
     protected final int[] intTable(String key, int[] fallback, int minLength, String comment) {
-        int[] values = reader.claim(category, key)
+        int[] values = reader.claim(category, key, this)
             .get(category, key, fallback, describe(comment))
             .getIntList();
         checkLength(key, minLength, values.length);
@@ -206,7 +212,7 @@ public abstract class ConfigSection {
     }
 
     protected final double[] doubleTable(String key, double[] fallback, int minLength, String comment) {
-        double[] values = reader.claim(category, key)
+        double[] values = reader.claim(category, key, this)
             .get(category, key, fallback, describe(comment))
             .getDoubleList();
         checkLength(key, minLength, values.length);
@@ -227,7 +233,7 @@ public abstract class ConfigSection {
         String help = reader.isMachineFile()
             ? comment + "\n[default: " + String.join(", ", defaults) + ", range: " + min + " to " + max + "]"
             : comment + " [" + expected + "]";
-        Property property = reader.claim(category, key)
+        Property property = reader.claim(category, key, this)
             .get(category, key, defaults, describe(help), Type.INTEGER);
         List<Integer> values = new ArrayList<>();
         if (property.isIntList() && property.getStringList().length >= fallback.length) {

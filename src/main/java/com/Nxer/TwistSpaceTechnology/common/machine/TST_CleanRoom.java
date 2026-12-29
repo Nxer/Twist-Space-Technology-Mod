@@ -713,7 +713,7 @@ public class TST_CleanRoom extends MTEExtendedPowerMultiBlockBase<TST_CleanRoom>
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         var cfg = settings();
-        var tt = cfg.text.tooltip();
+        var tt = cfg.tooltip();
         // spotless:off
         // #tr
         // # Cleanroom

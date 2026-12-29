@@ -341,7 +341,7 @@ public class TST_NetherInterface extends GTCM_MultiMachineBase<TST_NetherInterfa
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         var cfg = settings();
-        return cfg.text.tooltip()
+        return cfg.tooltip()
             // spotless:off
             // #tr
             // # Otherworld Teleporter

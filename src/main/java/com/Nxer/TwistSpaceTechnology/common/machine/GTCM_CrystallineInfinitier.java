@@ -417,7 +417,7 @@ public class GTCM_CrystallineInfinitier extends GTCM_MultiMachineBase<GTCM_Cryst
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         var cfg = settings();
-        var tt = cfg.text.tooltip();
+        var tt = cfg.tooltip();
         // spotless:off
         // #tr
         // # Autoclave | Crystalline Infinitier | Chemical Bath

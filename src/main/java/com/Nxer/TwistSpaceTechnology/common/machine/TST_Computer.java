@@ -578,8 +578,9 @@ public class TST_Computer extends TT_MultiMachineBase_EM implements ISurvivalCon
 
     @Override
     public MultiblockTooltipBuilder createTooltip() {
+        var cfg = settings();
         // spotless:off
-        final TSTMultiblockTooltipBuilder tt = settings().text.tooltip();
+        final TSTMultiblockTooltipBuilder tt = cfg.tooltip();
         tt.addMachineType(translateToLocal("gt.blockmachines.multimachine.em.computer.name")) // Machine Type: Quantum
             // Computer
             .addInfo(translateToLocal("gt.blockmachines.multimachine.em.computer.desc.0")) // Controller block of

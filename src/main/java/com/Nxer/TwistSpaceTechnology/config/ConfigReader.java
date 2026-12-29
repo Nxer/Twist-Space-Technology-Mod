@@ -2,10 +2,9 @@ package com.Nxer.TwistSpaceTechnology.config;
 
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedHashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 import net.minecraftforge.common.config.Configuration;
 
@@ -14,7 +13,7 @@ public final class ConfigReader {
 
     private Map<String, String> machineTitles;
     private Configuration file;
-    private final Map<String, Set<String>> keys = new HashMap<>();
+    private final Map<String, Map<String, ConfigSection>> declarations = new HashMap<>();
     private final List<String> errors;
     private final String path;
 
@@ -34,14 +33,19 @@ public final class ConfigReader {
         machineTitles.put(category, title);
     }
 
-    boolean hasKey(String category, String key) {
-        return file.hasKey(category, key);
+    ConfigSection declaredBy(String category, String key) {
+        var entries = declarations.get(category);
+        return entries == null ? null : entries.get(key);
     }
 
-    Configuration claim(String category, String key) {
+    boolean hasOverride(String category, String key) {
+        return declaredBy(category, key) == null && file.hasKey(category, key);
+    }
+
+    Configuration claim(String category, String key, ConfigSection section) {
         if (file == null) throw new IllegalStateException("Config declarations are closed");
-        if (!keys.computeIfAbsent(category, ignored -> new LinkedHashSet<>())
-            .add(key)) {
+        if (declarations.computeIfAbsent(category, ignored -> new LinkedHashMap<>())
+            .putIfAbsent(key, section) != null) {
             throw new IllegalStateException("Duplicate config key " + path + " / " + category + "." + key);
         }
         return file;
@@ -52,9 +56,14 @@ public final class ConfigReader {
     }
 
     void finish() {
-        // Forge appends unknown properties to the supplied list.
-        keys.forEach((category, names) -> file.setCategoryPropertyOrder(category, new ArrayList<>(names)));
-        keys.clear();
+        declarations.forEach((category, entries) -> {
+            // Keep the heading and its fields first even if another base registered in this category earlier.
+            List<String> order = new ArrayList<>(entries.size());
+            entries.forEach((key, section) -> { if (section.startsCategory) order.add(key); });
+            entries.forEach((key, section) -> { if (!section.startsCategory) order.add(key); });
+            file.setCategoryPropertyOrder(category, order);
+        });
+        declarations.clear();
         machineTitles = null;
         file = null;
     }

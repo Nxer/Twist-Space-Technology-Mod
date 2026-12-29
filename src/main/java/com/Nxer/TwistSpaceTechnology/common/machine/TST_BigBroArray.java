@@ -1486,7 +1486,8 @@ public class TST_BigBroArray extends GTCM_MultiMachineBase<TST_BigBroArray> impl
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        TSTMultiblockTooltipBuilder gt_multiblock_tooltip_builder = settings().text.tooltip()
+        var cfg = settings();
+        TSTMultiblockTooltipBuilder gt_multiblock_tooltip_builder = cfg.tooltip()
             // spotless:off
             // #tr tst.machine.BigBroArray.tooltip.info.01
             // # Processing Array | Generator Array

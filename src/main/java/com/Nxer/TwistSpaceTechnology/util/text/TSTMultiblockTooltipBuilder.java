@@ -1,11 +1,13 @@
 package com.Nxer.TwistSpaceTechnology.util.text;
 
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.StringJoiner;
 import java.util.function.BiConsumer;
+import java.util.function.Supplier;
 
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.ResourceLocation;
@@ -13,6 +15,7 @@ import net.minecraft.util.StatCollector;
 
 import com.Nxer.TwistSpaceTechnology.config.machine.MachineDefaults.Processing;
 
+import cpw.mods.fml.relauncher.ReflectionHelper;
 import gregtech.GTMod;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.tooltip.TooltipTier;
@@ -40,6 +43,8 @@ public class TSTMultiblockTooltipBuilder extends MultiblockTooltipBuilder {
 
     private final MachineText text;
     private final Set<Note> notes = new LinkedHashSet<>();
+    private int subtitleIndex = -1;
+    private Supplier<String> animatedSubtitle;
     private boolean autoPerfectOC;
     private EnumChatFormatting pendingColor;
     private int pendingLength;
@@ -69,6 +74,31 @@ public class TSTMultiblockTooltipBuilder extends MultiblockTooltipBuilder {
 
     public TSTMultiblockTooltipBuilder addControllerInfo() {
         return addInfo(machineText().tr("tooltip.controller"));
+    }
+
+    /** One animated subtitle per tooltip. Reject a second call before adding another line. */
+    public TSTMultiblockTooltipBuilder addAnimatedSubtitle(String text, Supplier<String> animation) {
+        if (animatedSubtitle != null) throw new IllegalStateException("An animated subtitle is already set");
+        Objects.requireNonNull(text);
+        Objects.requireNonNull(animation);
+        flushSeparator();
+        // GT exposes only the finished array. Read the actual insertion index once, including multi-line helpers.
+        List<?> lines = ReflectionHelper.getPrivateValue(MultiblockTooltipBuilder.class, this, "iLines");
+        subtitleIndex = lines.size();
+        animatedSubtitle = animation;
+        super.addInfo(text);
+        return this;
+    }
+
+    @Override
+    public String[] getInformation() {
+        String[] lines = super.getInformation();
+        if (animatedSubtitle == null || lines == null) return lines;
+        String current = animatedSubtitle.get();
+        if (lines[subtitleIndex].equals(current)) return lines;
+        lines = lines.clone();
+        lines[subtitleIndex] = current;
+        return lines;
     }
 
     public TSTMultiblockTooltipBuilder addInfo(int line, Object... values) {

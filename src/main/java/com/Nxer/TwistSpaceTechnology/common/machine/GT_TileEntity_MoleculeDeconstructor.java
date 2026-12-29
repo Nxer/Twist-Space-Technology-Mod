@@ -422,7 +422,7 @@ public class GT_TileEntity_MoleculeDeconstructor extends GTCM_MultiMachineBase<G
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         var cfg = settings();
-        var tt = cfg.text.tooltip();
+        var tt = cfg.tooltip();
         // spotless:off
         // #tr
         // # Electrolyzer | Centrifuge

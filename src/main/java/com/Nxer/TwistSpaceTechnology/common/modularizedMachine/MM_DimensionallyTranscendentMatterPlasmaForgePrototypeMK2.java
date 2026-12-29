@@ -461,7 +461,7 @@ public class MM_DimensionallyTranscendentMatterPlasmaForgePrototypeMK2
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         var cfg = settings();
-        return cfg.text.tooltip()
+        return cfg.tooltip()
             // spotless:off
             // #tr
             // # {\WHITE}Modularized Machine {\GRAY}- {\YELLOW}Plasma Forge

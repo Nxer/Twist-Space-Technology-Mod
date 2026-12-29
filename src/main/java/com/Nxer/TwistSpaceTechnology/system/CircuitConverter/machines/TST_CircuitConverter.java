@@ -27,9 +27,7 @@ import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_Mul
 import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
 import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
-import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
-import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 
@@ -243,32 +241,32 @@ public class TST_CircuitConverter extends GTCM_MultiMachineBase<TST_CircuitConve
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        final TSTMultiblockTooltipBuilder tt = new TSTMultiblockTooltipBuilder();
-        // spotless:off
-        // #tr tst.machine.CircuitConverter.tooltip.machine_type
-        // # Circuit Converter
-        // #zh_CN 电路板转换器
-        tt.addMachineType(TSTUtils.tr("tst.machine.CircuitConverter.tooltip.machine_type"))
-            // #tr tst.machine.CircuitConverter.tooltip.controller
+        var cfg = settings();
+        return cfg.tooltip()
+            // spotless:off
+            // #tr
+            // # Circuit Converter
+            // #zh_CN 电路板转换器
+            .addMachineType()
+            // #tr
             // # Controller block for the General Circuit Converter
             // #zh_CN 通用电路板转换器的控制器方块
-            .addInfo(TSTUtils.tr("tst.machine.CircuitConverter.tooltip.controller"))
-            // #tr tst.machine.CircuitConverter.tooltip.info.01
+            .addControllerInfo()
+            // #tr
             // # Transform input circuits to Any Circuit.
             // #zh_CN 将输入的电路板转换成通用电路板.
-            .addInfo(TSTUtils.tr("tst.machine.CircuitConverter.tooltip.info.01"))
+            .addInfo(1)
             .beginStructureBlock(shapeMain)
-            // #tr tst.machine.CircuitConverter.tooltip.structure.01
+            // #tr
             // # Maximum 8 In/Output Buses.
             // #zh_CN 最多 8 个输入总线或输出总线.
-            .addStructureInfo(TSTUtils.tr("tst.machine.CircuitConverter.tooltip.structure.01"))
+            .addStructureInfo(1)
             .addStructureInfo(Tooltip_DoNotNeedMaintenance)
             .addStructureInfo(Tooltip_DoNotNeedEnergyHatch)
             .addInputBus(textAnyCasing, 1)
             .addOutputBus(textAnyCasing, 1)
             .toolTipFinisher();
         // spotless:on
-        return tt;
     }
 
     // endregion

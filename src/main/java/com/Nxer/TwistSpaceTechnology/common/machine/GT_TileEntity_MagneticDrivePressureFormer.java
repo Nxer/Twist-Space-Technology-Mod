@@ -405,7 +405,7 @@ public class GT_TileEntity_MagneticDrivePressureFormer
         var cfg = settings();
         String coil = HeatingCoilLevel.getFromTier((byte) cfg.extruderPerfectOcCoilTier)
             .getName();
-        return cfg.text.tooltip()
+        return cfg.tooltip()
             // spotless:off
             // #tr
             // # Extruder | Bending Machine | Forming Press | Forge Hammer

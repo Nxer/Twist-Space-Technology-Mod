@@ -352,7 +352,8 @@ public class TST_ProcessingArray extends GTCM_MultiMachineBase<TST_ProcessingArr
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        return settings().text.tooltip()
+        var cfg = settings();
+        return cfg.tooltip()
             // spotless:off
             // #tr
             // # Processing Array

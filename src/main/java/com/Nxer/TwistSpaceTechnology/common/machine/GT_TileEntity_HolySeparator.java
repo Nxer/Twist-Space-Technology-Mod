@@ -382,7 +382,7 @@ public class GT_TileEntity_HolySeparator extends GTCM_MultiMachineBase<GT_TileEn
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         var cfg = settings();
-        var tt = cfg.text.tooltip();
+        var tt = cfg.tooltip();
         // spotless:off
         // #tr
         // # Cutter | Lathe

@@ -626,7 +626,7 @@ public class TST_DSPLauncher extends GTCM_MultiMachineBase<TST_DSPLauncher>
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         var cfg = settings();
-        final TSTMultiblockTooltipBuilder tt = cfg.text.tooltip();
+        final TSTMultiblockTooltipBuilder tt = cfg.tooltip();
         // spotless:off
         // #tr
         // # Dyson Sphere Program: Launch Site

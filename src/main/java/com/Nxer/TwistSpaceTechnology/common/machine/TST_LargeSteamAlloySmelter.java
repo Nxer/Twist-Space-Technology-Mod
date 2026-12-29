@@ -19,9 +19,7 @@ import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.TST_Stea
 import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
 import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
-import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
-import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
@@ -55,8 +53,9 @@ public class TST_LargeSteamAlloySmelter extends TST_SteamMultiMachineBase<TST_La
 
         public Settings(ConfigReader reader) {
             super(reader, MACHINE_ID);
-            parallel(48, Integer.MAX_VALUE);
         }
+
+        public final int parallel = parallel(48, Integer.MAX_VALUE);
     }
 
     private static Settings settings() {
@@ -213,27 +212,31 @@ public class TST_LargeSteamAlloySmelter extends TST_SteamMultiMachineBase<TST_La
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        final TSTMultiblockTooltipBuilder tt = new TSTMultiblockTooltipBuilder();
-        // spotless:off
-        // #tr tst.machine.LargeSteamAlloySmelter.tooltip.machine_type
-        // # Alloy Smelter
-        // #zh_CN 合金炉
-        tt.addMachineType(TSTUtils.tr("tst.machine.LargeSteamAlloySmelter.tooltip.machine_type"))
-            // #tr tst.machine.LargeSteamAlloySmelter.tooltip.controller
+        var cfg = settings();
+        return cfg.tooltip()
+            // spotless:off
+            // #tr
+            // # Alloy Smelter
+            // #zh_CN 合金炉
+            .addMachineType()
+            // #tr
             // # Controller block for the Large Steam Alloy Smelter
             // #zh_CN 大型蒸汽合金炉的控制器方块
-            .addInfo(TSTUtils.tr("tst.machine.LargeSteamAlloySmelter.tooltip.controller"))
-            // #tr tst.machine.LargeSteamAlloySmelter.tooltip.info.01
+            .addControllerInfo()
+            // #tr
             // # Steam Tech Operational
             // #zh_CN 蒸汽科技，启动！
-            .addInfo(TSTUtils.tr("tst.machine.LargeSteamAlloySmelter.tooltip.info.01"))
+            .addInfo(1)
+            .addInfo(TSTSharedLocalization.Structure.textSpace)
+            .addStaticParallelInfo(cfg.parallel)
+            .addStaticSteamEffInfo(cfg.processing.powerOr(1F))
             .beginStructureBlock(SHAPE_MAIN)
             .addController(TSTSharedLocalization.Structure.textFrontCenter)
-            .addInputBus(TSTSharedLocalization.Structure.textAnyCasing, 2)
-            .addOutputBus(TSTSharedLocalization.Structure.textAnyCasing, 2)
+            .addSteamHatch("1", TSTSharedLocalization.Structure.textAnyCasing, 1)
+            .addSteamInputBus("1+", TSTSharedLocalization.Structure.textAnyCasing, 1)
+            .addSteamOutputBus("1+", TSTSharedLocalization.Structure.textAnyCasing, 1)
             .toolTipFinisher();
         // spotless:on
-        return tt;
     }
 
     // endregion

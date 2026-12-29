@@ -774,7 +774,7 @@ public class TST_DSPReceiver extends GTCM_MultiMachineBase<TST_DSPReceiver>
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         var cfg = settings();
-        final TSTMultiblockTooltipBuilder tt = cfg.text.tooltip();
+        final TSTMultiblockTooltipBuilder tt = cfg.tooltip();
         // spotless:off
         // #tr
         // # Dyson Sphere Program: Ray Receiving Station

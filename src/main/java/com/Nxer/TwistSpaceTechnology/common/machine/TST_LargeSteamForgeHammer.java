@@ -15,9 +15,7 @@ import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.TST_Stea
 import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
 import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
-import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
-import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
@@ -287,27 +285,34 @@ public class TST_LargeSteamForgeHammer extends TST_SteamMultiMachineBase<TST_Lar
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        final TSTMultiblockTooltipBuilder tt = new TSTMultiblockTooltipBuilder();
-        // spotless:off
-        // #tr tst.machine.LargeSteamForgeHammer.tooltip.machine_type
-        // # Forge Hammer
-        // #zh_CN 锻造锤
-        tt.addMachineType(TSTUtils.tr("tst.machine.LargeSteamForgeHammer.tooltip.machine_type"))
-            // #tr tst.machine.LargeSteamForgeHammer.tooltip.controller
+        var cfg = settings();
+        return cfg.tooltip()
+            // spotless:off
+            // #tr
+            // # Forge Hammer
+            // #zh_CN 锻造锤
+            .addMachineType()
+            // #tr
             // # Controller block for the Large Steam Forge Hammer
             // #zh_CN 大型蒸汽锻造锤的控制器方块
-            .addInfo(TSTUtils.tr("tst.machine.LargeSteamForgeHammer.tooltip.controller"))
-            // #tr tst.machine.LargeSteamForgeHammer.tooltip.info.01
+            .addControllerInfo()
+            // #tr
             // # He has a hammer. Who has the Sickle?
             // #zh_CN 他有一柄锤子. 谁有镰刀?
-            .addInfo(TSTUtils.tr("tst.machine.LargeSteamForgeHammer.tooltip.info.01"))
+            .addInfo(1)
+            .addInfo(TSTSharedLocalization.Structure.textSpace)
+            // #tr
+            // # T1 / T2 steam casings support {\GOLD}%1$s / %2$s{\GRAY} parallels.
+            // #zh_CN T1 / T2 蒸汽机械方块的并行上限为{\GOLD}%1$s / %2$s{\GRAY}.
+            .addInfo(2, cfg.parallelForTier(1), cfg.parallelForTier(2))
+            .addStaticSteamEffInfo(cfg.processing.powerOr(1F))
             .beginStructureBlock(true, SHAPE_MAIN)
             .addController(TSTSharedLocalization.Structure.textFrontCenter)
-            .addInputBus(TSTSharedLocalization.Structure.textAnyCasing, 2)
-            .addOutputBus(TSTSharedLocalization.Structure.textAnyCasing, 2)
+            .addSteamHatch("1", TSTSharedLocalization.Structure.textAnyCasing, 1)
+            .addSteamInputBus("1+", TSTSharedLocalization.Structure.textAnyCasing, 1)
+            .addSteamOutputBus("1+", TSTSharedLocalization.Structure.textAnyCasing, 1)
             .toolTipFinisher();
         // spotless:on
-        return tt;
     }
 
     // endregion

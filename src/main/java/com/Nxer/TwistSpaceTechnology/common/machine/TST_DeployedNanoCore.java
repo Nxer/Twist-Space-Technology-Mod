@@ -434,7 +434,8 @@ public class TST_DeployedNanoCore extends WirelessEnergyMultiMachineBase<TST_Dep
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        return settings().tooltip()
+        var cfg = settings();
+        return cfg.tooltip()
             // spotless:off
             // #tr
             // # Nano Forge

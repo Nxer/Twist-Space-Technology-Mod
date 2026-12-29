@@ -282,7 +282,8 @@ public class TST_CoreDeviceOfHumanPowerGenerationFacility
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        return settings().tooltip()
+        var cfg = settings();
+        return cfg.tooltip()
             // spotless:off
             // #tr
             // # Fluid Heater
