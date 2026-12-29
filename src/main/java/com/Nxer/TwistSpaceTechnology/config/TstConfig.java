@@ -13,9 +13,9 @@ import com.Nxer.TwistSpaceTechnology.config.client.ClientConfig;
 import com.Nxer.TwistSpaceTechnology.config.general.CompatibilityConfig;
 import com.Nxer.TwistSpaceTechnology.config.general.DebugConfig;
 import com.Nxer.TwistSpaceTechnology.config.general.GeneralConfig;
-import com.Nxer.TwistSpaceTechnology.config.general.RecipeConfig;
 import com.Nxer.TwistSpaceTechnology.config.machine.MachineConfig;
 import com.Nxer.TwistSpaceTechnology.config.machine.MachineDefaults;
+import com.Nxer.TwistSpaceTechnology.config.recipe.RecipeConfig;
 import com.Nxer.TwistSpaceTechnology.config.system.SystemConfig;
 
 /** Startup settings shared by both sides. Only the loader owns the Forge configuration. */
@@ -44,7 +44,7 @@ public final class TstConfig {
             dsp,
             files.reader(Part.THAUMCRAFT),
             systems.dysonSphere);
-        recipes = new RecipeConfig(files.reader(Part.GENERAL));
+        recipes = new RecipeConfig(files.reader(Part.RECIPES));
         debug = new DebugConfig(files.reader(Part.GENERAL));
         client = new ClientConfig(files.reader(Part.GENERAL));
     }

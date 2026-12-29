@@ -715,7 +715,6 @@ class MachineConfigTest {
         assertEquals(2, door.ebfEuMultiplier);
         assertTrue(machines.get(TST_MegaDigester.Settings.class).enabled);
         assertTrue(machines.get(TST_IndustrialMagnetarSeparator.Settings.class).enabled);
-        assertFalse(machines.get(GTCM_CrystallineInfinitier.Settings.class).perfectCrystalRecipeNonCyclized);
     }
 
     @Test
@@ -855,12 +854,11 @@ class MachineConfigTest {
     }
 
     @Test
-    void customValuesReachRecipeSwitchesAndUpgradeBlocks() {
+    void customValuesReachCraftingSwitchesAndUpgradeBlocks() {
         var files = new ConfigFiles();
         var cfg = files.get(Part.MACHINES);
         cfg.get("megadigester", "enabled", false);
         cfg.get("industrialmagnetarseparator", "enabled", false);
-        cfg.get("crystallineinfinitier", "perfectCrystalRecipeNonCyclized", true);
         cfg.get("holyseparator", "speedPerVoltageTier", 2.5);
         cfg.get("intensifychemicaldistorter", "lcrParallel", 252);
         cfg.get("miracledoor", "ebfEuMultiplier", 7);
@@ -870,7 +868,6 @@ class MachineConfigTest {
         var machines = TstConfig.read(files, "1.0").machines;
         assertFalse(machines.get(TST_MegaDigester.Settings.class).enabled);
         assertFalse(machines.get(TST_IndustrialMagnetarSeparator.Settings.class).enabled);
-        assertTrue(machines.get(GTCM_CrystallineInfinitier.Settings.class).perfectCrystalRecipeNonCyclized);
         assertEquals(2.5f, machines.get(GT_TileEntity_HolySeparator.Settings.class).speedPerVoltageTier);
         assertEquals(252, machines.get(GT_TileEntity_IntensifyChemicalDistorter.Settings.class).lcrParallel);
         assertEquals(7, machines.get(TST_MiracleDoor.Settings.class).ebfEuMultiplier);
@@ -962,8 +959,14 @@ class MachineConfigTest {
         assertFalse(
             files.get(Part.MACHINES)
                 .hasKey("infiniteairhatch", "enabled"));
+        var machineFile = files.get(Part.MACHINES);
+        assertFalse(machineFile.hasKey("crystallineinfinitier", "perfectCrystalRecipeNonCyclized"));
+        assertFalse(machineFile.hasKey("extremecraftcenter", "enableRecipes"));
+        var moduleFile = files.get(Part.MODULAR);
+        assertFalse(moduleFile.hasKey("bottledchaos", "EasySkip"));
+        assertFalse(moduleFile.hasKey("bottledchaos", "CycleRecipes"));
+        assertFalse(moduleFile.hasKey("bottledchaos", "OneStep"));
         var chaos = machines.get(MM_BottledChaos.Settings.class);
-        assertFalse(chaos.easySkip || chaos.cycleRecipes || chaos.oneStep);
         assertEquals(20, chaos.chainedProcessingSeconds);
         assertEquals(5, chaos.minimumOverclockSeconds);
     }
@@ -980,9 +983,6 @@ class MachineConfigTest {
         modules.get("modularizedmachinestuffs", "EnableModularizedMachineSystem", false);
         cfg.get("netherinterface", "enabled", true);
         cfg.get("incompactcyclotron", "perfectOverclock", true);
-        modules.get("bottledchaos", "EasySkip", true);
-        modules.get("bottledchaos", "CycleRecipes", true);
-        modules.get("bottledchaos", "OneStep", true);
         modules.get("bottledchaos", "BottledChaosChainedProcessingSeconds", 27);
         modules.get("bottledchaos", "BottledChaosMinimumOverclockSeconds", 4);
         TstConfig.read(files, "1.0");
@@ -995,7 +995,7 @@ class MachineConfigTest {
         assertTrue(config.machines.get(TST_NetherInterface.Settings.class).enabled);
         assertTrue(config.machines.get(TST_IncompactCyclotron.Settings.class).perfectOverclock);
         var chaos = config.machines.get(MM_BottledChaos.Settings.class);
-        assertTrue(chaos.enabled && chaos.easySkip && chaos.cycleRecipes && chaos.oneStep);
+        assertTrue(chaos.enabled);
         assertEquals(27, chaos.chainedProcessingSeconds);
         assertEquals(4, chaos.minimumOverclockSeconds);
     }
@@ -1043,12 +1043,11 @@ class MachineConfigTest {
     }
 
     @Test
-    void craftingAndProcessingSwitchesUseTheirOwnSettings() {
+    void craftingSwitchesKeepRuntimeSettingsIndependent() {
         var files = new ConfigFiles();
         var cfg = files.get(Part.MACHINES);
         cfg.get("processingarray", "enabled", false);
         cfg.get("indistincttentacle", "enablePrototype", false);
-        cfg.get("extremecraftcenter", "enableRecipes", false);
         cfg.get("extremecraftcenter", "maxMagnification", 8192);
         cfg.get("tstdisassembler", "ticksPerItem", 25);
         cfg.get("lightningspire", "safePowerGeneration", true);
@@ -1056,7 +1055,6 @@ class MachineConfigTest {
         assertFalse(machines.get(TST_ProcessingArray.Settings.class).enabled);
         assertFalse(machines.get(TST_IndistinctTentacle.Settings.class).enablePrototype);
         var crafting = machines.get(TST_MegaCraftingCenter.Settings.class);
-        assertFalse(crafting.enableRecipes);
         assertTrue(machines.isCraftingEnabled(TST_MegaCraftingCenter.class));
         assertEquals(8192, crafting.maxMagnification);
         assertEquals(25, machines.get(TST_Disassembler.Settings.class).ticksPerItem);
@@ -1451,7 +1449,6 @@ class MachineConfigTest {
         var machines = TstConfig.read(files, "1.0").machines;
         assertFalse(machines.isCraftingEnabled(TST_MegaCraftingCenter.class));
         var center = machines.get(TST_MegaCraftingCenter.Settings.class);
-        assertTrue(center.enableRecipes);
         assertEquals(40, center.cycleTicks);
     }
 

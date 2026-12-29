@@ -25,7 +25,8 @@ final class ConfigFiles {
     enum Part {
 
         CONTROL("Config.cfg", "Persistent configuration controls. Excluded from automatic resets."),
-        GENERAL("General.cfg", "Compatibility, recipes, local preferences and diagnostics"),
+        GENERAL("General.cfg", "Compatibility, local preferences and diagnostics"),
+        RECIPES("Recipes.cfg", "Optional recipes (match client and server) | 可选配方（客户端与服务端需一致）"),
         MACHINES("Machines.cfg", "Machine settings | 机器设置"),
         MODULAR("ModularMachines.cfg", "Modular machines | 模块化机器"),
         THAUMCRAFT("Thaumcraft.cfg", "Thaumcraft | 神秘时代"),
@@ -44,11 +45,11 @@ final class ConfigFiles {
     private final Map<Part, Configuration> files = new EnumMap<>(Part.class);
     private final Map<Part, ConfigReader> readers = new EnumMap<>(Part.class);
     private final List<String> errors = new ArrayList<>();
-    private final Map<Part, Map<String, String>> machineTitles = new EnumMap<>(Part.class);
+    private final Map<Part, Map<String, String>> categoryTitles = new EnumMap<>(Part.class);
 
     ConfigFiles() {
-        for (Part part : new Part[] { Part.MACHINES, Part.MODULAR, Part.THAUMCRAFT, Part.DSP }) {
-            machineTitles.put(part, new HashMap<>());
+        for (Part part : new Part[] { Part.RECIPES, Part.MACHINES, Part.MODULAR, Part.THAUMCRAFT, Part.DSP }) {
+            categoryTitles.put(part, new HashMap<>());
         }
     }
 
@@ -93,7 +94,7 @@ final class ConfigFiles {
 
     ConfigReader reader(Part part) {
         return readers
-            .computeIfAbsent(part, key -> new ConfigReader(get(key), key.path, errors, machineTitles.get(key)));
+            .computeIfAbsent(part, key -> new ConfigReader(get(key), key.path, errors, categoryTitles.get(key)));
     }
 
     void finish() {
@@ -119,7 +120,7 @@ final class ConfigFiles {
         }
     }
 
-    private static void writeMachineCategory(BufferedWriter out, ConfigCategory category) throws IOException {
+    private static void writeTitledCategory(BufferedWriter out, ConfigCategory category) throws IOException {
         // Forge prefixes even empty comment lines with "# ". Keep actual blank lines below group headings.
         StringWriter text = new StringWriter();
         try (BufferedWriter buffer = new BufferedWriter(text)) {
@@ -148,7 +149,7 @@ final class ConfigFiles {
                 if (part == Part.MODULAR && names.remove("modularizedmachinestuffs"))
                     names.add(0, "modularizedmachinestuffs");
                 if (part == Part.DSP && names.remove("dsp")) names.add(0, "dsp");
-                Map<String, String> titles = machineTitles.get(part);
+                Map<String, String> titles = categoryTitles.get(part);
                 for (String name : names) {
                     ConfigCategory category = file.getCategory(name);
                     if (category.isChild()) continue;
@@ -156,7 +157,7 @@ final class ConfigFiles {
                         out.write("# ===== " + titles.get(name) + " =====");
                         out.newLine();
                     }
-                    if (titles != null) writeMachineCategory(out, category);
+                    if (titles != null) writeTitledCategory(out, category);
                     else category.write(out, 0);
                 }
             }

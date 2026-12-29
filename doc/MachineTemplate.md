@@ -11,7 +11,7 @@
 
 1. 在 [GTCMItemList](../src/main/java/com/Nxer/TwistSpaceTechnology/common/GTCMItemList.java) 加入枚举项，在 [MachineLoader.loadMachines()](../src/main/java/com/Nxer/TwistSpaceTechnology/loader/MachineLoader.java) 用未占用的 MetaTileEntity ID 注册：`GTCMItemList.PatternMachineClass.set(new TST_PatternMachineClass(19998));`。
 2. 构造器用 `super(id, settings().text)`，放置构造器用 `super(name, settings().text)`。
-3. **主机与专属仓室始终注册，运行配方始终加载**；仅在添加主机与专属仓室的合成配方时判断 `TstConfig.isCraftingEnabled(MyMachine.class)`。
+3. **主机与专属仓室始终注册，伴生加工配方始终加载**；仅在添加主机与专属仓室的合成配方时判断 `TstConfig.isCraftingEnabled(MyMachine.class)`。
 
 ### 仓室与模块化组件
 
@@ -21,6 +21,8 @@
 - 有 `Settings` 的仓室复用 `settings().text`，其余声明 `private static final MachineText TEXT = new MachineText(MACHINE_ID);`。在 `getDescription()` / `getCustomTooltip()` 中用裸 `#tr` + `TEXT.info(n)` **实时取译文**（勿在构造器或静态字段缓存本地化文本）；GUI 键用 `#tr gui.*` + `TEXT.key("gui.*")`。
 
 ## Config 注册
+
+主机 `Settings` 只放本体及伴生部件的合成开关和运行、结构参数。产线扩展、单步捷径等可选配方在 `config/recipe/RecipeConfig.java` 声明，统一写入 `Recipes.cfg`。
 
 构建期 AST 扫描自动注册所有 `public static final class Settings`（须提供 `public Settings(ConfigReader reader)`），无需手填注册表。通过 `TstConfig.machine(Settings.class)` 读取——**只在构造器或运行时方法里调用 `settings()`，不要放在 `static final` 字段初始化**（类加载可能早于配置读取）。
 

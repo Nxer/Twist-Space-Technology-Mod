@@ -4,7 +4,6 @@ import static com.Nxer.TwistSpaceTechnology.loader.FeatureRegistration.PLAN;
 
 import com.Nxer.TwistSpaceTechnology.TwistSpaceTechnology;
 import com.Nxer.TwistSpaceTechnology.common.machine.EcoSphere.Mode.Handler.DirectedMobClonerRecipeCache;
-import com.Nxer.TwistSpaceTechnology.common.machine.TST_MegaCraftingCenter;
 import com.Nxer.TwistSpaceTechnology.common.material.BECCondensates;
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.GTCMRecipe;
 import com.Nxer.TwistSpaceTechnology.loader.RegistrationPlan.Phase;
@@ -168,9 +167,7 @@ public class RecipeLoader {
 
         OP_Logic.initialize();
 
-        if (TST_MegaCraftingCenter.areProcessingRecipesEnabled()) {
-            new ExtremeCraftRecipeHandler().initECRecipe();
-        }
+        new ExtremeCraftRecipeHandler().initECRecipe();
 
         CropsMutationRecipes.loadRecipes();
 

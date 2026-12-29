@@ -105,7 +105,7 @@ public class DTPFRecipePool {
     }
 
     public static void loadExtraRecipes() {
-        if (!TstConfig.recipes().plasmaForge) return;
+        if (!TstConfig.recipes().plasmaForge.extraRecipes) return;
 
         final IRecipeMap DTPF = RecipeMaps.plasmaForgeRecipes;
 

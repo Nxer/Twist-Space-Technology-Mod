@@ -23,7 +23,7 @@ public abstract class ConfigSection {
         this.reader = reader;
         this.category = category.toLowerCase(Locale.ROOT);
         this.heading = heading;
-        startsCategory = reader.isMachineFile() && !heading.isEmpty();
+        startsCategory = reader.supportsCategoryTitles() && !heading.isEmpty();
     }
 
     protected final boolean declares(String key) {
@@ -45,7 +45,7 @@ public abstract class ConfigSection {
     // Put the heading on the first property of each group.
     private String describe(String comment) {
         if (heading.isEmpty()) return comment;
-        String result = "[" + heading + "]" + (reader.isMachineFile() ? "\n\n" : "\n") + comment;
+        String result = "[" + heading + "]" + (reader.supportsCategoryTitles() ? "\n\n" : "\n") + comment;
         heading = "";
         return result;
     }
@@ -174,7 +174,7 @@ public abstract class ConfigSection {
         Function<String, T> parse) {
         String initial = fallback instanceof Enum<?> ? ((Enum<?>) fallback).name() : fallback.toString();
         String help;
-        if (reader.isMachineFile()) {
+        if (reader.supportsCategoryTitles()) {
             String range = type == Type.INTEGER || expected.contains(" to ") ? ", range: " + expected : "";
             help = comment + "\n[default: " + initial + range + "]";
         } else {
@@ -230,7 +230,7 @@ public abstract class ConfigSection {
             .mapToObj(Integer::toString)
             .toArray(String[]::new);
         String expected = "at least " + fallback.length + " integers from " + min + " to " + max;
-        String help = reader.isMachineFile()
+        String help = reader.supportsCategoryTitles()
             ? comment + "\n[default: " + String.join(", ", defaults) + ", range: " + min + " to " + max + "]"
             : comment + " [" + expected + "]";
         Property property = reader.claim(category, key, this)

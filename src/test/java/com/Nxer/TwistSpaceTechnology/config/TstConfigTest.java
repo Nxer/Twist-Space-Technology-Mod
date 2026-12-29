@@ -39,8 +39,7 @@ class TstConfigTest {
             files.get(Part.MACHINES)
                 .hasKey("general", "MAX_PARALLEL_LIMIT"));
         assertFalse(settings.compatibility.rewriteTravelStaff);
-        assertTrue(settings.recipes.dragonBlood);
-        assertFalse(settings.recipes.plasmaForge);
+        assertFalse(file.hasCategory("recipe"));
         assertTrue(settings.client.powerChairMusic);
         assertFalse(settings.systems.combatStats);
         assertFalse(file.hasKey("debug", "Debug_remove_sciencenotleisure_CompressedStargateTier7_ExtremeRecipe"));
@@ -118,6 +117,7 @@ class TstConfigTest {
             }
         }
         assertFalse(Files.exists(folder.resolve("legacy/.imported")));
+        assertEquals(8, Part.values().length);
         for (Part part : Part.values()) {
             assertTrue(Files.isRegularFile(folder.resolve(part.path)), part.path);
         }
@@ -157,6 +157,12 @@ class TstConfigTest {
             next.get(Part.SYSTEMS)
                 .hasCategory("bottledchaos"));
         assertTrue(
+            next.get(Part.RECIPES)
+                .hasKey("bottledchaos", "cycleRecipes"));
+        assertFalse(
+            next.get(Part.GENERAL)
+                .hasCategory("recipe"));
+        assertFalse(
             next.get(Part.MODULAR)
                 .hasKey("bottledchaos", "CycleRecipes"));
         assertTrue(

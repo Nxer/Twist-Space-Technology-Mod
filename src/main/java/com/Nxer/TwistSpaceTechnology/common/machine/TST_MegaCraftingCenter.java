@@ -126,7 +126,6 @@ public class TST_MegaCraftingCenter extends GTCM_MultiMachineBase<TST_MegaCrafti
             super(reader, MACHINE_ID);
         }
 
-        public final boolean enableRecipes = bool("enableRecipes", true, "Enable processing recipes | 启用加工配方");
         public final int cycleTicks = ticks("cycleTicks", 20, 1, 8192, "Processing cycle | 处理周期");
         public final int maxMagnification = integer(
             "maxMagnification",
@@ -173,10 +172,6 @@ public class TST_MegaCraftingCenter extends GTCM_MultiMachineBase<TST_MegaCrafti
 
     private static Settings settings() {
         return TstConfig.machine(Settings.class);
-    }
-
-    public static boolean areProcessingRecipesEnabled() {
-        return settings().enableRecipes;
     }
 
     // region Class Constructor

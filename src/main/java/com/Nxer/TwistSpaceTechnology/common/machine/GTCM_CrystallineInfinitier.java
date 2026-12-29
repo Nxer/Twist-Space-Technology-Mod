@@ -101,10 +101,6 @@ public class GTCM_CrystallineInfinitier extends GTCM_MultiMachineBase<GTCM_Cryst
             1,
             64,
             "Chemical bath speed multiplier | 化学浸洗机速度倍率");
-        public final boolean perfectCrystalRecipeNonCyclized = bool(
-            "perfectCrystalRecipeNonCyclized",
-            false,
-            "Generate direct perfect crystal recipes | 生成完美晶体直接配方");
         public final int parallelMultiplier = integer("parallelMultiplier", 1, 1, 256, "Parallel multiplier | 并行倍率");
         public final int perfectOverclockFieldTier = integer(
             "perfectOverclockFieldTier",

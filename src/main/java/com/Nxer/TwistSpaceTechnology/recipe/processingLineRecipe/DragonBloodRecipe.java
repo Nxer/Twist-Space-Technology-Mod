@@ -32,7 +32,7 @@ import gtPlusPlus.xmod.forestry.bees.registry.GTPP_Bees;
 public class DragonBloodRecipe {
 
     public static void loadRecipes() {
-        if (TstConfig.recipes().dragonBlood) {
+        if (TstConfig.recipes().dragonBlood.extraRecipes) {
             // Fluid Heater
             GTValues.RA.stdBuilder()
                 .itemInputs(new ItemStack(Blocks.dragon_egg, 0, 0))

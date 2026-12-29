@@ -11,26 +11,27 @@ import net.minecraftforge.common.config.Configuration;
 /** One startup pass, shared by all sections writing to the same Forge file. */
 public final class ConfigReader {
 
-    private Map<String, String> machineTitles;
+    private Map<String, String> categoryTitles;
     private Configuration file;
     private final Map<String, Map<String, ConfigSection>> declarations = new HashMap<>();
     private final List<String> errors;
     private final String path;
 
-    ConfigReader(Configuration file, String path, List<String> errors, Map<String, String> machineTitles) {
-        this.machineTitles = machineTitles;
+    ConfigReader(Configuration file, String path, List<String> errors, Map<String, String> categoryTitles) {
+        this.categoryTitles = categoryTitles;
         this.path = path;
         this.errors = errors;
         this.file = file;
     }
 
-    boolean isMachineFile() {
-        return machineTitles != null;
+    boolean supportsCategoryTitles() {
+        return categoryTitles != null;
     }
 
     void title(String category, String title) {
-        if (machineTitles == null) throw new IllegalStateException("Expected an open machine configuration");
-        machineTitles.put(category, title);
+        if (categoryTitles == null)
+            throw new IllegalStateException("Expected an open configuration with category titles");
+        categoryTitles.put(category, title);
     }
 
     ConfigSection declaredBy(String category, String key) {
@@ -64,7 +65,7 @@ public final class ConfigReader {
             file.setCategoryPropertyOrder(category, order);
         });
         declarations.clear();
-        machineTitles = null;
+        categoryTitles = null;
         file = null;
     }
 }

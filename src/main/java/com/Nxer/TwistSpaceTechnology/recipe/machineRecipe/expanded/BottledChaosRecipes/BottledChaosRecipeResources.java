@@ -20,8 +20,8 @@ import net.minecraftforge.fluids.FluidStack;
 
 import com.Nxer.TwistSpaceTechnology.common.api.ModItemHandler.ModItem;
 import com.Nxer.TwistSpaceTechnology.common.material.MaterialsTST;
-import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.MM_BottledChaos;
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.GTCMRecipe;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 import com.Nxer.TwistSpaceTechnology.util.recipes.RecipeMaterialUtils;
 import com.Nxer.TwistSpaceTechnology.util.rewrites.TST_ItemID;
 import com.github.bsideup.jabel.Desugar;
@@ -71,7 +71,7 @@ public final class BottledChaosRecipeResources {
         private static final boolean HAS_HONEYCOMBS = Mods.Forestry.isModLoaded() && GTBees.combs != null;
         private static final boolean HAS_NETHERITE = Mods.EtFuturumRequiem.isModLoaded();
         private static final boolean HAS_ETERNITY = Mods.EternalSingularity.isModLoaded();
-        private static final boolean CYCLE_RECIPES = MM_BottledChaos.settings().cycleRecipes;
+        private static final boolean CYCLE_RECIPES = TstConfig.recipes().bottledChaos.cycleRecipes;
         public static final String TAGS_NBT_KEY = "bottledChaosTags";
         public static final String OCCUPIED_WEIGHT_NBT_KEY = "bottledChaosOccupiedWeight";
 
@@ -351,7 +351,7 @@ public final class BottledChaosRecipeResources {
             register("xenoxene", Xenoxene, RawRadox);
             register("purified_water_7", recipeItemId(Materials.Grade7PurifiedWater.getCells(1)), recipeItemId(Materials.Grade7PurifiedWater.getCells(1)));
             register("purified_water_8", recipeItemId(Materials.Grade8PurifiedWater.getCells(1)), recipeItemId(Materials.Grade8PurifiedWater.getCells(1)));
-            if (MM_BottledChaos.settings().cycleRecipes) {
+            if (TstConfig.recipes().bottledChaos.cycleRecipes) {
                 register("crystal_cycle", RawCrystalChip, RawCrystalChip);
                 register("cerium_lutetium_garnet", CeriumLutetiumAluminiumOxygenBlendDust, ExquisiteCeriumLutetiumAluminiumGarnet);
                 register("tesseract", Materials.ExcitedDTRC.getFluid(1).getFluid(), recipeItemId(ItemList.Tesseract.get(1)));

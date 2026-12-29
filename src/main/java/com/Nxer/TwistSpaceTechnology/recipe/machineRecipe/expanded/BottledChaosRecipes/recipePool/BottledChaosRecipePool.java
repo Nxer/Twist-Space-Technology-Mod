@@ -45,7 +45,7 @@ import static com.Nxer.TwistSpaceTechnology.recipe.machineRecipe.expanded.Bottle
 import static com.Nxer.TwistSpaceTechnology.recipe.machineRecipe.expanded.BottledChaosRecipes.BottledChaosRecipeResources.SulfurTrioxideGas;
 import static com.Nxer.TwistSpaceTechnology.recipe.machineRecipe.expanded.BottledChaosRecipes.BottledChaosRecipeResources.SulfuricAcid;
 
-import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.MM_BottledChaos;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 import com.Nxer.TwistSpaceTechnology.recipe.machineRecipe.expanded.BottledChaosRecipes.BottledChaosRecipeCatalog;
 
 import gregtech.api.enums.TierEU;
@@ -98,7 +98,7 @@ public final class BottledChaosRecipePool {
         BottledChaosBiologicalRecipes.registerRecipeChains(catalog);
         BottledChaosPetrochemicalRecipes.registerRecipeChains(catalog);
         BottledChaosWoodChemistryRecipes.registerRecipeChains(catalog);
-        if (MM_BottledChaos.settings().cycleRecipes) {
+        if (TstConfig.recipes().bottledChaos.cycleRecipes) {
             registerCrystalCycles(catalog);
             BottledChaosTesseractRecipes.registerRecipeChains(catalog);
             BottledChaosAdvancedMaterialRecipes.registerRecipeChains(catalog);

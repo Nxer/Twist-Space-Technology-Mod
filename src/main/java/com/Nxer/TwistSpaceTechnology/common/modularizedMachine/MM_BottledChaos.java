@@ -45,17 +45,6 @@ public class MM_BottledChaos extends BottledChaosMachineBase<MM_BottledChaos> im
         }
 
         {
-            section("Recipe options | 配方选项");
-        }
-
-        public final boolean easySkip = bool("EasySkip", false, "Allow single-marker credential injection | 允许单标记凭证注入");
-        public final boolean cycleRecipes = bool("CycleRecipes", false, "Enable cycle elimination recipes | 启用消环配方");
-        public final boolean oneStep = bool(
-            "OneStep",
-            false,
-            "Fully expand the three tesseract recipes with CycleRecipes | 启用消环时完整展开三种超立方体配方");
-
-        {
             section("Processing time | 处理时间");
         }
 
