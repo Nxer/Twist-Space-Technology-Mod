@@ -97,7 +97,9 @@ import com.Nxer.TwistSpaceTechnology.TwistSpaceTechnology;
 import com.Nxer.TwistSpaceTechnology.common.init.TstBlocks;
 import com.Nxer.TwistSpaceTechnology.common.machine.MachineTexture.TSTControllerTextures;
 import com.Nxer.TwistSpaceTechnology.common.machine.UI.MUI2.TST_Gui_MiracleTopExp;
+import com.Nxer.TwistSpaceTechnology.common.machine.miracletop.MiracleTopRingGeometry;
 import com.Nxer.TwistSpaceTechnology.common.machine.miracletop.MiracleTopSailMotion;
+import com.Nxer.TwistSpaceTechnology.common.machine.miracletop.MiracleTopTooltipNumbers;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.WirelessEnergyMultiMachineBase;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.processingLogics.GTCM_ProcessingLogic;
 import com.Nxer.TwistSpaceTechnology.common.misc.OverclockType;
@@ -1857,40 +1859,202 @@ public class TST_MiracleTop_Exp extends WirelessEnergyMultiMachineBase<TST_Mirac
     // endregion
 
     // region Tooltip
+    /**
+     * Four parts: what the controller is, the first shape, the upgrade to the second shape, and the second shape. The
+     * structure guide names the blocks of both shapes; GregTech shows it while LSHIFT is held and writes the lines
+     * about holding the key, the hint blocks and the hologram projector itself. The figures come from
+     * {@link MiracleTopTooltipNumbers} and the configuration, so the text follows them.
+     */
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         final TSTMultiblockTooltipBuilder tt = new TSTMultiblockTooltipBuilder();
+        // One step of indentation more than GregTech gives a structure line.
+        final String indent = "   ";
         // spotless:off
+        // The two lines on hatch slots stand in the text and again in the structure guide.
+        // #tr tst.machine.MiracleTopExp.tooltip.info.11
+        // # Hatch slots: the §e%1$s§7 blocks around the controller, or the §e%2$s§7 on the rear end cap.
+        // #zh_CN 仓室位置: 主机周围的 §e%1$s§7 格, 或末尾结构尾端面的 §e%2$s§7 格.
+        final String hatchSlotsFirstShape = TSTUtils.tr("tst.machine.MiracleTopExp.tooltip.info.11",
+            MiracleTopTooltipNumbers.hatchCellsRoundController(), MiracleTopTooltipNumbers.hatchCellsOnEndCap());
+        // #tr tst.machine.MiracleTopExp.tooltip.info.16
+        // # Hatch slots: the §e%1$s§7 Molecular Casing blocks of the core frame, and the §e%2$s§7 rods.
+        // #zh_CN 仓室位置: 中心框架 §e%1$s§7 格分子机械方块位置, 以及 §e%2$s§7 根连杆.
+        final String hatchSlotsSecondShape = TSTUtils.tr("tst.machine.MiracleTopExp.tooltip.info.16",
+            MiracleTopTooltipNumbers.frameHatchCells(), MiracleTopTooltipNumbers.rodCells());
+
+        // 1. What the controller is.
         tt.addMachineType(TSTUtils.tr("tst.machine.MiracleTop.tooltip.machine_type"))
             // #tr tst.machine.MiracleTopExp.tooltip.info.01
-            // # Experimental controller block for the Miracle Top with dynamic rotating rings.
-            // #zh_CN 带动态旋转外环特效的奇迹顶点试验型控制器方块.
+            // # Controller block for the Miracle Top.
+            // #zh_CN 奇迹顶点的控制器方块.
             .addInfo(TSTUtils.tr("tst.machine.MiracleTopExp.tooltip.info.01"))
-            .addInfo(TSTUtils.tr("tst.machine.MiracleTop.tooltip.info.04"))
-            .addInfo(TSTUtils.tr("tst.machine.MiracleTop.tooltip.info.05"))
-            .addInfo(TSTUtils.tr("tst.machine.MiracleTop.tooltip.info.06"))
-            .addInfo(TSTUtils.tr("tst.machine.MiracleTop.tooltip.info.07"))
-            .addInfo(TSTUtils.tr("tst.machine.MiracleTop.tooltip.info.08"))
             // #tr tst.machine.MiracleTopExp.tooltip.info.02
-            // # Right-click controller with a screwdriver to toggle dynamic structure animation.
-            // #zh_CN 使用螺丝刀右键控制器可开关动态结构动画.
+            // # §dI never think about the future, because it will come sooner or later.
+            // #zh_CN §d我从不思考未来, 因为未来迟早会来.
             .addInfo(TSTUtils.tr("tst.machine.MiracleTopExp.tooltip.info.02"))
             // #tr tst.machine.MiracleTopExp.tooltip.info.03
-            // # Right-click the controller with a Miracle Top Completion Upgrade Chip to switch it to its second shape.
-            // #zh_CN 手持奇迹顶点完备化升级芯片右键主机，可将其切换为第二形态.
+            // # For absolute precision and efficiency, please abandon traditional manufacturing methods.
+            // #zh_CN 为了绝对的精准和高效, 请放弃传统的制造思路.
             .addInfo(TSTUtils.tr("tst.machine.MiracleTopExp.tooltip.info.03"))
-            .beginStructureBlock("(3+8xn)x21x21", false)
-            .addController(TSTSharedLocalization.Structure.textFrontCenter)
-            // #tr tst.machine.MiracleTopExp.tooltip.structure.01
-            // # 20 blocks around the controller or 21 blocks on the rear end cap.
-            // #zh_CN 主机周围的20个方块或末尾结构尾端面的21个方块.
-            .addMaintenanceHatch(TSTUtils.tr("tst.machine.MiracleTopExp.tooltip.structure.01"), 1)
-            .addInputHatch(TSTUtils.tr("tst.machine.MiracleTopExp.tooltip.structure.01"), 1)
-            .addOutputHatch(TSTUtils.tr("tst.machine.MiracleTopExp.tooltip.structure.01"), 1)
-            .addInputBus(TSTUtils.tr("tst.machine.MiracleTopExp.tooltip.structure.01"), 1)
-            .addOutputBus(TSTUtils.tr("tst.machine.MiracleTopExp.tooltip.structure.01"), 1)
-            .addEnergyHatch(TSTUtils.tr("tst.machine.MiracleTopExp.tooltip.structure.01"), 1)
-            .toolTipFinisher();
+            // #tr tst.machine.MiracleTopExp.tooltip.info.04
+            // # Right-click controller with a screwdriver to toggle dynamic structure animation.
+            // #zh_CN 使用螺丝刀右键控制器可开关动态结构动画.
+            .addInfo(TSTUtils.tr("tst.machine.MiracleTopExp.tooltip.info.04"))
+            .addSeparator()
+            // 2. The first shape.
+            // #tr tst.machine.MiracleTopExp.tooltip.info.05
+            // # §e§lFirst shape · Stacked Rings
+            // #zh_CN §e§l第一形态 · 叠层环
+            .addInfo(TSTUtils.tr("tst.machine.MiracleTopExp.tooltip.info.05"))
+            // #tr tst.machine.MiracleTopExp.tooltip.info.06
+            // # The machine consists of a ring section and a conveying section.
+            // #zh_CN 整个机器由环部分和传输部分组成.
+            .addInfo(TSTUtils.tr("tst.machine.MiracleTopExp.tooltip.info.06"))
+            // #tr tst.machine.MiracleTopExp.tooltip.info.07
+            // # The number of rings is variable:  Maximum §6%1$s§7 rings, Minimum §6%2$s§7 rings (the first and the last).
+            // #zh_CN 环的数量是可变的:  最多§6%1$s§7环, 最少§6%2$s§7环(第一个环和最后一个环).
+            .addInfo(TSTUtils.tr("tst.machine.MiracleTopExp.tooltip.info.07",
+                MiracleTopRingGeometry.MAX_RINGS, MiracleTopRingGeometry.MIN_RINGS))
+            // #tr tst.machine.MiracleTopExp.tooltip.info.08
+            // # Total speed multiplier is equal to §c%s%%§7 x num of rings.
+            // #zh_CN 速度倍率 = 环数 x §c%s%%§7.
+            .addInfo(TSTUtils.tr("tst.machine.MiracleTopExp.tooltip.info.08",
+                MiracleTopTooltipNumbers.speedPercent(SpeedUpMultiplier_PerRing_MiracleTop)))
+            // #tr tst.machine.MiracleTopExp.tooltip.info.09
+            // # Enable Perfect overclock when num of rings >= §c%s§7.
+            // #zh_CN 环数大于等于§c%s§7时开启无损超频.
+            .addInfo(TSTUtils.tr("tst.machine.MiracleTopExp.tooltip.info.09",
+                RingsAmount_EnablePerfectOverclock_MiracleTop))
+            // #tr tst.machine.MiracleTopExp.tooltip.info.10
+            // # §b%sx§7 Parallel per Ring.
+            // #zh_CN 每环 §b%sx§7 并行.
+            .addInfo(TSTUtils.tr("tst.machine.MiracleTopExp.tooltip.info.10", Parallel_PerRing_MiracleTop))
+            .addInfo(hatchSlotsFirstShape);
+
+        // 3. The upgrade to the second shape, between two separator lines.
+        tt.addSeparator();
+        // #tr tst.machine.MiracleTopExp.tooltip.info.12
+        // # Use the §e§lMiracle Top Completion Upgrade Chip§r§7 to upgrade the machine to its second shape.
+        // #zh_CN 使用§e§l奇迹顶点完备化升级芯片§r§7将机器升级至第二形态.
+        tt.addInfo(TSTUtils.tr("tst.machine.MiracleTopExp.tooltip.info.12"))
+            // #tr tst.machine.MiracleTopExp.tooltip.info.13
+            // # §8Hold the chip and right-click the controller block to upgrade; the upgrade is irreversible.
+            // #zh_CN §8手持升级芯片右键主机方块进行不可逆的升级.
+            .addInfo(TSTUtils.tr("tst.machine.MiracleTopExp.tooltip.info.13"));
+        tt.addSeparator();
+
+        // 4. The second shape.
+        // #tr tst.machine.MiracleTopExp.tooltip.info.14
+        // # §e§lSecond shape · Gravity Sails
+        // #zh_CN §e§l第二形态 · 引力帆
+        tt.addInfo(TSTUtils.tr("tst.machine.MiracleTopExp.tooltip.info.14"))
+            // #tr tst.machine.MiracleTopExp.tooltip.info.15
+            // # A core holding the spatial bubble, with eight Gravity Sails round it.
+            // #zh_CN 包着空间泡的核心与环绕它的八片引力帆.
+            .addInfo(TSTUtils.tr("tst.machine.MiracleTopExp.tooltip.info.15"))
+            .addInfo(hatchSlotsSecondShape)
+            // #tr tst.machine.MiracleTopExp.tooltip.info.17
+            // # §bWireless mode§7: uses energy straight from the wireless EU network.
+            // #zh_CN §b无线模式§7: 直接使用无线电网中的能量.
+            .addInfo(TSTUtils.tr("tst.machine.MiracleTopExp.tooltip.info.17"))
+            // #tr tst.machine.MiracleTopExp.tooltip.info.18
+            // # Each run takes a fixed §e%ss§7, unlimited parallel, across recipes.
+            // #zh_CN 每次运行固定耗时 §e%ss§7, 无限并行, 跨配方并行.
+            .addInfo(TSTUtils.tr("tst.machine.MiracleTopExp.tooltip.info.18",
+                MiracleTopTooltipNumbers.seconds(TickPerProgressing_WirelessMode_MiracleTop)))
+            // #tr tst.machine.MiracleTopExp.tooltip.info.19
+            // # Recipes that take the Completion Upgrade run in this shape only.
+            // #zh_CN 需要完备化升级的配方只能在此形态下运行.
+            .addInfo(TSTUtils.tr("tst.machine.MiracleTopExp.tooltip.info.19"));
+
+        // Structure guide, shown while LSHIFT is held. Both shapes go by their size, the first as a formula in n.
+        // #tr tst.machine.MiracleTopExp.tooltip.structure.01
+        // # (first shape)
+        // #zh_CN (第一形态)
+        final String firstShapeTag = TSTUtils.tr("tst.machine.MiracleTopExp.tooltip.structure.01");
+        // #tr tst.machine.MiracleTopExp.tooltip.structure.02
+        // # (second shape)
+        // #zh_CN (第二形态)
+        final String secondShapeTag = TSTUtils.tr("tst.machine.MiracleTopExp.tooltip.structure.02");
+        final int secondShapeSize = MiracleTopTooltipNumbers.secondShapeSize();
+        tt.beginColoredStructureBlock(
+            EnumChatFormatting.GOLD + "(" + MiracleTopRingGeometry.RING_DEPTH + "+"
+                + MiracleTopRingGeometry.RING_DEPTH_STEP + EnumChatFormatting.GREEN + "n" + EnumChatFormatting.GOLD
+                + ")x" + MiracleTopRingGeometry.RING_SIZE + "x" + MiracleTopRingGeometry.RING_SIZE
+                + EnumChatFormatting.GRAY + " " + firstShapeTag + EnumChatFormatting.GRAY + ", "
+                + EnumChatFormatting.GOLD + secondShapeSize + "x" + secondShapeSize + "x" + secondShapeSize
+                + EnumChatFormatting.GRAY + " " + secondShapeTag,
+            false);
+        // #tr tst.machine.MiracleTopExp.tooltip.structure.03
+        // # front center of the first shape; on the outward face of the core in the second
+        // #zh_CN 第一形态在前端面中央, 第二形态在核心朝外一面的中央
+        tt.addController(TSTUtils.tr("tst.machine.MiracleTopExp.tooltip.structure.03"));
+        // #tr tst.machine.MiracleTopExp.tooltip.structure.04
+        // # §bFirst shape · Stacked Rings§7 (§an§7 = rings - 1, %1$s-%2$s rings)
+        // #zh_CN §b第一形态 · 叠层环§7 (§an§7 = 环数 - 1, 共 %1$s-%2$s 环)
+        tt.addStructureInfo(TSTUtils.tr("tst.machine.MiracleTopExp.tooltip.structure.04",
+            MiracleTopRingGeometry.MIN_RINGS, MiracleTopRingGeometry.MAX_RINGS));
+        // #tr tst.machine.MiracleTopExp.tooltip.structure.05
+        // # Each ring: §e%1$s§f x Molecular Casing, §e%2$s§f x Quantum Force Transformer Coil Casings, §e%3$s§f x Quantum Glass
+        // #zh_CN 每个环: §e%1$s§f x 分子机械方块, §e%2$s§f x 量子操纵者线圈方块, §e%3$s§f x 量子玻璃
+        tt.addStructureInfo(indent + TSTUtils.tr("tst.machine.MiracleTopExp.tooltip.structure.05",
+            MiracleTopTooltipNumbers.ringCasingCells(), MiracleTopTooltipNumbers.ringCoilCells(),
+            MiracleTopTooltipNumbers.ringGlassCells()));
+        // #tr tst.machine.MiracleTopExp.tooltip.structure.06
+        // # Shaft: Molecular Casings and Molecular Coils at both ends, Spacetime Altering Casings in between, wrapped in Quantum Glass
+        // #zh_CN 主轴: 两端为分子机械方块与分子线圈, 中段为时空扭曲机械方块, 外面包管状量子玻璃
+        tt.addStructureInfo(indent + TSTUtils.tr("tst.machine.MiracleTopExp.tooltip.structure.06"));
+        tt.addStructureInfo(indent + hatchSlotsFirstShape);
+        // #tr tst.machine.MiracleTopExp.tooltip.structure.07
+        // # §bSecond shape · Gravity Sails§7
+        // #zh_CN §b第二形态 · 引力帆§7
+        tt.addStructureInfo(TSTUtils.tr("tst.machine.MiracleTopExp.tooltip.structure.07"));
+        // #tr tst.machine.MiracleTopExp.tooltip.structure.08
+        // # Core: Molecular Casing shell, one block of air inside it, the bubble (§e%s§f x Electromagnetic Waveguide) at the center
+        // #zh_CN 核心: 分子机械方块外壳, 内留一格空隙, 中心是空间泡 (§e%s§f x 电磁波导)
+        tt.addStructureInfo(indent + TSTUtils.tr("tst.machine.MiracleTopExp.tooltip.structure.08",
+            MiracleTopTooltipNumbers.bubbleCells()));
+        // #tr tst.machine.MiracleTopExp.tooltip.structure.09
+        // # Gravity Sails x%s:
+        // #zh_CN 引力帆 x%s:
+        tt.addStructureInfo(indent + TSTUtils.tr("tst.machine.MiracleTopExp.tooltip.structure.09",
+            MiracleTopTooltipNumbers.sailCount()));
+        // #tr tst.machine.MiracleTopExp.tooltip.structure.10
+        // # §e%s§f x Molecular Casing
+        // #zh_CN §e%s§f x 分子机械方块
+        tt.addStructureInfo(indent + indent + TSTUtils.tr("tst.machine.MiracleTopExp.tooltip.structure.10",
+            MiracleTopTooltipNumbers.sailCells(SKELETON)));
+        // #tr tst.machine.MiracleTopExp.tooltip.structure.11
+        // # §e%s§f x Gravity Constrictor
+        // #zh_CN §e%s§f x 引力约束器
+        tt.addStructureInfo(indent + indent + TSTUtils.tr("tst.machine.MiracleTopExp.tooltip.structure.11",
+            MiracleTopTooltipNumbers.sailCells(CONSTRICTOR)));
+        // #tr tst.machine.MiracleTopExp.tooltip.structure.12
+        // # §e%s§f x Force Field Boundary Constrictor
+        // #zh_CN §e%s§f x 力场边界约束器
+        tt.addStructureInfo(indent + indent + TSTUtils.tr("tst.machine.MiracleTopExp.tooltip.structure.12",
+            MiracleTopTooltipNumbers.sailCells(BOUNDARY_CONSTRICTOR)));
+        // #tr tst.machine.MiracleTopExp.tooltip.structure.13
+        // # §e%s§f x Gravity Iris
+        // #zh_CN §e%s§f x 引力虹膜
+        tt.addStructureInfo(indent + indent + TSTUtils.tr("tst.machine.MiracleTopExp.tooltip.structure.13",
+            MiracleTopTooltipNumbers.sailCells(IRIS)));
+        // #tr tst.machine.MiracleTopExp.tooltip.structure.14
+        // # §e%1$s§f x Gravity Beam, §e%2$s§f x Gravity Singularity
+        // #zh_CN §e%1$s§f x 引力束, §e%2$s§f x 引力奇点
+        tt.addStructureInfo(indent + indent + TSTUtils.tr("tst.machine.MiracleTopExp.tooltip.structure.14",
+            MiracleTopTooltipNumbers.sailCells(BEAM), MiracleTopTooltipNumbers.sailCells(SINGULARITY)));
+        tt.addStructureInfo(indent + hatchSlotsSecondShape);
+
+        // The hatches stand on hint dot 1 in both shapes.
+        tt.addMaintenanceHatch("1", TSTSharedLocalization.Structure.textUseBlueprint, 1);
+        tt.addInputHatch("1", TSTSharedLocalization.Structure.textUseBlueprint, 1);
+        tt.addOutputHatch("1", TSTSharedLocalization.Structure.textUseBlueprint, 1);
+        tt.addInputBus("1", TSTSharedLocalization.Structure.textUseBlueprint, 1);
+        tt.addOutputBus("1", TSTSharedLocalization.Structure.textUseBlueprint, 1);
+        tt.addEnergyHatch("1", TSTSharedLocalization.Structure.textUseBlueprint, 1);
+        tt.toolTipFinisher();
         // spotless:on
         return tt;
     }

@@ -37,6 +37,8 @@ public final class MiracleTopRingGeometry {
     /** Depth distance between two neighbouring ring pieces. */
     public static final int RING_DEPTH_STEP = 8;
 
+    /** Fewest rings a machine can have: the first, round the main core, and the last, round the end core. */
+    public static final int MIN_RINGS = 2;
     /** Most rings a machine can have: TST_MiracleTop_Exp probes up to sixteen. */
     public static final int MAX_RINGS = 16;
 
