@@ -8,6 +8,7 @@ import com.Nxer.TwistSpaceTechnology.common.block.BlockEssentiaDiscretizer;
 import com.Nxer.TwistSpaceTechnology.common.block.BlockEyeOfWoodRender;
 import com.Nxer.TwistSpaceTechnology.common.block.BlockLargeSolarBoilerRender;
 import com.Nxer.TwistSpaceTechnology.common.block.BlockLaserBeacon;
+import com.Nxer.TwistSpaceTechnology.common.block.BlockMiracleTopRender;
 import com.Nxer.TwistSpaceTechnology.common.block.BlockPowerChair;
 import com.Nxer.TwistSpaceTechnology.common.block.BlockStar;
 import com.Nxer.TwistSpaceTechnology.common.block.bloodMagic.BlockTimeBendingSpeedRune;
@@ -85,6 +86,8 @@ public class TstBlocks {
     public static Block LaserBeaconRender = new BlockLaserBeacon();
 
     public static final Block BlockLargeSolarBoilerRender = new BlockLargeSolarBoilerRender();
+
+    public static final Block BlockMiracleTopRender = new BlockMiracleTopRender();
 
     public static final BlockEssentiaDiscretizer BlockEssentiaDiscretizer = new BlockEssentiaDiscretizer().register();
 

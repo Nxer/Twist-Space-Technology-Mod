@@ -47,9 +47,6 @@ public final class ValueEnum {
 
     // region Miracle Top
     public static final byte Mode_Default_MiracleTop = Config.Mode_Default_MiracleTop;
-    public static final int SpeedUpMultiplier_PerRing_MiracleTop = Config.SpeedUpMultiplier_PerRing_MiracleTop;
-    public static final int Parallel_PerRing_MiracleTop = Config.Parallel_PerRing_MiracleTop;
-    public static final int RingsAmount_EnablePerfectOverclock_MiracleTop = Config.RingsAmount_EnablePerfectOverclock_MiracleTop;
     // endregion
 
     // region Magnetic Drive Pressure Former

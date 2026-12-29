@@ -1,14 +1,20 @@
 package com.Nxer.TwistSpaceTechnology.util.recipes;
 
+import java.util.Map;
+
 import javax.annotation.Nullable;
 
 import net.minecraft.item.ItemStack;
 import net.minecraftforge.fluids.FluidStack;
 
+import gregtech.api.enums.GTValues;
 import gregtech.api.recipe.RecipeCategory;
 import gregtech.api.recipe.RecipeMap;
+import gregtech.api.recipe.RecipeMetadataKey;
 import gregtech.api.recipe.metadata.IRecipeMetadataStorage;
+import gregtech.api.recipe.metadata.RecipeMetadataStorage;
 import gregtech.api.util.GTRecipe;
+import gregtech.api.util.GTRecipeBuilder;
 
 public class TST_RecipeBuilder {
 
@@ -89,7 +95,20 @@ public class TST_RecipeBuilder {
         return this;
     }
 
+    /** Puts a piece of metadata on the recipe. A recipe with any is handed to GregTech's own builder, see addTo. */
+    public <T> TST_RecipeBuilder metadata(RecipeMetadataKey<T> key, T value) {
+        if (metadataStorage == null) {
+            metadataStorage = new RecipeMetadataStorage();
+        }
+        metadataStorage.store(key, value);
+        return this;
+    }
+
     public TST_RecipeBuilder addTo(RecipeMap<?> recipeMap) {
+        if (metadataStorage != null) {
+            addThroughGregTech(recipeMap);
+            return this;
+        }
         GTRecipe tempRecipe = new GTRecipe(
             false,
             inputItems,
@@ -111,5 +130,33 @@ public class TST_RecipeBuilder {
 
         recipeMap.add(tempRecipe);
         return this;
+    }
+
+    /**
+     * GregTech keeps the one constructor of a recipe that takes metadata to its own builder, so a recipe that carries
+     * any is built by it. The item inputs are handed over as they stand: that builder's plain itemInputs cuts stacks of
+     * more than 64 down to 64, and its itemInputsUnsafe keeps the size but swaps an input for its ore dictionary
+     * target. Its outputs and fluids are taken as they are either way.
+     */
+    private void addThroughGregTech(RecipeMap<?> recipeMap) {
+        GTRecipeBuilder builder = GTValues.RA.stdBuilder()
+            .itemInputsUnified(inputItems)
+            .itemOutputs(outputItems)
+            .fluidInputs(inputFluids)
+            .fluidOutputs(outputFluids)
+            .eut(eut)
+            .duration(duration);
+        if (outputChance != null) builder.outputChances(outputChance);
+        if (specialValue != 0) builder.specialValue(specialValue);
+        if (recipeCategory != null) builder.recipeCategory(recipeCategory);
+        for (Map.Entry<RecipeMetadataKey<?>, Object> entry : metadataStorage.getEntries()) {
+            copyMetadata(builder, entry);
+        }
+        builder.addTo(recipeMap);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <T> void copyMetadata(GTRecipeBuilder builder, Map.Entry<RecipeMetadataKey<?>, Object> entry) {
+        builder.metadata((RecipeMetadataKey<T>) entry.getKey(), (T) entry.getValue());
     }
 }

@@ -38,7 +38,8 @@ public class MiracleTopRecipePool {
         MiracleTopRecipeInitialization.init();
         clearMTRecipeCache();
         NACRecipeGenerator.load();
-        // TODO directly run NAC recipes is too OP, additional limitation will be imposed later
+        // Running the NAC recipes straight was too OP. The recipes of the Completion Upgrade targets take its mark now
+        // and the first shape of the controller refuses them, see MiracleTopRecipeCommon.flushMTRecipeCache.
         CircuitAssemblerRecipeGenerator.load();
         CircuitAssemblyLineRecipeGenerator.load();
         AssemblyLineRecipeGenerator.load();
