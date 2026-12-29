@@ -43,8 +43,15 @@ class TstConfigTest {
         assertTrue(settings.client.powerChairMusic);
         assertFalse(settings.systems.combatStats);
         assertFalse(file.hasKey("debug", "Debug_remove_sciencenotleisure_CompressedStargateTier7_ExtremeRecipe"));
-        assertFalse(settings.debug.showAssemblyLineRecipe);
+        assertFalse(settings.debug.showAdvCircuitAssemblyLineRecipes);
+        assertFalse(settings.debug.logExtremeCraftingRecipes);
+        assertEquals(
+            Arrays.asList("showAdvCircuitAssemblyLineRecipes", "logExtremeCraftingRecipes"),
+            file.getCategory("debug")
+                .getPropertyOrder());
+        assertFalse(file.hasKey("debug", "Debug_DisplayAdvCircuitAssemblyLineCurrentRecipe"));
         Configuration machines = files.get(Part.MACHINES);
+        assertFalse(machines.hasKey("starcoreminer", "debug"));
         assertEquals(
             Arrays.asList("RewriteEIOTravelStaffConfig"),
             file.getCategory("general")
@@ -73,6 +80,24 @@ class TstConfigTest {
             machines.getCategory("general")
                 .get("DefaultCycleNum_WirelessEnergyMultiMachineBase")
                 .getType());
+    }
+
+    @Test
+    void debugOptionsRoundTripIndependently(@TempDir Path dir) throws IOException {
+        File original = dir.resolve("TwistSpaceTechnology.cfg")
+            .toFile();
+        for (boolean showRecipes : new boolean[] { false, true }) {
+            ConfigFiles files = new ConfigFiles();
+            Configuration general = files.get(Part.GENERAL);
+            general.get("debug", "showAdvCircuitAssemblyLineRecipes", showRecipes);
+            general.get("debug", "logExtremeCraftingRecipes", !showRecipes);
+            TstConfig.read(files, "1.0");
+            files.save(original);
+
+            var loaded = TstConfig.read(ConfigFiles.open(original, ForgeTestFile::new), "1.1");
+            assertEquals(showRecipes, loaded.debug.showAdvCircuitAssemblyLineRecipes);
+            assertEquals(!showRecipes, loaded.debug.logExtremeCraftingRecipes);
+        }
     }
 
     @Test
@@ -214,10 +239,15 @@ class TstConfigTest {
             .get("general", "DEFAULT_BATCH_MODE", true);
         test.get(Part.MODULAR)
             .get("modularizedmachinestuffs", "EnableModularizedMachineSystem", false);
+        Configuration general = test.get(Part.GENERAL);
+        general.get("debug", "showAdvCircuitAssemblyLineRecipes", true);
+        general.get("debug", "logExtremeCraftingRecipes", true);
         test.get(Part.DSP)
             .get("dsp", "other", 1);
         TstConfig reset = TstConfig.read(test, "1.0-TEST.3");
         assertTrue(reset.general.autoResetTestBuilds);
+        assertFalse(reset.debug.showAdvCircuitAssemblyLineRecipes);
+        assertFalse(reset.debug.logExtremeCraftingRecipes);
         assertFalse(reset.machines.get(GTCM_MultiMachineBase.Settings.class).defaultBatchMode);
         assertFalse(
             test.get(Part.DSP)
@@ -290,6 +320,8 @@ class TstConfigTest {
         Path folder = Files.createDirectories(dir.resolve("TwistSpaceTechnology"));
         String source = "general {\n    B:DEFAULT_BATCH_MODE=typo\n    I:DefaultCycleNum_WirelessEnergyMultiMachineBase=0\n}\n";
         Files.write(folder.resolve("Machines.cfg"), source.getBytes(StandardCharsets.UTF_8));
+        String debug = "debug {\n    B:showAdvCircuitAssemblyLineRecipes=typo\n    B:logExtremeCraftingRecipes=1\n}\n";
+        Files.write(folder.resolve("General.cfg"), debug.getBytes(StandardCharsets.UTF_8));
         Files.write(
             folder.resolve("Systems.cfg"),
             "combatstats {\n    B:activateCombatStats=oops\n}\n".getBytes(StandardCharsets.UTF_8));
@@ -298,6 +330,9 @@ class TstConfigTest {
         assertTrue(errors.contains("Machines.cfg / general.DEFAULT_BATCH_MODE"));
         assertTrue(errors.contains("Machines.cfg / general.DefaultCycleNum_WirelessEnergyMultiMachineBase"));
         assertTrue(errors.contains("Systems.cfg / combatstats.activateCombatStats"));
+        assertTrue(errors.contains("General.cfg / debug.showAdvCircuitAssemblyLineRecipes"));
+        assertTrue(errors.contains("General.cfg / debug.logExtremeCraftingRecipes"));
+        assertEquals(debug, new String(Files.readAllBytes(folder.resolve("General.cfg")), StandardCharsets.UTF_8));
         assertEquals(source, new String(Files.readAllBytes(folder.resolve("Machines.cfg")), StandardCharsets.UTF_8));
         assertFalse(Files.exists(folder.resolve("Config.cfg")));
     }

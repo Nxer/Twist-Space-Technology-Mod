@@ -22,7 +22,7 @@
 
 ## Config 注册
 
-主机 `Settings` 只放本体及伴生部件的合成开关和运行、结构参数。产线扩展、单步捷径等可选配方在 `config/recipe/RecipeConfig.java` 声明，统一写入 `Recipes.cfg`。
+主机 `Settings` 只放本体及伴生部件的合成开关和运行、结构参数。产线扩展、单步捷径等可选配方在 `config/recipe/RecipeConfig.java` 声明，统一写入 `Recipes.cfg`，诊断开关见 `DebugConfig`（`General.cfg` 的 `debug` 分组）。
 
 构建期 AST 扫描自动注册所有 `public static final class Settings`（须提供 `public Settings(ConfigReader reader)`），无需手填注册表。通过 `TstConfig.machine(Settings.class)` 读取——**只在构造器或运行时方法里调用 `settings()`，不要放在 `static final` 字段初始化**（类加载可能早于配置读取）。
 

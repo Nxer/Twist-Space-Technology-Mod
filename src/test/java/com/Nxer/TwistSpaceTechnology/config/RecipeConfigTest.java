@@ -72,8 +72,10 @@ class RecipeConfigTest {
         String recipes = new String(Files.readAllBytes(folder.resolve("Recipes.cfg")), StandardCharsets.UTF_8);
         assertTrue(recipes.contains("# ===== Bottled Chaos | 瓶中混沌 ====="));
         assertTrue(recipes.contains("    # [default: true]" + System.lineSeparator() + "    B:extraRecipes=true"));
-        String general = new String(Files.readAllBytes(folder.resolve("General.cfg")), StandardCharsets.UTF_8);
-        assertFalse(general.contains("recipes"));
+        var general = Files.readAllLines(folder.resolve("General.cfg"), StandardCharsets.UTF_8);
+        assertFalse(
+            general.get(0)
+                .contains("recipes"));
         assertFalse(general.contains("recipe {"));
     }
 

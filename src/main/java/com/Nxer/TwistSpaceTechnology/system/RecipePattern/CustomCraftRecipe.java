@@ -86,7 +86,7 @@ public class CustomCraftRecipe implements IRecipeProvider {
         this.itemPriority = itemPriority;
         this.fluidPriority = fluidPriority;
         this.rounds = rounds;
-        if (RecipeMatcher.DEBUG) {
+        if (LOG.isDebugEnabled()) {
             DEBUG_PRINT();
         }
     }
@@ -112,36 +112,29 @@ public class CustomCraftRecipe implements IRecipeProvider {
     }
 
     private void DEBUG_PRINT() {
-        LOG.info("--------------------------------------------");
-        LOG.info("REGISTER CUSTOM RECIPE:");
-        LOG.info("PROVIDER: " + provider);
-        LOG.info("INPUT ITEMS:");
-        if (inputs == null) LOG.info("NULL");
-        else {
-            for (var items : inputs) {
-                LOG.info(
-                    items.getItem()
-                        .getUnlocalizedName() + "."
-                        + items.getItem()
-                            .getDamage(items.getItemStack())
-                        + " "
-                        + items.getStackSize());
-            }
+        LOG.debug("--------------------------------------------");
+        LOG.debug("REGISTER CUSTOM RECIPE:");
+        LOG.debug("PROVIDER: {}", provider);
+        LOG.debug("INPUT ITEMS:");
+        logStacks(inputs);
+        LOG.debug("OUTPUT ITEMS:");
+        logStacks(outputs);
+        LOG.debug("--------------------------------------------");
+    }
+
+    private static void logStacks(IAEItemStack[] stacks) {
+        if (stacks == null) {
+            LOG.debug("NULL");
+            return;
         }
-        LOG.info("OUTPUT ITEMS:");
-        if (outputs == null) LOG.info("NULL");
-        else {
-            for (var items : outputs) {
-                LOG.info(
-                    items.getItem()
-                        .getUnlocalizedName() + "."
-                        + items.getItem()
-                            .getDamage(items.getItemStack())
-                        + " "
-                        + items.getStackSize());
-            }
+        for (var stack : stacks) {
+            var item = stack.getItem();
+            LOG.debug(
+                "{}.{} {}",
+                item.getUnlocalizedName(),
+                item.getDamage(stack.getItemStack()),
+                stack.getStackSize());
         }
-        LOG.info("--------------------------------------------");
     }
 
     @Override

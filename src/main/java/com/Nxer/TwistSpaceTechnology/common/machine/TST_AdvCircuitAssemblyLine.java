@@ -255,7 +255,7 @@ public class TST_AdvCircuitAssemblyLine extends GTCM_MultiMachineBase<TST_AdvCir
     @Override
     public Collection<RecipeMap<?>> getAvailableRecipeMaps() {
         return Arrays.asList(
-            TstConfig.debug().showAssemblyLineRecipe ? GTCMRecipe.AdvCircuitAssemblyLineRecipeMap
+            TstConfig.debug().showAdvCircuitAssemblyLineRecipes ? GTCMRecipe.AdvCircuitAssemblyLineRecipeMap
                 : BartWorksRecipeMaps.circuitAssemblyLineRecipes);
     }
 

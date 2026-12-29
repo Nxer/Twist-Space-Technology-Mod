@@ -145,46 +145,48 @@ public class ExtremeCraftRecipeHandler {
                 OreDictItem.UsedOreDictItems.size());
         }
 
-        for (int i = 0; i < originRecipes.size(); i++) {
-            LOG.info(
-                "index = {}, output = {}",
-                i,
-                originRecipes.get(i)
-                    .getRecipeOutput()
-                    .getDisplayName());
+        boolean logDetails = TstConfig.debug().logExtremeCraftingRecipes;
+        if (logDetails) {
+            for (int i = 0; i < originRecipes.size(); i++) {
+                ItemStack output = originRecipes.get(i)
+                    .getRecipeOutput();
+                LOG.info("index = {}, output = {}", i, output == null ? null : output.getDisplayName());
+            }
         }
 
         int checkIndex = 0;
-
         for (IRecipe Recipe : originRecipes) {
-            checkIndex++;
-
-            LOG.info("checkIndex = {}, IRecipe = {}", checkIndex, Recipe);
             Object[] inputs = null;
             ItemStack output = Recipe.getRecipeOutput();
-            LOG.info("output = {}", output.getDisplayName());
+            if (logDetails) {
+                checkIndex++;
+                LOG.info("checkIndex = {}, IRecipe = {}", checkIndex, Recipe);
+                LOG.info("output = {}", output == null ? null : output.getDisplayName());
+            }
             if (ignore.contains(TST_ItemID.create(output))) {
-                LOG.info("ignore");
+                if (logDetails) LOG.info("ignore");
                 continue;
             }
 
             if (Recipe instanceof ExtremeShapedRecipe recipe) {
-                LOG.info("Recipe instanceof ExtremeShapedRecipe recipe");
+                if (logDetails) LOG.info("Recipe instanceof ExtremeShapedRecipe recipe");
                 inputs = sortOutInputs(recipe.recipeItems);
             } else if (Recipe instanceof ExtremeShapedOreRecipe recipe) {
-                LOG.info("Recipe instanceof ExtremeShapedOreRecipe recipe");
+                if (logDetails) LOG.info("Recipe instanceof ExtremeShapedOreRecipe recipe");
                 inputs = sortOutInputs(recipe.getInput());
             } else if (Recipe instanceof ShapelessOreRecipe recipe) {
-                LOG.info("Recipe instanceof ShapelessOreRecipe recipe");
+                if (logDetails) LOG.info("Recipe instanceof ShapelessOreRecipe recipe");
                 inputs = sortOutInputs(
                     recipe.getInput()
                         .toArray());
             }
 
             if (inputs != null && output != null) {
-                LOG.info("Inputs and outputs both are valid. Building GTRecipe.");
-                LOG.info("Inputs = {}", inputs);
-                LOG.info("Output = {}", output);
+                if (logDetails) {
+                    LOG.info("Inputs and outputs both are valid. Building GTRecipe.");
+                    LOG.info("Inputs = {}", (Object) inputs);
+                    LOG.info("Output = {}", output);
+                }
                 GTRecipeBuilder builder = GTValues.RA.stdBuilder()
                     .ignoreCollision()
                     .itemInputs(inputs)
@@ -194,42 +196,39 @@ public class ExtremeCraftRecipeHandler {
 
                 Optional<GTRecipe.GTRecipe_WithAlt> oRecipe = builder.buildWithAlt();
                 if (oRecipe.isPresent()) {
-                    LOG.info("oRecipe is present");
+                    if (logDetails) LOG.info("oRecipe is present");
                     VisualExtremeCraftRecipeMap.add(oRecipe.get());
-                    LOG.info("visual recipe adding finish : {}", output.getDisplayName());
+                    if (logDetails) LOG.info("visual recipe adding finish : {}", output.getDisplayName());
                 } else {
-                    LOG.info("oRecipe is not present");
+                    if (logDetails) LOG.info("oRecipe is not present");
                     builder.addTo(VisualExtremeCraftRecipeMap);
                 }
 
-                LOG.info("Creating ExtremeCraftRecipe");
+                if (logDetails) LOG.info("Creating ExtremeCraftRecipe");
                 ExtremeCraftRecipe ecr = new ExtremeCraftRecipe().itemInputs(inputs)
                     .itemOutputs(output);
                 extremeCraftRecipes.add(ecr);
 
-                LOG.info("Creating TST_ItemID for output stack sign");
+                if (logDetails) LOG.info("Creating TST_ItemID for output stack sign");
                 TST_ItemID oi = TST_ItemID.create(output);
                 if (extremeCraftRecipesMap.containsKey(oi)) {
-                    LOG.info("just adding ExtremeCraftRecipe");
+                    if (logDetails) LOG.info("just adding ExtremeCraftRecipe");
                     extremeCraftRecipesMap.get(oi)
                         .add(ecr);
-                    LOG.info("finish adding ExtremeCraftRecipe : {}", output.getDisplayName());
-
+                    if (logDetails) LOG.info("finish adding ExtremeCraftRecipe : {}", output.getDisplayName());
                 } else {
-                    LOG.info("create new set to contain the new ExtremeCraftRecipe");
+                    if (logDetails) LOG.info("create new set to contain the new ExtremeCraftRecipe");
                     Set<ExtremeCraftRecipe> s = new HashSet<>();
                     s.add(ecr);
                     extremeCraftRecipesMap.put(oi, s);
                 }
-
-            } else {
+            } else if (logDetails) {
                 LOG.info("ExtremeCraftRecipeHandler get a null recipe.");
             }
 
-            if (output != null) {
-                LOG.info("finish recipe adding for {}", output.getDisplayName());
-            } else {
-                LOG.info("Final check : output is null");
+            if (logDetails) {
+                if (output != null) LOG.info("finish recipe adding for {}", output.getDisplayName());
+                else LOG.info("Final check : output is null");
             }
         }
 

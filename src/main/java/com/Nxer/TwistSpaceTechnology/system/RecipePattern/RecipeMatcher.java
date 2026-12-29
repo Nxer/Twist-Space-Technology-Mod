@@ -14,8 +14,6 @@ import appeng.api.storage.data.IAEItemStack;
 
 public class RecipeMatcher {
 
-    public static final boolean DEBUG = true;
-
     private static final HashMap<Integer, CustomCraftRecipe> recipeMap = new HashMap<>();
 
     public static int compareItemStack(ItemStack item1, ItemStack item2) {

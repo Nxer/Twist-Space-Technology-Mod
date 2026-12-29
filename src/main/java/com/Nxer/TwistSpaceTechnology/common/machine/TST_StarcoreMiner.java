@@ -96,7 +96,6 @@ public class TST_StarcoreMiner extends GTCM_MultiMachineBase<TST_StarcoreMiner> 
             1,
             Integer.MAX_VALUE,
             "Mining cycle in ticks | 采矿周期 (刻)");
-        public final boolean debug = bool("debug", false, "Enable debug mode | 启用调试模式");
         public final boolean checkMiningPipe = bool("checkMiningPipe", true, "Check mining pipe structure | 检查采矿管道结构");
     }
 
@@ -394,11 +393,6 @@ public class TST_StarcoreMiner extends GTCM_MultiMachineBase<TST_StarcoreMiner> 
             TwistSpaceTechnology.LOG.info("dropMap : " + dropMap);
             TwistSpaceTechnology.LOG.info("totalWeight : " + totalWeight);
             TwistSpaceTechnology.LOG.info("extraDropMap : " + extraDropMap);
-            if (cfg.debug) {
-                TwistSpaceTechnology.LOG.info("Trying to re-generate drop map.");
-
-                // TODO Debug Regeneration
-            }
         }
 
         if (this.totalWeight != 0.f) {
