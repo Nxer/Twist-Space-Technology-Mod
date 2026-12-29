@@ -37,7 +37,7 @@ import org.junit.jupiter.api.Test;
 import com.Nxer.TwistSpaceTechnology.common.machine.miracletop.MiracleTopSailMotion.TurnSettling;
 
 /**
- * How the sails of the second shape of the Miracle Top (Experimental) move, as {@link MiracleTopSailMotion} works it
+ * How the sails of the second shape of the Miracle Top move, as {@link MiracleTopSailMotion} works it
  * out: where the whole turns to, which sails a twist takes along, that a twist done puts every sail exactly where one
  * stands, and how the sequence of twists runs.
  *

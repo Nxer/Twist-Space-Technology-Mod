@@ -506,8 +506,8 @@ public class ItemRegister {
         // #zh_CN 奇迹顶点完备化升级芯片
 
         // #tr item.tst.MetaItem01.41.tooltip
-        // # Right-click the Miracle Top (Experimental) with it to switch the controller to its second shape
-        // #zh_CN 手持它右键奇迹顶点（试验型），将主机切换为第二形态
+        // # Right-click the Miracle Top with it to switch the controller to its second shape
+        // #zh_CN 手持它右键奇迹顶点, 将主机切换为第二形态
         GTCMItemList.MiracleTopCompletionUpgradeChip
             .set(MetaItem01.registerVariantWithTooltips(41, new String[] { tr("item.tst.MetaItem01.41.tooltip") }));
         // #tr item.tst.MetaItem01.42.name

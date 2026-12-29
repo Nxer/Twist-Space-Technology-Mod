@@ -15,7 +15,7 @@ import com.Nxer.TwistSpaceTechnology.client.render.EyeOfWoodRender;
 import com.Nxer.TwistSpaceTechnology.client.render.LargeSolarBoilerRender;
 import com.Nxer.TwistSpaceTechnology.client.render.MaterialFluidTextureLoader;
 import com.Nxer.TwistSpaceTechnology.client.render.MetaGlowCasingRenderer;
-import com.Nxer.TwistSpaceTechnology.client.render.MiracleTopExpRenderer;
+import com.Nxer.TwistSpaceTechnology.client.render.MiracleTopRenderer;
 import com.Nxer.TwistSpaceTechnology.client.render.TileArcaneHoleRender;
 import com.Nxer.TwistSpaceTechnology.client.sound.SoundLoader;
 import com.Nxer.TwistSpaceTechnology.command.ContainerDumpMode;
@@ -79,7 +79,7 @@ public class ClientProxy extends CommonProxy {
         new ArtificialStarRender();
         new TileArcaneHoleRender();
         new LargeSolarBoilerRender();
-        MiracleTopExpRenderer.register();
+        MiracleTopRenderer.register();
         MinecraftForge.EVENT_BUS.register(new CooldownEventHandler());// load cooldown HUD
         TST_BigBroArray.initializeDefaultTextures();
     }

@@ -18,7 +18,7 @@ import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 
 /**
- * The tooltip lines of the Miracle Top (Experimental). They are generated from {@code // #tr} comments in the
+ * The tooltip lines of the Miracle Top. They are generated from {@code // #tr} comments in the
  * controller's source and filled in with {@code String.format}, one argument per placeholder. A key asked for in the
  * source and missing from a language shows up in game as the raw key; a placeholder without an argument, or a lone
  * percent sign, as an exception in place of the tooltip, and nothing at build time says so.
@@ -27,11 +27,11 @@ import org.junit.jupiter.api.Test;
  */
 class MiracleTopTooltipLangTest {
 
-    private static final String KEY_PREFIX = "tst.machine.MiracleTopExp.tooltip.";
+    private static final String KEY_PREFIX = "tst.machine.MiracleTop.tooltip.";
     private static final String[] LANGUAGES = { "en_US", "zh_CN" };
     private static final Path LANG_DIRECTORY = Paths.get("src/main/resources/assets/gtnhcommunitymod/lang");
     private static final Path MACHINE_SOURCE = Paths
-        .get("src/main/java/com/Nxer/TwistSpaceTechnology/common/machine/TST_MiracleTop_Exp.java");
+        .get("src/main/java/com/Nxer/TwistSpaceTechnology/common/machine/GT_TileEntity_MiracleTop.java");
     /** A tooltip line asked for in the controller's source, with its key in quotes. */
     private static final Pattern ASKED = Pattern
         .compile("TSTUtils\\.tr\\(\"(" + Pattern.quote(KEY_PREFIX) + "[a-z_.0-9]+)\"");

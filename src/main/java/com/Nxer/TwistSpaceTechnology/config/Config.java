@@ -193,7 +193,7 @@ public class Config {
         "gregtech:gt.metaitem.03:32279" };
     // Defaults of the dynamic structure animation: what a controller starts with, the player sets each machine's own
     // in its settings. The bounds of a setting are the bounds of its entry here; they are kept once more as constants
-    // in TST_MiracleTop_Exp, for the settings to clamp by, and have to agree.
+    // in GT_TileEntity_MiracleTop, for the settings to clamp by, and have to agree.
     // The first shape, the rings and their force field. The switch of the animation goes for both shapes. Speeds in
     // degrees per tick.
     public static boolean StructureAnimation_RenderDefault_MiracleTop = true;

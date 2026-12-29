@@ -23,7 +23,8 @@ import gregtech.api.GregTechAPI;
  * tube around the centre column, and it announces its coming and going like any casing does: the machine update it
  * causes travels down the column to the controller, whose next structure check finds the tube incomplete, puts the
  * solid tube back and switches the animation off: a carrier can only be lost to something outside the machine, see
- * {@link com.Nxer.TwistSpaceTechnology.common.machine.TST_MiracleTop_Exp}. The machine's own virtualise and restore run
+ * {@link com.Nxer.TwistSpaceTechnology.common.machine.GT_TileEntity_MiracleTop}. The machine's own virtualise and
+ * restore run
  * with those updates switched off, so they never set one off themselves.
  * <p>
  * The carrier of the second shape stands alone in the middle of the emptied bubble, and a machine update only travels
@@ -35,7 +36,7 @@ public class BlockMiracleTopRender extends Block {
 
     public BlockMiracleTopRender() {
         super(Material.iron);
-        setBlockName("tst.miracle_top_exp.render");
+        setBlockName("tst.miracle_top.render");
         setHardness(-1.0F);
         setResistance(20.0F);
         setLightLevel(0.0F);
@@ -115,6 +116,6 @@ public class BlockMiracleTopRender extends Block {
     @Override
     @SideOnly(Side.CLIENT)
     public void registerBlockIcons(IIconRegister reg) {
-        // Rendered entirely by MiracleTopExpRenderer TESR.
+        // Rendered entirely by MiracleTopRenderer TESR.
     }
 }

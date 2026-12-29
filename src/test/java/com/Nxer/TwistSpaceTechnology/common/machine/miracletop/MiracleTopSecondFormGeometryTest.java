@@ -53,7 +53,7 @@ import org.junit.jupiter.api.Test;
 import com.gtnewhorizon.structurelib.alignment.enumerable.ExtendedFacing;
 
 /**
- * The second shape of the Miracle Top (Experimental) as {@link MiracleTopSecondFormLiteral} writes it out: that the
+ * The second shape of the Miracle Top as {@link MiracleTopSecondFormLiteral} writes it out: that the
  * literals are what the rules of the implementation note come to, and that the eight sails
  * {@link MiracleTopSecondFormGeometry} derives stand where they should, around the core, which is built on the back of
  * the controller whichever way it faces; and at which level of a preview the second shape starts, right where the
@@ -472,7 +472,7 @@ class MiracleTopSecondFormGeometryTest {
         }
         assertEquals(8L * (1475 + 3), cells, "blocks in the eight sails");
         assertEquals(8, SAIL_PIECES.length, "sail pieces");
-        assertEquals("secondFormSail" + 5 + "MiracleTopExp", SAIL_PIECES[5], "the name of a sail piece");
+        assertEquals("secondFormSail" + 5 + "MiracleTop", SAIL_PIECES[5], "the name of a sail piece");
     }
 
     // endregion
@@ -624,7 +624,7 @@ class MiracleTopSecondFormGeometryTest {
 
     @Test
     void theCorePieceHasANameOfItsOwnAmongTheSails() {
-        assertEquals("secondFormCoreMiracleTopExp", CORE_PIECE);
+        assertEquals("secondFormCoreMiracleTop", CORE_PIECE);
         for (String sail : SAIL_PIECES) {
             assertFalse(sail.equals(CORE_PIECE), "a sail is named like the core");
         }
@@ -683,10 +683,10 @@ class MiracleTopSecondFormGeometryTest {
 
     @Test
     void thePiecesWhileVirtualisedAreNamedApartFromTheSolidOnes() {
-        assertEquals("secondFormCoreAirMiracleTopExp", CORE_AIR_PIECE);
+        assertEquals("secondFormCoreAirMiracleTop", CORE_AIR_PIECE);
         assertEquals(8, SAIL_AIR_PIECES.length);
         for (int sail = 0; sail < 8; sail++) {
-            assertEquals("secondFormSailAir" + sail + "MiracleTopExp", SAIL_AIR_PIECES[sail]);
+            assertEquals("secondFormSailAir" + sail + "MiracleTop", SAIL_AIR_PIECES[sail]);
             assertFalse(SAIL_AIR_PIECES[sail].equals(SAIL_PIECES[sail]), "an air piece is named like a solid one");
         }
     }

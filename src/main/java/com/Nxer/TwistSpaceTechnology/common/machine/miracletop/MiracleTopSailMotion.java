@@ -8,10 +8,10 @@ import org.joml.Vector3f;
 import org.joml.Vector3fc;
 
 /**
- * How the eight sails of the second shape of the Miracle Top (Experimental) move while the machine is virtualised:
+ * How the eight sails of the second shape of the Miracle Top move while the machine is virtualised:
  * the whole of them turning about one axis, and the halves of the 2×2×2 cube they are the corners of twisting now and
  * then. Plain arithmetic on JOML types, touching neither world state nor client classes, so it is covered by
- * {@code MiracleTopSailMotionTest}; {@code MiracleTopExpRenderer} draws by it.
+ * {@code MiracleTopSailMotionTest}; {@code MiracleTopRenderer} draws by it.
  * <p>
  * Everything here is counted the way {@link MiracleTopSecondFormLiteral} draws the shape, controller on top looking
  * up: {@code x} to its right, {@code y} up, {@code z} south. The carrier faces one fixed way whatever way the

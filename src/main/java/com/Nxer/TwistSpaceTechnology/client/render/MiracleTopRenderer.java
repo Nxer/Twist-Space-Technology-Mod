@@ -99,7 +99,7 @@ import tectech.util.FaceCulledRenderBlocks;
 import tectech.util.FaceVisibility;
 
 /**
- * Client-side TESR for {@link TileMiracleTopRender}. Of the first shape of the TST_MiracleTop_Exp it draws every
+ * Client-side TESR for {@link TileMiracleTopRender}. Of the first shape of the GT_TileEntity_MiracleTop it draws every
  * virtualised outer ring as a spinning ghost of the real blocks, and the force field that replaces the quantum glass
  * around the centre column of the shaft. Of the second shape it draws the eight sails turning about their axis and
  * twisting like the corners of a 2×2×2 cube, and the force field sphere that replaces the bubble.
@@ -117,7 +117,7 @@ import tectech.util.FaceVisibility;
  * glass, the iris, is split in two around the sphere the way the ring glass is around the tube.
  */
 @SideOnly(Side.CLIENT)
-public class MiracleTopExpRenderer extends TileEntitySpecialRenderer {
+public class MiracleTopRenderer extends TileEntitySpecialRenderer {
 
     private static final ShaderRecipe FADE_BYPASS = ShaderRecipe.of(RESOURCE_ROOT_ID, "fadebypass")
         .required(
@@ -247,10 +247,10 @@ public class MiracleTopExpRenderer extends TileEntitySpecialRenderer {
     private static boolean barrierMipmaps = false;
 
     public static void register() {
-        ClientRegistry.bindTileEntitySpecialRenderer(TileMiracleTopRender.class, new MiracleTopExpRenderer());
+        ClientRegistry.bindTileEntitySpecialRenderer(TileMiracleTopRender.class, new MiracleTopRenderer());
         // Nothing is baked here on purpose: GregTech chooses its shader profile during its own init, which may run
         // after this mod's init. The atlas hook fires once that has happened, and rendering bakes lazily on top.
-        RenderInit.onAtlasStitched(MiracleTopExpRenderer::reload);
+        RenderInit.onAtlasStitched(MiracleTopRenderer::reload);
     }
 
     /** Bakes the shader and drops the meshes so they are rebuilt on next use. Render thread only. */
@@ -261,12 +261,12 @@ public class MiracleTopExpRenderer extends TileEntitySpecialRenderer {
         try {
             fadeBypassShader = FADE_BYPASS.bake();
         } catch (RuntimeException e) {
-            LOG.error("MiracleTopExpRenderer: failed to bake the fadebypass shader; dynamic rings are disabled.", e);
+            LOG.error("MiracleTopRenderer: failed to bake the fadebypass shader; dynamic rings are disabled.", e);
             failedInit = true;
             return;
         }
         if (!fadeBypassShader.isValid()) {
-            LOG.error("MiracleTopExpRenderer: fadebypass shader failed to bake; dynamic rings are disabled.");
+            LOG.error("MiracleTopRenderer: fadebypass shader failed to bake; dynamic rings are disabled.");
             release();
             failedInit = true;
             return;
@@ -325,7 +325,7 @@ public class MiracleTopExpRenderer extends TileEntitySpecialRenderer {
             try {
                 mesh = bake(facing, fadeBypassShader.vertexFormat());
             } catch (Exception e) {
-                LOG.error("MiracleTopExpRenderer: failed to bake a dynamic ring mesh.", e);
+                LOG.error("MiracleTopRenderer: failed to bake a dynamic ring mesh.", e);
                 failedInit = true;
                 return null;
             }
@@ -404,7 +404,7 @@ public class MiracleTopExpRenderer extends TileEntitySpecialRenderer {
             try {
                 barrier = bakeBarrier(ringCount, fadeBypassShader.vertexFormat());
             } catch (RuntimeException | Error e) {
-                LOG.error("MiracleTopExpRenderer: failed to bake the force field mesh; it is left out.", e);
+                LOG.error("MiracleTopRenderer: failed to bake the force field mesh; it is left out.", e);
                 barrierFailed = true;
                 return null;
             }
@@ -439,7 +439,7 @@ public class MiracleTopExpRenderer extends TileEntitySpecialRenderer {
         }
     }
 
-    /** The same blocks the structure definition of TST_MiracleTop_Exp uses for the ring piece. */
+    /** The same blocks the structure definition of GT_TileEntity_MiracleTop uses for the ring piece. */
     private static Pair<Block, Integer> blockOf(char block) {
         return switch (block) {
             case 'A' -> Pair.of((Block) sBlockCasingsTT, 4);
@@ -749,7 +749,7 @@ public class MiracleTopExpRenderer extends TileEntitySpecialRenderer {
             GL30.glGenerateMipmap(GL11.GL_TEXTURE_2D);
             return true;
         } catch (RuntimeException | Error e) {
-            LOG.warn("MiracleTopExpRenderer: could not build mipmaps of the force field texture.", e);
+            LOG.warn("MiracleTopRenderer: could not build mipmaps of the force field texture.", e);
             return false;
         }
     }
@@ -865,7 +865,7 @@ public class MiracleTopExpRenderer extends TileEntitySpecialRenderer {
                 SAIL_MESHES[sail] = bakeSail(sail, format);
             }
         } catch (RuntimeException | Error e) {
-            LOG.error("MiracleTopExpRenderer: failed to bake the sails of the second shape; they are left out.", e);
+            LOG.error("MiracleTopRenderer: failed to bake the sails of the second shape; they are left out.", e);
             releaseSails();
             sailsFailed = true;
             return false;
@@ -954,7 +954,7 @@ public class MiracleTopExpRenderer extends TileEntitySpecialRenderer {
         }
     }
 
-    /** The same blocks the structure definition of TST_MiracleTop_Exp uses for the pieces of the sails. */
+    /** The same blocks the structure definition of GT_TileEntity_MiracleTop uses for the pieces of the sails. */
     private static Pair<Block, Integer> sailBlockOf(char block) {
         return switch (block) {
             case SKELETON -> Pair.of((Block) sBlockCasingsTT, 4);
@@ -1083,7 +1083,7 @@ public class MiracleTopExpRenderer extends TileEntitySpecialRenderer {
             try {
                 sphere = bakeQuads(sphereVertices(divisions), fadeBypassShader.vertexFormat());
             } catch (RuntimeException | Error e) {
-                LOG.error("MiracleTopExpRenderer: failed to bake the force field sphere; it is left out.", e);
+                LOG.error("MiracleTopRenderer: failed to bake the force field sphere; it is left out.", e);
                 sphereFailed = true;
                 return null;
             }

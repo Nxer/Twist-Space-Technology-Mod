@@ -17,7 +17,8 @@ import net.minecraft.util.AxisAlignedBB;
 import com.gtnewhorizon.structurelib.alignment.enumerable.ExtendedFacing;
 
 /**
- * TileEntity holding the parameters of the dynamic structure animation of TST_MiracleTop_Exp: of its first shape the
+ * TileEntity holding the parameters of the dynamic structure animation of GT_TileEntity_MiracleTop: of its first shape
+ * the
  * rings, of its second the sails, their twists and the force field sphere.
  * Pure parameter holder; animation angles are derived client-side from GT animation ticks and the settings kept here.
  */

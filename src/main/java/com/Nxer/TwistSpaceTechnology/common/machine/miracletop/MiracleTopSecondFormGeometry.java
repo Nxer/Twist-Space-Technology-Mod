@@ -13,7 +13,7 @@ import static com.Nxer.TwistSpaceTechnology.common.machine.miracletop.MiracleTop
 import com.gtnewhorizon.structurelib.alignment.enumerable.ExtendedFacing;
 
 /**
- * How the pieces of the second shape of the Miracle Top (Experimental) are laid out: the core right behind the
+ * How the pieces of the second shape of the Miracle Top are laid out: the core right behind the
  * controller, and eight sails around it that are all mirrors of the one written out in
  * {@link MiracleTopSecondFormLiteral}. Plain work on strings, touching neither world state nor client classes, so it
  * is covered by {@code MiracleTopSecondFormGeometryTest}.
@@ -36,7 +36,7 @@ public final class MiracleTopSecondFormGeometry {
 
     private MiracleTopSecondFormGeometry() {}
 
-    public static final String CORE_PIECE = "secondFormCoreMiracleTopExp";
+    public static final String CORE_PIECE = "secondFormCoreMiracleTop";
 
     /**
      * Structure level the preview shows the second shape at: NEI offers a trigger stack of this size. A preview
@@ -84,7 +84,7 @@ public final class MiracleTopSecondFormGeometry {
         sailShape(4), sailShape(5), sailShape(6), sailShape(7) };
 
     private static String sailPiece(int sail) {
-        return "secondFormSail" + sail + "MiracleTopExp";
+        return "secondFormSail" + sail + "MiracleTop";
     }
 
     /** Number of the sail that is the written-out one mirrored along the given axes. */
@@ -140,16 +140,16 @@ public final class MiracleTopSecondFormGeometry {
     // region The shape while the machine is virtualised
 
     /** The core while the machine is virtualised: the bubble gone, the carrier in the middle of it. */
-    public static final String CORE_AIR_PIECE = "secondFormCoreAirMiracleTopExp";
+    public static final String CORE_AIR_PIECE = "secondFormCoreAirMiracleTop";
     public static final String[][] CORE_SHAPE_AIR = withTheBubbleHollowedOut(CORE_SHAPE);
 
     /**
      * The eight sails while the machine is virtualised: every block of them gone, in the order of {@link #sailIndex}.
      */
-    public static final String[] SAIL_AIR_PIECES = new String[] { "secondFormSailAir0MiracleTopExp",
-        "secondFormSailAir1MiracleTopExp", "secondFormSailAir2MiracleTopExp", "secondFormSailAir3MiracleTopExp",
-        "secondFormSailAir4MiracleTopExp", "secondFormSailAir5MiracleTopExp", "secondFormSailAir6MiracleTopExp",
-        "secondFormSailAir7MiracleTopExp" };
+    public static final String[] SAIL_AIR_PIECES = new String[] { "secondFormSailAir0MiracleTop",
+        "secondFormSailAir1MiracleTop", "secondFormSailAir2MiracleTop", "secondFormSailAir3MiracleTop",
+        "secondFormSailAir4MiracleTop", "secondFormSailAir5MiracleTop", "secondFormSailAir6MiracleTop",
+        "secondFormSailAir7MiracleTop" };
     public static final String[][][] SAILS_AIR = new String[][][] { withEveryBlockTakenOut(SAILS[0]),
         withEveryBlockTakenOut(SAILS[1]), withEveryBlockTakenOut(SAILS[2]), withEveryBlockTakenOut(SAILS[3]),
         withEveryBlockTakenOut(SAILS[4]), withEveryBlockTakenOut(SAILS[5]), withEveryBlockTakenOut(SAILS[6]),

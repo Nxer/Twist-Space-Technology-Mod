@@ -278,7 +278,6 @@ public enum GTCMItemList {
     IntensifyChemicalDistorter,
     PreciseHighEnergyPhotonicQuantumMaster,
     MiracleTop,
-    MiracleTopExp,
     MagneticDrivePressureFormer,
     PhysicalFormSwitcher,
     MagneticMixer,

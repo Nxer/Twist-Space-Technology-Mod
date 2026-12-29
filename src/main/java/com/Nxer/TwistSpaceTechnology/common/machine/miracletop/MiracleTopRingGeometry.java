@@ -13,7 +13,8 @@ import org.joml.Vector4f;
 import com.gtnewhorizon.structurelib.alignment.enumerable.ExtendedFacing;
 
 /**
- * Pure geometry of the {@link com.Nxer.TwistSpaceTechnology.common.machine.TST_MiracleTop_Exp}: the virtualised outer
+ * Pure geometry of the {@link com.Nxer.TwistSpaceTechnology.common.machine.GT_TileEntity_MiracleTop}: the virtualised
+ * outer
  * ring (the piece itself, the sides of it a ghost mesh has to keep, and the spin of one ring), the tube of quantum
  * glass around the centre column of the shaft, and the force field the client draws in place of that tube. All of it
  * is shared by the machine (structure definition, putting blocks back) and the client renderer (mesh baking), and
@@ -39,7 +40,7 @@ public final class MiracleTopRingGeometry {
 
     /** Fewest rings a machine can have: the first, round the main core, and the last, round the end core. */
     public static final int MIN_RINGS = 2;
-    /** Most rings a machine can have: TST_MiracleTop_Exp probes up to sixteen. */
+    /** Most rings a machine can have: GT_TileEntity_MiracleTop probes up to sixteen. */
     public static final int MAX_RINGS = 16;
 
     /**
