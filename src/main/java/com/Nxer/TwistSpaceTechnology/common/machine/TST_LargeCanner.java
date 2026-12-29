@@ -23,11 +23,9 @@ import net.minecraftforge.common.util.ForgeDirection;
 import com.Nxer.TwistSpaceTechnology.common.machine.MachineTexture.TSTControllerTextures;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_MultiMachineBase;
 import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
-import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
-import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
-import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
@@ -53,23 +51,27 @@ public class TST_LargeCanner extends GTCM_MultiMachineBase<TST_LargeCanner> {
     // # Large Canner
     // #zh_CN 大型装罐机
     public static final String MACHINE_ID = "LargeCanner";
-    private static final MachineText TEXT = new MachineText(MACHINE_ID);
 
     public static final class Settings extends MachineSettings {
 
         public Settings(ConfigReader reader) {
             super(reader, MACHINE_ID);
+            perfectOverclock(true);
         }
+    }
+
+    private static Settings settings() {
+        return TstConfig.machine(Settings.class);
     }
 
     // region Class Constructor
     public TST_LargeCanner(int id) {
-        super(id, TEXT);
+        super(id, settings().text);
         registerTooltipCredits(new ID[] { ID.SNOW_DREAM, ID.NXER });
     }
 
     public TST_LargeCanner(String aName) {
-        super(aName, TEXT);
+        super(aName, settings().text);
     }
 
     @Override
@@ -170,11 +172,6 @@ public class TST_LargeCanner extends GTCM_MultiMachineBase<TST_LargeCanner> {
         return Integer.MAX_VALUE;
     }
 
-    @Override
-    protected boolean isEnablePerfectOverclock() {
-        return true;
-    }
-
     // endregion
 
     // region NBT
@@ -215,28 +212,29 @@ public class TST_LargeCanner extends GTCM_MultiMachineBase<TST_LargeCanner> {
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        final TSTMultiblockTooltipBuilder tt = new TSTMultiblockTooltipBuilder();
-        // spotless:off
-        // #tr tst.machine.LargeCanner.tooltip.machine_type
-        // # Fluid/Solid Canner
-        // #zh_CN 流体/固体装罐机
-        tt.addMachineType(TSTUtils.tr("tst.machine.LargeCanner.tooltip.machine_type"))
-            // #tr tst.machine.LargeCanner.tooltip.controller
+        var cfg = settings();
+        return cfg.tooltip()
+            // spotless:off
+            // #tr
+            // # Fluid/Solid Canner
+            // #zh_CN 流体/固体装罐机
+            .addMachineType()
+            // #tr
             // # Controller block for the Large Canner
             // #zh_CN 大型灌装机的控制方块
-            .addInfo(TSTUtils.tr("tst.machine.LargeCanner.tooltip.controller"))
-            // #tr tst.machine.LargeCanner.tooltip.info.01
+            .addControllerInfo()
+            // #tr
             // # "Use unimaginable force to press items into containers!"
             // #zh_CN "使用超乎想象的力量把物品压入容器中！”
-            .addInfo(TSTUtils.tr("tst.machine.LargeCanner.tooltip.info.01"))
-            // #tr tst.machine.LargeCanner.tooltip.info.02
+            .addInfo(1)
+            // #tr
             // # Having almost infinite parallelism!
             // #zh_CN 拥有近乎无限的并行！
-            .addInfo(TSTUtils.tr("tst.machine.LargeCanner.tooltip.info.02"))
-            // #tr tst.machine.LargeCanner.tooltip.info.03
+            .addInfo(2)
+            // #tr
             // # Please use a screwdriver to switch modes.
             // #zh_CN 请使用螺丝刀来切换模式。
-            .addInfo(TSTUtils.tr("tst.machine.LargeCanner.tooltip.info.03"))
+            .addInfo(3)
             .beginStructureBlock(shapeMain)
             .addInputBus(TSTSharedLocalization.Structure.textUseBlueprint)
             .addOutputBus(TSTSharedLocalization.Structure.textUseBlueprint)
@@ -245,7 +243,6 @@ public class TST_LargeCanner extends GTCM_MultiMachineBase<TST_LargeCanner> {
             .addEnergyHatch(TSTSharedLocalization.Structure.textUseBlueprint)
             .toolTipFinisher();
         // spotless:on
-        return tt;
     }
 
     // endregion

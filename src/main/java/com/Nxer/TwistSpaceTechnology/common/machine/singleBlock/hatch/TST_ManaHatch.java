@@ -1,27 +1,23 @@
 package com.Nxer.TwistSpaceTechnology.common.machine.singleBlock.hatch;
 
-import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.General.FluidCapacity;
-import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.General.HatchTier;
+import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.General.fluidCapacity;
+import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.General.hatchTier;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTTooltipCredit.Role.AUTHOR;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTTooltipCredit.Role.MAINTAINER;
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
-
-import java.util.ArrayList;
-import java.util.List;
 
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.FluidStack;
 
 import org.jetbrains.annotations.Nullable;
 
 import com.Nxer.TwistSpaceTechnology.common.material.MaterialPool;
-import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTTooltipCredit;
 
@@ -38,13 +34,19 @@ import vazkii.botania.common.block.tile.mana.TilePool;
 @SkipGenerateDescription
 public class TST_ManaHatch extends MTEHatchInput implements TSTTooltipCredit {
 
+    // #tr name
+    // # Mana Hatch
+    // #zh_CN Mana Hatch
+    public static final String MACHINE_ID = "ManaHatch";
+    private static final MachineText TEXT = new MachineText(MACHINE_ID);
+
     private boolean isLiquidizerMode;
     private static FluidStack fluidMana;
     private static final int MAX_TRANS_RATE = 50;
     public static final ITexture TEXTURE = TextureFactory.of(TexturesGtBlock.Overlay_Hatch_Muffler_Adv);
 
-    public TST_ManaHatch(int aID, String aName, String aNameRegional, int aTier) {
-        super(aID, aName, aNameRegional, aTier);
+    public TST_ManaHatch(int id, int tier) {
+        super(id, TEXT.registrationName(), TEXT.tr("name"), tier);
         registerTooltipCredits(AUTHOR, ID.THE__FLAMES, MAINTAINER, ID.KERIILS);
     }
 
@@ -120,52 +122,32 @@ public class TST_ManaHatch extends MTEHatchInput implements TSTTooltipCredit {
         ItemStack aTool) {
         super.onScrewdriverRightClick(side, aPlayer, aX, aY, aZ, aTool);
         isLiquidizerMode = !isLiquidizerMode;
-        // #tr tst.machine.ManaHatch.mode.0
+        // #tr mode.0
         // # Mode: Liquidizer
         // #zh_CN Liquidizer Mode
 
-        // #tr tst.machine.ManaHatch.mode.1
+        // #tr mode.1
         // # Mode: Magicalizer
         // #zh_CN Magicalizer Mode
-        GTUtility.sendChatTrans(
-            aPlayer,
-            StatCollector.translateToLocal("tst.machine.ManaHatch.mode." + (isLiquidizerMode ? 0 : 1)));
+        GTUtility.sendChatTrans(aPlayer, TEXT.key("mode." + (isLiquidizerMode ? 0 : 1)));
     }
 
     @Override
-    public synchronized String[] getDescription() {
-        String[] mDescriptionArray = new String[] { FluidCapacity + formatNumber(getCapacity()) + "L" };
-        final String[] hatchTierString = new String[] { HatchTier + GTUtility.getColoredTierNameFromTier(mTier) };
-
-        String[] aCustomTips = getCustomTooltip();
-        final String[] desc = new String[mDescriptionArray.length + aCustomTips.length + 1];
-        System.arraycopy(mDescriptionArray, 0, desc, 0, mDescriptionArray.length);
-        System.arraycopy(hatchTierString, 0, desc, mDescriptionArray.length, 1);
-        System.arraycopy(aCustomTips, 0, desc, mDescriptionArray.length + 1, aCustomTips.length);
-        return desc;
-    }
-
-    public String[] getCustomTooltip() {
-        List<String> aTooltip = new ArrayList<>();
-
-        // #tr tst.machine.ManaHatch.tooltip.info.01
-        // # Mana transform hatch
-        // #zh_CN 魔力转换阀
-        aTooltip.add(TSTUtils.tr("tst.machine.ManaHatch.tooltip.info.01"));
-
-        // #tr tst.machine.ManaHatch.tooltip.info.02
-        // # Transform mana up to 10000 mana or 1000L every second
-        // #zh_CN 每秒至多转换1000L液态魔力/10000mana.
-        aTooltip.add(TSTUtils.tr("tst.machine.ManaHatch.tooltip.info.02"));
-
-        // #tr tst.machine.ManaHatch.tooltip.info.03
-        // # Need to facing at a mana pool to work.
-        // #zh_CN 需要正面朝向魔力池来工作.
-        aTooltip.add(TSTUtils.tr("tst.machine.ManaHatch.tooltip.info.03"));
-
-        aTooltip.add(TSTSharedLocalization.MachineTooltip.textScrewdriverChangeMode);
-
-        return aTooltip.toArray(new String[0]);
+    public String[] getDescription() {
+        return new String[] { fluidCapacity() + formatNumber(getCapacity()) + "L",
+            hatchTier() + GTUtility.getColoredTierNameFromTier(mTier),
+            // #tr
+            // # Mana transform hatch
+            // #zh_CN 魔力转换阀
+            TEXT.info(1),
+            // #tr
+            // # Transform mana up to 10000 mana or 1000L every second
+            // #zh_CN 每秒至多转换1000L液态魔力/10000mana.
+            TEXT.info(2),
+            // #tr
+            // # Need to facing at a mana pool to work.
+            // #zh_CN 需要正面朝向魔力池来工作.
+            TEXT.info(3), TSTSharedLocalization.MachineTooltip.screwdriverChangeMode() };
     }
 
     @Override

@@ -39,12 +39,16 @@ public class TSTSharedLocalization {
         // #tr tst.shared.general.fluid_capacity
         // # Capacity:
         // #zh_CN 容量:
-        public static final String FluidCapacity = TSTUtils.tr("tst.shared.general.fluid_capacity");
+        public static String fluidCapacity() {
+            return TSTUtils.tr("tst.shared.general.fluid_capacity");
+        }
 
         // #tr tst.shared.general.hatch_tier
         // # Hatch Tier:
         // #zh_CN 仓室等级:
-        public static final String HatchTier = TSTUtils.tr("tst.shared.general.hatch_tier");
+        public static String hatchTier() {
+            return TSTUtils.tr("tst.shared.general.hatch_tier");
+        }
 
         // #tr tst.shared.general.kelvin
         // # K
@@ -54,7 +58,9 @@ public class TSTSharedLocalization {
         // #tr tst.shared.general.auto_separation
         // # Automatically separate inputs
         // #zh_CN 自动隔离输入
-        public static final String AutoSeparation = TSTUtils.tr("tst.shared.general.auto_separation");
+        public static String autoSeparation() {
+            return TSTUtils.tr("tst.shared.general.auto_separation");
+        }
 
         // #tr tst.shared.general.text_separating_line
         // # {\GOLD}-----------------------------------------
@@ -64,7 +70,9 @@ public class TSTSharedLocalization {
         // #tr tst.shared.general.word_parallel
         // # Parallel
         // #zh_CN 并行
-        public static final String Word_Parallel = TSTUtils.tr("tst.shared.general.word_parallel");
+        public static String parallelUnit() {
+            return TSTUtils.tr("tst.shared.general.word_parallel");
+        }
 
         // #tr tst.shared.general.word_overclock
         // # Overclock
@@ -187,7 +195,11 @@ public class TSTSharedLocalization {
         // #tr tst.shared.waila.current_eu_cost
         // # Current EU Cost
         // #zh_CN 当前EU消耗
-        public static final String Waila_CurrentEuCost = TSTUtils.tr("tst.shared.waila.current_eu_cost");
+        public static String currentEuCost() {
+            return TSTUtils.tr("tst.shared.waila.current_eu_cost");
+        }
+
+        public static final String Waila_CurrentEuCost = currentEuCost();
     }
 
     public static class Structure {
@@ -307,17 +319,25 @@ public class TSTSharedLocalization {
         // #tr tst.shared.machine_tooltip.mark_twist_space_technology_tec_tech
         // # {\AQUA}{\BOLD}Twist Space Technology : {\RESET}Tech
         // #zh_CN {\AQUA}{\BOLD}Twist Space Technology : {\RESET}{\BLUE}Tec{\DARK_BLUE}Tech
-        public static final String Mark_TwistSpaceTechnology_TecTech = TSTUtils.tr("tst.shared.machine_tooltip.mark_twist_space_technology_tec_tech");
+        public static String tecTechMark() {
+            return TSTUtils.tr("tst.shared.machine_tooltip.mark_twist_space_technology_tec_tech");
+        }
 
         // #tr tst.shared.machine_tooltip.mark_tec_tech_elemental_matter
         // # {\BLUE}Tec{\DARK_BLUE}Tech{\BLUE}: Elemental Matter
         // #zh_CN {\BLUE}Tec{\DARK_BLUE}Tech{\BLUE}: 元素物质
-        public static final String Mark_TecTech_ElementalMatter = TSTUtils.tr("tst.shared.machine_tooltip.mark_tec_tech_elemental_matter");
+        public static String elementalMatterMark() {
+            return TSTUtils.tr("tst.shared.machine_tooltip.mark_tec_tech_elemental_matter");
+        }
 
         // #tr tst.shared.machine_tooltip.text_screwdriver_change_mode
         // # Use screwdriver to change mode.
         // #zh_CN 使用螺丝刀切换模式.
-        public static final String textScrewdriverChangeMode = TSTUtils.tr("tst.shared.machine_tooltip.text_screwdriver_change_mode");
+        public static String screwdriverChangeMode() {
+            return TSTUtils.tr("tst.shared.machine_tooltip.text_screwdriver_change_mode");
+        }
+
+        public static final String textScrewdriverChangeMode = screwdriverChangeMode();
 
         // #tr tst.shared.machine_tooltip.tooltip_glass_tier_limit_energy_hatch_tier
         // # The Glass Tier limit the Energy hatch voltage Tier.
@@ -346,20 +366,6 @@ public class TSTSharedLocalization {
             // # Upgraded
             // #zh_CN 已升级
             return TSTUtils.tr("tst.shared.machine_tooltip.upgraded");
-        }
-
-        public static String temporaryController() {
-            // #tr tst.shared.machine_tooltip.temporary_controller
-            // # {\RED}Temporary controller; will be removed in the next update!
-            // #zh_CN {\RED}临时控制器, 将在下个版本移除!
-            return TSTUtils.tr("tst.shared.machine_tooltip.temporary_controller");
-        }
-
-        public static String replacementController() {
-            // #tr tst.shared.machine_tooltip.replacement_controller
-            // # {\RED}See NEI for the replacement controller and conversion recipes.
-            // #zh_CN {\RED}请在NEI查看替代控制器及转换配方.
-            return TSTUtils.tr("tst.shared.machine_tooltip.replacement_controller");
         }
 
     }

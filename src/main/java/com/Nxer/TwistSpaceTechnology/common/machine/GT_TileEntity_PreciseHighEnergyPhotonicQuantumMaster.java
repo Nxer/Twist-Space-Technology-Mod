@@ -65,7 +65,6 @@ public class GT_TileEntity_PreciseHighEnergyPhotonicQuantumMaster
     // # Precise High-Energy Photonic Quantum Master
     // #zh_CN 精密高能光量子掌控者
     public static final String MACHINE_ID = "PreciseHighEnergyPhotonicQuantumMaster";
-    private static final MachineText TEXT = new MachineText(MACHINE_ID);
 
     public static final class Settings extends MachineSettings {
 
@@ -118,12 +117,12 @@ public class GT_TileEntity_PreciseHighEnergyPhotonicQuantumMaster
 
     // region Class Constructor
     public GT_TileEntity_PreciseHighEnergyPhotonicQuantumMaster(int id) {
-        super(id, TEXT);
+        super(id, settings().text);
         registerTooltipCredits(ID.NXER);
     }
 
     public GT_TileEntity_PreciseHighEnergyPhotonicQuantumMaster(String aName) {
-        super(aName, TEXT);
+        super(aName, settings().text);
     }
 
     @Override
@@ -378,7 +377,7 @@ public class GT_TileEntity_PreciseHighEnergyPhotonicQuantumMaster
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         var cfg = settings();
-        var tt = TEXT.tooltip();
+        var tt = cfg.text.tooltip();
         // spotless:off
         // #tr
         // # Photon Controller/Laser Engraver
@@ -431,7 +430,7 @@ public class GT_TileEntity_PreciseHighEnergyPhotonicQuantumMaster
             // #tr
             // # Upgrade module casing at backside area wrapped by AdvIrPlated Casing
             // #zh_CN Upgrade module casing at backside area wrapped by AdvIrPlated Casing
-            .addCasingInfoRange(TEXT.structure(1), 0, 25, false)
+            .addCasingInfoRange(cfg.text.structure(1), 0, 25, false)
             .addInputHatch(TSTSharedLocalization.Structure.textCenterOfLRSides, 2)
             .addOutputHatch(TSTSharedLocalization.Structure.textCenterOfLRSides, 2)
             .addInputBus(TSTSharedLocalization.Structure.textCenterOfLRSides, 2)
@@ -439,7 +438,7 @@ public class GT_TileEntity_PreciseHighEnergyPhotonicQuantumMaster
             // #tr
             // # High Power Casing area of up and down side
             // #zh_CN 上下两侧的超能机械方块区域
-            .addEnergyHatch(TEXT.structure(2), 3)
+            .addEnergyHatch(cfg.text.structure(2), 3)
             .toolTipFinisher();
         // spotless:on
         return tt;

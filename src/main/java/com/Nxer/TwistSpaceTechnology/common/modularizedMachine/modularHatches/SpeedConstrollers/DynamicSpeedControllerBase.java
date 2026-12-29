@@ -3,13 +3,14 @@ package com.Nxer.TwistSpaceTechnology.common.modularizedMachine.modularHatches.S
 import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.ModularizedMachineLogic.IModularizedMachine;
 import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.ModularizedMachineLogic.ModularizedMachineBase;
 import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.modularHatches.IDynamicModularHatch;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 
 import gregtech.api.interfaces.ITexture;
 
 public abstract class DynamicSpeedControllerBase extends SpeedControllerBase implements IDynamicModularHatch {
 
-    public DynamicSpeedControllerBase(int aID, String aName, String aNameRegional, int aTier) {
-        super(aID, aName, aNameRegional, aTier);
+    protected DynamicSpeedControllerBase(int id, int tier, MachineText text) {
+        super(id, tier, text);
     }
 
     public DynamicSpeedControllerBase(String aName, int aTier, String[] aDescription, ITexture[][][] aTextures) {

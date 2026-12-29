@@ -81,7 +81,6 @@ public class TST_MiracleDoor extends WirelessEnergyMultiMachineBase<TST_MiracleD
     // # Miracle Door
     // #zh_CN 奇迹之门
     public static final String MACHINE_ID = "MiracleDoor";
-    private static final MachineText TEXT = new MachineText(MACHINE_ID);
 
     public static final class Settings extends MachineSettings {
 
@@ -125,12 +124,12 @@ public class TST_MiracleDoor extends WirelessEnergyMultiMachineBase<TST_MiracleD
 
     // region Class Constructor
     public TST_MiracleDoor(int id) {
-        super(id, TEXT);
+        super(id, settings().text);
         registerTooltipCredits(ID.NXER);
     }
 
     public TST_MiracleDoor(String aName) {
-        super(aName, TEXT);
+        super(aName, settings().text);
     }
 
     @Override
@@ -589,7 +588,7 @@ public class TST_MiracleDoor extends WirelessEnergyMultiMachineBase<TST_MiracleD
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         var cfg = settings();
-        var tt = TEXT.tooltip();
+        var tt = cfg.text.tooltip();
         // spotless:off
         // #tr
         // # Stellar Forge | Stellar Forge : Alloy Smelter

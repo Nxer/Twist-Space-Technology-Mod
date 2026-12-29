@@ -6,6 +6,7 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraftforge.common.util.ForgeDirection;
 
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.gtnewhorizons.modularui.api.drawable.IDrawable;
 import com.gtnewhorizons.modularui.api.screen.ModularWindow;
 import com.gtnewhorizons.modularui.api.screen.UIBuildContext;
@@ -20,9 +21,8 @@ import gregtech.api.render.TextureFactory;
 
 public abstract class TST_BottledChaosAuthorizationHatch extends MTEHatch implements IAddUIWidgets {
 
-    protected TST_BottledChaosAuthorizationHatch(int id, String name, String nameRegional, int tier,
-        String[] description) {
-        super(id, name, nameRegional, tier, 1, description);
+    protected TST_BottledChaosAuthorizationHatch(int id, int tier, MachineText text) {
+        super(id, text.registrationName(), text.tr("name"), tier, 1, (String[]) null);
     }
 
     protected TST_BottledChaosAuthorizationHatch(String name, int tier, String[] description, ITexture[][][] textures) {

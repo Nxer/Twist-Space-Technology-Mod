@@ -31,8 +31,6 @@ import org.jetbrains.annotations.NotNull;
 
 import com.Nxer.TwistSpaceTechnology.common.machine.MachineTexture.TSTControllerTextures;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_MultiMachineBase;
-import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.processingLogics.GTCM_ProcessingLogic;
-import com.Nxer.TwistSpaceTechnology.common.misc.OverclockType;
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.GTCMRecipe;
 import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
 import com.Nxer.TwistSpaceTechnology.config.TstConfig;
@@ -79,7 +77,6 @@ public class TST_IntegratedAssemblyMatrix extends GTCM_MultiMachineBase<TST_Inte
     // # Integrated Assembly Matrix
     // #zh_CN 集成装配矩阵
     public static final String MACHINE_ID = "IntegratedAssemblyMatrix";
-    private static final MachineText TEXT = new MachineText(MACHINE_ID);
 
     public static final class Settings extends MachineSettings {
 
@@ -111,12 +108,12 @@ public class TST_IntegratedAssemblyMatrix extends GTCM_MultiMachineBase<TST_Inte
 
     // region Class Constructor
     public TST_IntegratedAssemblyMatrix(int id) {
-        super(id, TEXT);
+        super(id, settings().text);
         registerTooltipCredits(ID.NXER);
     }
 
     public TST_IntegratedAssemblyMatrix(String aName) {
-        super(aName, TEXT);
+        super(aName, settings().text);
     }
 
     @Override
@@ -231,18 +228,7 @@ public class TST_IntegratedAssemblyMatrix extends GTCM_MultiMachineBase<TST_Inte
 
     @Override
     protected ProcessingLogic createProcessingLogic() {
-        return new GTCM_ProcessingLogic() {
-
-            @NotNull
-            @Override
-            public CheckRecipeResult process() {
-
-                setEuModifier(getEuModifier());
-                setSpeedBonus(getSpeedBonus());
-                setOverclockType(
-                    isEnablePerfectOverclock() ? OverclockType.PerfectOverclock : OverclockType.NormalOverclock);
-                return super.process();
-            }
+        return new MachineProcessingLogic() {
 
             @NotNull
             @Override
@@ -397,7 +383,7 @@ public class TST_IntegratedAssemblyMatrix extends GTCM_MultiMachineBase<TST_Inte
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         var cfg = settings();
-        return TEXT.tooltip()
+        return cfg.text.tooltip()
             // spotless:off
             // #tr
             // # Assembly Line

@@ -4,8 +4,8 @@ import static gregtech.api.enums.Textures.BlockIcons.OVERLAYS_ENERGY_ON_WIRELESS
 
 import net.minecraft.util.EnumChatFormatting;
 
-import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTTooltipCredit;
 
 import gregtech.api.interfaces.ITexture;
@@ -18,14 +18,20 @@ import tectech.thing.metaTileEntity.hatch.MTEHatchWirelessDynamoMulti;
 @SkipGenerateDescription
 public class GT_Hatch_InfiniteWirelessDynamoHatch extends MTEHatchWirelessDynamoMulti implements TSTTooltipCredit {
 
+    // #tr name
+    // # Infinite Wireless Dynamo Hatch
+    // #zh_CN 无限无线动力仓
+    public static final String MACHINE_ID = "InfiniteWirelessDynamoHatch";
+    private static final MachineText TEXT = new MachineText(MACHINE_ID);
+
     // region Class Constructor
     public GT_Hatch_InfiniteWirelessDynamoHatch(String aName, byte aTier, String[] aDescription,
         ITexture[][][] aTextures) {
         super(aName, aTier, 65536, aDescription, aTextures);
     }
 
-    public GT_Hatch_InfiniteWirelessDynamoHatch(int aID, String aName, String aNameRegional, int aTier) {
-        super(aID, aName, aNameRegional, aTier, 65536);
+    public GT_Hatch_InfiniteWirelessDynamoHatch(int id, int tier) {
+        super(id, TEXT.registrationName(), TEXT.tr("name"), tier, 65536);
         registerTooltipCredits(ID.NXER);
     }
 
@@ -65,11 +71,11 @@ public class GT_Hatch_InfiniteWirelessDynamoHatch extends MTEHatchWirelessDynamo
     // region General
     @Override
     public String[] getDescription() {
-        // #tr tst.machine.InfiniteWirelessDynamoHatch.tooltip.info.01
-        // # Infinite output voltage limit.
-        // #zh_CN 无限输出电压限制.
         return MTEHatch.formatEnergyInfoDesc(
-            EnumChatFormatting.WHITE + TSTUtils.tr("tst.machine.InfiniteWirelessDynamoHatch.tooltip.info.01"),
+            // #tr
+            // # Infinite output voltage limit.
+            // #zh_CN 无限输出电压限制.
+            EnumChatFormatting.WHITE + TEXT.info(1),
             true,
             mTier,
             maxAmperes,

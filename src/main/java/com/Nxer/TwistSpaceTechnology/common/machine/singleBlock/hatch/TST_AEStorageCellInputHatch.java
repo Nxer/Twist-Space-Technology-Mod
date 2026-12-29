@@ -96,7 +96,8 @@ public class TST_AEStorageCellInputHatch extends MTEHatchInputME
     private final long[] pullableAmounts = new long[TST_AEStorageCellHelper.MAX_TYPES];
     private final boolean[] displayedThisRecipe = new boolean[TST_AEStorageCellHelper.MAX_TYPES];
     private int[] segmentAllocations = new int[TST_AEStorageCellHelper.MAX_TYPES];
-    private final int configuredTier;
+    // GT fixes the registration tier for ME hatches. Preserve the requested tier when placing the hatch.
+    private final int placementTier;
     private TST_AEStorageCellHelper.PullMode pullMode = TST_AEStorageCellHelper.PullMode.GT_SINGLE_STACK;
     private TST_AEStorageCellHelper.PullMode recipePullMode = TST_AEStorageCellHelper.PullMode.GT_SINGLE_STACK;
     private boolean storageCellPresent;
@@ -107,28 +108,25 @@ public class TST_AEStorageCellInputHatch extends MTEHatchInputME
     private boolean showRecipeRemainder;
     private long lastGuiAmountRefreshTick = Long.MIN_VALUE;
 
-    public TST_AEStorageCellInputHatch(int id) {
-        this(id, "Name" + MACHINE_ID, TEXT.tr("name"), 9);
-    }
-
-    public TST_AEStorageCellInputHatch(int id, String name, String nameRegional, int tier) {
-        super(id, true, name, nameRegional);
-        configuredTier = tier;
+    public TST_AEStorageCellInputHatch(int id, int tier) {
+        super(id, true, TEXT.registrationName(), TEXT.tr("name"));
+        placementTier = tier;
         registerTooltipCredits(ID.GODERIUM);
     }
 
     public TST_AEStorageCellInputHatch(String name, int tier, String[] description, ITexture[][][] textures) {
         super(name, true, tier, description, textures);
-        configuredTier = tier;
+        placementTier = tier;
     }
 
-    private static TST_AEStorageCellInputBus.Settings settings() {
-        return TstConfig.machine(TST_AEStorageCellInputBus.Settings.class);
+    private static int maxSegments() {
+        return TstConfig.machine(TST_AEStorageCellInputBus.Settings.class).maxSegments;
     }
 
-    private static String[] createDescription() {
+    @Override
+    public String[] getDescription() {
         return new String[] {
-            TSTSharedLocalization.General.HatchTier + " " + TSTSharedFormat.getTierName(VoltageIndex.UIV),
+            TSTSharedLocalization.General.hatchTier() + " " + TSTSharedFormat.getTierName(getTierForStructure()),
             // #tr
             // # Advanced stocking input hatch upgrade for multiblock fluid input
             // #zh_CN 进阶存储输入仓的升级版，为多方块机器输入流体
@@ -144,7 +142,7 @@ public class TST_AEStorageCellInputHatch extends MTEHatchInputME
             // #tr
             // # Per recipe, TST machines handle %s x 2147483647 L in total
             // #zh_CN 单次配方TST机器合计最多处理%s x 2147483647 L流体
-            TEXT.info(4, settings().maxSegments),
+            TEXT.info(4, maxSegments()),
             // #tr
             // # Supported special processing can use the full stored amount
             // #zh_CN 支持的特殊处理可使用完整库存数量
@@ -153,12 +151,7 @@ public class TST_AEStorageCellInputHatch extends MTEHatchInputME
 
     @Override
     public MetaTileEntity newMetaEntity(IGregTechTileEntity tileEntity) {
-        return new TST_AEStorageCellInputHatch(mName, configuredTier, mDescriptionArray, mTextures);
-    }
-
-    @Override
-    public String[] getDescription() {
-        return createDescription();
+        return new TST_AEStorageCellInputHatch(mName, placementTier, mDescriptionArray, mTextures);
     }
 
     @Override
@@ -984,7 +977,7 @@ public class TST_AEStorageCellInputHatch extends MTEHatchInputME
         if (!processingRecipe && !showRecipeRemainder) refreshSelectedContents(hasStorageCell());
         tag.setLong(
             "cacheCapacity",
-            TST_AEStorageCellHelper.limitPullableAmount(Long.MAX_VALUE, settings().maxSegments, pullMode));
+            TST_AEStorageCellHelper.limitPullableAmount(Long.MAX_VALUE, maxSegments(), pullMode));
 
         List<Integer> entries = new ArrayList<>();
         for (int i = 0; i < selectedContents.length; i++) {
@@ -1131,7 +1124,7 @@ public class TST_AEStorageCellInputHatch extends MTEHatchInputME
         for (int i = 0; i < selectedContents.length; i++) {
             if (selectedContents[i] != null) availableAmounts[i] = selectedContents[i].availableAmount;
         }
-        segmentAllocations = TST_AEStorageCellHelper.distributeIntSegments(availableAmounts, settings().maxSegments);
+        segmentAllocations = TST_AEStorageCellHelper.distributeIntSegments(availableAmounts, maxSegments());
         applyPullMode();
     }
 

@@ -3,13 +3,14 @@ package com.Nxer.TwistSpaceTechnology.common.modularizedMachine.modularHatches.P
 import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.ModularizedMachineLogic.IModularizedMachine;
 import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.ModularizedMachineLogic.ModularizedMachineBase;
 import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.modularHatches.IDynamicModularHatch;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 
 import gregtech.api.interfaces.ITexture;
 
 public abstract class DynamicParallelControllerBase extends ParallelControllerBase implements IDynamicModularHatch {
 
-    public DynamicParallelControllerBase(int aID, String aName, String aNameRegional, int aTier) {
-        super(aID, aName, aNameRegional, aTier, null);
+    protected DynamicParallelControllerBase(int id, int tier, MachineText text) {
+        super(id, tier, text);
     }
 
     public DynamicParallelControllerBase(String aName, int aTier, ITexture[][][] aTextures) {

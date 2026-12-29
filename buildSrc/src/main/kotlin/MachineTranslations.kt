@@ -59,6 +59,10 @@ internal class MachineTranslations(
     }
 
     fun readTooltip(type: ClassTree) {
+        // Nested variants can override the enclosing machine's description.
+        type.members.filterIsInstance<ClassTree>()
+            .filter { it.extendsClause?.toString()?.substringAfterLast('.') == type.simpleName.toString() }
+            .forEach(::readTooltip)
         val scanner = object : TreeScanner<Unit, MethodInvocationTree?>() {
             override fun visitMethodInvocation(call: MethodInvocationTree, parent: MethodInvocationTree?) {
                 val select = call.methodSelect as? MemberSelectTree
@@ -82,6 +86,10 @@ internal class MachineTranslations(
         }
     }
 
+    // Accept both TEXT and a settings object's text field, including settings().text.
+    private fun MemberSelectTree.isMachineTextCall(): Boolean =
+        expression.toString() == "TEXT" || (expression as? MemberSelectTree)?.identifier?.contentEquals("text") == true
+
     private fun bindTooltip(call: MethodInvocationTree, select: MemberSelectTree, anchor: MemberSelectTree) {
         // All calls in a fluent chain share a start position. Each selector ends on its own method name.
         val end = positions.getEndPosition(unit, anchor)
@@ -91,14 +99,15 @@ internal class MachineTranslations(
         val suffix = when (select.identifier.toString()) {
             "addMachineType" -> if (call.arguments.isEmpty()) "tooltip.machine_type" else return
             "addControllerInfo" -> if (call.arguments.isEmpty()) "tooltip.controller" else return
-            "addInfo" -> numbered("info", call, line)
-            "addStructureInfo" -> {
-                // GT's inherited builder methods can return the base type, requiring TEXT.structure(n).
+            "addInfo", "addStructureInfo" -> {
+                // GT can return the base builder. In addStructureInfo(cfg.text.structure(n)), bind the inner call.
+                val group = if (select.identifier.contentEquals("addInfo")) "info" else "structure"
                 val argument = call.arguments.firstOrNull() as? MethodInvocationTree
-                if (argument?.methodSelect?.toString() == "TEXT.structure") return
-                numbered("structure", call, line)
+                val nested = argument?.methodSelect as? MemberSelectTree
+                if (nested != null && nested.identifier.contentEquals(group) && nested.isMachineTextCall()) return
+                numbered(group, call, line)
             }
-            "info", "structure" -> if (select.expression.toString() == "TEXT") {
+            "info", "structure" -> if (select.isMachineTextCall()) {
                 numbered(select.identifier.toString(), call, line)
             } else return
             else -> return

@@ -53,7 +53,6 @@ public class TST_IncompactCyclotron extends GTCM_MultiMachineBase<TST_IncompactC
     // # PULSAR - Incompact Cyclotron
     // #zh_CN PULSAR - 非紧凑式回旋加速器
     public static final String MACHINE_ID = "IncompactCyclotron";
-    private static final MachineText TEXT = new MachineText(MACHINE_ID);
 
     public static final class Settings extends MachineSettings {
 
@@ -61,7 +60,7 @@ public class TST_IncompactCyclotron extends GTCM_MultiMachineBase<TST_IncompactC
             super(reader, MACHINE_ID);
         }
 
-        public final int parallel = parallel("parallel", 256, Integer.MAX_VALUE);
+        public final int parallel = parallel(256, Integer.MAX_VALUE);
         public final float speedMultiplier = speed(2f);
         public final float euMultiplier = power(1.6f);
         public final boolean perfectOverclock = perfectOverclock(false);
@@ -73,12 +72,12 @@ public class TST_IncompactCyclotron extends GTCM_MultiMachineBase<TST_IncompactC
 
     // region Class Constructor
     public TST_IncompactCyclotron(int id) {
-        super(id, TEXT);
+        super(id, settings().text);
         registerTooltipCredits(ID.GODERIUM);
     }
 
     public TST_IncompactCyclotron(String aName) {
-        super(aName, TEXT);
+        super(aName, settings().text);
     }
 
     @Override
@@ -169,26 +168,6 @@ public class TST_IncompactCyclotron extends GTCM_MultiMachineBase<TST_IncompactC
         return RecipeMaps.cyclotronRecipes;
     }
 
-    @Override
-    public int getMaxParallelRecipes() {
-        return settings().parallel;
-    }
-
-    @Override
-    protected float getEuModifier() {
-        return settings().euMultiplier;
-    }
-
-    @Override
-    protected float getSpeedBonus() {
-        return 1f / settings().speedMultiplier;
-    }
-
-    @Override
-    protected boolean isEnablePerfectOverclock() {
-        return settings().perfectOverclock;
-    }
-
     // endregion
 
     // region Textures
@@ -214,7 +193,7 @@ public class TST_IncompactCyclotron extends GTCM_MultiMachineBase<TST_IncompactC
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         var cfg = settings();
-        return TEXT.tooltip()
+        return cfg.tooltip()
             // spotless:off
             // #tr
             // # Particle Accelerator

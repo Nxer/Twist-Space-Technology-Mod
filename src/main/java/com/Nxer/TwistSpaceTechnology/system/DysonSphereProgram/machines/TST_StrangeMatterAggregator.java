@@ -58,7 +58,6 @@ import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.rewrites.TST_ItemID;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
 import com.Nxer.TwistSpaceTechnology.util.text.MachineMessage;
-import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.Style;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
 import com.cleanroommc.modularui.api.IPanelHandler;
@@ -116,7 +115,6 @@ public class TST_StrangeMatterAggregator extends ModularizedMachineSupportAllMod
     // # Strange Matter Aggregator
     // #zh_CN 奇异物质聚合器
     public static final String MACHINE_ID = "StrangeMatterAggregator";
-    private static final MachineText TEXT = new MachineText(MACHINE_ID);
 
     public static final class Settings extends DysonSphereMachineSettings {
 
@@ -330,12 +328,12 @@ public class TST_StrangeMatterAggregator extends ModularizedMachineSupportAllMod
 
     // region Class Constructor
     public TST_StrangeMatterAggregator(int id) {
-        super(id, TEXT);
+        super(id, settings().text);
         registerTooltipCredits(ID.NXER);
     }
 
     public TST_StrangeMatterAggregator(String aName) {
-        super(aName, TEXT);
+        super(aName, settings().text);
     }
 
     @Override
@@ -1904,7 +1902,7 @@ public class TST_StrangeMatterAggregator extends ModularizedMachineSupportAllMod
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         var cfg = settings();
-        return TEXT.tooltip()
+        return cfg.text.tooltip()
             // spotless:off
             // #tr
             // # {\WHITE}Modularized Machine {\GRAY}- {\YELLOW}Strange Matter Aggregator
@@ -2046,19 +2044,19 @@ public class TST_StrangeMatterAggregator extends ModularizedMachineSupportAllMod
             // #tr
             // # Input Hatch of SpaceTime Maintenance Fluid
             // #zh_CN 时空维护流体输入仓
-            .addOtherStructurePart(TEXT.structure(2),
+            .addOtherStructurePart(cfg.text.structure(2),
             // #tr
             // # Left area beside the controller block
             // #zh_CN 主方块左侧区域
-                TEXT.structure(3), 3)
+                cfg.text.structure(3), 3)
             // #tr
             // # Input Bus of Core Element and Annihilation Constrainer
             // #zh_CN 核心素和湮灭约束器输入总线
-            .addOtherStructurePart(TEXT.structure(4),
+            .addOtherStructurePart(cfg.text.structure(4),
             // #tr
             // # Right area beside the controller block
             // #zh_CN 主方块右侧区域
-                TEXT.structure(5), 4)
+                cfg.text.structure(5), 4)
             .addInputHatch(TSTSharedLocalization.Structure.textUseBlueprint, 2)
             .addInputBus(TSTSharedLocalization.Structure.textUseBlueprint, 2)
             .addOtherStructurePart(TSTSharedLocalization.ModularizedMachine.ModularHatch, TSTSharedLocalization.Structure.textUseBlueprint, 1)

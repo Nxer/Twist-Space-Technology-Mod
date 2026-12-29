@@ -31,7 +31,6 @@ import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
 import com.Nxer.TwistSpaceTechnology.util.text.MachineMessage;
-import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedFormat;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTTooltipCredit;
 import com.cleanroommc.modularui.drawable.UITexture;
@@ -78,7 +77,6 @@ public class TST_ManufacturingCenter extends GTPPMultiBlockBase<TST_Manufacturin
     // # Manufacturing Center
     // #zh_CN 加工中心
     public static final String MACHINE_ID = "ManufacturingCenter";
-    private static final MachineText TEXT = new MachineText(MACHINE_ID);
 
     public static final class Settings extends MachineSettings {
 
@@ -137,7 +135,7 @@ public class TST_ManufacturingCenter extends GTPPMultiBlockBase<TST_Manufacturin
 
     // region Class Constructor
     public TST_ManufacturingCenter(int id) {
-        this(id, "Name" + MACHINE_ID, TEXT.tr("name"));
+        this(id, settings().text.registrationName(), settings().text.tr("name"));
     }
 
     public TST_ManufacturingCenter(int aID, String aName, String aNameRegional) {
@@ -479,7 +477,7 @@ public class TST_ManufacturingCenter extends GTPPMultiBlockBase<TST_Manufacturin
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         var cfg = settings();
-        var tt = TEXT.tooltip();
+        var tt = cfg.text.tooltip();
 
         TSTSharedFormat.setDefaultColor(EnumChatFormatting.GRAY);
 

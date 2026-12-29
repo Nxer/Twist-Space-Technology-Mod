@@ -42,7 +42,6 @@ import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
 import com.Nxer.TwistSpaceTechnology.util.text.MachineMessage;
-import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
@@ -75,7 +74,6 @@ public class TST_EyeOfWood extends GTCM_MultiMachineBase<TST_EyeOfWood> {
     // # Eye of Wood
     // #zh_CN 武德之眼
     public static final String MACHINE_ID = "EyeOfWood";
-    private static final MachineText TEXT = new MachineText(MACHINE_ID);
 
     public static final class Settings extends MachineSettings {
 
@@ -153,12 +151,12 @@ public class TST_EyeOfWood extends GTCM_MultiMachineBase<TST_EyeOfWood> {
 
     // region Class Constructor
     public TST_EyeOfWood(int id) {
-        super(id, TEXT);
+        super(id, settings().text);
         registerTooltipCredits(ID.NXER, ART, ID.HUAN_F);
     }
 
     public TST_EyeOfWood(String aName) {
-        super(aName, TEXT);
+        super(aName, settings().text);
     }
 
     @Override
@@ -684,7 +682,7 @@ public class TST_EyeOfWood extends GTCM_MultiMachineBase<TST_EyeOfWood> {
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         var cfg = settings();
-        return TEXT.tooltip()
+        return cfg.text.tooltip()
             // spotless:off
             // #tr
             // # Happiness Master

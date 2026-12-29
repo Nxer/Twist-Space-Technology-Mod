@@ -26,9 +26,9 @@ import com.Nxer.TwistSpaceTechnology.common.machine.MachineTexture.TSTController
 import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.ModularizedMachineLogic.MultiExecutionCoreMachineSupportAllModuleBase;
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.GTCMRecipe;
 import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 import com.Nxer.TwistSpaceTechnology.config.machine.ModularMachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
-import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
@@ -57,7 +57,6 @@ public class MM_LargeNeutronOscillator
     // # Large Neutron Oscillator
     // #zh_CN 大型中子振荡器
     public static final String MACHINE_ID = "LargeNeutronOscillator";
-    private static final MachineText TEXT = new MachineText(MACHINE_ID);
 
     public static final class Settings extends ModularMachineSettings {
 
@@ -66,14 +65,18 @@ public class MM_LargeNeutronOscillator
         }
     }
 
+    private static Settings settings() {
+        return TstConfig.machine(Settings.class);
+    }
+
     // region Class Constructor
     public MM_LargeNeutronOscillator(int id) {
-        super(id, TEXT);
+        super(id, settings().text);
         registerTooltipCredits(ID.NXER);
     }
 
     public MM_LargeNeutronOscillator(String aName) {
-        super(aName, TEXT);
+        super(aName, settings().text);
     }
 
     @Override
@@ -243,7 +246,7 @@ public class MM_LargeNeutronOscillator
     // region Tooltip
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        return TEXT.tooltip()
+        return settings().text.tooltip()
             // spotless:off
             // #tr
             // # {\WHITE}Modularized Machine {\GRAY}- {\YELLOW}Neutron Activator

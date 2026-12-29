@@ -57,7 +57,6 @@ public class TST_Scavenger extends GTCM_MultiMachineBase<TST_Scavenger> {
     // # Scavenger
     // #zh_CN 拾荒者
     public static final String MACHINE_ID = "Scavenger";
-    private static final MachineText TEXT = new MachineText(MACHINE_ID);
 
     public static final class Settings extends MachineSettings {
 
@@ -76,12 +75,12 @@ public class TST_Scavenger extends GTCM_MultiMachineBase<TST_Scavenger> {
 
     // region Class Constructor
     public TST_Scavenger(int id) {
-        super(id, TEXT);
+        super(id, settings().text);
         registerTooltipCredits(ID.NXER);
     }
 
     public TST_Scavenger(String aName) {
-        super(aName, TEXT);
+        super(aName, settings().text);
     }
 
     @Override
@@ -189,16 +188,6 @@ public class TST_Scavenger extends GTCM_MultiMachineBase<TST_Scavenger> {
     }
 
     @Override
-    protected float getEuModifier() {
-        return (float) settings().euMultiplier;
-    }
-
-    @Override
-    protected boolean isEnablePerfectOverclock() {
-        return settings().perfectOverclock;
-    }
-
-    @Override
     public boolean supportsInputSeparation() {
         return false;
     }
@@ -228,12 +217,12 @@ public class TST_Scavenger extends GTCM_MultiMachineBase<TST_Scavenger> {
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         var cfg = settings();
-        var tt = TEXT.tooltip();
-        // spotless:off
-        // #tr
-        // # Sifter
-        // #zh_CN 筛选机
-        tt.addMachineType()
+        return cfg.tooltip()
+            // spotless:off
+            // #tr
+            // # Sifter
+            // #zh_CN 筛选机
+            .addMachineType()
             // #tr
             // # Controller block for the Scavenger
             // #zh_CN 拾荒者的控制器方块
@@ -253,14 +242,8 @@ public class TST_Scavenger extends GTCM_MultiMachineBase<TST_Scavenger> {
             // #tr
             // # Additional {\RED}%s{\GRAY} reduction in time per Voltage Tier, multiplication calculus.
             // #zh_CN 电压每提高1级, 额外降低{\RED}%s{\GRAY}配方耗时, 叠乘计算.
-            .addInfo(4, MachineText.durationReduction(cfg.speedPerVoltageTier));
-        if (cfg.perfectOverclock) {
-            // #tr
-            // # Enables Perfect Overclocking.
-            // #zh_CN 启用无损超频.
-            tt.addInfo(5);
-        }
-        tt.beginStructureBlock(shapeMain)
+            .addInfo(4, MachineText.durationReduction(cfg.speedPerVoltageTier))
+            .beginStructureBlock(shapeMain)
             .addController(textFrontBottom)
             .addInputHatch(textUseBlueprint, 1)
             .addOutputHatch(textUseBlueprint, 2)
@@ -271,7 +254,6 @@ public class TST_Scavenger extends GTCM_MultiMachineBase<TST_Scavenger> {
             .addStructureInfo(Tooltip_DoNotNeedMaintenance)
             .toolTipFinisher();
         // spotless:on
-        return tt;
     }
 
     // endregion

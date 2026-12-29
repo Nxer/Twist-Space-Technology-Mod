@@ -36,19 +36,24 @@ abstract class GenerateMachineConfigs @Inject constructor(layout: ProjectLayout)
     @TaskAction
     fun generate() {
         val root = javaSources.get().asFile
+        val readers = mapOf(
+            "MachineDefaults" to "reader",
+            "MachineSettings" to "reader",
+            "ModularMachineSettings" to "modular",
+            "DysonSphereMachineSettings" to "dsp",
+            "ThaumcraftMachineSettings" to "thaumcraft"
+        )
         val candidates = root.walkTopDown().filter { file ->
             file.isFile && file.extension == "java" && file.useLines { lines ->
-                lines.any { "MACHINE_ID" in it || "MachineSettings" in it || "MachineMessage" in it }
+                lines.any { line ->
+                    "MACHINE_ID" in line || "MachineMessage" in line || readers.keys.any { it in line }
+                }
             }
         }.toList()
         val ids = mutableMapOf<String, String>()
         val owners = sortedMapOf<String, String>()
         val seenIds = mutableMapOf<String, String>()
-        val readers = mapOf(
-            "MachineSettings" to "reader",
-            "ModularMachineSettings" to "modular",
-            "DysonSphereMachineSettings" to "dsp"
-        )
+        val defaults = sortedSetOf<String>()
         val configs = sortedMapOf<String, Pair<String, String>>()
         val messages = sortedMapOf<String, String>()
         val inferredKeys = mutableMapOf<String, Map<Int, String>>()
@@ -75,6 +80,20 @@ abstract class GenerateMachineConfigs @Inject constructor(layout: ProjectLayout)
                         nested.implementsClause.any { it.toString().substringAfterLast('.') == "MachineMessage" }
                     }
                     if (field == null && settings == null && enums.isEmpty()) continue
+                    val base = settings?.extendsClause?.toString()?.substringAfterLast('.')
+                    if (settings != null) {
+                        require(settings.simpleName.contentEquals("Settings") &&
+                            settings.modifiers.flags.containsAll(listOf(Modifier.PUBLIC, Modifier.STATIC))) {
+                            "$path must declare public static class Settings"
+                        }
+                    }
+                    if (base == "MachineDefaults") {
+                        require(Modifier.ABSTRACT in type.modifiers.flags && field == null && enums.isEmpty()) {
+                            "$path must declare MachineDefaults on an abstract base without a machine identity"
+                        }
+                        defaults.add(owner)
+                        continue
+                    }
                     val id = (field?.initializer as? LiteralTree)?.value as? String
                     require(field != null && id != null && id.matches(Regex("[A-Za-z0-9_]+")) &&
                         field.modifiers.flags.containsAll(listOf(Modifier.STATIC, Modifier.FINAL))) {
@@ -97,14 +116,7 @@ abstract class GenerateMachineConfigs @Inject constructor(layout: ProjectLayout)
                     if (enums.isNotEmpty()) scannerLabels[path] = translations.scannerLabels(type)
                     translations.readTooltip(type)
                     inferredKeys[path] = translations.keys
-                    if (settings != null) {
-                        require(settings.simpleName.contentEquals("Settings") &&
-                            settings.modifiers.flags.containsAll(listOf(Modifier.PUBLIC, Modifier.STATIC))) {
-                            "$path must declare public static class Settings"
-                        }
-                        val base = settings.extendsClause.toString().substringAfterLast('.')
-                        configs[id] = owner to readers.getValue(base)
-                    }
+                    if (base != null) configs[id] = owner to readers.getValue(base)
                 }
                 // Companion files such as GUIs can import their controller's constant.
                 for (item in unit.imports) {
@@ -132,7 +144,11 @@ abstract class GenerateMachineConfigs @Inject constructor(layout: ProjectLayout)
             writer.appendLine("package $pkg;")
             writer.appendLine("import com.Nxer.TwistSpaceTechnology.config.ConfigReader;")
             writer.appendLine("final class GeneratedMachineConfigs {")
-            writer.appendLine("    static void load(MachineConfig config, ConfigReader reader, ConfigReader modular, ConfigReader dsp) {")
+            val parameters = readers.values.distinct().joinToString(", ") { "ConfigReader $it" }
+            writer.appendLine("    static void load(MachineConfig config, $parameters) {")
+            for (owner in defaults) {
+                writer.appendLine("        config.register($owner.class, new $owner.Settings(reader));")
+            }
             for ((owner, reader) in configs.values) {
                 writer.appendLine("        config.register($owner.class, new $owner.Settings($reader));")
             }

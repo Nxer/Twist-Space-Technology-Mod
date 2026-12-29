@@ -60,7 +60,6 @@ public class TST_AdvancedMegaOilCracker extends GTCM_MultiMachineBase<TST_Advanc
     // # Advanced Mega Oil Cracker
     // #zh_CN 进阶巨型石油裂化机
     public static final String MACHINE_ID = "AdvancedMegaOilCracker";
-    private static final MachineText TEXT = new MachineText(MACHINE_ID);
 
     public static final class Settings extends MachineSettings {
 
@@ -68,9 +67,9 @@ public class TST_AdvancedMegaOilCracker extends GTCM_MultiMachineBase<TST_Advanc
             super(reader, MACHINE_ID);
         }
 
-        public final int parallel = parallel("parallel", 256, 65536);
+        public final int parallel = parallel(256, 65536);
         public final float speedMultiplier = speed(2f);
-        public final boolean perfectOverclock = perfectOverclock(false);
+        public final boolean perfectOverclock = perfectOverclockValue(false);
     }
 
     public enum Message implements MachineMessage {
@@ -87,12 +86,12 @@ public class TST_AdvancedMegaOilCracker extends GTCM_MultiMachineBase<TST_Advanc
 
     // region Class Constructor
     public TST_AdvancedMegaOilCracker(int id) {
-        super(id, TEXT);
+        super(id, settings().text);
         registerTooltipCredits(ID.NXER);
     }
 
     public TST_AdvancedMegaOilCracker(String aName) {
-        super(aName, TEXT);
+        super(aName, settings().text);
     }
 
     @Override
@@ -192,16 +191,6 @@ public class TST_AdvancedMegaOilCracker extends GTCM_MultiMachineBase<TST_Advanc
     }
 
     @Override
-    public int getMaxParallelRecipes() {
-        return settings().parallel;
-    }
-
-    @Override
-    protected float getSpeedBonus() {
-        return 1f / settings().speedMultiplier;
-    }
-
-    @Override
     protected boolean isEnablePerfectOverclock() {
         return settings().perfectOverclock || enablePerfectOverclock;
     }
@@ -268,7 +257,7 @@ public class TST_AdvancedMegaOilCracker extends GTCM_MultiMachineBase<TST_Advanc
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         var cfg = settings();
-        var tt = TEXT.tooltip();
+        var tt = cfg.tooltip();
         // spotless:off
         // #tr
         // # Cracker
@@ -299,10 +288,7 @@ public class TST_AdvancedMegaOilCracker extends GTCM_MultiMachineBase<TST_Advanc
             // #zh_CN 能耗减免 = {\AQUA}100%{\GRAY} / {\WHITE}线圈等级{\GRAY}.
             .addInfo(5);
         if (cfg.perfectOverclock) {
-            // #tr
-            // # Enables {\LIGHT_PURPLE}Perfect Overclocking{\GRAY}.
-            // #zh_CN 启用{\LIGHT_PURPLE}无损超频{\GRAY}.
-            tt.addInfo(7);
+            tt.addPerfectOCInfo();
         } else {
             // #tr
             // # Hypogen coil (or better) enable {\LIGHT_PURPLE}Perfect Overclocking{\GRAY}.

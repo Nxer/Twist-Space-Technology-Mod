@@ -3,6 +3,7 @@ package com.Nxer.TwistSpaceTechnology.config;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -13,6 +14,7 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Locale;
 import java.util.Properties;
 
 import net.minecraft.util.ChatComponentTranslation;
@@ -37,9 +39,11 @@ import com.Nxer.TwistSpaceTechnology.common.machine.GT_TileEntity_SpaceScaler;
 import com.Nxer.TwistSpaceTechnology.common.machine.GeneratorMultis.GTCM_LightningSpire;
 import com.Nxer.TwistSpaceTechnology.common.machine.GeneratorMultis.GT_TileEntity_MegaEggGenerator;
 import com.Nxer.TwistSpaceTechnology.common.machine.GeneratorMultis.TST_MegaNqReactor;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_AdvCircuitAssemblyLine;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_AdvancedMegaOilCracker;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_BallLightning;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_BeeEngineer;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_BiosphereIII;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_BloodyHell;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_CleanRoom;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_Computer;
@@ -49,6 +53,7 @@ import com.Nxer.TwistSpaceTechnology.common.machine.TST_EcoSphereSimulator;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_EyeOfWood;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_GiantVacuumDryingFurnace;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_HephaestusAtelier;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_HyperSpacetimeTransformer;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_IncompactCyclotron;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_IndistinctTentacle;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_IndustrialMagnetarSeparator;
@@ -73,14 +78,24 @@ import com.Nxer.TwistSpaceTechnology.common.machine.TST_SwelegfyrBlastFurnace.Se
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_ThermalEnergyDevourer;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_VacuumFilterExtractor;
 import com.Nxer.TwistSpaceTechnology.common.machine.singleBlock.hatch.GT_MetaTileEntity_Hatch_Air;
+import com.Nxer.TwistSpaceTechnology.common.machine.singleBlock.hatch.GT_MetaTileEntity_Hatch_DualInput;
+import com.Nxer.TwistSpaceTechnology.common.machine.singleBlock.hatch.GT_MetaTileEntity_Hatch_Solidify;
+import com.Nxer.TwistSpaceTechnology.common.machine.singleBlock.hatch.GT_MetaTileEntity_Pipe_EnergySmart;
+import com.Nxer.TwistSpaceTechnology.common.machine.singleBlock.hatch.GT_MetaTileEntity_Pipe_EnergySmart_Focusing;
 import com.Nxer.TwistSpaceTechnology.common.machine.singleBlock.hatch.TST_AEStorageCellInputBus;
 import com.Nxer.TwistSpaceTechnology.common.machine.singleBlock.hatch.TST_AEStorageCellInputHatch;
 import com.Nxer.TwistSpaceTechnology.common.machine.singleBlock.hatch.TST_BloodOrbHatch;
+import com.Nxer.TwistSpaceTechnology.common.machine.singleBlock.hatch.TST_BottledChaosRecipeTokenHatch;
+import com.Nxer.TwistSpaceTechnology.common.machine.singleBlock.hatch.TST_EcoSphereInputInterfaceHatch;
+import com.Nxer.TwistSpaceTechnology.common.machine.singleBlock.hatch.TST_EcoSphereUpgradeInterfaceHatch;
+import com.Nxer.TwistSpaceTechnology.common.misc.OverclockType;
 import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.MM_BottledChaos;
 import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.MM_DimensionallyTranscendentMatterPlasmaForgePrototypeMK2;
+import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.MM_IndistinctTentaclePrototypeMK2;
 import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.MM_LargeNeutronOscillator;
 import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.MM_MassFabricatorGenesis;
 import com.Nxer.TwistSpaceTechnology.config.ConfigFiles.Part;
+import com.Nxer.TwistSpaceTechnology.config.machine.MachineConfig.Controllers;
 import com.Nxer.TwistSpaceTechnology.system.Disassembler.TST_Disassembler;
 import com.Nxer.TwistSpaceTechnology.system.DysonSphereProgram.machines.TST_ArtificialStar;
 import com.Nxer.TwistSpaceTechnology.system.DysonSphereProgram.machines.TST_DSPLauncher;
@@ -90,6 +105,7 @@ import com.Nxer.TwistSpaceTechnology.util.text.MachineMessage;
 import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
 
+import gregtech.api.enums.VoltageIndex;
 import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 
 class MachineConfigTest {
@@ -121,7 +137,7 @@ class MachineConfigTest {
         assertEquals(0.5f, 1f / cyclotron.speedMultiplier);
         var furnace = machines.get(TST_GiantVacuumDryingFurnace.Settings.class);
         for (int coil = 1; coil <= 15; coil++) {
-            assertEquals(3 * coil * 32, furnace.parallel(3, coil));
+            assertEquals(3 * coil * 32, furnace.parallelForStructure(3, coil));
             for (int voltage = 0; voltage <= 15; voltage++) {
                 assertEquals(
                     (float) Math.pow(0.8f, voltage) / (coil * 0.5f),
@@ -141,6 +157,11 @@ class MachineConfigTest {
         cfg.get("giantvacuumdryingfurnace", "speedPerCoilTier", "NaN");
         cfg.get("giantvacuumdryingfurnace", "speedPerVoltageTier", "1e-45");
         cfg.get("crystallineinfinitier", "chemicalBathSpeedMultiplier", 65);
+        cfg.get("hyperspacetimetransformer", "parallel", 0);
+        cfg.get("biosphereiii", "vatSpeedMultiplier", 0d);
+        cfg.get("biosphereiii", "automatedVatSpeedMultiplier", -1d);
+        cfg.get("biosphereiii", "brewingSpeedMultiplier", "NaN");
+        cfg.get("biosphereiii", "fermentingSpeedMultiplier", "1e-45");
         cfg.get("indistincttentacle", "astralArrayTicks", 0);
         cfg.get("indistincttentacle", "astralArrayEuMultiplier", -1);
         cfg.get("manufacturingcenter", "powerReductionPerCoreTier", 0.5d);
@@ -148,8 +169,11 @@ class MachineConfigTest {
         for (String key : new String[] { "incompactcyclotron.parallel", "incompactcyclotron.euMultiplier",
             "incompactcyclotron.speedMultiplier", "giantvacuumdryingfurnace.parallelPerPiece",
             "giantvacuumdryingfurnace.speedPerCoilTier", "giantvacuumdryingfurnace.speedPerVoltageTier",
-            "crystallineinfinitier.chemicalBathSpeedMultiplier", "indistincttentacle.astralArrayTicks",
-            "indistincttentacle.astralArrayEuMultiplier", "manufacturingcenter.powerReductionPerCoreTier" }) {
+            "crystallineinfinitier.chemicalBathSpeedMultiplier", "hyperspacetimetransformer.parallel",
+            "biosphereiii.vatSpeedMultiplier", "biosphereiii.automatedVatSpeedMultiplier",
+            "biosphereiii.brewingSpeedMultiplier", "biosphereiii.fermentingSpeedMultiplier",
+            "indistincttentacle.astralArrayTicks", "indistincttentacle.astralArrayEuMultiplier",
+            "manufacturingcenter.powerReductionPerCoreTier" }) {
             assertTrue(errors.contains("Machines.cfg / " + key), errors);
         }
     }
@@ -170,9 +194,141 @@ class MachineConfigTest {
         assertEquals(1.25f, cyclotron.euMultiplier);
         assertEquals(0.25f, 1f / cyclotron.speedMultiplier);
         var furnace = machines.get(TST_GiantVacuumDryingFurnace.Settings.class);
-        assertEquals(666, furnace.parallel(2, 3));
-        assertEquals(Integer.MAX_VALUE, furnace.parallel(Integer.MAX_VALUE, 3));
+        assertEquals(666, furnace.parallelForStructure(2, 3));
+        assertEquals(Integer.MAX_VALUE, furnace.parallelForStructure(Integer.MAX_VALUE, 3));
         assertEquals(0.125f, furnace.durationMultiplier(4, 3));
+    }
+
+    @Test
+    void fixedProcessingParametersOverrideOldMachineValuesEvenWhenCraftingIsDisabled() {
+        var files = new ConfigFiles();
+        var cfg = files.get(Part.MACHINES);
+        cfg.get("incompactcyclotron", "enabled", false);
+        cfg.get("incompactcyclotron", "parallel", 777);
+        cfg.get("incompactcyclotron", "speedMultiplier", 3.5d);
+        cfg.get("incompactcyclotron", "euMultiplier", 0.8d);
+        cfg.get("incompactcyclotron", "perfectOverclock", false);
+        var machines = TstConfig.read(files, "1.0").machines;
+        assertFalse(machines.isCraftingEnabled(TST_IncompactCyclotron.class));
+        var fixed = machines.processing(TST_IncompactCyclotron.class);
+        assertEquals(777, fixed.parallelOr(1, 0));
+        assertEquals(1f / 3.5f, fixed.durationOr(1f, 0));
+        assertEquals(0.8f, fixed.powerOr(1f));
+        assertFalse(fixed.perfectOverclockOr(true));
+    }
+
+    @Test
+    void fixedParametersLeaveStructureAndModeCalculationsAlone() {
+        var files = new ConfigFiles();
+        var cfg = files.get(Part.MACHINES);
+        cfg.get("advancedmegaoilcracker", "speedMultiplier", 4d);
+        cfg.get("advancedmegaoilcracker", "perfectOverclock", false);
+        cfg.get("megamacerator", "speedMultiplier", 8d);
+        cfg.get("megamacerator", "perfectOverclock", true);
+        cfg.get("integratedassemblymatrix", "parallel", 128);
+        var machines = TstConfig.read(files, "1.0").machines;
+
+        var cracker = machines.processing(TST_AdvancedMegaOilCracker.class);
+        assertEquals(256, cracker.parallelOr(3, 0));
+        assertEquals(0.25f, cracker.durationOr(1f, 0));
+        assertEquals(0.5f, cracker.powerOr(0.5f));
+        assertTrue(cracker.perfectOverclockOr(true));
+
+        var mill = machines.processing(TST_MegaMacerator.class);
+        assertTrue(mill.perfectOverclockOr(false));
+        assertEquals(1f, mill.durationOr(1f, 0));
+        assertEquals(0.125f, mill.durationOr(0.125f, 0));
+        assertEquals(
+            256,
+            machines.processing(TST_IntegratedAssemblyMatrix.class)
+                .parallelOr(256, 0));
+        assertEquals(
+            0.8f,
+            machines.processing(TST_IndustrialMagnetarSeparator.class)
+                .powerOr(1f));
+        assertEquals(
+            0.75f,
+            machines.processing(GT_TileEntity_MagneticDrivePressureFormer.class)
+                .powerOr(1f));
+        assertEquals(
+            0.5f,
+            machines.processing(TST_VacuumFilterExtractor.class)
+                .powerOr(1f));
+        assertEquals(
+            0.6f,
+            machines.processing(TST_Scavenger.class)
+                .powerOr(1f));
+        assertEquals(
+            16,
+            machines.processing(TST_MicroSpaceTimeFabricatorio.class)
+                .parallelOr(1, 0));
+        assertTrue(
+            machines.processing(TST_MegaDigester.class)
+                .perfectOverclockOr(false));
+    }
+
+    @Test
+    void declaredModesFollowTheCurrentIndexWithoutCachingThePreviousMode() {
+        var files = new ConfigFiles();
+        var cfg = files.get(Part.MACHINES);
+        cfg.get("swelegfyrblastfurnace", "normalParallel", 3001);
+        cfg.get("swelegfyrblastfurnace", "passiveParallel", 313);
+        cfg.get("swelegfyrblastfurnace", "normalSpeedMultiplier", 3.5d);
+        cfg.get("swelegfyrblastfurnace", "passiveSpeedMultiplier", 5d);
+        var furnace = TstConfig.read(files, "1.0").machines.processing(TST_SwelegfyrBlastFurnace.class);
+        for (int mode : new int[] { 0, 1, 0, -1, 2 }) {
+            assertEquals(mode == 1 ? 313 : 3001, furnace.parallelOr(1, mode));
+            assertEquals(mode == 1 ? 0.2f : 1f / 3.5f, furnace.durationOr(1f, mode));
+            assertEquals(0.72f, furnace.powerOr(0.72f));
+        }
+    }
+
+    @Test
+    void advancedCircuitAssemblyLineParallelLimitIsIndependentOfOverclocking() {
+        var defaults = TstConfig.read(new ConfigFiles(), "1.0").machines.processing(TST_AdvCircuitAssemblyLine.class);
+        assertEquals(16, defaults.parallelOr(1, 0));
+
+        var files = new ConfigFiles();
+        var cfg = files.get(Part.MACHINES);
+        cfg.get("advcircuitassemblyline", "parallel", 37);
+        cfg.get("advcircuitassemblyline", "perfectOverclock", false);
+        var custom = TstConfig.read(files, "1.0").machines.processing(TST_AdvCircuitAssemblyLine.class);
+        assertEquals(37, custom.parallelOr(16, 0));
+        assertFalse(custom.perfectOverclockOr(true));
+        assertEquals(0.75f, custom.durationOr(0.75f, 0));
+        assertEquals(0.8f, custom.powerOr(0.8f));
+    }
+
+    @Test
+    void modularOverclockOverrideTakesPrecedenceOverSavedTypesOnlyWhenDeclared() {
+        var defaults = TstConfig.read(new ConfigFiles(), "1.0").machines;
+        var genesis = defaults.processing(MM_MassFabricatorGenesis.class);
+        assertEquals(OverclockType.PerfectOverclock, genesis.overclockTypeOr(OverclockType.NormalOverclock));
+
+        var files = new ConfigFiles();
+        files.get(Part.MODULAR)
+            .get("massfabricatorgenesis", "perfectOverclock", false);
+        var custom = TstConfig.read(files, "1.0").machines;
+        var disabled = custom.processing(MM_MassFabricatorGenesis.class);
+        assertEquals(OverclockType.NormalOverclock, disabled.overclockTypeOr(OverclockType.PerfectOverclock));
+
+        var chaos = custom.processing(MM_BottledChaos.class);
+        for (var type : OverclockType.values()) {
+            assertEquals(type, chaos.overclockTypeOr(type));
+        }
+    }
+
+    @Test
+    void controllersWithoutProcessingOverridesKeepTheirRuntimeValues() {
+        var machines = TstConfig.read(new ConfigFiles(), "1.0").machines;
+        for (var controller : new Class<?>[] { GT_TileEntity_IndustrialMagicMatrix.class, Object.class }) {
+            var inherited = machines.processing(controller);
+            assertEquals(73, inherited.parallelOr(73, 0));
+            assertEquals(0.125f, inherited.durationOr(0.125f, 0));
+            assertEquals(0.9f, inherited.powerOr(0.9f));
+            assertTrue(inherited.perfectOverclockOr(true));
+            assertFalse(inherited.perfectOverclockOr(false));
+        }
     }
 
     @Test
@@ -195,7 +351,8 @@ class MachineConfigTest {
         var machines = TstConfig.read(new ConfigFiles(), "1.0").machines;
         var settings = machines.get(Settings.class);
         assertSame(settings, machines.get(Settings.class));
-        var text = new MachineText(TST_SwelegfyrBlastFurnace.MACHINE_ID);
+        var text = settings.text;
+        assertEquals("NameSwelegfyrBlastFurnace", text.registrationName());
         assertEquals(settings.nameKey, text.key("name"));
         assertEquals("tst.machine.SwelegfyrBlastFurnace.message.fill_blaze", text.key("message.fill_blaze"));
         assertEquals("tst.shared.machine_info.running_mode", text.key("tst.shared.machine_info.running_mode"));
@@ -206,9 +363,73 @@ class MachineConfigTest {
     }
 
     @Test
+    void companionTextUsesItsOwnIdWithoutCreatingExtraSettings() throws IOException {
+        var hatch = new MachineText(TST_AEStorageCellInputHatch.MACHINE_ID);
+        var blood = new MachineText(TST_BloodOrbHatch.MACHINE_ID);
+        var prototype = new MachineText(MM_IndistinctTentaclePrototypeMK2.MACHINE_ID);
+        var files = new ConfigFiles();
+        files.get(Part.MACHINES)
+            .get("aestoragecellinputbus", "maxSegments", 512);
+        var machines = TstConfig.read(files, "1").machines;
+        var bus = machines.get(TST_AEStorageCellInputBus.Settings.class);
+        assertEquals(512, bus.maxSegments);
+        var reloaded = TstConfig.read(new ConfigFiles(), "1").machines.get(TST_AEStorageCellInputBus.Settings.class);
+        assertNotSame(bus.text, reloaded.text);
+        assertEquals(bus.nameKey, reloaded.nameKey);
+        assertEquals("tst.machine.AEStorageCellInputBus.tooltip.info.04", bus.text.key("info.04"));
+        assertEquals("tst.machine.AEStorageCellInputHatch.tooltip.info.04", hatch.key("info.04"));
+        assertEquals("NameBloodOrbHatch", blood.registrationName());
+        assertEquals("NameIndistinctTentaclePrototypeMK2", prototype.registrationName());
+        for (Part part : Part.values()) {
+            var file = files.get(part);
+            assertFalse(file.hasCategory("aestoragecellinputhatch"));
+            assertFalse(file.hasCategory("bloodorbhatch"));
+            assertFalse(file.hasCategory("indistincttentacleprototypemk2"));
+        }
+        for (String locale : new String[] { "en_US", "zh_CN" }) {
+            var lang = translations(locale);
+            assertTrue(lang.containsKey(hatch.key("info.04")));
+            assertTrue(lang.containsKey(blood.key("info.06")));
+            assertTrue(lang.containsKey(prototype.key("waila.execution_core")));
+            for (int mode = 0; mode < 4; mode++) {
+                assertTrue(lang.containsKey(prototype.key("mode." + mode)));
+            }
+        }
+    }
+
+    @Test
+    void hatchTooltipsUseNumberedKeysAndShareLaserWarnings() throws IOException {
+        for (String locale : new String[] { "en_US", "zh_CN" }) {
+            var lang = translations(locale);
+            assertHatchLines(lang, GT_MetaTileEntity_Hatch_DualInput.MACHINE_ID, 4);
+            assertHatchLines(lang, GT_MetaTileEntity_Hatch_Solidify.MACHINE_ID, 1);
+            assertHatchLines(lang, TST_EcoSphereInputInterfaceHatch.MACHINE_ID, 4);
+            assertHatchLines(lang, TST_EcoSphereUpgradeInterfaceHatch.MACHINE_ID, 2);
+            assertHatchLines(lang, TST_BottledChaosRecipeTokenHatch.MACHINE_ID, 4);
+            assertHatchLines(lang, GT_MetaTileEntity_Pipe_EnergySmart.MACHINE_ID, 3);
+            assertHatchLines(lang, GT_MetaTileEntity_Pipe_EnergySmart_Focusing.MACHINE_ID, 5);
+            var node = new MachineText(GT_MetaTileEntity_Pipe_EnergySmart.MACHINE_ID);
+            assertFalse(lang.containsKey(node.key("info.04")));
+            assertFalse(lang.containsKey(node.key("info.05")));
+            var token = new MachineText(TST_BottledChaosRecipeTokenHatch.MACHINE_ID);
+            String share = String.format(lang.getProperty(token.key("gui.power_share")), "12.50");
+            assertTrue(share.contains("12.50%"));
+        }
+    }
+
+    private static void assertHatchLines(Properties lang, String id, int count) {
+        for (int line = 1; line <= count; line++) {
+            String key = String.format(Locale.ROOT, "tst.machine.%s.tooltip.info.%02d", id, line);
+            assertTrue(lang.containsKey(key), key);
+        }
+    }
+
+    @Test
     void shortKeysPreserveTheLanguageNamespace() {
         var text = new MachineText("Example");
         assertEquals("NameExample", text.registrationName());
+        assertEquals(text.tr("tier.luv.name"), text.tierName("LuV"));
+        assertEquals(text.tr("tier.1.name"), text.tierName(1));
         assertEquals("tst.machine.Example.tooltip.info.06", text.key("info.06"));
         assertEquals("tst.machine.Example.tooltip.structure.16", text.key("structure.16"));
         assertEquals("tst.machine.Example.info.capacity_usage", text.key("info.capacity_usage"));
@@ -332,8 +553,11 @@ class MachineConfigTest {
             assertScannerReading(lang, TST_MegaMacerator.Message.BLOCK_LEVEL, "2");
             assertTrue(lang.containsKey(vacuum.key("mode.0")));
             assertTrue(lang.containsKey(vacuum.key("mode.1")));
-            assertTrue(lang.containsKey(oil.key("info.06")));
-            assertTrue(lang.containsKey(oil.key("info.07")));
+            String coilCondition = lang.getProperty(oil.key("info.06"), "");
+            assertTrue(coilCondition.contains("en_US".equals(locale) ? "Hypogen" : "海珀珍"));
+            assertFalse(lang.containsKey(oil.key("info.07")));
+            assertFalse(lang.containsKey("tst.machine.MegaDigester.tooltip.info.02"));
+            assertFalse(lang.containsKey("tst.machine.Scavenger.tooltip.info.05"));
             assertTrue(
                 String.format(lang.getProperty(oil.key("info.04")), MachineText.percent(cracker.speedMultiplier))
                     .contains("275%"));
@@ -349,6 +573,93 @@ class MachineConfigTest {
                 macerator.tier2Parallel,
                 Integer.MAX_VALUE);
             assertTrue(limits.contains("32 / 8192 / 2147483647"));
+        }
+    }
+
+    @Test
+    void transformerParallelLeavesCoilSpeedAndCoolingOverclockToTheStructure() throws IOException {
+        var defaults = TstConfig.read(new ConfigFiles(), "1.0").machines;
+        assertEquals(
+            256,
+            defaults.processing(TST_HyperSpacetimeTransformer.class)
+                .parallelOr(1, 0));
+
+        var files = new ConfigFiles();
+        files.get(Part.MACHINES)
+            .get("hyperspacetimetransformer", "parallel", 613);
+        var machines = TstConfig.read(files, "1.0").machines;
+        var settings = machines.get(TST_HyperSpacetimeTransformer.Settings.class);
+        var processing = machines.processing(TST_HyperSpacetimeTransformer.class);
+        assertEquals(613, processing.parallelOr(1, 0));
+        assertEquals(0.25f, processing.durationOr(0.25f, 0));
+        assertTrue(processing.perfectOverclockOr(true));
+        assertFalse(processing.perfectOverclockOr(false));
+        for (String locale : new String[] { "en_US", "zh_CN" }) {
+            String line = translations(locale).getProperty(settings.text.key("info.02"));
+            assertTrue(
+                String.format(line, settings.parallel)
+                    .contains("§6613§7"));
+        }
+    }
+
+    @Test
+    void biosphereTooltipsDistinguishModeSpeedFromCultureEfficiency() throws IOException {
+        var defaults = TstConfig.read(new ConfigFiles(), "1.0").machines.get(TST_BiosphereIII.Settings.class);
+        float[] original = { 2f, 1f, 4f, 4f };
+        for (int mode = 0; mode < original.length; mode++) {
+            assertEquals(original[mode], defaults.speedMultiplier(mode));
+        }
+
+        var files = new ConfigFiles();
+        var cfg = files.get(Part.MACHINES);
+        cfg.get("biosphereiii", "vatSpeedMultiplier", 1.25d);
+        cfg.get("biosphereiii", "automatedVatSpeedMultiplier", 0.5d);
+        cfg.get("biosphereiii", "brewingSpeedMultiplier", 3.5d);
+        cfg.get("biosphereiii", "fermentingSpeedMultiplier", 5.25d);
+        var settings = TstConfig.read(files, "1.0").machines.get(TST_BiosphereIII.Settings.class);
+        String[] lines = { "info.02", "info.05", "info.09", "info.09" };
+        String[] speeds = { "125%", "50%", "350%", "525%" };
+        for (String locale : new String[] { "en_US", "zh_CN" }) {
+            var lang = translations(locale);
+            String normal = String.format(lang.getProperty(settings.text.key("info.04")), 1001);
+            String automated = String.format(lang.getProperty(settings.text.key("info.08")), 1601, 600);
+            assertTrue(normal.contains("1001x"));
+            assertTrue(automated.contains("1601x") && automated.indexOf("600x") > automated.indexOf("1601x"));
+            assertFalse(automated.contains("%"));
+            for (int mode = 0; mode < lines.length; mode++) {
+                String line = lang.getProperty(settings.text.key(lines[mode]));
+                String speed = MachineText.percent(settings.speedMultiplier(mode));
+                assertTrue(
+                    String.format(line, speed)
+                        .contains(speeds[mode]));
+            }
+        }
+    }
+
+    @Test
+    void conditionalOverclockTooltipsDistinguishFieldAndCasingTiers() throws IOException {
+        var files = new ConfigFiles();
+        var cfg = files.get(Part.MACHINES);
+        cfg.get("spacescaler", "tier1Speed", 3);
+        cfg.get("spacescaler", "higherTierSpeed", 19);
+        var machines = TstConfig.read(files, "1.0").machines;
+        var scaler = machines.get(GT_TileEntity_SpaceScaler.Settings.class);
+        var tentacle = machines.get(TST_IndistinctTentacle.Settings.class).text;
+        for (String locale : new String[] { "en_US", "zh_CN" }) {
+            var lang = translations(locale);
+            boolean en = "en_US".equals(locale);
+            String normal = String.format(lang.getProperty(scaler.text.key("info.04")), scaler.tier1Speed);
+            String perfect = String.format(lang.getProperty(scaler.text.key("info.05")), scaler.higherTierSpeed);
+            assertTrue(normal.contains("T1") && normal.contains("§c3x§7"));
+            assertTrue(normal.contains(en ? "standard overclocking" : "普通超频"));
+            assertTrue(perfect.contains("T2+") && perfect.contains("§c19x§7"));
+            assertTrue(perfect.contains(en ? "perfect overclocking" : "无损超频"));
+            assertTrue(
+                lang.getProperty(tentacle.key("info.05"))
+                    .contains(en ? "one tier below" : "低 1 级"));
+            String wired = lang.getProperty(tentacle.key("info.06"));
+            assertTrue(wired.contains(en ? "wired mode" : "有线模式"));
+            assertTrue(wired.contains(en ? "at least one tier above" : "至少高 1 级"));
         }
     }
 
@@ -643,7 +954,7 @@ class MachineConfigTest {
             files.get(Part.MACHINES)
                 .hasKey("intensifychemicaldistorter", "defaultMode"));
         assertFalse(
-            files.get(Part.MACHINES)
+            files.get(Part.THAUMCRAFT)
                 .hasKey("bloodyhell", "enableBloodHatch"));
         assertFalse(
             files.get(Part.MACHINES)
@@ -698,13 +1009,13 @@ class MachineConfigTest {
         var modules = files.get(Part.MODULAR);
         modules.get("modularizedmachinestuffs", "EnableModularizedMachineSystem", false);
         modules.get("massfabricatorgenesis", "enabled", false);
-        cfg.get("starthatneverwas", "enabled", false);
-        cfg.get("ecospheresimulator", "enabled", false);
+        var thaumcraft = files.get(Part.THAUMCRAFT);
+        thaumcraft.get("starthatneverwas", "enabled", false);
+        thaumcraft.get("ecospheresimulator", "enabled", false);
+        thaumcraft.get("industrialmagicmatrix", "enabled", false);
         cfg.get("astralcomputingarray", "enabled", false);
         files.get(Part.DSP)
             .get("dsplauncher", "enabled", false);
-        files.get(Part.THAUMCRAFT)
-            .get("industrialmagicmatrix", "enabled", false);
         TstConfig.read(files, "1.0");
         files.save(original);
 
@@ -712,9 +1023,9 @@ class MachineConfigTest {
         var config = TstConfig.read(loaded, "1.0");
         var machines = config.machines;
         assertFalse(machines.controllers.enabled);
-        assertEquals(Integer.MAX_VALUE, machines.controllers.parallel(7));
-        assertEquals(256, machines.controllers.speed(7));
-        assertEquals(0.25, machines.controllers.power(7));
+        assertEquals(Integer.MAX_VALUE, machines.controllers.parallelForTier(VoltageIndex.MAX));
+        assertEquals(256, machines.controllers.speedForTier(VoltageIndex.MAX));
+        assertEquals(0.25, machines.controllers.powerForTier(VoltageIndex.MAX));
         assertFalse(machines.get(MM_MassFabricatorGenesis.Settings.class).enabled);
         assertTrue(machines.get(MM_BottledChaos.Settings.class).enabled);
         assertFalse(machines.isCraftingEnabled(TST_StarThatNeverWas.class));
@@ -723,12 +1034,12 @@ class MachineConfigTest {
         assertFalse(machines.get(TST_Computer.Settings.class).enabled);
         assertFalse(machines.get(TST_DSPLauncher.Settings.class).enabled);
         assertTrue(machines.get(TST_DSPReceiver.Settings.class).enabled);
-        assertFalse(config.thaumcraft.industrialMagicMatrix.enabled);
+        assertFalse(machines.get(GT_TileEntity_IndustrialMagicMatrix.Settings.class).enabled);
         var categories = loaded.get(Part.MACHINES)
             .getCategoryNames();
         assertFalse(categories.contains("industrialmagicmatrix"));
-        assertFalse(categories.contains("starthatneverwaslegacy"));
-        assertFalse(categories.contains("elvenworkshoplegacy"));
+        assertFalse(categories.contains("starthatneverwas"));
+        assertFalse(categories.contains("ecospheresimulator"));
     }
 
     @Test
@@ -826,7 +1137,8 @@ class MachineConfigTest {
         cfg.get("aestoragecellinputbus", "maxSegments", 512);
         cfg.get("infiniteairhatch", "fillSeconds", 2.5d);
         cfg.get("starcoreminer", "heightLimit", 255);
-        cfg.get("bloodyhell", "enabled", false);
+        files.get(Part.THAUMCRAFT)
+            .get("bloodyhell", "enabled", false);
         TstConfig.read(files, "1.0");
         files.save(original);
         Path folder = dir.resolve("TwistSpaceTechnology");
@@ -962,6 +1274,7 @@ class MachineConfigTest {
         String modular = new String(Files.readAllBytes(folder.resolve("ModularMachines.cfg")), StandardCharsets.UTF_8)
             .replace("\r\n", "\n");
         String dsp = new String(Files.readAllBytes(folder.resolve("DysonSphere.cfg")), StandardCharsets.UTF_8);
+        String thaumcraft = new String(Files.readAllBytes(folder.resolve("Thaumcraft.cfg")), StandardCharsets.UTF_8);
         assertTrue(modular.contains("Bottled Chaos | 瓶中混沌"));
         assertTrue(modular.indexOf("modularizedmachinestuffs {") < modular.indexOf("bottledchaos {"));
         assertTrue(dsp.indexOf("dsp {") < dsp.indexOf("artificialstar {"));
@@ -998,7 +1311,11 @@ class MachineConfigTest {
         for (String id : MACHINE_IDS) {
             String category = id.toLowerCase(java.util.Locale.ROOT);
             String header = "\n" + category + " {";
-            assertTrue(text.contains(header) || modular.contains(header) || dsp.contains(header), id);
+            assertTrue(
+                text.contains(header) || modular.contains(header)
+                    || dsp.contains(header)
+                    || thaumcraft.contains(header),
+                id);
         }
         assertTrue(text.contains("Parallel recipes per piece | 每层并行数"));
         assertTrue(text.contains("Parallel recipes per ring | 每环并行数"));
@@ -1110,15 +1427,19 @@ class MachineConfigTest {
             "modularizedmachinestuffs",
             "SpeedMultiplierOfSpeedController",
             new int[] { 3, 6, 9, 12, 15, 18, 21, 24 });
-        machineFile.get(
-            "modularizedmachinestuffs",
-            "PowerConsumptionMultiplierOfPowerConsumptionController",
-            new double[] { 1.0, 0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3 });
+        double[] power = { 1.0, 0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3 };
+        machineFile.get("modularizedmachinestuffs", "PowerConsumptionMultiplierOfPowerConsumptionController", power);
         var controllers = TstConfig.read(files, "1.0").machines.controllers;
         assertTrue(controllers.enabled);
-        assertEquals(11, controllers.parallel(0));
-        assertEquals(24, controllers.speed(7));
-        assertEquals(0.6, controllers.power(4));
+        for (int tier = VoltageIndex.ZPM; tier <= VoltageIndex.MAX; tier++) {
+            int number = tier - VoltageIndex.ZPM + 1;
+            assertEquals(number, Controllers.numberForTier(tier));
+            assertEquals(11 * number, controllers.parallelForTier(tier));
+            assertEquals(3 * number, controllers.speedForTier(tier));
+            assertEquals(power[number - 1], controllers.powerForTier(tier));
+        }
+        assertThrows(IllegalArgumentException.class, () -> controllers.parallelForTier(VoltageIndex.LuV));
+        assertThrows(IllegalArgumentException.class, () -> controllers.speedForTier(VoltageIndex.MAX + 1));
     }
 
     @Test

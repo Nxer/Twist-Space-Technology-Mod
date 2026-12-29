@@ -1,7 +1,8 @@
 package com.Nxer.TwistSpaceTechnology.common.machine.singleBlock.hatch;
 
-import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.General.AutoSeparation;
-import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.General.FluidCapacity;
+import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.General.autoSeparation;
+import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.General.fluidCapacity;
+import static gregtech.api.enums.GTValues.VN;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_ME_CRAFTING_INPUT_BUFFER;
 
 import java.util.Arrays;
@@ -16,8 +17,8 @@ import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.FluidTankInfo;
 
 import com.Nxer.TwistSpaceTechnology.common.machine.UI.MUI2.TST_HatchGui_DualInput;
-import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTTooltipCredit;
 import com.cleanroommc.modularui.factory.PosGuiData;
 import com.cleanroommc.modularui.screen.ModularPanel;
@@ -45,6 +46,25 @@ import gregtech.common.tileentities.machines.IDualInputInventory;
 @SkipGenerateDescription
 public class GT_MetaTileEntity_Hatch_DualInput extends MTEHatchInputBus
     implements IAddUIWidgets, IDualInputHatch, TSTTooltipCredit {
+
+    public static final String MACHINE_ID = "DualInputBuffer";
+    private static final MachineText TEXT = new MachineText(MACHINE_ID);
+
+    // #tr tier.iv.name
+    // # Dual Input Buffer (IV)
+    // #zh_CN 输入总成 (IV)
+
+    // #tr tier.luv.name
+    // # Dual Input Buffer (LuV)
+    // #zh_CN 输入总成 (LuV)
+
+    // #tr tier.zpm.name
+    // # Dual Input Buffer (ZPM)
+    // #zh_CN 输入总成 (ZPM)
+
+    // #tr tier.uv.name
+    // # Dual Input Buffer (UV)
+    // #zh_CN 输入总成 (UV)
 
     public static final int ITEM_SLOT_AMOUNT = 19;
     public static final int CATALYST_SLOT_1 = 16;
@@ -103,43 +123,12 @@ public class GT_MetaTileEntity_Hatch_DualInput extends MTEHatchInputBus
 
     Inventory inventory;
 
-    public GT_MetaTileEntity_Hatch_DualInput(int aID, String aName, String aNameRegional, int aTier) {
-        super(
-            aID,
-            aName,
-            aNameRegional,
-            aTier,
-            ITEM_SLOT_AMOUNT,
-            // #tr tst.machine.HatchDualInput.tooltip.info.01
-            // # Advanced input for Multiblocks
-            // #zh_CN 多方块的进阶输入
-
-            // #tr tst.machine.HatchDualInput.tooltip.info.02
-            // # Can hold
-            // #zh_CN 能容纳
-
-            // #tr tst.machine.HatchDualInput.tooltip.info.03
-            // # types of item and
-            // #zh_CN 种物品与
-
-            // #tr tst.machine.HatchDualInput.tooltip.info.04
-            // # types of fluid
-            // #zh_CN 种流体
-            new String[] { TSTUtils.tr("tst.machine.HatchDualInput.tooltip.info.01"),
-                FluidCapacity + " " + getCapacityPerTank(aTier) + " L",
-                TSTUtils.tr("tst.machine.HatchDualInput.tooltip.info.02") + " "
-                    + getSlots(aTier)
-                    + " "
-                    + TSTUtils.tr("tst.machine.HatchDualInput.tooltip.info.03")
-                    + " "
-                    + getFluidSlotsAmount(aTier)
-                    + " "
-                    + TSTUtils.tr("tst.machine.HatchDualInput.tooltip.info.04"),
-                AutoSeparation });
+    public GT_MetaTileEntity_Hatch_DualInput(int id, int tier) {
+        super(id, TEXT.registrationName() + "_" + VN[tier], TEXT.tierName(VN[tier]), tier, ITEM_SLOT_AMOUNT);
         registerTooltipCredits(ID.HOLEFISH);
-        mStoredFluid = new FluidStack[getFluidSlotsAmount(aTier)];
-        fluidTanks = new FluidStackTank[getFluidSlotsAmount(aTier)];
-        mCapacityPer = getCapacityPerTank(aTier);
+        mStoredFluid = new FluidStack[getFluidSlotsAmount(tier)];
+        fluidTanks = new FluidStackTank[getFluidSlotsAmount(tier)];
+        mCapacityPer = getCapacityPerTank(tier);
         inventory = new Inventory(mInventory, mStoredFluid);
     }
 
@@ -156,6 +145,31 @@ public class GT_MetaTileEntity_Hatch_DualInput extends MTEHatchInputBus
                 mCapacityPer);
         }
         inventory = new Inventory(mInventory, mStoredFluid);
+    }
+
+    @Override
+    public String[] getDescription() {
+        return new String[] {
+            // #tr
+            // # Advanced input for Multiblocks
+            // #zh_CN 多方块的进阶输入
+            TEXT.info(1), fluidCapacity() + " " + getCapacityPerTank(mTier) + " L",
+            // #tr
+            // # Can hold
+            // #zh_CN 能容纳
+            TEXT.info(2) + " " + getSlots(mTier) + " "
+            // #tr
+            // # types of item and
+            // #zh_CN 种物品与
+                + TEXT.info(3)
+                + " "
+                + getFluidSlotsAmount(mTier)
+                + " "
+                // #tr
+                // # types of fluid
+                // #zh_CN 种流体
+                + TEXT.info(4),
+            autoSeparation() };
     }
 
     @Override

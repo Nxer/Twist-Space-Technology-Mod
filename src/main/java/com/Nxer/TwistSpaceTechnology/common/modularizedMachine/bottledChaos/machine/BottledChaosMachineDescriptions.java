@@ -15,6 +15,7 @@ import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.fluids.FluidStack;
 
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_BiosphereIII;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_GiantVacuumDryingFurnace;
 import com.Nxer.TwistSpaceTechnology.common.misc.OverclockType;
 import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.bottledChaos.machine.BottledChaosMachineParameters.Machine;
@@ -230,7 +231,8 @@ public final class BottledChaosMachineDescriptions {
                 if (pool != RecipeMaps.brewingRecipes && pool != RecipeMaps.fermentingRecipes) {
                     parallel = text("dish_count");
                     eu = "1";
-                    time = text("culture_time");
+                    var settings = TstConfig.machine(TST_BiosphereIII.Settings.class);
+                    time = text("culture_time", number(1d / settings.automatedVatSpeedMultiplier));
                     variableTime = true;
                     oc = clock(4, 2);
                     restrictions = text("culture");
@@ -551,8 +553,8 @@ public final class BottledChaosMachineDescriptions {
     // #zh_CN 匹配培养皿数量
 
     // #tr item.tst.bottledchaos.machine_module.info.culture_time
-    // # 1/[1.6 + 0.6 x (glass tier - required glass tier)]
-    // #zh_CN 1/[1.6 + 0.6 x (玻璃等级 - 所需玻璃等级)]
+    // # %s/[1.6 + 0.6 x (glass tier - required glass tier)]
+    // #zh_CN %s/[1.6 + 0.6 x (玻璃等级 - 所需玻璃等级)]
 
     // #tr item.tst.bottledchaos.machine_module.info.electrode
     // # Ignores electrode startup and durability consumption

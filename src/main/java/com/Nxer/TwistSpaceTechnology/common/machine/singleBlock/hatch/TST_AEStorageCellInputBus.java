@@ -81,7 +81,6 @@ public class TST_AEStorageCellInputBus extends MTEHatchInputBusME
     // # Super Stocking Input Bus (ME)
     // #zh_CN 超级存储输入总线(ME)
     public static final String MACHINE_ID = "AEStorageCellInputBus";
-    private static final MachineText TEXT = new MachineText(MACHINE_ID);
 
     public static final class Settings extends MachineSettings {
 
@@ -120,7 +119,8 @@ public class TST_AEStorageCellInputBus extends MTEHatchInputBusME
     private final long[] pullableAmounts = new long[TST_AEStorageCellHelper.MAX_TYPES];
     private final boolean[] displayedThisRecipe = new boolean[TST_AEStorageCellHelper.MAX_TYPES];
     private int[] segmentAllocations = new int[TST_AEStorageCellHelper.MAX_TYPES];
-    private final int configuredTier;
+    // GT fixes the registration tier for ME hatches. Preserve the requested tier when placing the hatch.
+    private final int placementTier;
     private TST_AEStorageCellHelper.PullMode pullMode = TST_AEStorageCellHelper.PullMode.GT_SINGLE_STACK;
     private TST_AEStorageCellHelper.PullMode recipePullMode = TST_AEStorageCellHelper.PullMode.GT_SINGLE_STACK;
     private boolean storageCellPresent;
@@ -132,54 +132,51 @@ public class TST_AEStorageCellInputBus extends MTEHatchInputBusME
     private final int[] specialInputAmountsAtRecipeStart = new int[specialInputHandler.getSlots()];
     private long lastGuiAmountRefreshTick = Long.MIN_VALUE;
 
-    public TST_AEStorageCellInputBus(int id) {
-        this(id, "Name" + MACHINE_ID, TEXT.tr("name"), 9);
+    public TST_AEStorageCellInputBus(int id, int tier) {
+        this(id, tier, settings().text);
     }
 
-    public TST_AEStorageCellInputBus(int id, String name, String nameRegional, int tier) {
-        super(id, true, name, nameRegional);
-        configuredTier = tier;
+    private TST_AEStorageCellInputBus(int id, int tier, MachineText text) {
+        super(id, true, text.registrationName(), text.tr("name"));
+        placementTier = tier;
         registerTooltipCredits(ID.GODERIUM);
     }
 
     public TST_AEStorageCellInputBus(String name, int tier, String[] description, ITexture[][][] textures) {
         super(name, true, tier, description, textures);
-        configuredTier = tier;
-    }
-
-    private static String[] createDescription() {
-        return new String[] {
-            TSTSharedLocalization.General.HatchTier + " " + TSTSharedFormat.getTierName(VoltageIndex.UIV),
-            // #tr
-            // # Advanced stocking input bus upgrade for multiblock item input
-            // #zh_CN 进阶存储输入总线的升级版，为多方块机器输入物品
-            TEXT.info(1),
-            // #tr
-            // # Retrieves up to 16 marked item types directly from the ME network
-            // #zh_CN 直接从ME网络拉取至多16种已标记物品
-            TEXT.info(2),
-            // #tr
-            // # An inserted ME storage cell supplies items instead and disconnects the ME network
-            // #zh_CN 放入ME存储元件后改从元件中拉取，且无法连接ME网络
-            TEXT.info(3),
-            // #tr
-            // # Per recipe, TST machines handle %s x 2147483647 items in total
-            // #zh_CN 单次配方TST机器合计最多处理%s x 2147483647件物品
-            TEXT.info(4, settings().maxSegments),
-            // #tr
-            // # Supported special processing can use the full stored amount
-            // #zh_CN 支持的特殊处理可使用完整库存数量
-            TEXT.info(5) };
-    }
-
-    @Override
-    public MetaTileEntity newMetaEntity(IGregTechTileEntity tileEntity) {
-        return new TST_AEStorageCellInputBus(mName, configuredTier, mDescriptionArray, mTextures);
+        placementTier = tier;
     }
 
     @Override
     public String[] getDescription() {
-        return createDescription();
+        var cfg = settings();
+        return new String[] {
+            TSTSharedLocalization.General.hatchTier() + " " + TSTSharedFormat.getTierName(getTierForStructure()),
+            // #tr
+            // # Advanced stocking input bus upgrade for multiblock item input
+            // #zh_CN 进阶存储输入总线的升级版，为多方块机器输入物品
+            cfg.text.info(1),
+            // #tr
+            // # Retrieves up to 16 marked item types directly from the ME network
+            // #zh_CN 直接从ME网络拉取至多16种已标记物品
+            cfg.text.info(2),
+            // #tr
+            // # An inserted ME storage cell supplies items instead and disconnects the ME network
+            // #zh_CN 放入ME存储元件后改从元件中拉取，且无法连接ME网络
+            cfg.text.info(3),
+            // #tr
+            // # Per recipe, TST machines handle %s x 2147483647 items in total
+            // #zh_CN 单次配方TST机器合计最多处理%s x 2147483647件物品
+            cfg.text.info(4, cfg.maxSegments),
+            // #tr
+            // # Supported special processing can use the full stored amount
+            // #zh_CN 支持的特殊处理可使用完整库存数量
+            cfg.text.info(5) };
+    }
+
+    @Override
+    public MetaTileEntity newMetaEntity(IGregTechTileEntity tileEntity) {
+        return new TST_AEStorageCellInputBus(mName, placementTier, mDescriptionArray, mTextures);
     }
 
     @Override

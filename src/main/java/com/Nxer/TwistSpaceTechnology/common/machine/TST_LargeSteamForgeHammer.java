@@ -13,10 +13,10 @@ import net.minecraft.nbt.NBTTagCompound;
 
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.TST_SteamMultiMachineBase;
 import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
-import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
@@ -46,18 +46,32 @@ public class TST_LargeSteamForgeHammer extends TST_SteamMultiMachineBase<TST_Lar
     // # Large Steam Forge Hammer
     // #zh_CN 大型蒸汽锻造锤
     public static final String MACHINE_ID = "LargeSteamForgeHammer";
-    private static final MachineText TEXT = new MachineText(MACHINE_ID);
 
     public static final class Settings extends MachineSettings {
 
         public Settings(ConfigReader reader) {
             super(reader, MACHINE_ID);
         }
+
+        public final int parallelPerTier = integer(
+            "parallelPerTier",
+            16,
+            1,
+            Integer.MAX_VALUE,
+            "Parallel recipes per steam casing tier | 每级蒸汽机械方块的并行数");
+
+        public int parallelForTier(int tier) {
+            return tier <= 0 ? 1 : (int) Math.min(Integer.MAX_VALUE, (long) parallelPerTier * tier);
+        }
+    }
+
+    private static Settings settings() {
+        return TstConfig.machine(Settings.class);
     }
 
     // region Class Constructor
     public TST_LargeSteamForgeHammer(int id) {
-        super(id, TEXT);
+        super(id, settings().text);
         registerTooltipCredits(ID.NXER);
     }
 
@@ -131,7 +145,7 @@ public class TST_LargeSteamForgeHammer extends TST_SteamMultiMachineBase<TST_Lar
             return;
         }
         updateHatchTexture();
-        parallel = 16 * steamCasingTier;
+        parallel = settings().parallelForTier(steamCasingTier);
     }
     // endregion
 
@@ -234,14 +248,13 @@ public class TST_LargeSteamForgeHammer extends TST_SteamMultiMachineBase<TST_Lar
     public void saveNBTData(NBTTagCompound aNBT) {
         super.saveNBTData(aNBT);
         aNBT.setInteger("steamCasingTier", steamCasingTier);
-        aNBT.setInteger("parallel", parallel);
     }
 
     @Override
     public void loadNBTData(NBTTagCompound aNBT) {
         super.loadNBTData(aNBT);
         steamCasingTier = aNBT.getInteger("steamCasingTier");
-        parallel = aNBT.getInteger("parallel");
+        parallel = settings().parallelForTier(steamCasingTier);
     }
 
     // endregion

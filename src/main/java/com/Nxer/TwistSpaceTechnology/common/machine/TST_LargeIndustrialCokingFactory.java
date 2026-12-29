@@ -27,10 +27,10 @@ import com.Nxer.TwistSpaceTechnology.common.machine.MachineTexture.TSTController
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_MultiMachineBase;
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.GTCMRecipe;
 import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
-import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
@@ -57,7 +57,6 @@ public class TST_LargeIndustrialCokingFactory extends GTCM_MultiMachineBase<TST_
     // # Large Industrial Coking Factory
     // #zh_CN 大型工业炼焦厂
     public static final String MACHINE_ID = "LargeIndustrialCokingFactory";
-    private static final MachineText TEXT = new MachineText(MACHINE_ID);
 
     public static final class Settings extends MachineSettings {
 
@@ -66,14 +65,18 @@ public class TST_LargeIndustrialCokingFactory extends GTCM_MultiMachineBase<TST_
         }
     }
 
+    private static Settings settings() {
+        return TstConfig.machine(Settings.class);
+    }
+
     // region Class Constructor
     public TST_LargeIndustrialCokingFactory(int id) {
-        super(id, TEXT);
+        super(id, settings().text);
         registerTooltipCredits(ID.NXER);
     }
 
     public TST_LargeIndustrialCokingFactory(String aName) {
-        super(aName, TEXT);
+        super(aName, settings().text);
     }
 
     @Override

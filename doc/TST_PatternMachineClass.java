@@ -5,6 +5,7 @@ import static com.Nxer.TwistSpaceTechnology.config.ConfigText.PASSIVE;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.MachineTooltip.Tooltip_DoNotNeedMaintenance;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.Structure.getBlueprintWithDot;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.Structure.textColon;
+import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.Structure.textSpace;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.transpose;
 import static gregtech.api.enums.HatchElement.Energy;
 import static gregtech.api.enums.HatchElement.ExoticEnergy;
@@ -34,7 +35,6 @@ import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.MachineMessage;
-import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.cleanroommc.modularui.api.drawable.IKey;
 import com.cleanroommc.modularui.api.widget.IWidget;
 import com.cleanroommc.modularui.drawable.UITexture;
@@ -61,7 +61,6 @@ import mcp.mobius.waila.api.IWailaDataAccessor;
 
 /**
  * Copy into common/machine and replace PatternMachineClass throughout the file, including MACHINE_ID.
- * For multiple controllers sharing settings and translations, see TST_SpaceApiary.Settings and apiaryTier().
  */
 @SkipGenerateDescription
 public class TST_PatternMachineClass extends GTCM_MultiMachineBase<TST_PatternMachineClass> {
@@ -70,7 +69,6 @@ public class TST_PatternMachineClass extends GTCM_MultiMachineBase<TST_PatternMa
     // # Example Furnace
     // #zh_CN 示例熔炉
     public static final String MACHINE_ID = "PatternMachineClass";
-    private static final MachineText TEXT = new MachineText(MACHINE_ID);
 
     public static final class Settings extends MachineSettings {
 
@@ -78,9 +76,13 @@ public class TST_PatternMachineClass extends GTCM_MultiMachineBase<TST_PatternMa
             super(reader, MACHINE_ID);
         }
 
+        // Standard declarations also supply the processing defaults. Keep shared fields before the modes.
         public final float euMultiplier = power(0.8f);
+        public final boolean perfectOverclock = perfectOverclock(true);
+        // Custom values are read explicitly by checkMachine and createTooltip.
         public final int maxInputBuses = integer("maxInputBuses", 4, 1, 23, "Input bus limit | 输入总线上限");
 
+        // Match the order of the mode icons and mode.0, mode.1, ...
         public final Mode normal = mode(NORMAL, 64, 2f);
         public final Mode passive = mode(PASSIVE, 16, 4f);
     }
@@ -99,12 +101,12 @@ public class TST_PatternMachineClass extends GTCM_MultiMachineBase<TST_PatternMa
 
     // region Class Constructor
     public TST_PatternMachineClass(int id) {
-        super(id, TEXT);
+        super(id, settings().text);
         // Add the actual contributors here, e.g. registerTooltipCredits(ID.YOUR_ID).
     }
 
     public TST_PatternMachineClass(String name) {
-        super(name, TEXT);
+        super(name, settings().text);
     }
 
     @Override
@@ -185,33 +187,11 @@ public class TST_PatternMachineClass extends GTCM_MultiMachineBase<TST_PatternMa
         // #tr mode.1
         // # Passive Mode
         // #zh_CN 被动模式
-        UITextures.SBF_ModePassive
-    };
+        UITextures.SBF_ModePassive };
 
     @Override
     public UITexture[] getMachineModeIcons() {
         return tMachineModeIcons;
-    }
-
-    private MachineSettings.Mode currentMode() {
-        var cfg = settings();
-        return machineMode == 1 ? cfg.passive : cfg.normal;
-    }
-
-    @Override
-    public int getMaxParallelRecipes() {
-        return currentMode().parallel;
-    }
-
-    @Override
-    protected float getSpeedBonus() {
-        // GT expects a duration multiplier.
-        return 1f / currentMode().speedMultiplier;
-    }
-
-    @Override
-    protected float getEuModifier() {
-        return settings().euMultiplier;
     }
 
     private int inputBusCount() {
@@ -262,9 +242,9 @@ public class TST_PatternMachineClass extends GTCM_MultiMachineBase<TST_PatternMa
 
     @Override
     public String[] getInfoData() {
-        return TSTUtils.buildInfoData(super.getInfoData(), info -> {
-            info.add(Message.INPUT_BUS_COUNT.scan(Integer.toString(inputBusCount())));
-        });
+        return TSTUtils.buildInfoData(
+            super.getInfoData(),
+            info -> { info.add(Message.INPUT_BUS_COUNT.scan(Integer.toString(inputBusCount()))); });
     }
 
     // endregion
@@ -290,7 +270,8 @@ public class TST_PatternMachineClass extends GTCM_MultiMachineBase<TST_PatternMa
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         var cfg = settings();
-        return TEXT.tooltip()
+        // cfg.tooltip() adds the GT perfect-overclock note at finish when the setting is enabled.
+        return cfg.tooltip()
             // spotless:off
             // #tr
             // # Alloy Smelter
@@ -301,13 +282,20 @@ public class TST_PatternMachineClass extends GTCM_MultiMachineBase<TST_PatternMa
             // #zh_CN 示例熔炉的控制方块
             .addControllerInfo()
             // #tr
-            // # Max parallels: %sx (Normal), %sx (Passive)
-            // #zh_CN 最大并行: 普通模式 %sx, 被动模式 %sx
-            .addInfo(1, cfg.normal.parallel, cfg.passive.parallel)
+            // # Two metals, one flame.
+            // #zh_CN 两种金属, 一炉火.
+            .addInfo(1)
+            .addInfo(textSpace)
+            // #tr
+            // # Max parallels: %1$sx (Normal), %2$sx (Passive)
+            // #zh_CN 最大并行: 普通模式 %1$sx, 被动模式 %2$sx
+            .addInfo(2, cfg.normal.parallel, cfg.passive.parallel)
             // #tr
             // # Processing speed: %s
             // #zh_CN 处理速度: %s
-            .addInfo(2, TEXT.speed(cfg.normal, cfg.passive))
+            .addInfo(3, cfg.text.speed(cfg.normal, cfg.passive))
+            .addStaticEuEffInfo(cfg.euMultiplier)
+            // For Chisel structures, add .addChiselChannelInfo() here without a separator.
             .beginStructureBlock(SHAPE)
             // #tr
             // # Up to %s input buses.

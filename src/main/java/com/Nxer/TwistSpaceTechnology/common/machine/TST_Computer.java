@@ -42,10 +42,10 @@ import com.Nxer.TwistSpaceTechnology.common.machine.MachineTexture.TSTController
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.TT_MultiMachineBase_EM;
 import com.Nxer.TwistSpaceTechnology.common.machine.singleBlock.hatch.GT_Hatch_RackComputationMonitor;
 import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.system.WirelessDataNetWork.WirelessDataPacket;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
-import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTTooltipCredit;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
@@ -87,7 +87,6 @@ public class TST_Computer extends TT_MultiMachineBase_EM implements ISurvivalCon
     // # Astral Computing Array
     // #zh_CN 星规阵列
     public static final String MACHINE_ID = "AstralComputingArray";
-    private static final MachineText TEXT = new MachineText(MACHINE_ID);
 
     public static final class Settings extends MachineSettings {
 
@@ -96,9 +95,13 @@ public class TST_Computer extends TT_MultiMachineBase_EM implements ISurvivalCon
         }
     }
 
+    private static Settings settings() {
+        return TstConfig.machine(Settings.class);
+    }
+
     // region Class Constructor
     public TST_Computer(int id) {
-        super(id, TEXT.registrationName(), TEXT.tr("name"));
+        super(id, settings().text.registrationName(), settings().text.tr("name"));
         registerTooltipCredits(ID.SHORDINGER);
         eCertainMode = 0;
         useLongPower = true;
@@ -576,7 +579,7 @@ public class TST_Computer extends TT_MultiMachineBase_EM implements ISurvivalCon
     @Override
     public MultiblockTooltipBuilder createTooltip() {
         // spotless:off
-        final TSTMultiblockTooltipBuilder tt = new TSTMultiblockTooltipBuilder();
+        final TSTMultiblockTooltipBuilder tt = settings().text.tooltip();
         tt.addMachineType(translateToLocal("gt.blockmachines.multimachine.em.computer.name")) // Machine Type: Quantum
             // Computer
             .addInfo(translateToLocal("gt.blockmachines.multimachine.em.computer.desc.0")) // Controller block of

@@ -10,7 +10,6 @@ import org.jetbrains.annotations.Nullable;
 
 import com.Nxer.TwistSpaceTechnology.util.BloodMagicHelper;
 import com.Nxer.TwistSpaceTechnology.util.MathUtils;
-import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
 import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.Style;
@@ -47,15 +46,13 @@ public class TST_BloodOrbHatch extends MTEHatchFluidGenerator implements TSTTool
         return Style.INFUSION;
     }
 
-    public TST_BloodOrbHatch(int id) {
-        this(id, "Name" + MACHINE_ID, TEXT.tr("name"), 4);
+    public TST_BloodOrbHatch(int id, int tier) {
+        this(id, tier, TEXT, ID.TASKEREN);
     }
 
-    public TST_BloodOrbHatch(int aID, String aName, String aNameRegional, int aTier) {
-        super(aID, aName, aNameRegional, aTier);
-        if (getClass() == TST_BloodOrbHatch.class) {
-            registerTooltipCredits(ID.TASKEREN);
-        }
+    private TST_BloodOrbHatch(int id, int tier, MachineText text, ID author) {
+        super(id, text.registrationName(), text.tr("name"), tier);
+        registerTooltipCredits(author);
     }
 
     public TST_BloodOrbHatch(String aName, int aTier, String[] aDescription, ITexture[][][] aTextures) {
@@ -273,13 +270,10 @@ public class TST_BloodOrbHatch extends MTEHatchFluidGenerator implements TSTTool
         // #tr tst.machine.BloodOrbHatchDebug.name
         // # Debug Blood Hatch
         // #zh_CN Debug血液仓
-        public TST_Debug_BloodHatch(int id) {
-            this(id, "Name" + MACHINE_ID + "Debug", TSTUtils.tr("tst.machine.BloodOrbHatchDebug.name"), 4);
-        }
+        private static final MachineText DEBUG_TEXT = new MachineText(MACHINE_ID + "Debug");
 
-        public TST_Debug_BloodHatch(int aID, String aName, String aNameRegional, int aTier) {
-            super(aID, aName, aNameRegional, aTier);
-            registerTooltipCredits(ID.NXER);
+        public TST_Debug_BloodHatch(int id, int tier) {
+            super(id, tier, DEBUG_TEXT, ID.NXER);
         }
 
         public TST_Debug_BloodHatch(String aName, int aTier, String[] aDescription, ITexture[][][] aTextures) {
@@ -311,7 +305,7 @@ public class TST_BloodOrbHatch extends MTEHatchFluidGenerator implements TSTTool
         @Override
         public synchronized String[] getDescription() {
             return new String[] { TEXT.info(1),
-                // #tr info.06
+                // #tr
                 // # {\GOLD}Infinity Life Essence.
                 // #zh_CN {\GOLD}提供无限的生命本质
                 TEXT.info(6) };

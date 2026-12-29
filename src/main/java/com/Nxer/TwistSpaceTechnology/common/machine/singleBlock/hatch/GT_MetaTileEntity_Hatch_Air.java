@@ -26,7 +26,6 @@ public class GT_MetaTileEntity_Hatch_Air extends MTEHatchFluidGenerator implemen
     // # Infinite Air Hatch
     // #zh_CN 无限进气仓
     public static final String MACHINE_ID = "InfiniteAirHatch";
-    private static final MachineText TEXT = new MachineText(MACHINE_ID);
 
     public static final class Settings extends MachineSettings {
 
@@ -41,12 +40,12 @@ public class GT_MetaTileEntity_Hatch_Air extends MTEHatchFluidGenerator implemen
         return TstConfig.machine(Settings.class);
     }
 
-    public GT_MetaTileEntity_Hatch_Air(int id) {
-        this(id, "Name" + MACHINE_ID, TEXT.tr("name"), 9);
+    public GT_MetaTileEntity_Hatch_Air(int id, int tier) {
+        this(id, tier, settings().text);
     }
 
-    public GT_MetaTileEntity_Hatch_Air(final int aID, final String aName, final String aNameRegional, final int aTier) {
-        super(aID, aName, aNameRegional, aTier);
+    private GT_MetaTileEntity_Hatch_Air(int id, int tier, MachineText text) {
+        super(id, text.registrationName(), text.tr("name"), tier);
         registerTooltipCredits(ID.SHORDINGER);
     }
 
@@ -62,15 +61,16 @@ public class GT_MetaTileEntity_Hatch_Air extends MTEHatchFluidGenerator implemen
 
     @Override
     public String[] getCustomTooltip() {
+        var cfg = settings();
         return new String[] {
             // #tr
             // # Infinite air supply hatch
             // #zh_CN 无限进气仓
-            TEXT.info(1),
+            cfg.text.info(1),
             // #tr
             // # Fills to capacity every %s seconds
             // #zh_CN 每%s秒填满内部空间
-            TEXT.info(2, settings().fillSeconds) };
+            cfg.text.info(2, cfg.fillSeconds) };
     }
 
     @Override

@@ -112,8 +112,8 @@ public class TCResearches {
     }
 
     public static void loadResearches() {
-        var tc = TstConfig.thaumcraft();
-        String essentiaParent = tc.essentiaDiscretizer.enabled ? "ESSENTIA_DISCRETIZER" : ROOT_RESEARCH;
+        boolean enableEssentiaDiscretizer = TstConfig.machines().essentiaDiscretizer.enabled;
+        String essentiaParent = enableEssentiaDiscretizer ? "ESSENTIA_DISCRETIZER" : ROOT_RESEARCH;
 
         // spotless:off
         // #tr tc.research_name.TST_WELCOME
@@ -1416,7 +1416,7 @@ public class TCResearches {
                 .setParents(essentiaParent)
                 .registerResearchItem();
 
-        if (tc.essentiaDiscretizer.enabled) {
+        if (enableEssentiaDiscretizer) {
             // spotless:off
             // #tr tc.research_name.ESSENTIA_DISCRETIZER
             // # Essentia Discretizer

@@ -53,7 +53,6 @@ public class TST_IndustrialMagnetarSeparator extends GTCM_MultiMachineBase<TST_I
     // # Industrial Magnetar Separator
     // #zh_CN 工业电磁离析机
     public static final String MACHINE_ID = "IndustrialMagnetarSeparator";
-    private static final MachineText TEXT = new MachineText(MACHINE_ID);
 
     public static final class Settings extends MachineSettings {
 
@@ -81,12 +80,12 @@ public class TST_IndustrialMagnetarSeparator extends GTCM_MultiMachineBase<TST_I
 
     // region Class Constructor
     public TST_IndustrialMagnetarSeparator(int id) {
-        super(id, TEXT);
+        super(id, settings().text);
         registerTooltipCredits(ID.GODERIUM);
     }
 
     public TST_IndustrialMagnetarSeparator(String aName) {
-        super(aName, TEXT);
+        super(aName, settings().text);
     }
 
     @Override
@@ -173,16 +172,6 @@ public class TST_IndustrialMagnetarSeparator extends GTCM_MultiMachineBase<TST_I
     }
 
     @Override
-    protected float getEuModifier() {
-        return (float) settings().euMultiplier;
-    }
-
-    @Override
-    protected float getSpeedBonus() {
-        return 1f / settings().speedMultiplier;
-    }
-
-    @Override
     protected boolean isEnablePerfectOverclock() {
         return false;
     }
@@ -222,7 +211,7 @@ public class TST_IndustrialMagnetarSeparator extends GTCM_MultiMachineBase<TST_I
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         var cfg = settings();
-        return TEXT.tooltip()
+        return cfg.text.tooltip()
             // spotless:off
             // #tr
             // # Electromagnetic Separator

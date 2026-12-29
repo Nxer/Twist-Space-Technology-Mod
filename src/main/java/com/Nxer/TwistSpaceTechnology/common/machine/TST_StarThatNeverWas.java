@@ -35,10 +35,10 @@ import com.Nxer.TwistSpaceTechnology.common.machine.starthatneverwas.StarStructu
 import com.Nxer.TwistSpaceTechnology.common.misc.CheckRecipeResults.SimpleResultWithText;
 import com.Nxer.TwistSpaceTechnology.common.tile.TileStarContainment;
 import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 import com.Nxer.TwistSpaceTechnology.config.machine.MachineConfig;
-import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
+import com.Nxer.TwistSpaceTechnology.config.machine.ThaumcraftMachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
-import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.Style;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
 import com.cleanroommc.modularui.drawable.UITexture;
@@ -76,9 +76,8 @@ public class TST_StarThatNeverWas extends GTCM_MultiMachineBase<TST_StarThatNeve
     // # The Star That Never Was
     // #zh_CN 未曾存在之星
     public static final String MACHINE_ID = "StarThatNeverWas";
-    protected static final MachineText TEXT = new MachineText(MACHINE_ID);
 
-    public static final class Settings extends MachineSettings {
+    public static final class Settings extends ThaumcraftMachineSettings {
 
         public Settings(ConfigReader reader) {
             super(reader, MACHINE_ID);
@@ -88,6 +87,10 @@ public class TST_StarThatNeverWas extends GTCM_MultiMachineBase<TST_StarThatNeve
         protected boolean isCraftingEnabled(MachineConfig machines) {
             return super.isCraftingEnabled(machines) && machines.isCraftingEnabled(TST_LaserMeteorMiner.class);
         }
+    }
+
+    private static Settings settings() {
+        return TstConfig.machine(Settings.class);
     }
 
     private static final int METEOR_INTERVAL_TICKS = 2 * 20;
@@ -118,11 +121,7 @@ public class TST_StarThatNeverWas extends GTCM_MultiMachineBase<TST_StarThatNeve
     private int starControllerState;
 
     public TST_StarThatNeverWas(int id) {
-        this(id, TEXT.registrationName());
-    }
-
-    protected TST_StarThatNeverWas(int id, String registrationName) {
-        super(id, registrationName, TEXT);
+        super(id, settings().text);
         registerTooltipCredits(Style.INFUSION, ID.GODERIUM);
         machineMode = StarBatch.MODE_BATCH;
         setMEOutput(true);
@@ -134,7 +133,7 @@ public class TST_StarThatNeverWas extends GTCM_MultiMachineBase<TST_StarThatNeve
     }
 
     public TST_StarThatNeverWas(String name) {
-        super(name, TEXT);
+        super(name, settings().text);
         machineMode = StarBatch.MODE_BATCH;
         setMEOutput(true);
     }

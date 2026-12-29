@@ -41,10 +41,10 @@ import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.processi
 import com.Nxer.TwistSpaceTechnology.common.material.MaterialPool;
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.GTCMRecipe;
 import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
-import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
@@ -75,7 +75,6 @@ public class TST_SuperWaterPurifier extends GTCM_MultiMachineBase<TST_SuperWater
     // # Super Water Purifier
     // #zh_CN 超净水生成器
     public static final String MACHINE_ID = "SuperWaterPurifier";
-    private static final MachineText TEXT = new MachineText(MACHINE_ID);
 
     public static final class Settings extends MachineSettings {
 
@@ -84,14 +83,18 @@ public class TST_SuperWaterPurifier extends GTCM_MultiMachineBase<TST_SuperWater
         }
     }
 
+    private static Settings settings() {
+        return TstConfig.machine(Settings.class);
+    }
+
     // region Class Constructor
     public TST_SuperWaterPurifier(int id) {
-        super(id, TEXT);
+        super(id, settings().text);
         registerTooltipCredits(ID.EVGEN_WAR_GOLD);
     }
 
     public TST_SuperWaterPurifier(String aName) {
-        super(aName, TEXT);
+        super(aName, settings().text);
     }
 
     @Override

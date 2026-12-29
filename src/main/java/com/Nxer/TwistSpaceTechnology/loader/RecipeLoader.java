@@ -75,10 +75,7 @@ import com.Nxer.TwistSpaceTechnology.recipe.machineRecipe.original.SpaceAssemble
 import com.Nxer.TwistSpaceTechnology.recipe.processingLineRecipe.DragonBloodRecipe;
 import com.Nxer.TwistSpaceTechnology.recipe.processingLineRecipe.LanthanidesRecipePool;
 import com.Nxer.TwistSpaceTechnology.recipe.specialRecipes.CropsMutationRecipes;
-import com.Nxer.TwistSpaceTechnology.recipe.tempRecipe.ElvenWorkshopTransitionRecipes;
 import com.Nxer.TwistSpaceTechnology.recipe.tempRecipe.SoulFragmentRecipes;
-import com.Nxer.TwistSpaceTechnology.recipe.tempRecipe.StarThatNeverWasTransitionRecipes;
-import com.Nxer.TwistSpaceTechnology.recipe.tempRecipe.SwelegfyrTransitionRecipes;
 import com.Nxer.TwistSpaceTechnology.system.ExtremeCrafting.ExtremeCraftRecipeHandler;
 import com.Nxer.TwistSpaceTechnology.system.OreProcess.logic.OP_Logic;
 import com.Nxer.TwistSpaceTechnology.system.Thaumcraft.TCRecipePool;
@@ -111,9 +108,6 @@ public class RecipeLoader {
         GTCMMachineRecipes.loadRecipes();
         PLAN.run(Phase.CRAFTING);
         CardiganRecipes.loadRecipes();
-        ElvenWorkshopTransitionRecipes.loadRecipes();
-        SwelegfyrTransitionRecipes.loadRecipes();
-        StarThatNeverWasTransitionRecipes.loadRecipes();
         PLAN.run(Phase.TRANSITIONS);
         SoulFragmentRecipes.loadRecipes();
 

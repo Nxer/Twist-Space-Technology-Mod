@@ -6,6 +6,8 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.FluidStack;
 
+import com.Nxer.TwistSpaceTechnology.config.machine.MachineConfig.Controllers;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.Style;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTTooltipCredit;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTTooltipCredit.Tag;
@@ -24,6 +26,14 @@ public abstract class ModularHatchBase extends MTEHatch implements IModularHatch
     @Override
     public Tag[] getTooltipCreditTags() {
         return new Tag[] { Tag.MODULARIZED };
+    }
+
+    protected ModularHatchBase(int id, int tier, MachineText controllerText) {
+        this(id, tier, controllerText, Controllers.numberForTier(tier));
+    }
+
+    private ModularHatchBase(int id, int tier, MachineText text, int controllerNumber) {
+        this(id, text.registrationName() + "T" + controllerNumber, text.tierName(controllerNumber), tier, 0, null);
     }
 
     public ModularHatchBase(int aID, String aName, String aNameRegional, int aTier, int aInvSlotCount,

@@ -71,7 +71,6 @@ public class TST_MegaMacerator extends GTCM_MultiMachineBase<TST_MegaMacerator> 
     // # "Mini" Household Cell Fragmentizer
     // #zh_CN "小型"家用破壁机
     public static final String MACHINE_ID = "MegaMacerator";
-    private static final MachineText TEXT = new MachineText(MACHINE_ID);
 
     public static final class Settings extends MachineSettings {
 
@@ -81,7 +80,7 @@ public class TST_MegaMacerator extends GTCM_MultiMachineBase<TST_MegaMacerator> 
 
         public final int tier1Parallel = parallel("tier1Parallel", 128, Integer.MAX_VALUE - 1);
         public final int tier2Parallel = parallel("tier2Parallel", 32768, Integer.MAX_VALUE - 1);
-        public final float speedMultiplier = speed(8f);
+        public final float speedMultiplier = speedValue(8f);
         public final boolean perfectOverclock = perfectOverclock(false);
 
         public int parallel(int tier) {
@@ -117,12 +116,12 @@ public class TST_MegaMacerator extends GTCM_MultiMachineBase<TST_MegaMacerator> 
 
     // region Class Constructor
     public TST_MegaMacerator(int id) {
-        super(id, TEXT);
+        super(id, settings().text);
         registerTooltipCredits(ID.GODERIUM);
     }
 
     public TST_MegaMacerator(String aName) {
-        super(aName, TEXT);
+        super(aName, settings().text);
     }
 
     @Override
@@ -303,11 +302,6 @@ public class TST_MegaMacerator extends GTCM_MultiMachineBase<TST_MegaMacerator> 
     }
 
     @Override
-    protected boolean isEnablePerfectOverclock() {
-        return settings().perfectOverclock;
-    }
-
-    @Override
     public boolean supportsInputSeparation() {
         return false;
     }
@@ -381,7 +375,7 @@ public class TST_MegaMacerator extends GTCM_MultiMachineBase<TST_MegaMacerator> 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         var cfg = settings();
-        return TEXT.tooltip()
+        return cfg.tooltip()
             // spotless:off
             // #tr
             // # Macerator

@@ -63,7 +63,6 @@ public class TST_VacuumFilterExtractor extends GTCM_MultiMachineBase<TST_VacuumF
     // # Vacuum Filter Extractor
     // #zh_CN 真空抽滤器
     public static final String MACHINE_ID = "VacuumFilterExtractor";
-    private static final MachineText TEXT = new MachineText(MACHINE_ID);
 
     public static final class Settings extends MachineSettings {
 
@@ -80,12 +79,12 @@ public class TST_VacuumFilterExtractor extends GTCM_MultiMachineBase<TST_VacuumF
 
     // region Class Constructor
     public TST_VacuumFilterExtractor(int id) {
-        super(id, TEXT);
+        super(id, settings().text);
         registerTooltipCredits(ID.NXER);
     }
 
     public TST_VacuumFilterExtractor(String aName) {
-        super(aName, TEXT);
+        super(aName, settings().text);
     }
 
     @Override
@@ -231,11 +230,6 @@ public class TST_VacuumFilterExtractor extends GTCM_MultiMachineBase<TST_VacuumF
     }
 
     @Override
-    protected float getEuModifier() {
-        return (float) settings().euMultiplier;
-    }
-
-    @Override
     protected boolean isEnablePerfectOverclock() {
         // distillery has perfect overclock
         return machineMode == 1;
@@ -288,7 +282,8 @@ public class TST_VacuumFilterExtractor extends GTCM_MultiMachineBase<TST_VacuumF
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        return TEXT.tooltip()
+        var cfg = settings();
+        return cfg.text.tooltip()
             // spotless:off
             // #tr
             // # Distillation Tower | Distillery
@@ -313,7 +308,7 @@ public class TST_VacuumFilterExtractor extends GTCM_MultiMachineBase<TST_VacuumF
             // #tr
             // # Power consumption: {\RED}%s{\GRAY}.
             // #zh_CN 功耗倍率: {\RED}%s{\GRAY}.
-            .addInfo(4, MachineText.percent(settings().euMultiplier))
+            .addInfo(4, MachineText.percent(cfg.euMultiplier))
             // #tr
             // # Increasing the energy input will result in more speed boosts.
             // #zh_CN 提高能量输入将提供更多的速度提升.

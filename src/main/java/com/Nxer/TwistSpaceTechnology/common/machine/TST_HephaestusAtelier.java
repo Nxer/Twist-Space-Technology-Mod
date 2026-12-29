@@ -38,14 +38,12 @@ import org.jetbrains.annotations.NotNull;
 
 import com.Nxer.TwistSpaceTechnology.common.machine.MachineTexture.TSTControllerTextures;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_MultiMachineBase;
-import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.processingLogics.GTCM_ProcessingLogic;
 import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
 import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
 import com.Nxer.TwistSpaceTechnology.util.text.MachineMessage;
-import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
 import com.cleanroommc.modularui.drawable.UITexture;
 import com.google.common.collect.ImmutableList;
@@ -79,13 +77,14 @@ public class TST_HephaestusAtelier extends GTCM_MultiMachineBase<TST_HephaestusA
     // # Hephaestus' Atelier
     // #zh_CN 赫菲斯托斯的工坊
     public static final String MACHINE_ID = "HephaestusAtelier";
-    private static final MachineText TEXT = new MachineText(MACHINE_ID);
 
     public static final class Settings extends MachineSettings {
 
         public Settings(ConfigReader reader) {
             super(reader, MACHINE_ID);
         }
+
+        public final boolean perfectOverclock = perfectOverclock(true);
 
         public final int eutPerParallel = integer(
             "eutPerParallel",
@@ -134,12 +133,12 @@ public class TST_HephaestusAtelier extends GTCM_MultiMachineBase<TST_HephaestusA
 
     // region Class Constructor
     public TST_HephaestusAtelier(int id) {
-        super(id, TEXT);
+        super(id, settings().text);
         registerTooltipCredits(ID.NXER);
     }
 
     public TST_HephaestusAtelier(String aName) {
-        super(aName, TEXT);
+        super(aName, settings().text);
     }
 
     @Override
@@ -289,11 +288,6 @@ public class TST_HephaestusAtelier extends GTCM_MultiMachineBase<TST_HephaestusA
     }
 
     @Override
-    protected boolean isEnablePerfectOverclock() {
-        return true;
-    }
-
-    @Override
     public boolean supportsVoidProtection() {
         return false;
     }
@@ -310,7 +304,7 @@ public class TST_HephaestusAtelier extends GTCM_MultiMachineBase<TST_HephaestusA
 
     @Override
     protected ProcessingLogic createProcessingLogic() {
-        return new GTCM_ProcessingLogic() {
+        return new MachineProcessingLogic() {
 
             @Nonnull
             @Override
@@ -319,8 +313,7 @@ public class TST_HephaestusAtelier extends GTCM_MultiMachineBase<TST_HephaestusA
                     : super.createOverclockCalculator(recipe);
             }
 
-        }.setMaxParallelSupplier(this::getTrueParallel)
-            .enablePerfectOverclock();
+        }.setMaxParallelSupplier(this::getTrueParallel);
     }
 
     @Override
@@ -535,7 +528,7 @@ public class TST_HephaestusAtelier extends GTCM_MultiMachineBase<TST_HephaestusA
             .setRecipeEUt((long) settings().eutPerParallel * (maxProcessNormalModeFurnace - canProcess))
             .setEUt(maxEut)
             .setDuration(settings().furnaceTicks)
-            .setDurationDecreasePerOC(4)
+            .setDurationDecreasePerOC(getProcessingOverclockType().timeReduction)
             .calculate();
 
         lEUt = -calculator.getConsumption();
@@ -617,7 +610,7 @@ public class TST_HephaestusAtelier extends GTCM_MultiMachineBase<TST_HephaestusA
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         var cfg = settings();
-        return TEXT.tooltip()
+        return cfg.tooltip()
             // spotless:off
             // #tr
             // # Furnace | Alloy Smelter

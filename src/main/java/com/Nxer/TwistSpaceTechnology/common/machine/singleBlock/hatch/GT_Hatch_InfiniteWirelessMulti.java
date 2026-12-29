@@ -1,5 +1,7 @@
 package com.Nxer.TwistSpaceTechnology.common.machine.singleBlock.hatch;
 
+import static gregtech.api.enums.VoltageIndex.MAX;
+import static gregtech.api.enums.VoltageIndex.UXV;
 import static gregtech.common.misc.WirelessNetworkManager.addEUToGlobalEnergyMap;
 import static gregtech.common.misc.WirelessNetworkManager.strongCheckOrAddUser;
 
@@ -7,8 +9,8 @@ import java.util.UUID;
 
 import net.minecraft.util.StatCollector;
 
-import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTTooltipCredit;
 
 import gregtech.api.interfaces.ITexture;
@@ -17,10 +19,12 @@ import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.util.tooltip.TooltipHelper;
 import tectech.thing.metaTileEntity.hatch.MTEHatchWirelessMulti;
-import tectech.util.TTUtility;
 
 @SkipGenerateDescription
 public class GT_Hatch_InfiniteWirelessMulti extends MTEHatchWirelessMulti implements TSTTooltipCredit {
+
+    public static final String MACHINE_ID = "InfiniteWirelessMulti";
+    private static final MachineText TEXT = new MachineText(MACHINE_ID);
 
     private UUID owner_uuid;
     public static final long[] Vst = new long[] { 8L, 32L, 128L, 512L, 2048L, 8192L, 32_768L, 131_072L, 524_288L,
@@ -29,10 +33,23 @@ public class GT_Hatch_InfiniteWirelessMulti extends MTEHatchWirelessMulti implem
 
     long ticks_between_energy_addition = Math.max(Long.MAX_VALUE / eu_transferred_per_tick, 2);
 
-    public GT_Hatch_InfiniteWirelessMulti(int aID, String aName, String aNameRegional, int aTier, int aAmp) {
-        super(aID, aName, aNameRegional, aTier, aAmp);
+    public GT_Hatch_InfiniteWirelessMulti(int id, int tier) {
+        this(id, tier, switch (tier) {
+            // #tr tst.machine.LegendaryWirelessEnergyHatch.name
+            // # Legendary Wireless Energy Hatch
+            // #zh_CN 传奇无线能源仓
+            case UXV -> new MachineText("LegendaryWirelessEnergyHatch");
+            // #tr tst.machine.HarmoniousWirelessEnergyHatch.name
+            // # Harmonious Wireless Energy Hatch
+            // #zh_CN 鸿蒙无线能源仓
+            case MAX -> new MachineText("HarmoniousWirelessEnergyHatch");
+            default -> throw new IllegalArgumentException("Unsupported wireless energy hatch tier " + tier);
+        });
+    }
+
+    private GT_Hatch_InfiniteWirelessMulti(int id, int tier, MachineText name) {
+        super(id, name.registrationName(), name.tr("name"), tier, tier == UXV ? 536_870_912 : Integer.MAX_VALUE);
         registerTooltipCredits(ID.GODERIUM);
-        TTUtility.setTier(aTier, this);
     }
 
     public GT_Hatch_InfiniteWirelessMulti(String aName, int aTier, int aAmp, String[] aDescription,
@@ -48,18 +65,18 @@ public class GT_Hatch_InfiniteWirelessMulti extends MTEHatchWirelessMulti implem
     @Override
     public String[] getDescription() {
         return new String[] {
-            // #tr tst.machine.InfiniteWirelessMulti.tooltip.info.01
+            // #tr
             // # {\GRAY}Stores energy globally in a network, up to 2^(2^31) EU.
             // #zh_CN {\GRAY}将能量存储于全局网络中，上限为2^(2^31)EU.
-            TSTUtils.tr("tst.machine.InfiniteWirelessMulti.tooltip.info.01"),
-            // #tr tst.machine.InfiniteWirelessMulti.tooltip.info.02
+            TEXT.info(1),
+            // #tr
             // # {\GRAY}Does not connect to wires. This block withdraws EU from the network.
             // #zh_CN {\GRAY}不连接导线，此方块可以从网络中抽取EU.
-            TSTUtils.tr("tst.machine.InfiniteWirelessMulti.tooltip.info.02"),
-            // #tr tst.machine.InfiniteWirelessMulti.tooltip.info.03
+            TEXT.info(2),
+            // #tr
             // # {\GRAY}Be careful of energy overflow.
             // #zh_CN {\GRAY}小心能量溢出.
-            TSTUtils.tr("tst.machine.InfiniteWirelessMulti.tooltip.info.03"),
+            TEXT.info(3),
             StatCollector.translateToLocalFormatted("gt.tileentity.amperage", TooltipHelper.ampText(Amperes)) };
     }
 

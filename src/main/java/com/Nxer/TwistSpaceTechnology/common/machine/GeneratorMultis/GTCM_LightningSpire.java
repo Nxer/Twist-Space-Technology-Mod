@@ -50,7 +50,6 @@ import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
 import com.Nxer.TwistSpaceTechnology.util.text.MachineMessage;
-import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
 import com.gtnewhorizon.structurelib.alignment.constructable.IConstructable;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
@@ -89,7 +88,6 @@ public class GTCM_LightningSpire extends TST_GeneratorBase<GTCM_LightningSpire>
     // # Lightning Spire
     // #zh_CN 闪电尖塔
     public static final String MACHINE_ID = "LightningSpire";
-    private static final MachineText TEXT = new MachineText(MACHINE_ID);
 
     public static final class Settings extends MachineSettings {
 
@@ -137,12 +135,12 @@ public class GTCM_LightningSpire extends TST_GeneratorBase<GTCM_LightningSpire>
 
     // region Class Constructor
     public GTCM_LightningSpire(int id) {
-        super(id, TEXT);
+        super(id, settings().text);
         registerTooltipCredits(AUTHOR, ID.SNOW_DREAM, MAINTAINER, ID.NXER);
     }
 
     public GTCM_LightningSpire(String name) {
-        super(name, TEXT);
+        super(name, settings().text);
     }
 
     @Override
@@ -616,7 +614,7 @@ public class GTCM_LightningSpire extends TST_GeneratorBase<GTCM_LightningSpire>
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        return TEXT.tooltip()
+        return settings().text.tooltip()
             // spotless:off
             // #tr
             // # Multi Lightning Rod

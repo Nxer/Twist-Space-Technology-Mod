@@ -40,7 +40,6 @@ import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.rewrites.TST_ItemID;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
 import com.Nxer.TwistSpaceTechnology.util.text.MachineMessage;
-import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
@@ -71,7 +70,6 @@ public class TST_Disassembler extends GTCM_MultiMachineBase<TST_Disassembler> {
     // # TST Large Disassembler
     // #zh_CN TST大型拆解机
     public static final String MACHINE_ID = "TSTDisassembler";
-    private static final MachineText TEXT = new MachineText(MACHINE_ID);
 
     public static final class Settings extends MachineSettings {
 
@@ -96,12 +94,12 @@ public class TST_Disassembler extends GTCM_MultiMachineBase<TST_Disassembler> {
 
     // region Class Constructor
     public TST_Disassembler(int id) {
-        super(id, TEXT);
+        super(id, settings().text);
         registerTooltipCredits(ID.NXER);
     }
 
     public TST_Disassembler(String aName) {
-        super(aName, TEXT);
+        super(aName, settings().text);
     }
 
     @Override
@@ -490,7 +488,7 @@ public class TST_Disassembler extends GTCM_MultiMachineBase<TST_Disassembler> {
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        return TEXT.tooltip()
+        return settings().text.tooltip()
             // spotless:off
             // #tr
             // # Disassembler

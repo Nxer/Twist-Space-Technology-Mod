@@ -67,7 +67,6 @@ public class GT_TileEntity_MagneticDomainConstructor
     // # Magnetic Domain Constructor
     // #zh_CN 磁畴构建器
     public static final String MACHINE_ID = "MagneticDomainConstructor";
-    private static final MachineText TEXT = new MachineText(MACHINE_ID);
 
     public static final class Settings extends MachineSettings {
 
@@ -93,12 +92,12 @@ public class GT_TileEntity_MagneticDomainConstructor
 
     // region Class Constructor
     public GT_TileEntity_MagneticDomainConstructor(int id) {
-        super(id, TEXT);
+        super(id, settings().text);
         registerTooltipCredits(ID.NXER);
     }
 
     public GT_TileEntity_MagneticDomainConstructor(String aName) {
-        super(aName, TEXT);
+        super(aName, settings().text);
     }
 
     @Override
@@ -447,8 +446,9 @@ public class GT_TileEntity_MagneticDomainConstructor
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
+        var cfg = settings();
         // spotless:off
-        return TEXT.tooltip()
+        return cfg.text.tooltip()
             // #tr
             // # Electromagnetic Separator | Electromagnetic Polarizer
             // #zh_CN 电磁离析机 | 磁化机
@@ -468,11 +468,11 @@ public class GT_TileEntity_MagneticDomainConstructor
             // #tr
             // # {\AQUA}%sx{\GRAY} Parallel per Ring.(Don't use a lot of blueprints when first scanning.)
             // #zh_CN 每环增加{\AQUA}%sx{\GRAY}并行.(不要一开始就用很多{\BLUE}蓝{\AQUA}图{\GRAY}去扫描.)
-            .addInfo(3, settings().parallelPerRing)
+            .addInfo(3, cfg.parallelPerRing)
             // #tr
             // # Additional {\RED}%s{\GRAY} reduction in time per Voltage Tier, multiplication calculus.
             // #zh_CN 电压每提高1级, 额外降低{\RED}%s{\GRAY}配方耗时, 叠乘计算.
-            .addInfo(4, MachineText.durationReduction(settings().speedPerVoltageTier))
+            .addInfo(4, MachineText.durationReduction(cfg.speedPerVoltageTier))
             .addInfo(TSTSharedLocalization.MachineTooltip.textScrewdriverChangeMode)
             .beginStructureBlock("(1+4xn)x15x17", false)
             .addInputHatch(TSTSharedLocalization.Structure.textUseBlueprint, 2)

@@ -41,7 +41,9 @@ import com.Nxer.TwistSpaceTechnology.common.machine.singleBlock.hatch.TST_AEStor
 import com.Nxer.TwistSpaceTechnology.common.machine.singleBlock.hatch.TST_AEStorageCellInputBus.LongItemInputs;
 import com.Nxer.TwistSpaceTechnology.common.machine.singleBlock.hatch.TST_AEStorageCellInputHatch.LongFluidInputs;
 import com.Nxer.TwistSpaceTechnology.common.misc.OverclockType;
+import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
 import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.config.machine.MachineDefaults;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
@@ -82,6 +84,18 @@ import mcp.mobius.waila.overlay.tooltiprenderers.TTRenderStack;
 
 public abstract class GTCM_MultiMachineBase<T extends GTCM_MultiMachineBase<T>>
     extends MTEExtendedPowerMultiBlockBase<T> implements IConstructable, ISurvivalConstructable, TSTTooltipCredit {
+
+    public static final class Settings extends MachineDefaults {
+
+        public Settings(ConfigReader reader) {
+            super(reader, "general", "Machine defaults | 机器默认设置");
+        }
+
+        public final boolean defaultBatchMode = bool(
+            "DEFAULT_BATCH_MODE",
+            false,
+            "Enable batch mode on new machines | 新放置的机器默认开启批处理");
+    }
 
     private static final UITexture[] NO_MODE_ICONS = new UITexture[0];
 
@@ -270,60 +284,57 @@ public abstract class GTCM_MultiMachineBase<T extends GTCM_MultiMachineBase<T>>
      */
     @ApiStatus.OverrideOnly
     protected ProcessingLogic createProcessingLogic() {
-        return new GTCM_ProcessingLogic() {
-
-            @NotNull
-            @Override
-            public CheckRecipeResult process() {
-
-                setEuModifier(getEuModifier());
-                setSpeedBonus(getSpeedBonus());
-                setOverclockType(
-                    isEnablePerfectOverclock() ? OverclockType.PerfectOverclock : OverclockType.NormalOverclock);
-                return super.process();
-            }
-
-        }.setMaxParallelSupplier(this::getTrueParallel);
+        return new MachineProcessingLogic().setMaxParallelSupplier(this::getTrueParallel);
     }
 
-    /**
-     * Proxy Perfect Overclock Supplier.
-     *
-     * @return If true, enable Perfect Overclock.
-     */
+    protected final OverclockType getProcessingOverclockType() {
+        return isEnablePerfectOverclock() ? OverclockType.PerfectOverclock : OverclockType.NormalOverclock;
+    }
+
+    /** Read the controller's current settings before each recipe search. Subclasses supply their own parallel limit. */
+    protected class MachineProcessingLogic extends GTCM_ProcessingLogic {
+
+        @NotNull
+        @Override
+        public CheckRecipeResult process() {
+            setEuModifier(GTCM_MultiMachineBase.this.getEuModifier());
+            setSpeedBonus(GTCM_MultiMachineBase.this.getSpeedBonus());
+            setOverclockType(getProcessingOverclockType());
+            return super.process();
+        }
+    }
+
+    private MachineDefaults.Processing configuredProcessing;
+
+    // Resolve once on first use. Startup settings are shared by every instance of the controller.
+    protected final MachineDefaults.Processing configuredProcessing() {
+        if (configuredProcessing == null) configuredProcessing = TstConfig.machines()
+            .processing(getClass());
+        return configuredProcessing;
+    }
+
+    protected int getProcessingModeIndex() {
+        return machineMode;
+    }
+
     @ApiStatus.OverrideOnly
     protected boolean isEnablePerfectOverclock() {
-        return enablePerfectOverclock;
+        return configuredProcessing().perfectOverclockOr(enablePerfectOverclock);
     }
 
-    /**
-     * Proxy Standard Eu Modifier Supplier.
-     *
-     * @return The value (or a method to get the value) of Eu Modifier (dynamically) .
-     */
     @ApiStatus.OverrideOnly
     protected float getEuModifier() {
-        return euModifier;
+        return configuredProcessing().powerOr(euModifier);
     }
 
-    /**
-     * Proxy Standard Speed Multiplier Supplier.
-     *
-     * @return The value (or a method to get the value) of Speed Multiplier (dynamically) .
-     */
     @ApiStatus.OverrideOnly
     protected float getSpeedBonus() {
-        return speedBonus;
+        return configuredProcessing().durationOr(speedBonus, getProcessingModeIndex());
     }
 
-    /**
-     * Proxy Standard Parallel Supplier.
-     *
-     * @return The value (or a method to get the value) of Max Parallel (dynamically) .
-     */
     @ApiStatus.OverrideOnly
     public int getMaxParallelRecipes() {
-        return maxParallel;
+        return configuredProcessing().parallelOr(maxParallel, getProcessingModeIndex());
     }
 
     /**
@@ -1145,7 +1156,7 @@ public abstract class GTCM_MultiMachineBase<T extends GTCM_MultiMachineBase<T>>
         if (!supportsBatchMode()) {
             return false;
         }
-        return TstConfig.machines().general.defaultBatchMode;
+        return TstConfig.machine(Settings.class).defaultBatchMode;
     }
 
     @Override

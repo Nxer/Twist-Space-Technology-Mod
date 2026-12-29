@@ -45,12 +45,12 @@ import com.Nxer.TwistSpaceTechnology.common.GTCMItemList;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_MultiMachineBase;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.processingLogics.GTCM_ProcessingLogic;
 import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.network.TST_Network;
 import com.Nxer.TwistSpaceTechnology.util.MathUtils;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
-import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
 import com.dreammaster.item.NHItemList;
@@ -125,7 +125,6 @@ public class TST_BigBroArray extends GTCM_MultiMachineBase<TST_BigBroArray> impl
     // # MegaArray
     // #zh_CN 大哥阵列
     public static final String MACHINE_ID = "BigBroArray";
-    private static final MachineText TEXT = new MachineText(MACHINE_ID);
 
     public static final class Settings extends MachineSettings {
 
@@ -134,14 +133,18 @@ public class TST_BigBroArray extends GTCM_MultiMachineBase<TST_BigBroArray> impl
         }
     }
 
+    private static Settings settings() {
+        return TstConfig.machine(Settings.class);
+    }
+
     // region Class Constructor
     public TST_BigBroArray(int id) {
-        super(id, MACHINE_ID + ".name", TEXT);
+        super(id, MACHINE_ID + ".name", settings().text);
         registerTooltipCredits(ID.KO_TORI_MINAMI);
     }
 
     public TST_BigBroArray(String aName) {
-        super(aName, TEXT);
+        super(aName, settings().text);
     }
 
     @Override
@@ -1483,7 +1486,7 @@ public class TST_BigBroArray extends GTCM_MultiMachineBase<TST_BigBroArray> impl
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        TSTMultiblockTooltipBuilder gt_multiblock_tooltip_builder = new TSTMultiblockTooltipBuilder()
+        TSTMultiblockTooltipBuilder gt_multiblock_tooltip_builder = settings().text.tooltip()
             // spotless:off
             // #tr tst.machine.BigBroArray.tooltip.info.01
             // # Processing Array | Generator Array

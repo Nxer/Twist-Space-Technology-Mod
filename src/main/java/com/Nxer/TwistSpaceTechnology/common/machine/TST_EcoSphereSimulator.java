@@ -74,9 +74,9 @@ import com.Nxer.TwistSpaceTechnology.common.machine.singleBlock.hatch.TST_EcoSph
 import com.Nxer.TwistSpaceTechnology.common.machine.singleBlock.hatch.TST_EcoSphereUpgradeInterfaceHatch;
 import com.Nxer.TwistSpaceTechnology.common.misc.CheckRecipeResults.SimpleResultWithText;
 import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
-import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.config.machine.ThaumcraftMachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
-import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.Style;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
 import com.cleanroommc.modularui.drawable.UITexture;
@@ -123,24 +123,27 @@ public class TST_EcoSphereSimulator extends GTCM_MultiMachineBase<TST_EcoSphereS
     // # Eco-Sphere Simulator
     // #zh_CN 拟似生态圈
     public static final String MACHINE_ID = "EcoSphereSimulator";
-    private static final MachineText TEXT = new MachineText(MACHINE_ID);
 
-    public static final class Settings extends MachineSettings {
+    public static final class Settings extends ThaumcraftMachineSettings {
 
         public Settings(ConfigReader reader) {
             super(reader, MACHINE_ID);
         }
     }
 
+    private static Settings settings() {
+        return TstConfig.machine(Settings.class);
+    }
+
     // region Class Constructor
     public TST_EcoSphereSimulator(int id) {
-        super(id, TEXT);
+        super(id, settings().text);
         registerTooltipCredits(ID.GODERIUM);
         setMEOutput(true);
     }
 
     public TST_EcoSphereSimulator(String aName) {
-        super(aName, TEXT);
+        super(aName, settings().text);
         setMEOutput(true);
     }
 

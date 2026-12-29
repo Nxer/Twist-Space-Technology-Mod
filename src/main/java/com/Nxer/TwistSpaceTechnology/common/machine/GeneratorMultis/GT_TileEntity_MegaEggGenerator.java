@@ -34,7 +34,6 @@ import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
 import com.Nxer.TwistSpaceTechnology.util.text.MachineMessage;
-import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.gtnewhorizon.structurelib.alignment.constructable.IConstructable;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IItemSource;
@@ -71,7 +70,6 @@ public class GT_TileEntity_MegaEggGenerator extends TST_GeneratorBase<GT_TileEnt
     // # Tower of Abstraction
     // #zh_CN 抽象之塔
     public static final String MACHINE_ID = "MegaEggGenerator";
-    private static final MachineText TEXT = new MachineText(MACHINE_ID);
 
     public static final class Settings extends MachineSettings {
 
@@ -218,12 +216,12 @@ public class GT_TileEntity_MegaEggGenerator extends TST_GeneratorBase<GT_TileEnt
 
     // region Class Constructor
     public GT_TileEntity_MegaEggGenerator(int id) {
-        super(id, TEXT);
+        super(id, settings().text);
         registerTooltipCredits(AUTHOR, ID.RH_NU, MAINTAINER, ID.TASKEREN);
     }
 
     public GT_TileEntity_MegaEggGenerator(String aName) {
-        super(aName, TEXT);
+        super(aName, settings().text);
     }
 
     @Override
@@ -654,7 +652,7 @@ public class GT_TileEntity_MegaEggGenerator extends TST_GeneratorBase<GT_TileEnt
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         var cfg = settings();
-        return TEXT.tooltip()
+        return cfg.text.tooltip()
             // spotless:off
             // #tr
             // # Magical Energy Absorber

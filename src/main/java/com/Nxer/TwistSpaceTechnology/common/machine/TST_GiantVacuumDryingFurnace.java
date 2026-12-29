@@ -34,7 +34,6 @@ import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
-import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.cleanroommc.modularui.drawable.UITexture;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
@@ -64,7 +63,6 @@ public class TST_GiantVacuumDryingFurnace extends GTCM_MultiMachineBase<TST_Gian
     // # Giant Vacuum Drying Furnace
     // #zh_CN 巨型真空干燥炉
     public static final String MACHINE_ID = "GiantVacuumDryingFurnace";
-    private static final MachineText TEXT = new MachineText(MACHINE_ID);
 
     public static final class Settings extends MachineSettings {
 
@@ -76,7 +74,7 @@ public class TST_GiantVacuumDryingFurnace extends GTCM_MultiMachineBase<TST_Gian
         public final float speedPerCoilTier = speedPerCoilTier(0.5f);
         public final float speedPerVoltageTier = speedPerVoltageTier(1.25f);
 
-        public int parallel(int pieces, int coilTier) {
+        public int parallelForStructure(int pieces, int coilTier) {
             return (int) Math.min((long) pieces * coilTier * parallelPerPiece, Integer.MAX_VALUE);
         }
 
@@ -91,12 +89,12 @@ public class TST_GiantVacuumDryingFurnace extends GTCM_MultiMachineBase<TST_Gian
 
     // region Class Constructor
     public TST_GiantVacuumDryingFurnace(int id) {
-        super(id, MACHINE_ID, TEXT);
+        super(id, MACHINE_ID, settings().text);
         registerTooltipCredits(ID.AEFHMV);
     }
 
     public TST_GiantVacuumDryingFurnace(String aName) {
-        super(aName, TEXT);
+        super(aName, settings().text);
     }
 
     @Override
@@ -394,7 +392,7 @@ public class TST_GiantVacuumDryingFurnace extends GTCM_MultiMachineBase<TST_Gian
 
         var cfg = settings();
         int coilTier = getCoilTier();
-        maxParallel = cfg.parallel(piece, coilTier);
+        maxParallel = cfg.parallelForStructure(piece, coilTier);
         speedBonus = cfg.durationMultiplier(coilTier, getTotalPowerTier());
     }
     // endregion
@@ -494,7 +492,7 @@ public class TST_GiantVacuumDryingFurnace extends GTCM_MultiMachineBase<TST_Gian
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         var cfg = settings();
-        return TEXT.tooltip()
+        return cfg.text.tooltip()
             // spotless:off
             // #tr
             // # Vacuum Furnace | Dehydrator

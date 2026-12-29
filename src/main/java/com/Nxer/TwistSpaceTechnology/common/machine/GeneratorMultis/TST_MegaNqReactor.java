@@ -48,7 +48,6 @@ import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
 import com.Nxer.TwistSpaceTechnology.util.text.MachineMessage;
-import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.gtnewhorizon.structurelib.alignment.constructable.IConstructable;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.alignment.enumerable.ExtendedFacing;
@@ -105,7 +104,6 @@ public class TST_MegaNqReactor extends TST_GeneratorBase<TST_MegaNqReactor>
     // # Mega Naquadah Reactor
     // #zh_CN 巨型硅岩反应堆
     public static final String MACHINE_ID = "MegaNqReactor";
-    private static final MachineText TEXT = new MachineText(MACHINE_ID);
 
     public static final class Settings extends MachineSettings {
 
@@ -180,12 +178,12 @@ public class TST_MegaNqReactor extends TST_GeneratorBase<TST_MegaNqReactor>
 
     // region Class Constructor
     public TST_MegaNqReactor(int id) {
-        super(id, TEXT);
+        super(id, settings().text);
         registerTooltipCredits(ID.LONEI, ART, ID.HUAN_F);
     }
 
     public TST_MegaNqReactor(String name) {
-        super(name, TEXT);
+        super(name, settings().text);
     }
 
     @Override
@@ -927,7 +925,8 @@ public class TST_MegaNqReactor extends TST_GeneratorBase<TST_MegaNqReactor>
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        return TEXT.tooltip()
+        var cfg = settings();
+        return cfg.text.tooltip()
             // spotless:off
             // #tr
             // # Naquadah Reactor,LNR
@@ -944,7 +943,7 @@ public class TST_MegaNqReactor extends TST_GeneratorBase<TST_MegaNqReactor>
             // #tr
             // # Similar to §5LNR§7, Maximum of§b %s §7parallels
             // #zh_CN 就像§5大型硅岩反应堆§7一样, 但是拥有%s并行
-            .addInfo(2, settings().parallel)
+            .addInfo(2, cfg.parallel)
             // #tr
             // # §aContinuous operation increases power output
             // #zh_CN §a连续运行可提升发电量!

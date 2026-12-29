@@ -1,10 +1,11 @@
 package com.Nxer.TwistSpaceTechnology.util.text;
 
 import java.math.BigDecimal;
+import java.util.Locale;
 import java.util.StringJoiner;
 import java.util.regex.Pattern;
 
-import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings.Mode;
+import com.Nxer.TwistSpaceTechnology.config.machine.MachineDefaults.Mode;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 
 /** Expand the same relative keys as #tr without caching translated text. */
@@ -73,6 +74,14 @@ public final class MachineText {
         return multiplier.movePointRight(2)
             .stripTrailingZeros()
             .toPlainString() + "%";
+    }
+
+    public String tierName(String tier) {
+        return tr("tier." + tier.toLowerCase(Locale.ROOT) + ".name");
+    }
+
+    public String tierName(int tier) {
+        return tierName(Integer.toString(tier));
     }
 
     public String modeName(int mode) {

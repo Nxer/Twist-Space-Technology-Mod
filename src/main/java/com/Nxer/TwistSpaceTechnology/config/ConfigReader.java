@@ -34,6 +34,10 @@ public final class ConfigReader {
         machineTitles.put(category, title);
     }
 
+    boolean hasKey(String category, String key) {
+        return file.hasKey(category, key);
+    }
+
     Configuration claim(String category, String key) {
         if (file == null) throw new IllegalStateException("Config declarations are closed");
         if (!keys.computeIfAbsent(category, ignored -> new LinkedHashSet<>())

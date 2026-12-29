@@ -21,6 +21,8 @@ import net.minecraftforge.common.config.Property;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_MultiMachineBase;
+import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.WirelessEnergyMultiMachineBase;
 import com.Nxer.TwistSpaceTechnology.config.ConfigFiles.Part;
 
 class TstConfigTest {
@@ -31,8 +33,8 @@ class TstConfigTest {
         Configuration file = files.get(Part.GENERAL);
         TstConfig settings = TstConfig.read(files, "1.0");
         assertFalse(settings.general.autoResetTestBuilds);
-        assertFalse(settings.machines.general.defaultBatchMode);
-        assertEquals(100, settings.machines.general.wirelessCycleLimit);
+        assertFalse(settings.machines.get(GTCM_MultiMachineBase.Settings.class).defaultBatchMode);
+        assertEquals(100, settings.machines.get(WirelessEnergyMultiMachineBase.Settings.class).wirelessCycleLimit);
         assertFalse(
             files.get(Part.MACHINES)
                 .hasKey("general", "MAX_PARALLEL_LIMIT"));
@@ -86,7 +88,7 @@ class TstConfigTest {
         ConfigFiles files = ConfigFiles.open(original.toFile(), ForgeTestFile::new);
         TstConfig settings = TstConfig.read(files, "1.0-dirty");
         assertFalse(settings.general.autoResetTestBuilds);
-        assertFalse(settings.machines.general.defaultBatchMode);
+        assertFalse(settings.machines.get(GTCM_MultiMachineBase.Settings.class).defaultBatchMode);
         assertTrue(settings.machines.controllers.enabled);
         files.save(original.toFile());
         assertEquals(old, new String(Files.readAllBytes(original), StandardCharsets.UTF_8));
@@ -197,7 +199,8 @@ class TstConfigTest {
             .get("general", "Auto_Reset_Config_Files", true);
         regular.get(Part.MACHINES)
             .get("general", "DEFAULT_BATCH_MODE", true);
-        assertTrue(TstConfig.read(regular, "1.0-contest").machines.general.defaultBatchMode);
+        assertTrue(
+            TstConfig.read(regular, "1.0-contest").machines.get(GTCM_MultiMachineBase.Settings.class).defaultBatchMode);
         ConfigFiles test = new ConfigFiles();
         test.get(Part.CONTROL)
             .get("general", "Auto_Reset_Config_Files", true);
@@ -209,7 +212,7 @@ class TstConfigTest {
             .get("dsp", "other", 1);
         TstConfig reset = TstConfig.read(test, "1.0-TEST.3");
         assertTrue(reset.general.autoResetTestBuilds);
-        assertFalse(reset.machines.general.defaultBatchMode);
+        assertFalse(reset.machines.get(GTCM_MultiMachineBase.Settings.class).defaultBatchMode);
         assertFalse(
             test.get(Part.DSP)
                 .hasKey("dsp", "other"));
@@ -218,7 +221,8 @@ class TstConfigTest {
         ConfigFiles dirty = new ConfigFiles();
         dirty.get(Part.MACHINES)
             .get("general", "DEFAULT_BATCH_MODE", true);
-        assertTrue(TstConfig.read(dirty, "1.0-dirty").machines.general.defaultBatchMode);
+        assertTrue(
+            TstConfig.read(dirty, "1.0-dirty").machines.get(GTCM_MultiMachineBase.Settings.class).defaultBatchMode);
     }
 
     @Test
@@ -237,7 +241,9 @@ class TstConfigTest {
             ConfigFiles files = ConfigFiles.open(original, ForgeTestFile::new);
             TstConfig settings = TstConfig.read(files, version);
             assertTrue(settings.general.autoResetTestBuilds);
-            assertEquals(version.equals("1.2"), settings.machines.general.defaultBatchMode);
+            assertEquals(
+                version.equals("1.2"),
+                settings.machines.get(GTCM_MultiMachineBase.Settings.class).defaultBatchMode);
             files.save(original);
             assertEquals(enabled, new String(Files.readAllBytes(control), StandardCharsets.UTF_8));
             assertFalse(
@@ -249,7 +255,8 @@ class TstConfigTest {
             enabled.replace("=true", "=false")
                 .getBytes(StandardCharsets.UTF_8));
         ConfigFiles disabled = ConfigFiles.open(original, ForgeTestFile::new);
-        assertTrue(TstConfig.read(disabled, "1.3-dirty").machines.general.defaultBatchMode);
+        assertTrue(
+            TstConfig.read(disabled, "1.3-dirty").machines.get(GTCM_MultiMachineBase.Settings.class).defaultBatchMode);
     }
 
     @Test
@@ -267,7 +274,7 @@ class TstConfigTest {
             ForgeTestFile::new);
         TstConfig settings = TstConfig.read(files, "1.0-test");
         assertFalse(settings.general.autoResetTestBuilds);
-        assertTrue(settings.machines.general.defaultBatchMode);
+        assertTrue(settings.machines.get(GTCM_MultiMachineBase.Settings.class).defaultBatchMode);
     }
 
     @Test

@@ -91,7 +91,6 @@ public class TST_IndistinctTentacle extends WirelessEnergyMultiMachineBase<TST_I
     // # {\BOLD}{\DARK_GRAY}Indistinct Tentacle
     // #zh_CN {\DARK_GRAY}{\BOLD}不可视之触{\RESET}
     public static final String MACHINE_ID = "IndistinctTentacle";
-    private static final MachineText TEXT = new MachineText(MACHINE_ID);
 
     public static final class Settings extends MachineSettings {
 
@@ -164,12 +163,12 @@ public class TST_IndistinctTentacle extends WirelessEnergyMultiMachineBase<TST_I
 
     // region Class Constructor
     public TST_IndistinctTentacle(int id) {
-        super(id, TEXT);
+        super(id, settings().text);
         registerTooltipCredits(ID.NXER);
     }
 
     public TST_IndistinctTentacle(String aName) {
-        super(aName, TEXT);
+        super(aName, settings().text);
     }
 
     @Override
@@ -419,8 +418,7 @@ public class TST_IndistinctTentacle extends WirelessEnergyMultiMachineBase<TST_I
                 if (recipeTier > tierComponentCasing + 2) {
                     return CheckRecipeResultRegistry.insufficientMachineTier(recipeTier);
                 }
-                // if component block tier higher than recipe voltage tier,
-                // use perfect overclock
+                // Casing metadata starts at LV (0), one below the displayed voltage tier.
                 setOverclockType(
                     recipeTier <= tierComponentCasing ? OverclockType.PerfectOverclock : OverclockType.NormalOverclock);
                 return CheckRecipeResultRegistry.SUCCESSFUL;
@@ -550,7 +548,7 @@ public class TST_IndistinctTentacle extends WirelessEnergyMultiMachineBase<TST_I
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         var cfg = settings();
-        return TEXT.tooltip()
+        return cfg.text.tooltip()
             // spotless:off
             // #tr
             // # Assembly Line | Component Assembly Line | Assembler | Precise Assembler
@@ -577,12 +575,12 @@ public class TST_IndistinctTentacle extends WirelessEnergyMultiMachineBase<TST_I
             // #zh_CN 玻璃限制能源仓等级, 激光仓需要 %s 级玻璃.
             .addInfo(4, cfg.laserGlassTier)
             // #tr
-            // # Component Casing tier limit recipe can process. Casing tier require at least the recipe voltage level -1.
-            // #zh_CN 部件装配外壳等级限制可执行配方等级. 外壳等级最少需要配方电压等级-1.
+            // # The Component Assembly Line Casing can be at most one tier below the recipe voltage.
+            // #zh_CN 部件装配外壳最多可比配方电压低 1 级.
             .addInfo(5)
             // #tr
-            // # If Component Casing tier is higher than recipe voltage, enable §cPerfect Overclock§7.
-            // #zh_CN 如果部件装配外壳等级高于配方等级则启用{\RED}无损超频{\GRAY}.
+            // # In wired mode, a casing at least one tier above the recipe voltage enables {\RED}perfect overclocking{\GRAY}.
+            // #zh_CN 有线模式下, 部件装配外壳比配方电压至少高 1 级时启用{\RED}无损超频{\GRAY}.
             .addInfo(6)
             // #tr
             // # Glass tier %s and Component Casing tier %s allow Wireless mode by placing no energy hatch.

@@ -22,7 +22,10 @@ import com.Nxer.TwistSpaceTechnology.common.machine.GT_TileEntity_PreciseHighEne
 import com.Nxer.TwistSpaceTechnology.common.machine.GT_TileEntity_SpaceScaler;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_AdvancedMegaOilCracker;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_BallLightning;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_BiosphereIII;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_CoreDeviceOfHumanPowerGenerationFacility;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_GiantVacuumDryingFurnace;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_HephaestusAtelier;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_IndistinctTentacle;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_IndustrialMagnetarSeparator;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_ManufacturingCenter;
@@ -425,11 +428,9 @@ public final class BottledChaosMachineParameters {
                         return reject(pool, "heat", value.heat, HeatingCoilLevel.UMV.getHeat());
                     value.casingTier = Integer.MAX_VALUE;
                 } else if (pool != RecipeMaps.multiblockChemicalReactorRecipes) return Evaluation.INVALID;
-                value.set(
-                    TstConfig.machine(GT_TileEntity_IntensifyChemicalDistorter.Settings.class).lcrParallel,
-                    1,
-                    1d / Math.max(1, c + 1));
-                value.timeDivisor = 4;
+                var settings = TstConfig.machine(GT_TileEntity_IntensifyChemicalDistorter.Settings.class);
+                value.set(settings.lcrParallel, 1, 1d / Math.max(1, c + 1));
+                if (settings.perfectOverclock) value.timeDivisor = 4;
             }
             case BENDING -> value.set(6L * t, 1, 1d / 6);
             case ELECTROLYZER -> value.set(4L * t, 0.9, 1d / 2.8);
@@ -511,13 +512,17 @@ public final class BottledChaosMachineParameters {
                 value.heatDiscount = 0.95;
             }
             case BIOSPHERE -> {
-                if (pool == RecipeMaps.brewingRecipes || pool == RecipeMaps.fermentingRecipes)
-                    value.set(powerOfTwo(Math.max(2L * u.glass - 6, 0)), 1, 0.25);
-                else {
+                var settings = TstConfig.machine(TST_BiosphereIII.Settings.class);
+                if (pool == RecipeMaps.brewingRecipes || pool == RecipeMaps.fermentingRecipes) {
+                    float speed = pool == RecipeMaps.brewingRecipes ? settings.brewingSpeedMultiplier
+                        : settings.fermentingSpeedMultiplier;
+                    value.set(powerOfTwo(Math.max(2L * u.glass - 6, 0)), 1, 1d / speed);
+                } else {
                     long dishes = count(items, requiredSpecialInput);
                     if (requiredSpecialInput == null || dishes <= 0) return reject(pool, "culture", dishes, 1);
                     if (u.glass < requiredGlassTier) return reject(pool, "glass", u.glass, requiredGlassTier);
-                    value.set(dishes, 1, 1 / (1.6 + 0.6 * (u.glass - requiredGlassTier)));
+                    double efficiency = 1.6 + 0.6 * (u.glass - requiredGlassTier);
+                    value.set(dishes, 1, 1d / (settings.automatedVatSpeedMultiplier * efficiency));
                 }
             }
             case OIL_CRACKER -> {
@@ -575,7 +580,8 @@ public final class BottledChaosMachineParameters {
             case HUMAN_POWER -> {
                 if (c < 0) return Evaluation.INVALID;
                 value.set(Integer.MAX_VALUE, 1, 1d / (c + 1));
-                value.timeDivisor = 4;
+                if (TstConfig.machine(TST_CoreDeviceOfHumanPowerGenerationFacility.Settings.class).perfectOverclock)
+                    value.timeDivisor = 4;
             }
             case FORGE_HAMMER -> value.set(6L * Math.max(1, u.solenoid) * t, 1, 0.5);
             case PRESSURE_FORMER -> {
@@ -624,7 +630,7 @@ public final class BottledChaosMachineParameters {
             case GIANT_DRYER -> {
                 if (c < 0) return Evaluation.INVALID;
                 var settings = TstConfig.machine(TST_GiantVacuumDryingFurnace.Settings.class);
-                value.set(settings.parallel(shape, c + 1), 1, settings.durationMultiplier(c + 1, p));
+                value.set(settings.parallelForStructure(shape, c + 1), 1, settings.durationMultiplier(c + 1, p));
             }
             case DEHYDRATOR -> {
                 value.set(4, 0.5, 1d / 2.2);
@@ -750,7 +756,7 @@ public final class BottledChaosMachineParameters {
             case HEPHAESTUS -> {
                 if (pool != RecipeMaps.furnaceRecipes) return Evaluation.INVALID;
                 value.parallel = Integer.MAX_VALUE;
-                value.timeDivisor = 4;
+                if (TstConfig.machine(TST_HephaestusAtelier.Settings.class).perfectOverclock) value.timeDivisor = 4;
             }
             case CENTRIFUGE -> value.set(8L * t, 0.9, 1d / 3);
             case SPINMATRON -> {

@@ -52,14 +52,14 @@ import com.Nxer.TwistSpaceTechnology.common.recipeMap.metadata.BloodyHellAlchemi
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.metadata.BloodyHellTierKey;
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.recipeResult.ResultInsufficientTier;
 import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
-import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.config.machine.ThaumcraftMachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.BloodMagicHelper;
 import com.Nxer.TwistSpaceTechnology.util.TSTStructureUtility;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.TaskerenAdvancedMathUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
 import com.Nxer.TwistSpaceTechnology.util.text.MachineMessage;
-import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.Style;
 import com.dreammaster.block.BlockList;
 import com.gtnewhorizon.structurelib.alignment.IAlignmentLimits;
@@ -111,9 +111,8 @@ public class TST_BloodyHell extends GTCM_MultiMachineBase<TST_BloodyHell>
     // # Bloody Hell
     // #zh_CN 血狱
     public static final String MACHINE_ID = "BloodyHell";
-    private static final MachineText TEXT = new MachineText(MACHINE_ID);
 
-    public static final class Settings extends MachineSettings {
+    public static final class Settings extends ThaumcraftMachineSettings {
 
         public Settings(ConfigReader reader) {
             super(reader, MACHINE_ID);
@@ -150,14 +149,18 @@ public class TST_BloodyHell extends GTCM_MultiMachineBase<TST_BloodyHell>
         SPEED_BONUS_FROM_RUNE
     }
 
+    private static Settings settings() {
+        return TstConfig.machine(Settings.class);
+    }
+
     // region Class Constructor
     public TST_BloodyHell(int id) {
-        super(id, TEXT);
+        super(id, settings().text);
         registerTooltipCredits(new ID[] { ID.TASKEREN, ID.GODERIUM });
     }
 
     public TST_BloodyHell(String aName) {
-        super(aName, TEXT);
+        super(aName, settings().text);
     }
 
     @Override
@@ -1126,7 +1129,7 @@ public class TST_BloodyHell extends GTCM_MultiMachineBase<TST_BloodyHell>
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        return TEXT.tooltip()
+        return settings().text.tooltip()
             // spotless:off
             // #tr
             // # Altar of Blood | Alchemic Chemistry Set | Ritual of Binding

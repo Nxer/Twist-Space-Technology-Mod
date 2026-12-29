@@ -11,68 +11,72 @@ import java.util.Map;
 import com.Nxer.TwistSpaceTechnology.TwistSpaceTechnology;
 import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
 import com.Nxer.TwistSpaceTechnology.config.ConfigSection;
-import com.Nxer.TwistSpaceTechnology.config.ConfigText;
 import com.Nxer.TwistSpaceTechnology.config.system.SystemConfig;
-import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
+
+import gregtech.api.enums.VoltageIndex;
 
 public final class MachineConfig {
 
-    public final General general;
     public final Controllers controllers;
+    public final EssentiaDiscretizer essentiaDiscretizer;
     public final SystemConfig.DysonSphere dysonSphere;
-    private final Map<Class<?>, NamedMachine> byController = new HashMap<>();
-    private final Map<Class<?>, NamedMachine> bySettings = new HashMap<>();
+    private final Map<Class<?>, MachineDefaults> byOwner = new HashMap<>();
+    private final Map<Class<?>, MachineDefaults> bySettings = new HashMap<>();
 
-    public MachineConfig(ConfigReader reader, ConfigReader modular, ConfigReader dsp,
+    public MachineConfig(ConfigReader reader, ConfigReader modular, ConfigReader dsp, ConfigReader thaumcraft,
         SystemConfig.DysonSphere dysonSphere) {
         this.dysonSphere = dysonSphere;
-        general = new General(reader);
         controllers = new Controllers(modular);
-        GeneratedMachineConfigs.load(this, reader, modular, dsp);
+        GeneratedMachineConfigs.load(this, reader, modular, dsp, thaumcraft);
+        byOwner.forEach((owner, machine) -> {
+            for (Class<?> base = findBase(owner); base != null; base = findBase(base)) {
+                machine.inherit(byOwner.get(base));
+            }
+        });
+        essentiaDiscretizer = new EssentiaDiscretizer(thaumcraft);
     }
 
-    <T extends NamedMachine> T register(Class<?> controller, T machine) {
-        if (byController.putIfAbsent(controller, machine) != null) {
-            throw new IllegalStateException("Duplicate controller " + controller.getName());
+    void register(Class<?> owner, MachineDefaults machine) {
+        if (byOwner.putIfAbsent(owner, machine) != null) {
+            throw new IllegalStateException("Duplicate configuration owner " + owner.getName());
         }
         if (bySettings.putIfAbsent(machine.getClass(), machine) != null) {
             throw new IllegalStateException(
                 "Duplicate machine settings " + machine.getClass()
                     .getName());
         }
-        return machine;
+    }
+
+    // A concrete controller's settings belong to that identity, even if another controller subclasses it.
+    private Class<?> findBase(Class<?> owner) {
+        for (Class<?> type = owner.getSuperclass(); type != null; type = type.getSuperclass()) {
+            MachineDefaults settings = byOwner.get(type);
+            if (settings != null && !(settings instanceof MachineSettings)) return type;
+        }
+        return null;
     }
 
     /** Only gates crafting the controller and its dedicated hatches. */
     public boolean isCraftingEnabled(Class<?> controller) {
-        NamedMachine machine = byController.get(controller);
-        if (machine == null) throw new IllegalArgumentException("Unregistered controller " + controller.getName());
+        if (!(byOwner.get(controller) instanceof MachineSettings machine)) {
+            throw new IllegalArgumentException("Unregistered controller " + controller.getName());
+        }
         return machine.isCraftingEnabled(this);
     }
 
-    public <T extends MachineSettings> T get(Class<T> type) {
-        NamedMachine machine = bySettings.get(type);
-        if (machine == null) throw new IllegalArgumentException("Unregistered machine settings " + type.getName());
-        return type.cast(machine);
+    public MachineDefaults.Processing processing(Class<?> controller) {
+        MachineDefaults machine = byOwner.get(controller);
+        if (machine == null) {
+            Class<?> base = findBase(controller);
+            if (base != null) machine = byOwner.get(base);
+        }
+        return machine == null ? MachineDefaults.Processing.INHERITED : machine.processing;
     }
 
-    public static final class General extends ConfigSection {
-
-        public final boolean defaultBatchMode = bool(
-            "DEFAULT_BATCH_MODE",
-            false,
-            "Enable batch mode on new machines | 新放置的机器默认开启批处理");
-
-        public final int wirelessCycleLimit = integer(
-            "DefaultCycleNum_WirelessEnergyMultiMachineBase",
-            100,
-            1,
-            Integer.MAX_VALUE,
-            "Maximum cycles per wireless run | 每轮无线处理的最大循环数");
-
-        private General(ConfigReader reader) {
-            super(reader, "general", "Machine defaults | 机器默认设置");
-        }
+    public <T extends MachineDefaults> T get(Class<T> type) {
+        MachineDefaults machine = bySettings.get(type);
+        if (machine == null) throw new IllegalArgumentException("Unregistered machine settings " + type.getName());
+        return type.cast(machine);
     }
 
     public static final class Controllers extends ConfigSection {
@@ -109,54 +113,36 @@ public final class MachineConfig {
             TIERS,
             "Power multiplier per tier | 各级功耗控制器的功耗倍率");
 
-        public int parallel(int index) {
-            return parallel[index];
+        /** T1 is ZPM and T8 is MAX, regardless of the controller family. */
+        public static int numberForTier(int tier) {
+            int number = tier - VoltageIndex.ZPM + 1;
+            if (number < 1 || number > TIERS) {
+                throw new IllegalArgumentException("Unsupported modular controller tier " + tier);
+            }
+            return number;
         }
 
-        public int speed(int index) {
-            return speed[index];
+        public int parallelForTier(int tier) {
+            return parallel[numberForTier(tier) - 1];
         }
 
-        public double power(int index) {
-            return power[index];
+        public int speedForTier(int tier) {
+            return speed[numberForTier(tier) - 1];
+        }
+
+        public double powerForTier(int tier) {
+            return power[numberForTier(tier) - 1];
         }
     }
 
-    abstract static class NamedMachine extends ConfigSection {
+    public static final class EssentiaDiscretizer extends ConfigSection {
 
-        protected enum Crafting {
-            ENABLED,
-            DISABLED,
-            ALWAYS
+        private EssentiaDiscretizer(ConfigReader reader) {
+            super(reader, "EssentiaDiscretizer", "");
+            title(MachineNames.name("tile.tst.essentia_discretizer.name"));
         }
 
-        public final String nameKey;
-        public final boolean enabled;
-
-        NamedMachine(ConfigReader reader, String id) {
-            this(reader, id, Crafting.ENABLED);
-        }
-
-        NamedMachine(ConfigReader reader, String id, Crafting crafting) {
-            super(reader, id, "");
-            nameKey = MachineText.key(id, "name");
-            title(MachineNames.name(nameKey));
-            enabled = crafting == Crafting.ALWAYS
-                || bool("enabled", crafting == Crafting.ENABLED, ConfigText.ENABLE.text);
-        }
-
-        /** Apply dependencies without overwriting the player's own switch. */
-        protected boolean isCraftingEnabled(MachineConfig machines) {
-            return enabled;
-        }
-
-        protected final int parallel(String key, int fallback, int max) {
-            return integer(key, fallback, 1, max, ConfigText.MAX_PARALLEL.text);
-        }
-
-        protected final float power(float fallback) {
-            return positiveMultiplier("euMultiplier", fallback, ConfigText.POWER.text);
-        }
+        public final boolean enabled = bool("enabled", true, "Enable research and recipe | 启用研究与配方");
     }
 
     /** Config loads before controllers are registered, including on a dedicated server. */

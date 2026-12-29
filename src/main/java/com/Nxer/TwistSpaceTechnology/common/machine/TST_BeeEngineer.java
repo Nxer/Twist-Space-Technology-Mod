@@ -58,7 +58,6 @@ public class TST_BeeEngineer extends GTCM_MultiMachineBase<TST_BeeEngineer> {
     // # Bee Engineer (Prototype)
     // #zh_CN 蜜蜂操纵者 (Prototype)
     public static final String MACHINE_ID = "BeeEngineer";
-    private static final MachineText TEXT = new MachineText(MACHINE_ID);
 
     public static final class Settings extends MachineSettings {
 
@@ -92,12 +91,12 @@ public class TST_BeeEngineer extends GTCM_MultiMachineBase<TST_BeeEngineer> {
 
     // region Class Constructor
     public TST_BeeEngineer(int id) {
-        super(id, TEXT);
+        super(id, settings().text);
         registerTooltipCredits(AUTHOR, ID.RH_NU, MAINTAINER, ID.NXER);
     }
 
     public TST_BeeEngineer(String aName) {
-        super(aName, TEXT);
+        super(aName, settings().text);
     }
 
     @Override
@@ -332,7 +331,7 @@ public class TST_BeeEngineer extends GTCM_MultiMachineBase<TST_BeeEngineer> {
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         var cfg = settings();
-        return TEXT.tooltip()
+        return cfg.text.tooltip()
             // spotless:off
             // #tr
             // # Bee Engineer

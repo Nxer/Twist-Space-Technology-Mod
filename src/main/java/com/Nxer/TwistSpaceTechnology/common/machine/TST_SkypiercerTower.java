@@ -57,13 +57,13 @@ import com.Nxer.TwistSpaceTechnology.common.machine.MachineTexture.UITextures;
 import com.Nxer.TwistSpaceTechnology.common.machine.UI.MUI2.TST_Gui_SkypiercerTower;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_MultiMachineBase;
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.GTCMRecipe;
+import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
 import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.config.machine.ThaumcraftMachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.TSTStructureUtility;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
-import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.Style;
-import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
 import com.cleanroommc.modularui.drawable.UITexture;
 import com.google.common.collect.ImmutableList;
 import com.gtnewhorizon.structurelib.alignment.constructable.IConstructable;
@@ -113,16 +113,65 @@ public class TST_SkypiercerTower extends GTCM_MultiMachineBase<TST_SkypiercerTow
     // # Skypiercer Tower
     // #zh_CN 穿云尖塔
     public static final String MACHINE_ID = "SkypiercerTower";
-    private static final MachineText TEXT = new MachineText(MACHINE_ID);
+
+    public static final class Settings extends ThaumcraftMachineSettings {
+
+        public Settings(ConfigReader reader) {
+            super(reader, MACHINE_ID);
+        }
+
+        {
+            section("Parallel per ring | 每环并行数");
+        }
+
+        public final int passiveParallelPerRing = integer(
+            "passiveParallelPerRing",
+            6,
+            1,
+            Integer.MAX_VALUE,
+            "Passive mode | 被动模式");
+        public final int crystalParallelPerRing = integer(
+            "crystalParallelPerRing",
+            6,
+            1,
+            Integer.MAX_VALUE,
+            "Crystal essence mode | 晶化源质模式");
+        public final int essentiaParallelPerRing = integer(
+            "essentiaParallelPerRing",
+            16,
+            1,
+            Integer.MAX_VALUE,
+            "Essentia mode | 源质模式");
+
+        public int passiveParallel(int rings) {
+            return parallelForRings(rings, passiveParallelPerRing);
+        }
+
+        public int crystalParallel(int rings) {
+            return parallelForRings(rings, crystalParallelPerRing);
+        }
+
+        public int essentiaParallel(int rings) {
+            return parallelForRings(rings, essentiaParallelPerRing);
+        }
+
+        private static int parallelForRings(int rings, int perRing) {
+            return (int) Math.max(1, Math.min((long) rings * perRing, Integer.MAX_VALUE));
+        }
+    }
+
+    private static Settings settings() {
+        return TstConfig.machine(Settings.class);
+    }
 
     // region Class Constructor
     public TST_SkypiercerTower(int id) {
-        super(id, TEXT);
+        super(id, settings().text);
         registerTooltipCredits(AUTHOR, ID.AEFHMV, MAINTAINER, ID.ABLAZING);
     }
 
     public TST_SkypiercerTower(String mName) {
-        super(mName, TEXT);
+        super(mName, settings().text);
     }
 
     @Override
@@ -317,7 +366,7 @@ public class TST_SkypiercerTower extends GTCM_MultiMachineBase<TST_SkypiercerTow
         }
         // Infusion providers do not notify GT when the ME network gains essentia.
         doPeriodicChecks |= !mTileInfusionProvider.isEmpty();
-        this.mParallel = TstConfig.thaumcraft().skypiercerTower.essentiaParallel(ringCount);
+        this.mParallel = settings().essentiaParallel(ringCount);
     }
     // endregion
 
@@ -479,7 +528,7 @@ public class TST_SkypiercerTower extends GTCM_MultiMachineBase<TST_SkypiercerTow
         }
         if (resultAspect == null) return CheckRecipeResultRegistry.NO_RECIPE;
 
-        int parallel = TstConfig.thaumcraft().skypiercerTower.essentiaParallel(ringCount);
+        int parallel = settings().essentiaParallel(ringCount);
         int availableA = aspectsInNetwork.getOrDefault(compA, 0);
         int availableB = aspectsInNetwork.getOrDefault(compB, 0);
         parallel = Math.min(parallel, Math.min(availableA, availableB));
@@ -529,7 +578,7 @@ public class TST_SkypiercerTower extends GTCM_MultiMachineBase<TST_SkypiercerTow
         }
         if (resultAspect == null) return CheckRecipeResultRegistry.NO_RECIPE;
 
-        int parallel = TstConfig.thaumcraft().skypiercerTower.crystalParallel(ringCount);
+        int parallel = settings().crystalParallel(ringCount);
         parallel = Math.min(parallel, Math.min(availableFirst, availableSecond));
 
         // Consume input items
@@ -583,7 +632,7 @@ public class TST_SkypiercerTower extends GTCM_MultiMachineBase<TST_SkypiercerTow
             return SimpleCheckRecipeResult.ofFailure("No aspects selected in GUI.");
         }
 
-        int parallel = TstConfig.thaumcraft().skypiercerTower.passiveParallel(ringCount);
+        int parallel = settings().passiveParallel(ringCount);
 
         // Build recipe for ONE unit of each selected aspect (time independent of parallel)
         AspectList outputAspects = new AspectList();
@@ -937,83 +986,78 @@ public class TST_SkypiercerTower extends GTCM_MultiMachineBase<TST_SkypiercerTow
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        final TSTMultiblockTooltipBuilder tt = new TSTMultiblockTooltipBuilder();
+        var cfg = settings();
         // spotless:off
-        // #tr tst.machine.SkypiercerTower.tooltip.machine_type
-        // #en_US Essentia Synthesizer
-        // #zh_CN 源质合成机
-        tt.addMachineType(TSTUtils.tr("tst.machine.SkypiercerTower.tooltip.machine_type"))
-            // #tr tst.machine.SkypiercerTower.tooltip.info.01
+        return cfg.text.tooltip()
+            // #tr
+            // #en_US Essentia Synthesizer
+            // #zh_CN 源质合成机
+            .addMachineType()
+            // #tr
             // #en_US Controller block for the Skypiercer Tower
             // #zh_CN 穿云尖塔的控制器方块
-            .addInfo(TSTUtils.tr("tst.machine.SkypiercerTower.tooltip.info.01"))
-            // #tr tst.machine.SkypiercerTower.tooltip.info.02
+            .addInfo(1)
+            // #tr
             // #en_US §9Wir müssen wissen. Wir werden wissen.
             // #zh_CN §9我们必须知道, 我们必将知道.
-            .addInfo(TSTUtils.tr("tst.machine.SkypiercerTower.tooltip.info.02"))
+            .addInfo(2)
             .addInfo(textSpace)
-            // #tr tst.machine.SkypiercerTower.tooltip.info.03
+            // #tr
             // #en_US Synthesizes compound aspects at a base cost of §b1920 EU/t§7 (EV).
             // #zh_CN 合成复合要素, 整机基础耗电 §b1920 EU/t§7 (EV).
-            .addInfo(TSTUtils.tr("tst.machine.SkypiercerTower.tooltip.info.03"))
-            // #tr tst.machine.SkypiercerTower.tooltip.info.04
+            .addInfo(3)
+            // #tr
             // #en_US Passive Mode uses primals to keep making selected aspects.
             // #zh_CN 被动模式消耗原始源质, 持续合成选定的要素.
-            .addInfo(TSTUtils.tr("tst.machine.SkypiercerTower.tooltip.info.04"))
-            // #tr tst.machine.SkypiercerTower.tooltip.info.05
+            .addInfo(4)
+            // #tr
             // #en_US Crystal Essence Mode uses Input and Output Buses for crystals.
             // #zh_CN 晶化源质模式通过输入和输出总线收发晶化源质.
-            .addInfo(TSTUtils.tr("tst.machine.SkypiercerTower.tooltip.info.05"))
-            // #tr tst.machine.SkypiercerTower.tooltip.info.06
+            .addInfo(5)
+            // #tr
             // #en_US Essentia Mode uses one Infusion Provider and perfect overclocking.
             // #zh_CN 源质模式只允许一个注魔供应器, 采用无损超频.
-            .addInfo(TSTUtils.tr("tst.machine.SkypiercerTower.tooltip.info.06"))
-            // #tr tst.machine.SkypiercerTower.tooltip.info.07
+            .addInfo(6)
+            // #tr
             // #en_US Rings increase parallels in all modes and speed up the first two.
             // #zh_CN 加装塔环可提升并行数, 还可加快前两种模式的合成.
-            .addInfo(TSTUtils.tr("tst.machine.SkypiercerTower.tooltip.info.07"))
-            // #tr tst.machine.SkypiercerTower.tooltip.info.08
+            .addInfo(7)
+            // #tr
             // #en_US §eOutside Passive Mode, feed only one recipe at a time.
             // #zh_CN §e非被动模式下, 一次只送入同一配方的原料.
-            .addInfo(TSTUtils.tr("tst.machine.SkypiercerTower.tooltip.info.08"))
-            .addSeparator()
+            .addInfo(8)
             .addChiselChannelInfo()
             .beginStructureBlock("15x15x(19+5xn)", true)
-            // #tr tst.machine.SkypiercerTower.tooltip.structure.03
+            // #tr
             // #en_US §bFront center, just above the base
             // #zh_CN §b正面中央, 底座上方
-            .addController(TSTUtils.tr("tst.machine.SkypiercerTower.tooltip.structure.03"))
-            // #tr tst.machine.SkypiercerTower.tooltip.info.10
+            .addController(cfg.text.structure(3))
+            // #tr
             // #en_US §bAny Chemically Inert Machine Casing
             // #zh_CN §b任意化学惰性机械方块
-            .addEnergyHatch(TSTUtils.tr("tst.machine.SkypiercerTower.tooltip.info.10"))
-            .addInputBus(TSTUtils.tr("tst.machine.SkypiercerTower.tooltip.info.10"))
-            .addOutputBus(TSTUtils.tr("tst.machine.SkypiercerTower.tooltip.info.10"))
-            // #tr tst.machine.SkypiercerTower.tooltip.structure.01
+            .addEnergyHatch(cfg.text.info(10))
+            .addInputBus(cfg.text.info(10))
+            .addOutputBus(cfg.text.info(10))
+            // #tr
             // # Infusion Provider
             // #zh_CN 注魔供应器
-            .addOtherStructurePart(
-                TSTUtils.tr("tst.machine.SkypiercerTower.tooltip.structure.01"),
-                TSTUtils.tr("tst.machine.SkypiercerTower.tooltip.info.10"))
-            // #tr tst.machine.SkypiercerTower.tooltip.structure.02
+            .addOtherStructurePart(cfg.text.structure(1),
+                cfg.text.info(10))
+            // #tr
             // # Essentia Output Hatch
             // #zh_CN 源质输出仓
-            .addOtherStructurePart(
-                TSTUtils.tr("tst.machine.SkypiercerTower.tooltip.structure.02"),
-                TSTUtils.tr("tst.machine.SkypiercerTower.tooltip.info.10"))
-            // #tr tst.machine.SkypiercerTower.tooltip.structure.04
+            .addOtherStructurePart(cfg.text.structure(2),
+                cfg.text.info(10))
+            // #tr
             // #en_US Tower Rings
             // #zh_CN 塔环
-
-            // #tr tst.machine.SkypiercerTower.tooltip.structure.05
-            // #en_US §bStack above the tower without gaps
-            // #zh_CN §b从塔顶向上连续加装
-            .addOtherStructurePart(
-                TSTUtils.tr("tst.machine.SkypiercerTower.tooltip.structure.04"),
-                TSTUtils.tr("tst.machine.SkypiercerTower.tooltip.structure.05"))
+            .addOtherStructurePart(cfg.text.structure(4),
+                // #tr
+                // #en_US §bStack above the tower without gaps
+                // #zh_CN §b从塔顶向上连续加装
+                cfg.text.structure(5))
             .toolTipFinisher();
         // spotless:on
-        return tt;
     }
 
     @Override

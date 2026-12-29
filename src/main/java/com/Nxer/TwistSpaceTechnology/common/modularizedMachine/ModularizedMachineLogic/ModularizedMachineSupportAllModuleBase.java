@@ -38,7 +38,7 @@ public abstract class ModularizedMachineSupportAllModuleBase<T extends Modulariz
     public float dynamicSpeedBonus = 1;
 
     protected OverclockType getDefaultOverclockType() {
-        return OverclockType.NormalOverclock;
+        return configuredProcessing().overclockTypeOr(OverclockType.NormalOverclock);
     }
 
     @Override
@@ -70,9 +70,10 @@ public abstract class ModularizedMachineSupportAllModuleBase<T extends Modulariz
     @Override
     public void loadNBTData(NBTTagCompound aNBT) {
         super.loadNBTData(aNBT);
-        overclockType = OverclockType.checkOverclockType(
+        var savedOverclock = OverclockType.checkOverclockType(
             aNBT.getInteger("OverclockTypeTimeReduction"),
             aNBT.getInteger("OverclockTypePowerIncrease"));
+        overclockType = configuredProcessing().overclockTypeOr(savedOverclock);
         staticParallel = aNBT.getInteger("staticParallel");
         dynamicParallel = aNBT.getInteger("dynamicParallel");
         staticPowerConsumptionMultiplier = aNBT.getFloat("staticPowerConsumptionMultiplier");

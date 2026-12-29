@@ -65,7 +65,6 @@ import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
 import com.Nxer.TwistSpaceTechnology.util.text.MachineMessage;
-import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.cleanroommc.modularui.drawable.UITexture;
 import com.gtnewhorizon.structurelib.alignment.IAlignmentLimits;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
@@ -112,7 +111,6 @@ public class TST_SwelegfyrBlastFurnace extends GTCM_MultiMachineBase<TST_Swelegf
     // # Swelegfyr Blast Furnace
     // #zh_CN 熯焱高炉
     public static final String MACHINE_ID = "SwelegfyrBlastFurnace";
-    static final MachineText TEXT = new MachineText(MACHINE_ID);
 
     public static final class Settings extends MachineSettings {
 
@@ -173,17 +171,12 @@ public class TST_SwelegfyrBlastFurnace extends GTCM_MultiMachineBase<TST_Swelegf
 
     // region Class Constructor
     public TST_SwelegfyrBlastFurnace(int id) {
-        super(id, TEXT);
-        registerTooltipCredits(ID.GODERIUM);
-    }
-
-    protected TST_SwelegfyrBlastFurnace(int id, String registrationName) {
-        super(id, registrationName, TEXT);
+        super(id, settings().text);
         registerTooltipCredits(ID.GODERIUM);
     }
 
     public TST_SwelegfyrBlastFurnace(String aName) {
-        super(aName, TEXT);
+        super(aName, settings().text);
     }
 
     @Override
@@ -533,23 +526,16 @@ public class TST_SwelegfyrBlastFurnace extends GTCM_MultiMachineBase<TST_Swelegf
         // # Passive Mode
         // #zh_CN 被动模式
         boolean passive = isActive ? inPassiveMode : isPassiveMode;
-        String base = TEXT.tr("mode." + (passive ? 1 : 0));
+        String base = settings().text.tr("mode." + (passive ? 1 : 0));
         if (passive && isActive && inRapidHeating) return base + "-" + Message.ENABLE_RAPID_HEATING.tr();
         if (passive && !isActive && isHoldingHeat) return base + "-" + Message.ENABLE_HOLDING_HEAT.tr();
         return base;
     }
 
     @Override
-    public int getMaxParallelRecipes() {
-        var cfg = settings();
-        return isPassiveMode ? cfg.passive.parallel : cfg.normal.parallel;
-    }
-
-    @Override
-    protected float getSpeedBonus() {
-        var cfg = settings();
-        var mode = isPassiveMode ? cfg.passive : cfg.normal;
-        return 1f / mode.speedMultiplier;
+    protected int getProcessingModeIndex() {
+        // The passive flag is saved independently of the GUI's selected mode.
+        return isPassiveMode ? 1 : 0;
     }
 
     @Override
@@ -1205,7 +1191,7 @@ public class TST_SwelegfyrBlastFurnace extends GTCM_MultiMachineBase<TST_Swelegf
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         var cfg = settings();
-        return TEXT.tooltip()
+        return cfg.text.tooltip()
             // spotless:off
             // #tr
             // # Blast Furnace
@@ -1242,7 +1228,7 @@ public class TST_SwelegfyrBlastFurnace extends GTCM_MultiMachineBase<TST_Swelegf
             // #tr
             // # Processes recipes at %s speed; Glass tier restricts Energy Hatch tier.
             // #zh_CN 配方处理速度为%s, 玻璃等级限制能源仓等级.
-            .addInfo(7, TEXT.speed(cfg.normal, cfg.passive))
+            .addInfo(7, cfg.text.speed(cfg.normal, cfg.passive))
             // #tr
             // # Upgrade machine and build additional structure to unlock additional functions.
             // #zh_CN 升级机器并搭建附加结构以解锁更多功能.
@@ -1325,7 +1311,7 @@ public class TST_SwelegfyrBlastFurnace extends GTCM_MultiMachineBase<TST_Swelegf
             // #tr
             // # Pyrotheum's dedicated input hatch
             // #zh_CN 炽焱专用的输入仓
-            .addOtherStructurePart(TEXT.structure(16), getBlueprintWithDot(3), 3)
+            .addOtherStructurePart(cfg.text.structure(16), getBlueprintWithDot(3), 3)
             .toolTipFinisher();
         // spotless:on
     }

@@ -60,7 +60,6 @@ import com.Nxer.TwistSpaceTechnology.system.DysonSphereProgram.logic.DSP_Planet;
 import com.Nxer.TwistSpaceTechnology.system.DysonSphereProgram.logic.IDSP_IO;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
-import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.Style;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
 import com.cleanroommc.modularui.drawable.UITexture;
@@ -99,7 +98,6 @@ public class TST_DSPReceiver extends GTCM_MultiMachineBase<TST_DSPReceiver>
     // # Dyson Sphere Ray Receiving Station
     // #zh_CN 戴森球射线接收站
     public static final String MACHINE_ID = "DSPReceiver";
-    private static final MachineText TEXT = new MachineText(MACHINE_ID);
 
     public static final class Settings extends DysonSphereMachineSettings {
 
@@ -139,12 +137,12 @@ public class TST_DSPReceiver extends GTCM_MultiMachineBase<TST_DSPReceiver>
 
     // region Class Constructor
     public TST_DSPReceiver(int id) {
-        super(id, TEXT);
+        super(id, settings().text);
         registerTooltipCredits(ID.NXER);
     }
 
     public TST_DSPReceiver(String aName) {
-        super(aName, TEXT);
+        super(aName, settings().text);
     }
 
     @Override
@@ -776,7 +774,7 @@ public class TST_DSPReceiver extends GTCM_MultiMachineBase<TST_DSPReceiver>
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         var cfg = settings();
-        final TSTMultiblockTooltipBuilder tt = TEXT.tooltip();
+        final TSTMultiblockTooltipBuilder tt = cfg.text.tooltip();
         // spotless:off
         // #tr
         // # Dyson Sphere Program: Ray Receiving Station

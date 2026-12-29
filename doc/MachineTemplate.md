@@ -1,65 +1,169 @@
 # 多方块主机模板
 
-复制 [TST_PatternMachineClass.java](TST_PatternMachineClass.java) 到 [common/machine](../src/main/java/com/Nxer/TwistSpaceTechnology/common/machine/)。
+复制 [TST_PatternMachineClass.java](TST_PatternMachineClass.java) 到 [common/machine](../src/main/java/com/Nxer/TwistSpaceTechnology/common/machine/)，全局替换文件名和类内的 `PatternMachineClass`。保留内部类名 `Settings` 和 `Message`。
 
-1. 全局替换文件名和类内的 `PatternMachineClass`（包括 `MACHINE_ID`）。例如替换为 `TrialSmelter` 后，文件名为 `TST_TrialSmelter.java`，ID 为 `TrialSmelter`。ID 只用英文字母、数字和下划线，忽略大小写后仍需唯一。保留内部类名 `Settings` 和 `Message`。
-2. 修改 `#tr name`、模式名、参数和 Tooltip。示例用两套并行与速度参数处理同一张合金炉配方表。按实际机器调整结构、控制器偏移、仓位、贴图、配方表与署名。
-3. 按[主机注册](#主机注册)示例注册控制器。主机和专属仓室始终注册，合成配方单独判断开关。
-4. 运行 `./gradlew compileJava processResources test`。构建会生成配置注册表和中英文语言文件。首次启动后在 `config/TwistSpaceTechnology/` 下对应的配置文件中搜索机器名。
+示例熔炉的 `MACHINE_ID` 同时用于配置分组、注册名和 `#tr` 相对键。ID 只用英文字母、数字和下划线，忽略大小写后仍需唯一。修改 `#tr name`、结构、控制器偏移、仓位、贴图、配方表和署名。
+
+运行 `./gradlew compileJava processResources test` 生成并检查配置注册表和语言文件。首次启动后在 `config/TwistSpaceTechnology/` 下对应的配置文件中搜索机器名。
 
 ## 主机注册
 
-在 [GTCMItemList](../src/main/java/com/Nxer/TwistSpaceTechnology/common/GTCMItemList.java) 枚举中加入 `TrialSmelter,`，然后在 [MachineLoader.loadMachines()](../src/main/java/com/Nxer/TwistSpaceTechnology/loader/MachineLoader.java) 中注册主机。
+在 [GTCMItemList](../src/main/java/com/Nxer/TwistSpaceTechnology/common/GTCMItemList.java) 枚举中加入 `PatternMachineClass,`，在 [MachineLoader.loadMachines()](../src/main/java/com/Nxer/TwistSpaceTechnology/loader/MachineLoader.java) 中注册。示例编号请换成未占用的 MetaTileEntity ID。
 
 ```java
-GTCMItemList.TrialSmelter.set(new TST_TrialSmelter(19998)); // 示例编号，请换成未占用的 MetaTileEntity ID
+GTCMItemList.PatternMachineClass.set(new TST_PatternMachineClass(19998));
 ```
 
-`super(id, TEXT)` 生成注册名并读取 `#tr name`，放置时用 `super(name, TEXT)`。迁移旧机器时沿用原编号和注册名。
-
-`Settings` 默认继承 `MachineSettings`。模块化机器用 `ModularMachineSettings`，戴森球机器用 `DysonSphereMachineSettings`，自动使用对应的配置文件和合成总开关。默认关闭时传入 `Crafting.DISABLED`。
-
-在合成配方文件中静态导入 `TstConfig.isCraftingEnabled`。机器的运行配方正常加载。
+`super(id, settings().text)` 生成注册名并读取 `#tr name`，放置时用 `super(name, settings().text)`。主机和专属仓室始终注册。仅在添加它们的合成配方时判断开关，运行配方照常加载。
 
 ```java
-if (isCraftingEnabled(TST_TrialSmelter.class)) {
+if (TstConfig.isCraftingEnabled(TST_PatternMachineClass.class)) {
     // Add the controller and dedicated hatch crafting recipes here.
 }
 ```
 
-## 按需调整
+## 仓室与模块化组件注册
 
-- **单模式**　删除 `passive`、`tMachineModeIcons` 和 `getMachineModeIcons()`，让 `currentMode()` 返回 `settings().normal`。同步精简 Tooltip，删除自定义 GUI 或去掉模式图标绑定。
-- **多模式**　图标按模式编号排列，父类根据图标数量判断模式数，默认读取 `mode.0`、`mode.1` 等名称。动态名称可重写 `getMachineModeName()`。
-- **按等级解锁模式**　保留原有模式编号和图标顺序。参照[空间缩放仪](../src/main/java/com/Nxer/TwistSpaceTechnology/common/machine/GT_TileEntity_SpaceScaler.java) 实现 `ModeFilter.isMachineModeAvailable`，在 `checkProcessing()` 里复用同一条件。
-- **专属参数**　搜索 `maxInputBuses`，可看到同一个值如何用于配置、成型检查和结构页提示。`atLeast(...)` 用于指导自动搭建，数量上限由 `checkMachine()` 里的 `checkHatchMax(...)` 检查。
-- **速度倍率**　配置填 `2.0` 时，`TEXT.speed(...)` 显示 `200%`，`getSpeedBonus()` 返回耗时倍率 `0.5`。功耗倍率直接传给 `getEuModifier()`。
-- **新增文本**　把 `#tr` 和两行翻译写在 `Message` 枚举项或 `createTooltip()` 中的调用正上方。`.addInfo(1, ...)` 和 `.addStructureInfo(1, ...)` 分别编号，使用正整数字面量。
-- **状态显示**　搜索 `INPUT_BUS_COUNT`，可看到 GUI、Waila 和扫描仪共用同一条翻译。扫描仪保留 `Message.枚举项.scan(...)` 直接调用，构建工具据此生成客户端翻译键。
+- 常规构造器用 `(id, tier)`，在 `MachineLoader` 传入 `VoltageIndex` 的等级常量。单一型号用 `#tr name`，按电压分级用 `TEXT.tierName(VN[tier])` 对应 `#tr tier.uhv.name`，按序号分级用 `TEXT.tierName(number)` 对应 `#tr tier.1.name`。
+- 能从等级确定的变体由类内推导。其余用第三参显式传入 `RackVariant`、`OverclockType` 等枚举。`newMetaEntity` 要保留变体和原注册名。
+- 父类固定了注册等级时，用 `placementTier` 保存放置等级。`getTierForStructure()` 单独决定结构判定等级。
+- 有独立配置的仓室复用 `settings().text`。无独立配置的仓室声明 `private static final MachineText TEXT = new MachineText(MACHINE_ID);`。在 `getDescription()` 或 `getCustomTooltip()` 里用裸 `#tr` 和 `TEXT.info(n)` 取当前译文。GUI 用 `#tr gui.parallel` 和 `TEXT.key("gui.parallel")`。
 
-## 一个主机类，多台机器
+## Config 注册速查
 
-[太空蜂箱](../src/main/java/com/Nxer/TwistSpaceTechnology/common/machine/TST_SpaceApiary.java) 的 MK-I 至 MK-IV 各有独立的主机编号和注册名。四个子类共用外层类的 `MACHINE_ID`、`Settings` 和 `Message`，在 `Machines.cfg` 里只生成一个 `spaceapiary` 分组。
+构建时扫描主机里的 `public static final class Settings`。保留 `public Settings(ConfigReader reader)`、`super(reader, MACHINE_ID)` 和 `settings()`，由 `TstConfig.machine(Settings.class)` 获取已加载的配置。无需手填配置注册表。字段按 Java 初始化顺序写入文件，共用参数放在第一个模式或分级小标题之前。
 
-以 MK-II 为例，`Settings` 里声明 `public final Tier mk2 = tier(2, 4096, 25);`，子类的 `apiaryTier()` 返回 `settings().mk2`。
-
-| 内容 | 写法 |
-| --- | --- |
-| 系列名称与共用参数 | `#tr name` 提供分组标题。四级共用 `enabled`，处理时间等写在 `Settings` 里。 |
-| 分级名称 | `mk2` 上方的 `#tr tier.2.name` 声明 MK-II 的名称。`tierSection(2)` 用它作小标题，返回的语言键存入 `mk2.nameKey`，由 MK-II 子类的构造方法读取。 |
-| 分级参数 | 蜂箱的 `tier(...)` 按等级生成 `tier2Parallel` 和 `tier2Dna`，默认值分别为 `4096` 和 `25`。 |
-| 共用文本 | GUI 共用 `Message.PROGRESS.tr()`。外层类的 `createTooltip()` 取 `var tier = apiaryTier();`，用 `tt.addInfo(10, tier.parallel)` 显示各级并行上限。 |
-| 专属文本 | 按 `tier.number` 选择副标题。MK-II 的 `case 2 -> tt.addInfo(3);` 上方写 `#tr`，生成 `tooltip.info.03`。 |
-
-## 物品 NBT 示例
-
-以[熯焱高炉](../src/main/java/com/Nxer/TwistSpaceTechnology/common/machine/TST_SwelegfyrBlastFurnace.java) 为例，升级等级随物品保留，当前炉温在读档时恢复，拆机后不随物品保留。
-
-| 时机 | 方法 | 熯焱的处理 |
+| Settings 直接继承 | 配置文件 | 合成总开关 |
 | --- | --- | --- |
-| 拆机掉落 | `setItemNBT` | 等级大于 1 时用 `setByte("mTier", controllerTier)` 写入物品。 |
-| 查看物品 | `addAdditionalTooltipInformation` | 从 `stack.getTagCompound()` 读等级，二级时调用 `MachineTooltip.upgraded()`，在主机里指定金色。 |
-| 重新放置 | `initDefaultModes` | 用 `getByte("mTier")` 恢复等级。物品没有 NBT 或缺少该键时按一级处理。 |
-| 存档、读档 | `saveNBTData`、`loadNBTData` | 保存和恢复已放置主机的等级、炉温等运行数据。 |
+| `MachineSettings` | `Machines.cfg` | 无 |
+| `ModularMachineSettings` | `ModularMachines.cfg` | `modularizedmachinestuffs.EnableModularizedMachineSystem` |
+| `DysonSphereMachineSettings` | `DysonSphere.cfg` | `dsp.enabled` |
+| `ThaumcraftMachineSettings` | `Thaumcraft.cfg` | 无，适用于 `Style.INFUSION` |
 
-覆盖这些方法时保留对应的 `super` 调用。GT 按主机编号缓存 `createTooltip()` 的结果，同一种控制器的不同物品栈可能有不同的 NBT，所以单件物品的提示放在 `addAdditionalTooltipInformation` 里。
+`super(reader, MACHINE_ID, Crafting.DISABLED)` 可指定单机开关。省略第三参即 `Crafting.ENABLED`。二者都生成 `enabled`，默认值分别为 `false` 和 `true`。`Crafting.ALWAYS` 省去单机开关，所属系统的合成总开关和其他依赖仍生效。
+
+### 父类共用参数
+
+抽象父类可直接声明 `Settings extends MachineDefaults`。构建时自动注册到 `Machines.cfg`，省去 `MACHINE_ID`、机器名和合成开关。
+
+```java
+public static final class Settings extends MachineDefaults {
+
+    public Settings(ConfigReader reader) {
+        super(reader, "PatternFurnaces", "Furnaces | 熔炉");
+        power(1.33F);
+    }
+}
+```
+
+标准并行、速度、功耗和无损超频优先使用子机声明，缺省时从最近的父类继承。共用功耗只生成一条 `D:euMultiplier`。玩家可以在子机分组手动添加同名项单独覆盖，删除后恢复继承。自定义字段在所属父类用 `TstConfig.machine(Settings.class)` 读取。
+
+### 直接交给父类的参数
+
+标准方法同时返回配置值并写入 `Processing`。需要显示数值时用字段接收，如 `public final float euMultiplier = power(0.8f);`。只供父类使用时可在构造器中直接调用。每个键只声明一次，父子类均未声明的参数沿用主机原值。
+
+| 在 `Settings` 中声明 | 父类使用的值 |
+| --- | --- |
+| `parallel(64, 65536)` | 固定并行上限，默认 64，范围 1 至 65536 |
+| `speed(2f)` | 返回速度倍率 2，传给处理逻辑的耗时倍率为 `1f / 2f` |
+| `power(0.8f)` | 功耗倍率 0.8，直接作用于 EU/t |
+| `decimalPower(0.8f)` | 与 `power` 共用 `euMultiplier`，另返回十进制转成的 `double`，适合配方功耗取整 |
+| `perfectOverclock(true)` | 整机无损超频开关，同时联动 `cfg.tooltip()` |
+| `mode(NORMAL, 64, 2f)` | 声明该模式的并行和速度，优先于整机并行和速度。越界时取模式 0 |
+
+示例熔炉的两个模式共用合金炉配方表和功耗倍率。`mode(...)`、模式图标和 `#tr mode.0` 等名称按相同顺序排列，从 0 开始。按等级解锁时，在 `ModeFilter.isMachineModeAvailable` 和 `checkProcessing()` 中复用同一条件。
+
+单模式可直接把示例的 `Settings` 换成下面这段。删掉模式图标和 `getMachineModeIcons()`，将 `getGui()` 的返回值改为 `new Gui(this)`。Tooltip 保留输入总线提示，改用 `.addStaticParallelInfo(cfg.parallel)`、`.addInfo(2, MachineText.percent(cfg.speedMultiplier))` 和 `.addStaticEuEffInfo(cfg.euMultiplier)`，同步替换对应的 `#tr`。记得导入 `com.Nxer.TwistSpaceTechnology.util.text.MachineText`。
+
+```java
+public static final class Settings extends MachineSettings {
+
+    public Settings(ConfigReader reader) {
+        super(reader, MACHINE_ID);
+    }
+
+    public final int parallel = parallel(64, 65536);
+    public final float speedMultiplier = speed(2f);
+    public final float euMultiplier = power(0.8f);
+    public final boolean perfectOverclock = perfectOverclock(false);
+    public final int maxInputBuses = integer("maxInputBuses", 4, 1, 23, "Input bus limit | 输入总线上限");
+}
+```
+
+### 自定义公式和分组
+
+以下方法只提供原值或调整配置排版。主机自行计算实际效果，Tooltip 也应描述相同条件。
+
+| 方法 | 用法 |
+| --- | --- |
+| `parallel("tier2Parallel", 128, 65536)` | 自选键名，读取某档并行上限 |
+| `speedValue(2f)`、`perfectOverclockValue(false)` | 读取速度倍率、无损开关，供结构或模式参与判断 |
+| `parallelPerRing(8, 256)`、`parallelPerPiece(8, 256)` | 每环或每段的并行数 |
+| `perfectOverclockPieces(4, 16)` | 解锁无损超频所需的段数 |
+| `speedPerCoilTier(2f)`、`speedPerVoltageTier(2f)` | 每级线圈或电压的速度倍率，叠加方式由主机决定 |
+| `tierSection(2)` | 以 `#tr tier.2.name` 设小标题并返回名称键 |
+| `sharedWith(otherId)` | 在标题并列两台机器的名称。共享参数需显式读取同一份 `Settings` |
+
+### ConfigSection 字段
+
+通常按 `键名, 默认值, [最小值, 最大值,] 说明` 传参。范围包含两端，说明沿用 `English | 中文` 的格式。
+
+| 方法 | 类型与约束 |
+| --- | --- |
+| `bool`、`enumValue` | 布尔值、枚举值。枚举常量名区分大小写 |
+| `integer`、`longValue` | 有上下限的 `int`、`long` |
+| `ticks`、`seconds` | 有上下限的整数，说明中附单位，读取时不换算 |
+| `decimal`、`floating` | 有限的 `double`、`float`，可选上下限 |
+| `positiveMultiplier`、`probability` | 正倍率 `float`、0 至 1 的概率 `double` |
+| `stringList`、`intArray` | 用 `String[]`、`int[]` 作默认值，返回只读列表。整数列表需指定元素范围，长度至少为默认长度 |
+| `section("Limits | 限制")` | 给下一个字段加小标题，仍在当前分组内 |
+
+## Tooltip 与官方键速查
+
+普通页按 `addMachineType()` → `addControllerInfo()` → 副标题 → `addInfo(textSpace)` → 机制和数值 → 尾注排列。接着用 `beginStructureBlock(SHAPE)` 开始结构页，传入 `transpose` 前的形状。结构提示和仓位写完后调用一次 `toolTipFinisher()`。
+
+- `var cfg = settings();` 后从 `cfg.tooltip()` 开始。整机 `perfectOverclock(...)` 为真时，收尾自动补 GT 的 `GT5U.MBTT.PerfectOC`。已手动调用 `addPerfectOCInfo()` 或 `addPerfectOCInfo(boolean)` 时以手动选择为准，包括显式传 `false`。
+- 结构、线圈或模式参与判断时用 `perfectOverclockValue(...)`。它不会自动加尾注。只在整机无条件开启时调用 `tt.addPerfectOCInfo()`，否则在正文写明解锁条件。
+- 支持凿子信道时加 `addChiselChannelInfo()`。两种尾注按调用顺序共用一条分割线，紧邻的手写分割线会复用，无尾注时无需占位。GT 自己的 Shift 提示保留原样。
+- 没有 `Settings` 时用 `TEXT.tooltip()`，只处理文本和显式尾注。
+
+### GT5U 5.09.54.277 常用方法
+
+`tier` 传 `gregtech.api.util.tooltip.TooltipTier`，如 `TooltipTier.VOLTAGE` 或 `TooltipTier.COIL`。官方方法自带文本和颜色，无需另写 `#tr`。
+
+| 方法 | 显示内容 |
+| --- | --- |
+| `addStaticParallelInfo(n)`、`addDynamicParallelInfo(n, tier)` | 固定并行、每级增加的并行 |
+| `addVoltageParallelInfo(n)`、`addDynamicMultiplicativeParallelInfo(n, tier)` | 每电压等级增加的并行、每级并行倍率 |
+| `addStaticSpeedInfo(float)` | GT 注释约定传 `ProcessingLogic` 的耗时倍率 `1f / speedMultiplier`，注意下方版本差异 |
+| `addDynamicSpeedBonusInfo(x, tier)`、`addDynamicSpeedInfo(x, tier)` | 每级速度加成、按等级给出的速度 |
+| `addStaticEuEffInfo(float)`、`addDynamicEuEffInfo(x, tier)` | 前者直接传 `euMultiplier`，后者传每级功耗减免 |
+| `addBulkMachineInfo(n, speed, eu)` | 每电压等级并行、速度、功耗三行 |
+| `addStaticSteamEffInfo(x)`、`addSteamBulkMachineInfo(n, speed, steam)` | 蒸汽消耗，或固定并行、速度、蒸汽消耗三行 |
+| `addSupportMultiAmp()`、`addSupportLaser()`、`addSupportAny()` | 支持多安、激光或两者。`addMultiAmpHatchInfo()` 已废弃 |
+| `addGlassEnergyLimitInfo()`、`addNoTierSkips()`、`addMaxTierSkips(n)`、`addUnlimitedTierSkips()` | 普通页的玻璃与能源等级限制、跳级规则 |
+| `addEnergyHatchGlassTier()`、`addMinGlassForLaser(t)`、`addTierNote(text)` | 结构页的玻璃等级提示，`t` 为最低电压等级编号 |
+| `addPerfectOCInfo()` | 普通页无损超频尾注 |
+
+**速度与功耗**　这版 GT 实际将 `addStaticSpeedInfo` 的实参直接格式化为百分比。速度 2 倍时，处理逻辑用 `0.5f`，传入该值会显示 `50% Speed`。要明确显示 `200%`，用 `MachineText.percent(cfg.speedMultiplier)` 或示例的 `cfg.text.speed(...)`。功耗 80% 直接用 `addStaticEuEffInfo(0.8f)`。
+
+### 相对键与数值
+
+在调用上方写裸 `#tr` 和两行翻译。`addInfo(1, ...)` 和 `addStructureInfo(1, ...)` 各自从 1 编号，使用正整数字面量。多参数用 `%1$s`、`%2$s` 指定位置，翻译可调换顺序，Java 传参顺序保持一致。
+
+```java
+// #tr
+// # Smelts %1$s items in %2$s seconds.
+// #zh_CN 每 %2$s 秒熔炼 %1$s 个物品.
+tt.addInfo(4, items, seconds);
+```
+
+- `MachineText.percent(2f)` 得到 `200%`，`MachineText.durationReduction(2f)` 按 `1 - 1 / 速度倍率` 得到 `50%`。
+- `cfg.text.speed(cfg.normal, cfg.passive)` 在速度相同时只显示一次，不同时按模式顺序列出百分比和模式名。
+- GUI、Waila 和扫描仪共用 `Message.INPUT_BUS_COUNT`。扫描仪保留 `Message.INPUT_BUS_COUNT.scan(...)` 的直接调用，构建工具据此生成客户端翻译键。
+
+## 示例熔炉的可选扩展
+
+**一类多机**　如果要做 MK-I 和 MK-II，两台主机分别注册编号和注册名，在外层类共用 `MACHINE_ID`、`Settings` 和 `Message`。`#tr name` 提供系列名。以 MK-II 为例，`#tr tier.2.name` 声明分级名称，`tierSection(2)` 用它作配置小标题并返回名称键。带键名的 `parallel("tier2Parallel", 128, 65536)` 只读取该级参数，由子类选择对应值，供运行和 Tooltip 共用。
+
+**物品 NBT**　如果熔炉升级后要随物品保留等级，在 `setItemNBT` 写入等级，在 `initDefaultModes` 恢复。单件物品的等级提示放在 `addAdditionalTooltipInformation`，GT 会按主机编号缓存 `createTooltip()`。已放置主机的状态用 `saveNBTData` 和 `loadNBTData` 保存、恢复。覆盖时保留对应的 `super` 调用。

@@ -3,14 +3,15 @@ package com.Nxer.TwistSpaceTechnology.common.modularizedMachine.modularHatches.P
 import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.ModularizedMachineLogic.IModularizedMachine;
 import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.ModularizedMachineLogic.ModularizedMachineBase;
 import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.modularHatches.IStaticModularHatch;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 
 import gregtech.api.interfaces.ITexture;
 
 public abstract class StaticPowerConsumptionControllerBase extends PowerConsumptionControllerBase
     implements IStaticModularHatch {
 
-    public StaticPowerConsumptionControllerBase(int aID, String aName, String aNameRegional, int aTier) {
-        super(aID, aName, aNameRegional, aTier);
+    protected StaticPowerConsumptionControllerBase(int id, int tier, MachineText text) {
+        super(id, tier, text);
     }
 
     public StaticPowerConsumptionControllerBase(String aName, int aTier, String[] aDescription,

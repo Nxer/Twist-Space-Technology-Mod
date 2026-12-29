@@ -38,14 +38,12 @@ import org.jetbrains.annotations.Nullable;
 
 import com.Nxer.TwistSpaceTechnology.common.machine.MachineTexture.TSTControllerTextures;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_MultiMachineBase;
-import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.processingLogics.GTCM_ProcessingLogic;
-import com.Nxer.TwistSpaceTechnology.common.misc.OverclockType;
 import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
 import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
-import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
 import com.cleanroommc.modularui.drawable.UITexture;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
@@ -87,23 +85,52 @@ public class TST_BiosphereIII extends GTCM_MultiMachineBase<TST_BiosphereIII> {
     // # Biosphere III
     // #zh_CN 生物圈III号
     public static final String MACHINE_ID = "BiosphereIII";
-    private static final MachineText TEXT = new MachineText(MACHINE_ID);
 
     public static final class Settings extends MachineSettings {
 
         public Settings(ConfigReader reader) {
             super(reader, MACHINE_ID);
         }
+
+        public final float vatSpeedMultiplier = positiveMultiplier(
+            "vatSpeedMultiplier",
+            2F,
+            "Bacterial vat speed multiplier | 细菌培养缸速度倍率");
+        public final float automatedVatSpeedMultiplier = positiveMultiplier(
+            "automatedVatSpeedMultiplier",
+            1F,
+            "Automated bacterial vat speed multiplier | 自动细菌培养缸速度倍率");
+        public final float brewingSpeedMultiplier = positiveMultiplier(
+            "brewingSpeedMultiplier",
+            4F,
+            "Brewing speed multiplier | 酿造速度倍率");
+        public final float fermentingSpeedMultiplier = positiveMultiplier(
+            "fermentingSpeedMultiplier",
+            4F,
+            "Fermenting speed multiplier | 发酵速度倍率");
+
+        public float speedMultiplier(int mode) {
+            return switch (mode) {
+                case 0 -> vatSpeedMultiplier;
+                case 1 -> automatedVatSpeedMultiplier;
+                case 2 -> brewingSpeedMultiplier;
+                default -> fermentingSpeedMultiplier;
+            };
+        }
+    }
+
+    private static Settings settings() {
+        return TstConfig.machine(Settings.class);
     }
 
     // region Class Constructor
     public TST_BiosphereIII(int id) {
-        super(id, "name" + MACHINE_ID, TEXT);
+        super(id, "name" + MACHINE_ID, settings().text);
         registerTooltipCredits(ID.HOLEFISH);
     }
 
     public TST_BiosphereIII(String aName) {
-        super(aName, TEXT);
+        super(aName, settings().text);
     }
 
     @Override
@@ -290,11 +317,7 @@ public class TST_BiosphereIII extends GTCM_MultiMachineBase<TST_BiosphereIII> {
 
     @Override
     protected float getSpeedBonus() {
-        return switch (machineMode) {
-            case 0 -> 0.5f; // Bio Vat normal
-            case 1 -> 1; // Bio Vat automation
-            default -> 0.25f; // Brewing && Fermenting
-        };
+        return 1F / settings().speedMultiplier(machineMode);
     }
 
     @Override
@@ -309,7 +332,7 @@ public class TST_BiosphereIII extends GTCM_MultiMachineBase<TST_BiosphereIII> {
 
     @Override
     protected ProcessingLogic createProcessingLogic() {
-        return new GTCM_ProcessingLogic() {
+        return new MachineProcessingLogic() {
 
             @NotNull
             @Override
@@ -350,17 +373,6 @@ public class TST_BiosphereIII extends GTCM_MultiMachineBase<TST_BiosphereIII> {
                 return super.createParallelHelper(recipeAfterEfficiencyCalculation(recipe, inputFluids));
             }
 
-            @NotNull
-            @Override
-            public CheckRecipeResult process() {
-
-                setEuModifier(getEuModifier());
-                setSpeedBonus(getSpeedBonus());
-                setOverclockType(
-                    isEnablePerfectOverclock() ? OverclockType.PerfectOverclock : OverclockType.NormalOverclock);
-                return super.process();
-            }
-
         }.setMaxParallelSupplier(this::getMaxParallelRecipes);
     }
 
@@ -375,9 +387,8 @@ public class TST_BiosphereIII extends GTCM_MultiMachineBase<TST_BiosphereIII> {
         if (machineMode == 2 || machineMode == 3) return recipe;
 
         GTRecipe tRecipe = recipe.copy();
-        if (machineMode == 0) efficiency = getExpectedMultiplier(tRecipe.mFluidOutputs[0]);// Bio Vat Normal
-        else efficiency = (int) (((mGlassTier - mNeededGlassTier) * 600 + 1601.0) / 1000
-            * Configuration.Multiblocks.bioVatMaxParallelBonus);// Bio Vat Automation
+        efficiency = machineMode == 0 ? getExpectedMultiplier(tRecipe.mFluidOutputs[0])
+            : automatedVatEfficiency(mGlassTier - mNeededGlassTier);
 
         long fluidAmount = 0;
         for (FluidStack fluid : inputFluids) {
@@ -391,6 +402,10 @@ public class TST_BiosphereIII extends GTCM_MultiMachineBase<TST_BiosphereIII> {
         tRecipe.mFluidInputs[0].amount *= efficiency;
         tRecipe.mFluidOutputs[0].amount *= efficiency;
         return tRecipe;
+    }
+
+    private static int automatedVatEfficiency(int extraGlassTiers) {
+        return (int) ((extraGlassTiers * 600 + 1601.0) / 1000 * Configuration.Multiblocks.bioVatMaxParallelBonus);
     }
 
     private int getExpectedMultiplier(@Nullable FluidStack recipeFluidOutput) {
@@ -495,86 +510,86 @@ public class TST_BiosphereIII extends GTCM_MultiMachineBase<TST_BiosphereIII> {
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        final TSTMultiblockTooltipBuilder tt = new TSTMultiblockTooltipBuilder();
-        // spotless:off
-        // #tr tst.machine.BiosphereIII.tooltip.machine_type
-        // # Bacterial Vat | Brewing Machine | Fermenter
-        // #zh_CN 细菌培养缸 | 酿造室 | 发酵槽
-        tt.addMachineType(TSTUtils.tr("tst.machine.BiosphereIII.tooltip.machine_type"))
-            // #tr tst.machine.BiosphereIII.tooltip.controller
+        var cfg = settings();
+        int baseEfficiency = automatedVatEfficiency(0);
+        return cfg.tooltip()
+            // spotless:off
+            // #tr
+            // # Bacterial Vat | Brewing Machine | Fermenter
+            // #zh_CN 细菌培养缸 | 酿造室 | 发酵槽
+            .addMachineType()
+            // #tr
             // # Controller block for Biosphere III
             // #zh_CN 生物圈III号的控制器方块
-            .addInfo(TSTUtils.tr("tst.machine.BiosphereIII.tooltip.controller"))
-            // #tr tst.machine.BiosphereIII.tooltip.info.01
+            .addControllerInfo()
+            // #tr
             // # {\AQUA}{\BOLD}Control the thoughts of those microorganisms...
             // #zh_CN {\BLUE}{\BOLD}操控微生物们的思想……
-            .addInfo(TSTUtils.tr("tst.machine.BiosphereIII.tooltip.info.01"))
+            .addInfo(1)
             .addInfo(TSTSharedLocalization.MachineTooltip.textScrewdriverChangeMode)
-            .addInfo(TSTUtils.tr("tst.machine.BiosphereIII.mode.00"))
-            // #tr tst.machine.BiosphereIII.tooltip.info.02
-            // # Need Petri Dish in controller slot
-            // #zh_CN 需要在主机中放入培养皿.加速{\RED}100%{\GOLD}.
-            .addInfo(TSTUtils.tr("tst.machine.BiosphereIII.tooltip.info.02"))
-            // #tr tst.machine.BiosphereIII.tooltip.info.03
+            .addInfo(cfg.text.tr("mode.00"))
+            // #tr
+            // # Place a Petri Dish in the controller. Runs at {\RED}%s{\GRAY} speed.
+            // #zh_CN 主机中需放入培养皿. 运行速度为{\RED}%s{\GRAY}.
+            .addInfo(2, MachineText.percent(cfg.vatSpeedMultiplier))
+            // #tr
             // # Every Petri Dish provides {\AQUA}4x{\GRAY} parallel
             // #zh_CN 每个培养皿提供{\AQUA}4x{\GRAY}并行
-            .addInfo(TSTUtils.tr("tst.machine.BiosphereIII.tooltip.info.03"))
-            // #tr tst.machine.BiosphereIII.tooltip.info.04
-            // # Keep the Output Hatch always half filled for maximum efficiency
-            // #zh_CN 保持输出仓半满以达到最高效率
-            .addInfo(TSTUtils.tr("tst.machine.BiosphereIII.tooltip.info.04"))
-            .addInfo(TSTUtils.tr("tst.machine.BiosphereIII.mode.01"))
-            // #tr tst.machine.BiosphereIII.tooltip.info.05
-            // # Need Petri Dish in controller slot
-            // #zh_CN 需要在主机中放入培养皿
-            .addInfo(TSTUtils.tr("tst.machine.BiosphereIII.tooltip.info.05"))
-            // #tr tst.machine.BiosphereIII.tooltip.info.06
+            .addInfo(3)
+            // #tr
+            // # Efficiency peaks at {\RED}%sx{\GRAY} when the Output Hatch is half full.
+            // #zh_CN 输出仓半满时, 培养效率最高为{\RED}%sx{\GRAY}.
+            .addInfo(4, Configuration.Multiblocks.bioVatMaxParallelBonus + 1)
+            .addInfo(cfg.text.tr("mode.01"))
+            // #tr
+            // # Automatic culture requires a Petri Dish in the controller. Runs at {\RED}%s{\GRAY} speed.
+            // #zh_CN 自动培养需在主机中放入培养皿. 运行速度为{\RED}%s{\GRAY}.
+            .addInfo(5, MachineText.percent(cfg.automatedVatSpeedMultiplier))
+            // #tr
             // # Every Petri Dish provides {\AQUA}1x{\GRAY} parallel
             // #zh_CN 每个培养皿提供{\AQUA}1x{\GRAY}并行
-            .addInfo(TSTUtils.tr("tst.machine.BiosphereIII.tooltip.info.06"))
-            // #tr tst.machine.BiosphereIII.tooltip.info.07
+            .addInfo(6)
+            // #tr
             // # Advanced artificial intelligence controls the breeding of bacteria
             // #zh_CN 使用先进的人工智能控制细菌的繁殖
-            .addInfo(TSTUtils.tr("tst.machine.BiosphereIII.tooltip.info.07"))
-            // #tr tst.machine.BiosphereIII.tooltip.info.08
-            // # Original efficiency of control is {\RED}40%{\GRAY} of the maximum. Each glass tier over recipe requirement improve the efficiency by {\RED}15%{\GRAY}.
-            // #zh_CN 初始控制效率为最高效率的{\RED}160%{\GRAY}.玻璃等级每超出配方要求1级,将控制效率提高{\RED}60%{\GRAY}.
-            .addInfo(TSTUtils.tr("tst.machine.BiosphereIII.tooltip.info.08"))
-            .addInfo(TSTUtils.tr("tst.machine.BiosphereIII.mode.02"))
-            // #tr tst.machine.BiosphereIII.tooltip.info.09
-            // # Don't need Petri Dish
-            // #zh_CN 不需要培养皿.加速300%.
-            .addInfo(TSTUtils.tr("tst.machine.BiosphereIII.tooltip.info.09"))
-            // #tr tst.machine.BiosphereIII.tooltip.info.10
+            .addInfo(7)
+            // #tr
+            // # Base efficiency is {\RED}%1$sx{\GRAY}. Each glass tier above the recipe requirement adds {\RED}%2$sx{\GRAY}.
+            // #zh_CN 基础培养效率为{\RED}%1$sx{\GRAY}. 玻璃等级每超出配方要求 1 级, 效率增加{\RED}%2$sx{\GRAY}.
+            .addInfo(8, baseEfficiency, automatedVatEfficiency(1) - baseEfficiency)
+            .addInfo(cfg.text.tr("mode.02"))
+            // #tr
+            // # No Petri Dish required. Runs at {\RED}%s{\GRAY} speed.
+            // #zh_CN 无需培养皿. 运行速度为{\RED}%s{\GRAY}.
+            .addInfo(9, MachineText.percent(cfg.brewingSpeedMultiplier))
+            // #tr
             // # Each glass tier over HV provides 4 times parallel
             // #zh_CN 玻璃等级每超出HV一级,提供4倍并行
-            .addInfo(TSTUtils.tr("tst.machine.BiosphereIII.tooltip.info.10"))
-            // #tr tst.machine.BiosphereIII.tooltip.info.11
+            .addInfo(10)
+            // #tr
             // # EV glass provides {\AQUA}4x{\GRAY} parallel, IV glass provides {\AQUA}16x{\GRAY} parallel, etc.
             // #zh_CN EV玻璃提供{\AQUA}4x{\GRAY}并行,IV玻璃提供{\AQUA}16x{\GRAY}并行,以此类推
-            .addInfo(TSTUtils.tr("tst.machine.BiosphereIII.tooltip.info.11"))
-            .addInfo(TSTUtils.tr("tst.machine.BiosphereIII.mode.03"))
-            .addInfo(TSTUtils.tr("tst.machine.BiosphereIII.tooltip.info.09"))
-            .addInfo(TSTUtils.tr("tst.machine.BiosphereIII.tooltip.info.10"))
-            .addInfo(TSTUtils.tr("tst.machine.BiosphereIII.tooltip.info.11"))
+            .addInfo(11)
+            .addInfo(cfg.text.tr("mode.03"))
+            .addInfo(9, MachineText.percent(cfg.fermentingSpeedMultiplier))
+            .addInfo(10)
+            .addInfo(11)
             .beginStructureBlock(shapeMain)
             .addController(textFrontBottom)
-            // #tr tst.machine.BiosphereIII.tooltip.structure.01
+            // #tr
             // # Any Bottom Clean Stainless Steel Machine Casing
             // #zh_CN 任意底层洁净不锈钢机械方块
-            .addInputHatch(TSTUtils.tr("tst.machine.BiosphereIII.tooltip.structure.01"), 1)
-            .addOutputHatch(TSTUtils.tr("tst.machine.BiosphereIII.tooltip.structure.01"), 1)
-            .addInputBus(TSTUtils.tr("tst.machine.BiosphereIII.tooltip.structure.01"), 1)
-            .addOutputBus(TSTUtils.tr("tst.machine.BiosphereIII.tooltip.structure.01"), 1)
-            .addEnergyHatch(TSTUtils.tr("tst.machine.BiosphereIII.tooltip.structure.01"), 1)
-            .addStructureInfo(
-                // #tr tst.machine.BiosphereIII.tooltip.structure.02
-                // # Radiation Hatch: 0-1x
-                // #zh_CN 放射仓: 0-1x
-                TSTUtils.tr("tst.machine.BiosphereIII.tooltip.structure.02") + ", " + TSTUtils.tr("tst.machine.BiosphereIII.tooltip.structure.01"))
+            .addInputHatch(cfg.text.structure(1), 1)
+            .addOutputHatch(cfg.text.structure(1), 1)
+            .addInputBus(cfg.text.structure(1), 1)
+            .addOutputBus(cfg.text.structure(1), 1)
+            .addEnergyHatch(cfg.text.structure(1), 1)
+            // #tr structure.02
+            // # Radiation Hatch: 0-1x
+            // #zh_CN 放射仓: 0-1x
+            .addStructureInfo(cfg.text.structure(2) + ", " + cfg.text.structure(1))
             .toolTipFinisher();
         // spotless:on
-        return tt;
     }
 
     // endregion

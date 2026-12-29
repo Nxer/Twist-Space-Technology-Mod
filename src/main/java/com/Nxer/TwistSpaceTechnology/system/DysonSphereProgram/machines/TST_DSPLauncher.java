@@ -58,7 +58,6 @@ import com.Nxer.TwistSpaceTechnology.system.DysonSphereProgram.logic.IDSP_IO;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.rewrites.TST_ItemID;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
-import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.Style;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
 import com.gtnewhorizon.structurelib.alignment.constructable.IConstructable;
@@ -90,7 +89,6 @@ public class TST_DSPLauncher extends GTCM_MultiMachineBase<TST_DSPLauncher>
     // # Dyson Sphere Module Launch Site
     // #zh_CN 戴森球模块发射场
     public static final String MACHINE_ID = "DSPLauncher";
-    private static final MachineText TEXT = new MachineText(MACHINE_ID);
 
     public static final class Settings extends DysonSphereMachineSettings {
 
@@ -147,12 +145,12 @@ public class TST_DSPLauncher extends GTCM_MultiMachineBase<TST_DSPLauncher>
 
     // region Class Constructor
     public TST_DSPLauncher(int id) {
-        super(id, TEXT);
+        super(id, settings().text);
         registerTooltipCredits(ID.NXER);
     }
 
     public TST_DSPLauncher(String aName) {
-        super(aName, TEXT);
+        super(aName, settings().text);
     }
 
     @Override
@@ -628,7 +626,7 @@ public class TST_DSPLauncher extends GTCM_MultiMachineBase<TST_DSPLauncher>
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         var cfg = settings();
-        final TSTMultiblockTooltipBuilder tt = TEXT.tooltip();
+        final TSTMultiblockTooltipBuilder tt = cfg.text.tooltip();
         // spotless:off
         // #tr
         // # Dyson Sphere Program: Launch Site

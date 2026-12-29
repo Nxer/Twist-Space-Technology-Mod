@@ -15,6 +15,7 @@ import net.minecraftforge.common.util.ForgeDirection;
 
 import com.Nxer.TwistSpaceTechnology.common.machine.EcoSphere.EcoSphereUpgradeType;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTTooltipCredit;
 import com.gtnewhorizons.modularui.api.drawable.IDrawable;
 import com.gtnewhorizons.modularui.api.drawable.shapes.Rectangle;
@@ -43,29 +44,38 @@ import gregtech.common.tileentities.machines.ISmartInputHatch;
 public final class TST_EcoSphereUpgradeInterfaceHatch extends MTEHatch
     implements IAddUIWidgets, ISmartInputHatch, TSTTooltipCredit {
 
-    private static final int MAX_UPGRADE_SLOTS = 9;
+    // #tr name
+    // # Eco-Sphere Upgrade Interface
+    // #zh_CN 生态圈升级接口
+    public static final String MACHINE_ID = "EcoSphereUpgradeInterface";
+    private static final MachineText TEXT = new MachineText(MACHINE_ID);
 
-    private static final String[] DESCRIPTION = {
-        // #tr tst.ecosphere.machine.EcoSphereUpgradeInterface.tooltip.info.1
-        // # Upgrade interface for the Eco-Sphere Simulator
-        // #zh_CN 拟似生态圈的升级接口
-        StatCollector.translateToLocal("tst.ecosphere.machine.EcoSphereUpgradeInterface.tooltip.info.1"), "",
-        // #tr tst.ecosphere.machine.EcoSphereUpgradeInterface.tooltip.info.2
-        // # Upgrading the glass adds slots; upgrading the structure doubles the gain.
-        // #zh_CN 升级玻璃增加槽位, 升级结构使增益翻倍.
-        StatCollector.translateToLocal("tst.ecosphere.machine.EcoSphereUpgradeInterface.tooltip.info.2") };
+    private static final int MAX_UPGRADE_SLOTS = 9;
 
     private int machineMode = -1;
     private int structureTier = 1;
     private int glassTier;
 
-    public TST_EcoSphereUpgradeInterfaceHatch(int id, String name, String nameRegional, int tier) {
-        super(id, name, nameRegional, tier, MAX_UPGRADE_SLOTS, DESCRIPTION);
+    public TST_EcoSphereUpgradeInterfaceHatch(int id, int tier) {
+        super(id, TEXT.registrationName(), TEXT.tr("name"), tier, MAX_UPGRADE_SLOTS, (String[]) null);
         registerTooltipCredits(ID.GODERIUM);
     }
 
     private TST_EcoSphereUpgradeInterfaceHatch(String name, int tier, String[] description, ITexture[][][] textures) {
         super(name, tier, MAX_UPGRADE_SLOTS, description, textures);
+    }
+
+    @Override
+    public String[] getDescription() {
+        return new String[] {
+            // #tr
+            // # Upgrade interface for the Eco-Sphere Simulator
+            // #zh_CN 拟似生态圈的升级接口
+            TEXT.info(1), "",
+            // #tr
+            // # Upgrading the glass adds slots; upgrading the structure doubles the gain.
+            // #zh_CN 升级玻璃增加槽位, 升级结构使增益翻倍.
+            TEXT.info(2) };
     }
 
     @Override
@@ -233,11 +243,10 @@ public final class TST_EcoSphereUpgradeInterfaceHatch extends MTEHatch
                         })
                     .setPlayClickSound(true)
                     .setBackground(GTUITextures.BUTTON_STANDARD, GTUITextures.OVERLAY_BUTTON_EXPORT)
-                    // #tr tst.machine.EcoSphereUpgradeInterface.gui.drop_all_items
+                    // #tr gui.drop_all_items
                     // # Drop all stored items
                     // #zh_CN 清空所有物品
-                    .addTooltip(
-                        StatCollector.translateToLocal("tst.machine.EcoSphereUpgradeInterface.gui.drop_all_items"))
+                    .addTooltip(StatCollector.translateToLocal(TEXT.key("gui.drop_all_items")))
                     .setPos(7, 63)
                     .setSize(16, 16))
             .widget(

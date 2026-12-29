@@ -15,8 +15,7 @@ import com.Nxer.TwistSpaceTechnology.config.general.DebugConfig;
 import com.Nxer.TwistSpaceTechnology.config.general.GeneralConfig;
 import com.Nxer.TwistSpaceTechnology.config.general.RecipeConfig;
 import com.Nxer.TwistSpaceTechnology.config.machine.MachineConfig;
-import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
-import com.Nxer.TwistSpaceTechnology.config.machine.ThaumcraftConfig;
+import com.Nxer.TwistSpaceTechnology.config.machine.MachineDefaults;
 import com.Nxer.TwistSpaceTechnology.config.system.SystemConfig;
 
 /** Startup settings shared by both sides. Only the loader owns the Forge configuration. */
@@ -28,7 +27,6 @@ public final class TstConfig {
 
     final GeneralConfig general;
     final MachineConfig machines;
-    final ThaumcraftConfig thaumcraft;
     final CompatibilityConfig compatibility;
     final RecipeConfig recipes;
     final DebugConfig debug;
@@ -40,8 +38,12 @@ public final class TstConfig {
         compatibility = new CompatibilityConfig(files.reader(Part.GENERAL));
         ConfigReader dsp = files.reader(Part.DSP);
         systems = new SystemConfig(files.reader(Part.SYSTEMS), dsp);
-        machines = new MachineConfig(files.reader(Part.MACHINES), files.reader(Part.MODULAR), dsp, systems.dysonSphere);
-        thaumcraft = new ThaumcraftConfig(files.reader(Part.THAUMCRAFT), machines);
+        machines = new MachineConfig(
+            files.reader(Part.MACHINES),
+            files.reader(Part.MODULAR),
+            dsp,
+            files.reader(Part.THAUMCRAFT),
+            systems.dysonSphere);
         recipes = new RecipeConfig(files.reader(Part.GENERAL));
         debug = new DebugConfig(files.reader(Part.GENERAL));
         client = new ClientConfig(files.reader(Part.GENERAL));
@@ -96,12 +98,8 @@ public final class TstConfig {
         return machines().isCraftingEnabled(controller);
     }
 
-    public static <T extends MachineSettings> T machine(Class<T> type) {
+    public static <T extends MachineDefaults> T machine(Class<T> type) {
         return machines().get(type);
-    }
-
-    public static ThaumcraftConfig thaumcraft() {
-        return current().thaumcraft;
     }
 
     public static CompatibilityConfig compatibility() {

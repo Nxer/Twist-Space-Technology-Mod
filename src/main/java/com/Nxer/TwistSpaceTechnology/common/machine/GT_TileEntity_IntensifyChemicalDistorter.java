@@ -32,8 +32,6 @@ import org.jetbrains.annotations.NotNull;
 import com.Nxer.TwistSpaceTechnology.common.machine.MachineTexture.TSTControllerTextures;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_MultiMachineBase;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_MultiMachineBase.ModeFilter;
-import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.processingLogics.GTCM_ProcessingLogic;
-import com.Nxer.TwistSpaceTechnology.common.misc.OverclockType;
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.GTCMRecipe;
 import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
 import com.Nxer.TwistSpaceTechnology.config.TstConfig;
@@ -77,13 +75,14 @@ public class GT_TileEntity_IntensifyChemicalDistorter
     // # Intensify Chemical Distorter
     // #zh_CN 深度化学扭曲仪
     public static final String MACHINE_ID = "IntensifyChemicalDistorter";
-    private static final MachineText TEXT = new MachineText(MACHINE_ID);
 
     public static final class Settings extends MachineSettings {
 
         public Settings(ConfigReader reader) {
             super(reader, MACHINE_ID);
         }
+
+        public final boolean perfectOverclock = perfectOverclock(true);
 
         public final int icdParallel = integer("icdParallel", 16, 1, 32767, "ICD parallel limit | 扭曲仪模式并行上限");
         public final int icdSpeedMultiplier = integer(
@@ -106,12 +105,12 @@ public class GT_TileEntity_IntensifyChemicalDistorter
 
     // region Class Constructor
     public GT_TileEntity_IntensifyChemicalDistorter(int id) {
-        super(id, TEXT);
+        super(id, settings().text);
         registerTooltipCredits(ID.NXER);
     }
 
     public GT_TileEntity_IntensifyChemicalDistorter(String aName) {
-        super(aName, TEXT);
+        super(aName, settings().text);
     }
 
     @Override
@@ -310,11 +309,6 @@ public class GT_TileEntity_IntensifyChemicalDistorter
         return machineMode == 0 ? 1F / settings().icdSpeedMultiplier : 1F / Math.max(1, coilLevel.getTier() + 1);
     }
 
-    @Override
-    protected boolean isEnablePerfectOverclock() {
-        return true;
-    }
-
     /**
      * Checks if this is a Correct Machine Part for this kind of Machine (Turbine Rotor for example)
      *
@@ -326,18 +320,7 @@ public class GT_TileEntity_IntensifyChemicalDistorter
 
     @Override
     protected ProcessingLogic createProcessingLogic() {
-        return new GTCM_ProcessingLogic() {
-
-            @NotNull
-            @Override
-            public CheckRecipeResult process() {
-
-                setEuModifier(getEuModifier());
-                setSpeedBonus(getSpeedBonus());
-                setOverclockType(
-                    isEnablePerfectOverclock() ? OverclockType.PerfectOverclock : OverclockType.NormalOverclock);
-                return super.process();
-            }
+        return new MachineProcessingLogic() {
 
             @Override
             protected @NotNull CheckRecipeResult validateRecipe(GTRecipe recipe) {
@@ -363,9 +346,7 @@ public class GT_TileEntity_IntensifyChemicalDistorter
                 return calculator;
             }
 
-        }.enablePerfectOverclock()
-            .setMaxParallelSupplier(this::getMaxParallelRecipes);
-
+        }.setMaxParallelSupplier(this::getMaxParallelRecipes);
     }
 
     public void setCoilLevel(HeatingCoilLevel aCoilLevel) {
@@ -434,7 +415,7 @@ public class GT_TileEntity_IntensifyChemicalDistorter
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         var cfg = settings();
-        var tt = TEXT.tooltip();
+        var tt = cfg.tooltip();
         // spotless:off
         // #tr
         // # Intensify Chemical Distorter/Chemical Reactor/Chemical Plant
@@ -472,9 +453,7 @@ public class GT_TileEntity_IntensifyChemicalDistorter
             // #tr
             // # Infinity coils unlock Chemical Plant mode.
             // #zh_CN 无尽线圈解锁化工厂模式.
-            .addInfo(7)
-            .addSeparator()
-            .addPerfectOCInfo();
+            .addInfo(7);
         tt.beginStructureBlock(shape)
             .addController(TSTSharedLocalization.Structure.textFrontBottom)
             .addCasingInfoRange(TSTSharedLocalization.Structure.textCasing, 8, 26, false)

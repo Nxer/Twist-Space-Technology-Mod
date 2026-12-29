@@ -20,6 +20,7 @@ import com.Nxer.TwistSpaceTechnology.common.GTCMItemList;
 import com.Nxer.TwistSpaceTechnology.common.machine.UI.NumericTextFieldWidget;
 import com.Nxer.TwistSpaceTechnology.util.BloodMagicHelper;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTTooltipCredit;
 import com.github.bsideup.jabel.Desugar;
 import com.gtnewhorizons.modularui.api.drawable.IDrawable;
@@ -52,6 +53,12 @@ import gregtech.common.tileentities.machines.multi.MTETreeFarm.Mode;
 public final class TST_EcoSphereInputInterfaceHatch extends MTEHatch
     implements IAddUIWidgets, ISmartInputHatch, TSTTooltipCredit {
 
+    // #tr name
+    // # Eco-Sphere Input Interface
+    // #zh_CN 生态圈输入接口
+    public static final String MACHINE_ID = "EcoSphereInputInterface";
+    private static final MachineText TEXT = new MachineText(MACHINE_ID);
+
     private static final int TREE_INPUT_SLOT = 0;
     private static final int TREE_MAX_SLOTS = 4;
     private static final int AQUATIC_INPUT_START = TREE_INPUT_SLOT + TREE_MAX_SLOTS;
@@ -70,36 +77,39 @@ public final class TST_EcoSphereInputInterfaceHatch extends MTEHatch
         new InputSlotLayout(GREENHOUSE_INPUT_START, 1, GREENHOUSE_MAX_SLOTS, 1),
         new InputSlotLayout(CLONING_AUXILIARY_INPUT_START, 0, CLONING_MAX_AUXILIARY_INPUT_SLOTS, 1) };
 
-    private static final String[] DESCRIPTION = {
-        // #tr tst.ecosphere.machine.EcoSphereInputInterface.tooltip.info.1
-        // # Input interface for the Eco-Sphere Simulator
-        // #zh_CN 拟似生态圈的输入接口
-        StatCollector.translateToLocal("tst.ecosphere.machine.EcoSphereInputInterface.tooltip.info.1"), "",
-        // #tr tst.ecosphere.machine.EcoSphereInputInterface.tooltip.info.2
-        // # The execution protocol installed in the controller selects the interface mode.
-        // #zh_CN 接口模式由主机中安装的执行协议决定.
-        StatCollector.translateToLocal("tst.ecosphere.machine.EcoSphereInputInterface.tooltip.info.2"),
-        // #tr tst.ecosphere.machine.EcoSphereInputInterface.tooltip.info.3
-        // # Holds samples and auxiliary items, with tree output selection and biological-address controls.
-        // #zh_CN 存放样本与辅助物品, 并提供树体产物选择及生物地址设置.
-        StatCollector.translateToLocal("tst.ecosphere.machine.EcoSphereInputInterface.tooltip.info.3"),
-        // #tr tst.ecosphere.machine.EcoSphereInputInterface.tooltip.info.4
-        // # Each mode stores its items separately; removing the protocol preserves them.
-        // #zh_CN 各模式分别保存物品, 取出协议不会丢失内容.
-        StatCollector.translateToLocal("tst.ecosphere.machine.EcoSphereInputInterface.tooltip.info.4") };
-
     private final boolean[] selectedTreeOutputs = new boolean[Mode.values().length];
     private int machineMode = -1;
     private int capacityUpgrades = 0;
     private int cloningRecipeId = 0;
 
-    public TST_EcoSphereInputInterfaceHatch(int id, String name, String nameRegional, int tier) {
-        super(id, name, nameRegional, tier, MAX_INPUT_SLOTS, DESCRIPTION);
+    public TST_EcoSphereInputInterfaceHatch(int id, int tier) {
+        super(id, TEXT.registrationName(), TEXT.tr("name"), tier, MAX_INPUT_SLOTS, (String[]) null);
         registerTooltipCredits(ID.GODERIUM);
     }
 
     private TST_EcoSphereInputInterfaceHatch(String name, int tier, String[] description, ITexture[][][] textures) {
         super(name, tier, MAX_INPUT_SLOTS, description, textures);
+    }
+
+    @Override
+    public String[] getDescription() {
+        return new String[] {
+            // #tr
+            // # Input interface for the Eco-Sphere Simulator
+            // #zh_CN 拟似生态圈的输入接口
+            TEXT.info(1), "",
+            // #tr
+            // # The execution protocol installed in the controller selects the interface mode.
+            // #zh_CN 接口模式由主机中安装的执行协议决定.
+            TEXT.info(2),
+            // #tr
+            // # Holds samples and auxiliary items, with tree output selection and biological-address controls.
+            // #zh_CN 存放样本与辅助物品, 并提供树体产物选择及生物地址设置.
+            TEXT.info(3),
+            // #tr
+            // # Each mode stores its items separately; removing the protocol preserves them.
+            // #zh_CN 各模式分别保存物品, 取出协议不会丢失内容.
+            TEXT.info(4) };
     }
 
     public int getCloningRecipeId() {
@@ -357,11 +367,10 @@ public final class TST_EcoSphereInputInterfaceHatch extends MTEHatch
                     (clickData, widget) -> { if (clickData.mouseButton == 0) dropInventoryRange(0, MAX_INPUT_SLOTS); })
                     .setPlayClickSound(true)
                     .setBackground(GTUITextures.BUTTON_STANDARD, GTUITextures.OVERLAY_BUTTON_EXPORT)
-                    // #tr tst.machine.EcoSphereInputInterface.gui.drop_all_items
+                    // #tr gui.drop_all_items
                     // # Drop all stored items
                     // #zh_CN 清空所有物品
-                    .addTooltip(
-                        StatCollector.translateToLocal("tst.machine.EcoSphereInputInterface.gui.drop_all_items"))
+                    .addTooltip(StatCollector.translateToLocal(TEXT.key("gui.drop_all_items")))
                     .setPos(7, 63)
                     .setSize(16, 16));
 
@@ -488,10 +497,10 @@ public final class TST_EcoSphereInputInterfaceHatch extends MTEHatch
 
     private void addCloningRecipeInput(ModularWindow.Builder builder) {
         builder.widget(
-            // #tr tst.machine.EcoSphereInputInterface.gui.biological_address
+            // #tr gui.biological_address
             // # Biological Address
             // #zh_CN 生物地址
-            TextWidget.localised("tst.machine.EcoSphereInputInterface.gui.biological_address")
+            TextWidget.localised(TEXT.key("gui.biological_address"))
                 .setTextAlignment(Alignment.Center)
                 .setPos(8, 21)
                 .setSize(80, 14)
@@ -514,10 +523,10 @@ public final class TST_EcoSphereInputInterfaceHatch extends MTEHatch
 
     private void addCloningAuxiliaryInputSlots(ModularWindow.Builder builder) {
         builder.widget(
-            // #tr tst.machine.EcoSphereInputInterface.gui.auxiliary_inputs
+            // #tr gui.auxiliary_inputs
             // # Auxiliary Inputs
             // #zh_CN 辅助输入
-            TextWidget.localised("tst.machine.EcoSphereInputInterface.gui.auxiliary_inputs")
+            TextWidget.localised(TEXT.key("gui.auxiliary_inputs"))
                 .setTextAlignment(Alignment.Center)
                 .setPos(88, 14)
                 .setSize(80, 14)

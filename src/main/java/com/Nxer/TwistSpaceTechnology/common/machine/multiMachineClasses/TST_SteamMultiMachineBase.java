@@ -13,6 +13,9 @@ import org.apache.commons.lang3.tuple.Pair;
 import org.jetbrains.annotations.NotNull;
 
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.processingLogics.GTCM_ProcessingLogic;
+import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.config.machine.MachineDefaults;
 import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTTooltipCredit;
 import com.google.common.collect.ImmutableList;
@@ -26,6 +29,17 @@ import gtPlusPlus.xmod.gregtech.api.metatileentity.implementations.base.MTESteam
 
 public abstract class TST_SteamMultiMachineBase<T extends TST_SteamMultiMachineBase<T>>
     extends MTESteamMultiBlockBase<T> implements TSTTooltipCredit {
+
+    public static final class Settings extends MachineDefaults {
+
+        public Settings(ConfigReader reader) {
+            super(reader, "SteamMachines", "Steam machines | 蒸汽机器");
+            power(1.33F);
+        }
+    }
+
+    private final MachineDefaults.Processing processing = TstConfig.machines()
+        .processing(getClass());
 
     public TST_SteamMultiMachineBase(String aName) {
         super(aName);
@@ -92,7 +106,7 @@ public abstract class TST_SteamMultiMachineBase<T extends TST_SteamMultiMachineB
             @Nonnull
             protected OverclockCalculator createOverclockCalculator(@NotNull GTRecipe recipe) {
                 return OverclockCalculator.ofNoOverclock(recipe)
-                    .setEUtDiscount(1.33F);
+                    .setEUtDiscount(processing.powerOr(1F));
             }
 
         }.setMaxParallelSupplier(this::getTrueParallel);
@@ -100,7 +114,7 @@ public abstract class TST_SteamMultiMachineBase<T extends TST_SteamMultiMachineB
 
     @Override
     public int getMaxParallelRecipes() {
-        return 16;
+        return processing.parallelOr(16, 0);
     }
 
     // endregion

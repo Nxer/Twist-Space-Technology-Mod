@@ -29,15 +29,12 @@ import org.jetbrains.annotations.NotNull;
 import com.Nxer.TwistSpaceTechnology.common.init.TstBlocks;
 import com.Nxer.TwistSpaceTechnology.common.machine.MachineTexture.TSTControllerTextures;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_MultiMachineBase;
-import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.processingLogics.GTCM_ProcessingLogic;
-import com.Nxer.TwistSpaceTechnology.common.misc.OverclockType;
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.GTCMRecipe;
 import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
-import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
-import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
 import com.google.common.collect.ImmutableList;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
@@ -73,23 +70,28 @@ public class TST_HyperSpacetimeTransformer extends GTCM_MultiMachineBase<TST_Hyp
     // # HyperSpacetimeTransformer
     // #zh_CN 极限时空转换仪
     public static final String MACHINE_ID = "HyperSpacetimeTransformer";
-    private static final MachineText TEXT = new MachineText(MACHINE_ID);
 
     public static final class Settings extends MachineSettings {
 
         public Settings(ConfigReader reader) {
             super(reader, MACHINE_ID);
         }
+
+        public final int parallel = parallel(256, Integer.MAX_VALUE);
+    }
+
+    private static Settings settings() {
+        return TstConfig.machine(Settings.class);
     }
 
     // region Class Constructor
     public TST_HyperSpacetimeTransformer(int id) {
-        super(id, TEXT);
+        super(id, settings().text);
         registerTooltipCredits(ID.GODERIUM);
     }
 
     public TST_HyperSpacetimeTransformer(String aName) {
-        super(aName, TEXT);
+        super(aName, settings().text);
     }
 
     @Override
@@ -285,7 +287,7 @@ public class TST_HyperSpacetimeTransformer extends GTCM_MultiMachineBase<TST_Hyp
 
     @Override
     protected ProcessingLogic createProcessingLogic() {
-        return new GTCM_ProcessingLogic() {
+        return new MachineProcessingLogic() {
 
             @NotNull
             @Override
@@ -296,10 +298,6 @@ public class TST_HyperSpacetimeTransformer extends GTCM_MultiMachineBase<TST_Hyp
                 if (isRecipeLocked && lockedRecipe != null && lockedRecipe.getRecipeMap() != getRecipeMap()) {
                     return CheckRecipeResultRegistry.NO_RECIPE;
                 }
-                setEuModifier(getEuModifier());
-                setSpeedBonus(getSpeedBonus());
-                setOverclockType(
-                    isEnablePerfectOverclock() ? OverclockType.PerfectOverclock : OverclockType.NormalOverclock);
                 return super.process();
             }
 
@@ -315,11 +313,6 @@ public class TST_HyperSpacetimeTransformer extends GTCM_MultiMachineBase<TST_Hyp
                 return super.validateRecipe(recipe);
             }
         }.setMaxParallelSupplier(this::getTrueParallel);
-    }
-
-    @Override
-    public int getMaxParallelRecipes() {
-        return 256;
     }
 
     @Override
@@ -393,38 +386,39 @@ public class TST_HyperSpacetimeTransformer extends GTCM_MultiMachineBase<TST_Hyp
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        final TSTMultiblockTooltipBuilder tt = new TSTMultiblockTooltipBuilder();
-        // spotless:off
-        // #tr tst.machine.HyperSpacetimeTransformer.tooltip.machine_type
-        // # {\AQUA}Hyper Spacetime Transformer
-        // #zh_CN {\AQUA}时空转换仪
-        tt.addMachineType(TSTUtils.tr("tst.machine.HyperSpacetimeTransformer.tooltip.machine_type"))
-            // #tr tst.machine.HyperSpacetimeTransformer.tooltip.info.01
+        var cfg = settings();
+        return cfg.tooltip()
+            // spotless:off
+            // #tr
+            // # {\AQUA}Hyper Spacetime Transformer
+            // #zh_CN {\AQUA}时空转换仪
+            .addMachineType()
+            // #tr
             // # To change the material itself in a higher dimension.
             // #zh_CN 于更高维度改变物质本身.
-            .addInfo(TSTUtils.tr("tst.machine.HyperSpacetimeTransformer.tooltip.info.01"))
-            .addInfo(" ")
-            // #tr tst.machine.HyperSpacetimeTransformer.tooltip.info.02
-            // # Maximum parallel: {\GOLD}256{\GRAY}. Upgrade the fusion coils to improve {\GOLD}processing speed{\GRAY}.
-            // #zh_CN 最大并行: {\GOLD}256{\GRAY}. 升级聚变线圈可提高{\GOLD}运行速度{\GRAY}.
-            .addInfo(TSTUtils.tr("tst.machine.HyperSpacetimeTransformer.tooltip.info.02"))
-            // #tr tst.machine.HyperSpacetimeTransformer.tooltip.info.03
+            .addInfo(1)
+            .addInfo(TSTSharedLocalization.Structure.textSpace)
+            // #tr
+            // # Maximum parallel: {\GOLD}%s{\GRAY}. Upgrade the fusion coils to improve {\GOLD}processing speed{\GRAY}.
+            // #zh_CN 最大并行: {\GOLD}%s{\GRAY}. 升级聚变线圈可提高{\GOLD}运行速度{\GRAY}.
+            .addInfo(2, cfg.parallel)
+            // #tr
             // # Energy Sustainment Matrix tier limits the {\GOLD}voltage tier of supported recipes{\GRAY}.
             // #zh_CN 能量维持矩阵等级限制可执行配方的{\GOLD}电压等级{\GRAY}.
-            .addInfo(TSTUtils.tr("tst.machine.HyperSpacetimeTransformer.tooltip.info.03"))
-            // #tr tst.machine.HyperSpacetimeTransformer.tooltip.info.04
+            .addInfo(3)
+            // #tr
             // # Upgrade the central cooling casings to unlock {\GOLD}perfect overclocking{\GRAY}.
             // #zh_CN 升级中央区域的冷却方块, 解锁{\GOLD}无损超频{\GRAY}.
-            .addInfo(TSTUtils.tr("tst.machine.HyperSpacetimeTransformer.tooltip.info.04"))
+            .addInfo(4)
             .beginStructureBlock(shape)
-            // #tr tst.machine.HyperSpacetimeTransformer.tooltip.controller
+            // #tr tooltip.controller
             // # Front center of the base. Use the blueprint for the exact position.
             // #zh_CN 底座正面中央, 具体位置参见蓝图.
-            .addController(TSTUtils.tr("tst.machine.HyperSpacetimeTransformer.tooltip.controller"))
-            // #tr tst.machine.HyperSpacetimeTransformer.tooltip.structure.01
+            .addController(cfg.text.tr("tooltip.controller"))
+            // #tr structure.01
             // # Exterior cooling casings are fixed Cryogenic Cooling Casings and do not affect upgrades.
             // #zh_CN 外部冷却方块固定使用低温冷却机械方块, 不参与升级判定.
-            .addStructureInfo(TSTUtils.tr("tst.machine.HyperSpacetimeTransformer.tooltip.structure.01"))
+            .addStructureInfo(cfg.text.structure(1))
             .addInputHatch(TSTSharedLocalization.Structure.textUseBlueprint, 1)
             .addOutputHatch(TSTSharedLocalization.Structure.textUseBlueprint, 1)
             .addInputBus(TSTSharedLocalization.Structure.textUseBlueprint, 1)
@@ -432,7 +426,6 @@ public class TST_HyperSpacetimeTransformer extends GTCM_MultiMachineBase<TST_Hyp
             .addEnergyHatch(TSTSharedLocalization.Structure.textUseBlueprint, 1)
             .toolTipFinisher();
         // spotless:on
-        return tt;
     }
 
     // endregion

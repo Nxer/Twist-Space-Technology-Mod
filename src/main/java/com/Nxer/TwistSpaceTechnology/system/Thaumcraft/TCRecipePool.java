@@ -119,7 +119,6 @@ public class TCRecipePool {
     public static InfusionRecipe infusionRecipeStarThatNeverWas;
 
     public static void loadRecipes() {
-        var tc = TstConfig.thaumcraft();
         AuraCoreRecipes.loadRecipes();
         // spotless:off
 
@@ -734,7 +733,7 @@ public class TCRecipePool {
                 new ItemStack[] { new ItemStack(ConfigItems.itemWandCasting, 1), ItemList.Conveyor_Module_IV.get(1),
                     GTOreDictUnificator.get(OrePrefixes.circuit, Materials.IV, 1L) });
         }
-        if (tc.essentiaDiscretizer.enabled) {
+        if (TstConfig.machines().essentiaDiscretizer.enabled) {
             infusionRecipeEssentiaDiscretizer = ThaumcraftApi.addInfusionCraftingRecipe(
                 "ESSENTIA_DISCRETIZER",
                 BlockEssentiaDiscretizer.stack(),

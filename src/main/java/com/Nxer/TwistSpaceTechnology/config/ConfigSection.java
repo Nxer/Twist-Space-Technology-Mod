@@ -24,6 +24,10 @@ public abstract class ConfigSection {
         this.heading = heading;
     }
 
+    protected final boolean hasKey(String key) {
+        return reader.hasKey(category, key);
+    }
+
     protected final void title(String text) {
         reader.title(category, text);
     }

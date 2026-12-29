@@ -71,14 +71,14 @@ import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.processi
 import com.Nxer.TwistSpaceTechnology.common.misc.OverclockType;
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.GTCMRecipe;
 import com.Nxer.TwistSpaceTechnology.common.tile.TileArcaneHole;
+import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
 import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.config.machine.ThaumcraftMachineSettings;
 import com.Nxer.TwistSpaceTechnology.system.Thaumcraft.TCRecipeTools;
 import com.Nxer.TwistSpaceTechnology.util.TSTStructureUtility;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
-import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.Style;
-import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
 import com.google.common.collect.ImmutableList;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
@@ -120,16 +120,29 @@ public class TST_IndustrialAlchemyTower extends GTCM_MultiMachineBase<TST_Indust
     // # Industrial Alchemy Tower
     // #zh_CN 工业炼金塔
     public static final String MACHINE_ID = "IndustrialAlchemyTower";
-    private static final MachineText TEXT = new MachineText(MACHINE_ID);
+
+    public static final class Settings extends ThaumcraftMachineSettings {
+
+        public Settings(ConfigReader reader) {
+            super(reader, MACHINE_ID);
+        }
+
+        public final List<Integer> parallelByTier = nodeParallels(1, 32, 243, 1024);
+        public final double maxNodeSpeedMultiplier = nodeSpeedLimit(11.4514);
+    }
+
+    private static Settings settings() {
+        return TstConfig.machine(Settings.class);
+    }
 
     // region Class Constructor
     public TST_IndustrialAlchemyTower(int id) {
-        super(id, MACHINE_ID, TEXT);
+        super(id, MACHINE_ID, settings().text);
         registerTooltipCredits(AUTHOR, ID.TC_TRAVELER, MAINTAINER, ID.KERIILS);
     }
 
     public TST_IndustrialAlchemyTower(String aName) {
-        super(aName, TEXT);
+        super(aName, settings().text);
     }
 
     @Override
@@ -314,7 +327,7 @@ public class TST_IndustrialAlchemyTower extends GTCM_MultiMachineBase<TST_Indust
 
     @Override
     protected float getSpeedBonus() {
-        double minTime = 1 / TstConfig.thaumcraft().industrialAlchemyTower.maxNodeSpeedMultiplier;
+        double minTime = 1 / settings().maxNodeSpeedMultiplier;
         if (mNodeEnergized.size() < 4) {
             enablePerfectOverclock = false;
             mSpeedBonus = Math.max(minTime, 1 - mNodeEnergized.size() * 0.1);
@@ -455,7 +468,7 @@ public class TST_IndustrialAlchemyTower extends GTCM_MultiMachineBase<TST_Indust
     }
 
     private int getmParallel() {
-        var limits = TstConfig.thaumcraft().industrialAlchemyTower.parallelByTier;
+        var limits = settings().parallelByTier;
         if (essentiaCellTier < 1 || essentiaCellTier > limits.size()) return 0;
         return limits.get(essentiaCellTier - 1);
     }
@@ -581,96 +594,86 @@ public class TST_IndustrialAlchemyTower extends GTCM_MultiMachineBase<TST_Indust
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        final TSTMultiblockTooltipBuilder tt = new TSTMultiblockTooltipBuilder();
+        var cfg = settings();
         // spotless:off
-        // #tr tst.machine.IndustrialAlchemyTower.tooltip.machine_type
-        // # Alchemy Tower
-        // #zh_CN 炼金塔
-        tt.addMachineType(TSTUtils.tr("tst.machine.IndustrialAlchemyTower.tooltip.machine_type"))
-            // #tr tst.machine.IndustrialAlchemyTower.tooltip.controller
+        return cfg.text.tooltip()
+            // #tr
+            // # Alchemy Tower
+            // #zh_CN 炼金塔
+            .addMachineType()
+            // #tr
             // # Controller block for the Industrial Alchemy Tower
             // #zh_CN 工业炼金塔的控制器方块
-            .addInfo(TSTUtils.tr("tst.machine.IndustrialAlchemyTower.tooltip.controller"))
-            // #tr tst.machine.IndustrialAlchemyTower.tooltip.info.01
+            .addControllerInfo()
+            // #tr
             // # {\DARK_PURPLE}Gurgling
             // #zh_CN {\DARK_PURPLE}咕噜咕噜
-            .addInfo(TSTUtils.tr("tst.machine.IndustrialAlchemyTower.tooltip.info.01"))
+            .addInfo(1)
             .addInfo(textSpace)
-            // #tr tst.machine.IndustrialAlchemyTower.tooltip.info.02
+            // #tr
             // # Runs crucible recipes in parallel using the owner's research.
             // #zh_CN 按机主已完成的研究批量处理坩埚配方.
-            .addInfo(TSTUtils.tr("tst.machine.IndustrialAlchemyTower.tooltip.info.02"))
-            // #tr tst.machine.IndustrialAlchemyTower.tooltip.info.03
+            .addInfo(2)
+            // #tr
             // # Supply essentia through Infusion Providers.
             // #zh_CN 通过注魔供应器供给源质.
-            .addInfo(TSTUtils.tr("tst.machine.IndustrialAlchemyTower.tooltip.info.03"))
-            // #tr tst.machine.IndustrialAlchemyTower.tooltip.info.04
+            .addInfo(3)
+            // #tr
             // # Upgrade Essentia Diffusion Cells for more parallels.
             // #zh_CN 升级源质扩散单元可提升并行数.
-            .addInfo(TSTUtils.tr("tst.machine.IndustrialAlchemyTower.tooltip.info.04"))
-            // #tr tst.machine.IndustrialAlchemyTower.tooltip.info.05
+            .addInfo(4)
+            // #tr
             // # Energized Nodes speed up alchemy. The tower uses 4/2 overclocking by default.
             // #zh_CN 充能节点可加速炼金. 默认使用 4/2 超频.
-            .addInfo(TSTUtils.tr("tst.machine.IndustrialAlchemyTower.tooltip.info.05"))
-            // #tr tst.machine.IndustrialAlchemyTower.tooltip.info.06
+            .addInfo(5)
+            // #tr
             // # With 4 nodes, Aer, Ignis, Perditio and Ordo at exactly §b10§7 each enable perfect overclocking.
             // #zh_CN 装满 4 个节点且风、火、混沌、秩序读数均为 §b10§7 点时, 启用无损超频.
-            .addInfo(TSTUtils.tr("tst.machine.IndustrialAlchemyTower.tooltip.info.06"))
-            .addSeparator()
+            .addInfo(6)
             .addChiselChannelInfo()
             .beginStructureBlock(shape)
-            // #tr tst.machine.IndustrialAlchemyTower.tooltip.info.17
+            // #tr
             // # Infusion Provider
             // #zh_CN 注魔供应器
-
-            // #tr tst.machine.IndustrialAlchemyTower.tooltip.structure.01
-            // # §bAny Magic Casing
-            // #zh_CN §b任意魔法机械方块
-            .addOtherStructurePart(
-                TSTUtils.tr("tst.machine.IndustrialAlchemyTower.tooltip.info.17"),
-                TSTUtils.tr("tst.machine.IndustrialAlchemyTower.tooltip.structure.01"))
-            .addInputBus(TSTUtils.tr("tst.machine.IndustrialAlchemyTower.tooltip.structure.01"))
-            .addOutputBus(TSTUtils.tr("tst.machine.IndustrialAlchemyTower.tooltip.structure.01"))
-            .addEnergyHatch(TSTUtils.tr("tst.machine.IndustrialAlchemyTower.tooltip.structure.01"))
-            // #tr tst.machine.IndustrialAlchemyTower.tooltip.structure.02
+            .addOtherStructurePart(cfg.text.info(17),
+                // #tr
+                // # §bAny Magic Casing
+                // #zh_CN §b任意魔法机械方块
+                cfg.text.structure(1))
+            .addInputBus(cfg.text.structure(1))
+            .addOutputBus(cfg.text.structure(1))
+            .addEnergyHatch(cfg.text.structure(1))
+            // #tr
             // # Travel Anchor
             // #zh_CN 旅行锚
-            .addOtherStructurePart(
-                TSTUtils.tr("tst.machine.IndustrialAlchemyTower.tooltip.structure.02"),
-                TSTUtils.tr("tst.machine.IndustrialAlchemyTower.tooltip.structure.01"))
-            // #tr tst.machine.IndustrialAlchemyTower.tooltip.info.18
+            .addOtherStructurePart(cfg.text.structure(2),
+                cfg.text.structure(1))
+            // #tr
             // # Essentia Diffusion Cell
             // #zh_CN 源质扩散单元
-
-            // #tr tst.machine.IndustrialAlchemyTower.tooltip.structure.03
-            // # §bIn the platform above the controller
-            // #zh_CN §b控制器上方的平台内
-            .addOtherStructurePart(
-                TSTUtils.tr("tst.machine.IndustrialAlchemyTower.tooltip.info.18"),
-                TSTUtils.tr("tst.machine.IndustrialAlchemyTower.tooltip.structure.03"))
-            // #tr tst.machine.IndustrialAlchemyTower.tooltip.info.19
+            .addOtherStructurePart(cfg.text.info(18),
+                // #tr
+                // # §bIn the platform above the controller
+                // #zh_CN §b控制器上方的平台内
+                cfg.text.structure(3))
+            // #tr
             // # §l§dArcane Empty Space
             // #zh_CN §l§d奥术裂隙
-
-            // #tr tst.machine.IndustrialAlchemyTower.tooltip.structure.04
-            // # §bCan replace Warded Glass on both sides of the tower
-            // #zh_CN §b可替换机器两侧的守卫者玻璃
-            .addOtherStructurePart(
-                TSTUtils.tr("tst.machine.IndustrialAlchemyTower.tooltip.info.19"),
-                TSTUtils.tr("tst.machine.IndustrialAlchemyTower.tooltip.structure.04"))
-            // #tr tst.machine.IndustrialAlchemyTower.tooltip.structure.05
+            .addOtherStructurePart(cfg.text.info(19),
+                // #tr
+                // # §bCan replace Warded Glass on both sides of the tower
+                // #zh_CN §b可替换机器两侧的守卫者玻璃
+                cfg.text.structure(4))
+            // #tr
             // # Energized Node
             // #zh_CN 充能节点
-
-            // #tr tst.machine.IndustrialAlchemyTower.tooltip.structure.06
-            // # §bBetween an Advanced Node Stabilizer and a Node Transducer
-            // #zh_CN §b高级节点稳定器与节点换能器之间
-            .addOtherStructurePart(
-                TSTUtils.tr("tst.machine.IndustrialAlchemyTower.tooltip.structure.05"),
-                TSTUtils.tr("tst.machine.IndustrialAlchemyTower.tooltip.structure.06"))
+            .addOtherStructurePart(cfg.text.structure(5),
+                // #tr
+                // # §bBetween an Advanced Node Stabilizer and a Node Transducer
+                // #zh_CN §b高级节点稳定器与节点换能器之间
+                cfg.text.structure(6))
             .toolTipFinisher();
         // spotless:on
-        return tt;
     }
 
     @Override

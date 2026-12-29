@@ -56,7 +56,6 @@ import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
 import com.Nxer.TwistSpaceTechnology.util.text.MachineMessage;
-import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTTooltipCredit;
 import com.github.bsideup.jabel.Desugar;
 import com.gtnewhorizon.structurelib.StructureLibAPI;
@@ -113,7 +112,6 @@ public class TST_LaserMeteorMiner extends MTEExtendedPowerMultiBlockBase<TST_Las
     // # Laser Meteor Miner
     // #zh_CN 激光陨星采矿场
     public static final String MACHINE_ID = "MeteorMiner";
-    private static final MachineText TEXT = new MachineText(MACHINE_ID);
 
     public static final class Settings extends MachineSettings {
 
@@ -213,7 +211,7 @@ public class TST_LaserMeteorMiner extends MTEExtendedPowerMultiBlockBase<TST_Las
 
     // region Class Constructor
     public TST_LaserMeteorMiner(int id) {
-        this(id, "Name" + MACHINE_ID, TEXT.tr("name"));
+        this(id, settings().text.registrationName(), settings().text.tr("name"));
     }
 
     public TST_LaserMeteorMiner(int aID, String aName, String aNameRegional) {
@@ -743,7 +741,7 @@ public class TST_LaserMeteorMiner extends MTEExtendedPowerMultiBlockBase<TST_Las
             // #tr mode.1
             // # Meteor miner: extraction unit mode
             // #zh_CN 坠星矿机: 开采单元模式
-            GTUtility.sendChatToPlayer(aPlayer, TEXT.tr(starMode ? "mode.1" : "mode.0"));
+            GTUtility.sendChatToPlayer(aPlayer, settings().text.modeName(starMode ? 1 : 0));
             return;
         }
         stopAllRendering = !stopAllRendering;
@@ -1717,7 +1715,8 @@ public class TST_LaserMeteorMiner extends MTEExtendedPowerMultiBlockBase<TST_Las
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        return TEXT.tooltip()
+        var cfg = settings();
+        return cfg.text.tooltip()
             // spotless:off
             // #tr
             // # Meteor Miner
@@ -1779,41 +1778,41 @@ public class TST_LaserMeteorMiner extends MTEExtendedPowerMultiBlockBase<TST_Las
             // #tr
             // # Center of the second layer above the ritual
             // #zh_CN 仪式上方第二层的中心
-            .addController(TEXT.structure(2))
+            .addController(cfg.text.structure(2))
             // #tr
             // # Any Structural Solar Casing around the controller
             // #zh_CN 控制器周边的太阳能塔机械方块
-            .addOutputBus(TEXT.structure(3), 1)
-            .addEnergyHatch(TEXT.structure(3), 1)
-            .addMaintenanceHatch(TEXT.structure(3), 1)
+            .addOutputBus(cfg.text.structure(3), 1)
+            .addEnergyHatch(cfg.text.structure(3), 1)
+            .addMaintenanceHatch(cfg.text.structure(3), 1)
             // #tr
             // # ULV only, below the controller
             // #zh_CN 仅限ULV, 控制器下侧
-            .addInputBus(TEXT.structure(4), 2)
+            .addInputBus(cfg.text.structure(4), 2)
             // #tr
             // # {\GOLD}{\BOLD}TIER II
             // #zh_CN {\GOLD}{\BOLD}等级 II
-            .addStructureInfo(TEXT.structure(5))
+            .addStructureInfo(cfg.text.structure(5))
             // #tr
             // # Highest layer of the ritual
             // #zh_CN 仪式最上层
-            .addController(TEXT.structure(6))
+            .addController(cfg.text.structure(6))
             // #tr
             // # Any Neutronium Casing below the controller
             // #zh_CN 控制器下方的中子采矿机械方块
-            .addOutputBus(TEXT.structure(7), 3)
-            .addEnergyHatch(TEXT.structure(7), 3)
-            .addMaintenanceHatch(TEXT.structure(7), 3)
+            .addOutputBus(cfg.text.structure(7), 3)
+            .addEnergyHatch(cfg.text.structure(7), 3)
+            .addMaintenanceHatch(cfg.text.structure(7), 3)
             // #tr
             // # {\GOLD}{\BOLD}TIER III
             // #zh_CN {\GOLD}{\BOLD}等级 III
-            .addStructureInfo(TEXT.structure(8))
+            .addStructureInfo(cfg.text.structure(8))
             // #tr
             // # Lower Neutronium Support Casings
             // #zh_CN 下部的中子承载机械方块
-            .addOutputBus(TEXT.structure(9), 4)
-            .addEnergyHatch(TEXT.structure(9), 4)
-            .addMaintenanceHatch(TEXT.structure(9), 4)
+            .addOutputBus(cfg.text.structure(9), 4)
+            .addEnergyHatch(cfg.text.structure(9), 4)
+            .addMaintenanceHatch(cfg.text.structure(9), 4)
             .toolTipFinisher();
         // spotless:on
     }

@@ -29,7 +29,6 @@ import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.rewrites.TST_ItemID;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
 import com.Nxer.TwistSpaceTechnology.util.text.MachineMessage;
-import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTTooltipCredit;
 import com.gtnewhorizons.modularui.api.math.Alignment;
 import com.gtnewhorizons.modularui.common.internal.network.NetworkUtils;
@@ -64,7 +63,6 @@ public abstract class TST_SpaceApiary extends TileEntityModuleBase implements TS
     // # Space Apiary
     // #zh_CN 太空蜂箱
     public static final String MACHINE_ID = "SpaceApiary";
-    private static final MachineText TEXT = new MachineText(MACHINE_ID);
 
     public static final class Settings extends MachineSettings {
 
@@ -306,8 +304,9 @@ public abstract class TST_SpaceApiary extends TileEntityModuleBase implements TS
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
+        var cfg = settings();
         var tier = apiaryTier();
-        var tt = TEXT.tooltip()
+        var tt = cfg.text.tooltip()
             // spotless:off
             // #tr
             // # Module that adds Space Apiary Operations to the Space Elevator
@@ -339,7 +338,7 @@ public abstract class TST_SpaceApiary extends TileEntityModuleBase implements TS
             // # Need queen bee in controller slot.
             // #zh_CN 需要在控制器中放入蜂后.
             .addInfo(7);
-        if (settings().consumeDna) {
+        if (cfg.consumeDna) {
             // #tr
             // # Consumes {\GOLD}1A-LuV{\GRAY} per parallel and {\GOLD}%sL{\GRAY} liquid DNA per parallel per run.
             // #zh_CN 每并行消耗 {\GOLD}1A-LuV{\GRAY}, 每轮每并行消耗 {\GOLD}%sL{\GRAY} 液态 DNA.
@@ -378,7 +377,7 @@ public abstract class TST_SpaceApiary extends TileEntityModuleBase implements TS
 
         // region Class Constructor
         public TST_SpaceApiaryT1(int id) {
-            this(id, "Name" + MACHINE_ID + "T1", TSTUtils.tr(settings().mk1.nameKey));
+            this(id, settings().text.registrationName() + "T1", TSTUtils.tr(settings().mk1.nameKey));
         }
 
         public TST_SpaceApiaryT1(int aID, String aName, String aNameRegional) {
@@ -425,7 +424,7 @@ public abstract class TST_SpaceApiary extends TileEntityModuleBase implements TS
 
         // region Class Constructor
         public TST_SpaceApiaryT2(int id) {
-            this(id, "Name" + MACHINE_ID + "T2", TSTUtils.tr(settings().mk2.nameKey));
+            this(id, settings().text.registrationName() + "T2", TSTUtils.tr(settings().mk2.nameKey));
         }
 
         public TST_SpaceApiaryT2(int aID, String aName, String aNameRegional) {
@@ -472,7 +471,7 @@ public abstract class TST_SpaceApiary extends TileEntityModuleBase implements TS
 
         // region Class Constructor
         public TST_SpaceApiaryT3(int id) {
-            this(id, "Name" + MACHINE_ID + "T3", TSTUtils.tr(settings().mk3.nameKey));
+            this(id, settings().text.registrationName() + "T3", TSTUtils.tr(settings().mk3.nameKey));
         }
 
         public TST_SpaceApiaryT3(int aID, String aName, String aNameRegional) {
@@ -519,7 +518,7 @@ public abstract class TST_SpaceApiary extends TileEntityModuleBase implements TS
 
         // region Class Constructor
         public TST_SpaceApiaryT4(int id) {
-            this(id, "Name" + MACHINE_ID + "T4", TSTUtils.tr(settings().mk4.nameKey));
+            this(id, settings().text.registrationName() + "T4", TSTUtils.tr(settings().mk4.nameKey));
         }
 
         public TST_SpaceApiaryT4(int aID, String aName, String aNameRegional) {

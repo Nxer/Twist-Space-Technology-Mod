@@ -61,7 +61,6 @@ public class GT_TileEntity_MiracleTop extends GTCM_MultiMachineBase<GT_TileEntit
     // # Miracle Top
     // #zh_CN 奇迹顶点
     public static final String MACHINE_ID = "MiracleTop";
-    private static final MachineText TEXT = new MachineText(MACHINE_ID);
 
     public static final class Settings extends MachineSettings {
 
@@ -93,12 +92,12 @@ public class GT_TileEntity_MiracleTop extends GTCM_MultiMachineBase<GT_TileEntit
 
     // region Class Constructor
     public GT_TileEntity_MiracleTop(int id) {
-        super(id, TEXT);
+        super(id, settings().text);
         registerTooltipCredits(ID.NXER);
     }
 
     public GT_TileEntity_MiracleTop(String aName) {
-        super(aName, TEXT);
+        super(aName, settings().text);
     }
 
     @Override
@@ -447,7 +446,7 @@ public class GT_TileEntity_MiracleTop extends GTCM_MultiMachineBase<GT_TileEntit
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         var cfg = settings();
-        return TEXT.tooltip()
+        return cfg.text.tooltip()
             // spotless:off
             // #tr
             // # Circuit Assembler/Gravitation Breaker
@@ -490,11 +489,11 @@ public class GT_TileEntity_MiracleTop extends GTCM_MultiMachineBase<GT_TileEntit
             // #tr
             // # Outermost 12 blocks on the ring (outermost 3 on each side).
             // #zh_CN 环上最外侧的12个方块(每侧最外边3个).
-            .addInputHatch(TEXT.structure(1), 2)
-            .addOutputHatch(TEXT.structure(1), 2)
-            .addInputBus(TEXT.structure(1), 2)
-            .addOutputBus(TEXT.structure(1), 2)
-            .addEnergyHatch(TEXT.structure(1), 2)
+            .addInputHatch(cfg.text.structure(1), 2)
+            .addOutputHatch(cfg.text.structure(1), 2)
+            .addInputBus(cfg.text.structure(1), 2)
+            .addOutputBus(cfg.text.structure(1), 2)
+            .addEnergyHatch(cfg.text.structure(1), 2)
             .toolTipFinisher();
         // spotless:on
     }

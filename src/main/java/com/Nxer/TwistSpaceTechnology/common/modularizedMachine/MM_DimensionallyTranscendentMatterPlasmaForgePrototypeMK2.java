@@ -73,7 +73,6 @@ public class MM_DimensionallyTranscendentMatterPlasmaForgePrototypeMK2
     // # Dimensionally Transcendent Matter Plasma Forge Prototype MK-II
     // #zh_CN 超维度物质等离子锻炉原型机MK-II
     public static final String MACHINE_ID = "DimensionallyTranscendentMatterPlasmaForgePrototypeMK2";
-    private static final MachineText TEXT = new MachineText(MACHINE_ID);
 
     public static final class Settings extends ModularMachineSettings {
 
@@ -106,12 +105,12 @@ public class MM_DimensionallyTranscendentMatterPlasmaForgePrototypeMK2
 
     // region Class Constructor
     public MM_DimensionallyTranscendentMatterPlasmaForgePrototypeMK2(int id) {
-        super(id, TEXT);
+        super(id, settings().text);
         registerTooltipCredits(ID.NXER);
     }
 
     public MM_DimensionallyTranscendentMatterPlasmaForgePrototypeMK2(String aName) {
-        super(aName, TEXT);
+        super(aName, settings().text);
     }
 
     @Override
@@ -461,7 +460,8 @@ public class MM_DimensionallyTranscendentMatterPlasmaForgePrototypeMK2
     // region Tooltip
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        return TEXT.tooltip()
+        var cfg = settings();
+        return cfg.text.tooltip()
             // spotless:off
             // #tr
             // # {\WHITE}Modularized Machine {\GRAY}- {\YELLOW}Plasma Forge
@@ -490,7 +490,7 @@ public class MM_DimensionallyTranscendentMatterPlasmaForgePrototypeMK2
             // #tr
             // # Reach the best operating state after {\RED}24 {\GRAY} hours of continuous operation, reducing {\AQUA}%s{\GRAY} fuel consumption.
             // #zh_CN 连续运行 {\RED}24 {\GRAY}小时后达到最佳运行状态, 降低 {\AQUA}%s{\GRAY} 燃料消耗.
-            .addInfo(5, MachineText.percent((float) (1d - settings().minFuelMultiplier)))
+            .addInfo(5, MachineText.percent((float) (1d - cfg.minFuelMultiplier)))
             // #tr
             // # After stopping operation, the fuel consumption reduction rate will quickly decrease to {\AQUA}0%{\GRAY} within {\RED}1{\GRAY} hours.
             // #zh_CN 停止运行后燃料消耗减免率会在 {\RED}1{\GRAY} 小时内快速降低至 {\AQUA}0%{\GRAY}.

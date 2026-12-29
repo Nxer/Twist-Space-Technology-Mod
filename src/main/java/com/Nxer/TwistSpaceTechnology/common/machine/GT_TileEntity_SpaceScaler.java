@@ -42,7 +42,6 @@ import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
 import com.Nxer.TwistSpaceTechnology.util.text.MachineMessage;
-import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
 import com.cleanroommc.modularui.drawable.UITexture;
 import com.google.common.collect.ImmutableList;
@@ -78,7 +77,6 @@ public class GT_TileEntity_SpaceScaler extends GTCM_MultiMachineBase<GT_TileEnti
     // # Space Scaler
     // #zh_CN 空间缩放仪
     public static final String MACHINE_ID = "SpaceScaler";
-    private static final MachineText TEXT = new MachineText(MACHINE_ID);
 
     public static final class Settings extends MachineSettings {
 
@@ -120,12 +118,12 @@ public class GT_TileEntity_SpaceScaler extends GTCM_MultiMachineBase<GT_TileEnti
 
     // region Class Constructor
     public GT_TileEntity_SpaceScaler(int id) {
-        super(id, TEXT);
+        super(id, settings().text);
         registerTooltipCredits(ID.NXER);
     }
 
     public GT_TileEntity_SpaceScaler(String aName) {
-        super(aName, TEXT);
+        super(aName, settings().text);
     }
 
     @Override
@@ -461,7 +459,7 @@ public class GT_TileEntity_SpaceScaler extends GTCM_MultiMachineBase<GT_TileEnti
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         var cfg = settings();
-        return TEXT.tooltip()
+        return cfg.text.tooltip()
             // spotless:off
             // #tr
             // # Compressor | Extractor | Particle Collider | Electric Implosion Compressor | Neutronium Compressor
@@ -484,12 +482,12 @@ public class GT_TileEntity_SpaceScaler extends GTCM_MultiMachineBase<GT_TileEnti
             // #zh_CN 前提是空间是可控的 ...
             .addInfo(3)
             // #tr
-            // # Has parallel equivalent to Perfect Overclock.
-            // #zh_CN 拥有与无损超频等效的并行(但有损超频).
-            .addInfo(4)
+            // # Unlimited parallel processing. T1 uses standard overclocking at {\RED}%sx{\GRAY} speed.
+            // #zh_CN 无限并行. T1 力场发生器使用普通超频, 速度为{\RED}%sx{\GRAY}.
+            .addInfo(4, cfg.tier1Speed)
             // #tr
-            // # If use Ultimate Containment Field Generator, enable {\RED}%sx{\GRAY} speed multiplier.
-            // #zh_CN 如果换装终极遏制场发生器, 获得{\RED}%sx{\GRAY}倍速.
+            // # Ultimate Containment Field Generators (T2+) enable {\RED}perfect overclocking{\GRAY} at {\RED}%sx{\GRAY} speed.
+            // #zh_CN 终极遏制场发生器及以上 (T2+) 启用{\RED}无损超频{\GRAY}, 速度为{\RED}%sx{\GRAY}.
             .addInfo(5, cfg.higherTierSpeed)
             // #tr
             // # Crude Stabilisation Field Generator block+ allowed machine Particle Collider Mode.

@@ -5,6 +5,7 @@ import static com.Nxer.TwistSpaceTechnology.common.misc.StructureErrorDefs.Simpl
 import static com.Nxer.TwistSpaceTechnology.common.misc.StructureErrorDefs.SimpleStructureErrors.special_hatch_amount_wrong;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.General.Text_SeparatingLine;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.Structure.textEndSides;
+import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.Structure.textSpace;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.Structure.textUseBlueprint;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTTooltipCredit.Role.AUTHOR;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTTooltipCredit.Role.MAINTAINER;
@@ -39,17 +40,13 @@ import org.jetbrains.annotations.NotNull;
 
 import com.Nxer.TwistSpaceTechnology.common.machine.MachineTexture.TSTControllerTextures;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_MultiMachineBase;
-import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.processingLogics.GTCM_ProcessingLogic;
 import com.Nxer.TwistSpaceTechnology.common.machine.singleBlock.hatch.TST_CircuitImprintHatch;
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.GTCMRecipe;
 import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
 import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
-import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.rewrites.TST_ItemID;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
-import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
-import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
@@ -83,23 +80,28 @@ public class TST_AdvCircuitAssemblyLine extends GTCM_MultiMachineBase<TST_AdvCir
     // # Advanced Circuit Assembly Line
     // #zh_CN 进阶电路装配线
     public static final String MACHINE_ID = "AdvCircuitAssemblyLine";
-    private static final MachineText TEXT = new MachineText(MACHINE_ID);
 
     public static final class Settings extends MachineSettings {
 
         public Settings(ConfigReader reader) {
             super(reader, MACHINE_ID);
+            parallel(16, Integer.MAX_VALUE);
+            perfectOverclock(true);
         }
+    }
+
+    private static Settings settings() {
+        return TstConfig.machine(Settings.class);
     }
 
     // region Class Constructor
     public TST_AdvCircuitAssemblyLine(int id) {
-        super(id, TEXT);
+        super(id, settings().text);
         registerTooltipCredits(AUTHOR, ID.GODERIUM, MAINTAINER, ID.NXER);
     }
 
     public TST_AdvCircuitAssemblyLine(String aName) {
-        super(aName, TEXT);
+        super(aName, settings().text);
     }
 
     @Override
@@ -258,23 +260,13 @@ public class TST_AdvCircuitAssemblyLine extends GTCM_MultiMachineBase<TST_AdvCir
     }
 
     @Override
-    public int getMaxParallelRecipes() {
-        return 16;
-    }
-
-    @Override
-    protected boolean isEnablePerfectOverclock() {
-        return true;
-    }
-
-    @Override
     public boolean supportsInputSeparation() {
         return false;
     }
 
     @Override
     protected ProcessingLogic createProcessingLogic() {
-        return new GTCM_ProcessingLogic() {
+        return new MachineProcessingLogic() {
 
             @Override
             @Nonnull
@@ -303,9 +295,7 @@ public class TST_AdvCircuitAssemblyLine extends GTCM_MultiMachineBase<TST_AdvCir
                 return CheckRecipeResultRegistry.NO_RECIPE;
             }
 
-        }.enablePerfectOverclock()
-            .setMaxParallelSupplier(this::getMaxParallelRecipes);
-
+        }.setMaxParallelSupplier(this::getMaxParallelRecipes);
     }
 
     @Override
@@ -361,56 +351,55 @@ public class TST_AdvCircuitAssemblyLine extends GTCM_MultiMachineBase<TST_AdvCir
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        final TSTMultiblockTooltipBuilder tt = new TSTMultiblockTooltipBuilder();
-        // spotless:off
-        // #tr tst.machine.AdvCircuitAssemblyLine.tooltip.machine_type
-        // # Circuit Assembly Line
-        // #zh_CN 电路装配线
-        tt.addMachineType(TSTUtils.tr("tst.machine.AdvCircuitAssemblyLine.tooltip.machine_type"))
-            // #tr tst.machine.AdvCircuitAssemblyLine.tooltip.controller
+        var cfg = settings();
+        return cfg.tooltip()
+            // spotless:off
+            // #tr
+            // # Circuit Assembly Line
+            // #zh_CN 电路装配线
+            .addMachineType()
+            // #tr
             // # Controller block for the Advanced Circuit Assembly Line
             // #zh_CN 进阶电路装配线的控制方块
-            .addInfo(TSTUtils.tr("tst.machine.AdvCircuitAssemblyLine.tooltip.controller"))
-            // #tr tst.machine.AdvCircuitAssemblyLine.tooltip.info.01
+            .addControllerInfo()
+            // #tr
             // # {\AQUA}Crystal Circuit Ti Super OC Crafting not D version
             // #zh_CN {\AQUA}晶体电路板Ti Super OC Crafting not D version
-            .addInfo(TSTUtils.tr("tst.machine.AdvCircuitAssemblyLine.tooltip.info.01"))
-            // #tr tst.machine.AdvCircuitAssemblyLine.tooltip.info.02
+            .addInfo(1)
+            .addInfo(textSpace)
+            .addStaticParallelInfo(getMaxParallelRecipes())
+            // #tr
             // # Circuit assembly line with 64 times overclocking
             // #zh_CN 拥有64倍超频上限的电路装配线
-            .addInfo(TSTUtils.tr("tst.machine.AdvCircuitAssemblyLine.tooltip.info.02"))
-            // #tr tst.machine.AdvCircuitAssemblyLine.tooltip.info.03
+            .addInfo(2)
+            // #tr
             // # Allows installation of one energy hatch with max 64 amp limitation
             // #zh_CN 允许安装一个能源仓, 最高64A电流
-            .addInfo(TSTUtils.tr("tst.machine.AdvCircuitAssemblyLine.tooltip.info.03"))
-            // #tr tst.machine.AdvCircuitAssemblyLine.tooltip.info.04
+            .addInfo(3)
+            // #tr
             // # Allows installation of crafting input buffer
             // #zh_CN 允许使用样板输入总成
-            .addInfo(TSTUtils.tr("tst.machine.AdvCircuitAssemblyLine.tooltip.info.04"))
-            // #tr tst.machine.AdvCircuitAssemblyLine.tooltip.info.05
+            .addInfo(4)
+            // #tr
             // # Install imprint circuit hatch for more recipe support (more than one hatch is not allowed)
             // #zh_CN 安装压印电路仓以获得更多配方支持 (只允许安装一个压印电路仓)
-            .addInfo(TSTUtils.tr("tst.machine.AdvCircuitAssemblyLine.tooltip.info.05"))
+            .addInfo(5)
             .beginStructureBlock(shapeMain)
             .addEnergyHatch(textUseBlueprint, 2)
             .addInputBus(textUseBlueprint, 1)
             .addInputHatch(textUseBlueprint, 1)
             .addOutputBus(textEndSides, 1)
-            // #tr tst.machine.AdvCircuitAssemblyLine.tooltip.info.06
+            // #tr
             // # Imprint circuit hatch
             // #zh_CN 压印电路仓
-
-            // #tr tst.machine.AdvCircuitAssemblyLine.tooltip.structure.01
+            .addOtherStructurePart(cfg.text.info(6),
+            // #tr
             // # Grate machine casing next to the controller
             // #zh_CN 主机旁的格栅机械方块
-            .addOtherStructurePart(
-                TSTUtils.tr("tst.machine.AdvCircuitAssemblyLine.tooltip.info.06"),
-                TSTUtils.tr("tst.machine.AdvCircuitAssemblyLine.tooltip.structure.01"),
-                3)
+                cfg.text.structure(1), 3)
             .addStructureInfo(Text_SeparatingLine)
             .toolTipFinisher();
         // spotless:on
-        return tt;
     }
 
     // endregion

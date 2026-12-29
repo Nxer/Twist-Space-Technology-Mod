@@ -3,13 +3,14 @@ package com.Nxer.TwistSpaceTechnology.common.modularizedMachine.modularHatches.P
 import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.ModularizedMachineLogic.IModularizedMachine;
 import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.ModularizedMachineLogic.ModularizedMachineBase;
 import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.modularHatches.IStaticModularHatch;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 
 import gregtech.api.interfaces.ITexture;
 
 public abstract class StaticParallelControllerBase extends ParallelControllerBase implements IStaticModularHatch {
 
-    public StaticParallelControllerBase(int aID, String aName, String aNameRegional, int aTier) {
-        super(aID, aName, aNameRegional, aTier, null);
+    protected StaticParallelControllerBase(int id, int tier, MachineText text) {
+        super(id, tier, text);
     }
 
     public StaticParallelControllerBase(String aName, int aTier, ITexture[][][] aTextures) {

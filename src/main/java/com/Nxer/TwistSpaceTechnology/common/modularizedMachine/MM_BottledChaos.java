@@ -16,7 +16,6 @@ import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
 import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 import com.Nxer.TwistSpaceTechnology.config.machine.ModularMachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
-import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.gtnewhorizon.structurelib.alignment.constructable.ChannelDataAccessor;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
@@ -38,7 +37,6 @@ public class MM_BottledChaos extends BottledChaosMachineBase<MM_BottledChaos> im
     // # Bottled Chaos
     // #zh_CN 瓶中混沌
     public static final String MACHINE_ID = "BottledChaos";
-    private static final MachineText TEXT = new MachineText(MACHINE_ID);
 
     public static final class Settings extends ModularMachineSettings {
 
@@ -88,11 +86,11 @@ public class MM_BottledChaos extends BottledChaosMachineBase<MM_BottledChaos> im
     private BottledChaosStructure structure;
 
     public MM_BottledChaos(int id) {
-        super(id, TEXT);
+        super(id, settings().text);
     }
 
     public MM_BottledChaos(String name) {
-        super(name, TEXT);
+        super(name, settings().text);
     }
 
     @Override

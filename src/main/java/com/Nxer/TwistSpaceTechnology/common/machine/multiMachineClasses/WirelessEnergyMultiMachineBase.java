@@ -1,6 +1,5 @@
 package com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses;
 
-import static com.Nxer.TwistSpaceTechnology.config.TstConfig.machines;
 import static com.Nxer.TwistSpaceTechnology.util.TSTUtils.NEGATIVE_ONE;
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static gregtech.common.misc.WirelessNetworkManager.addEUToGlobalEnergyMap;
@@ -18,10 +17,9 @@ import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.world.World;
 
-import org.jetbrains.annotations.NotNull;
-
-import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.processingLogics.GTCM_ProcessingLogic;
-import com.Nxer.TwistSpaceTechnology.common.misc.OverclockType;
+import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.config.machine.MachineDefaults;
 import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
 
@@ -36,6 +34,20 @@ import mcp.mobius.waila.api.IWailaDataAccessor;
 
 public abstract class WirelessEnergyMultiMachineBase<T extends WirelessEnergyMultiMachineBase<T>>
     extends GTCM_MultiMachineBase<T> {
+
+    public static final class Settings extends MachineDefaults {
+
+        public Settings(ConfigReader reader) {
+            super(reader, "general", "");
+        }
+
+        public final int wirelessCycleLimit = integer(
+            "DefaultCycleNum_WirelessEnergyMultiMachineBase",
+            100,
+            1,
+            Integer.MAX_VALUE,
+            "Maximum cycles per wireless run | 每轮无线处理的最大循环数");
+    }
 
     protected WirelessEnergyMultiMachineBase(int id, MachineText text) {
         super(id, text);
@@ -60,7 +72,7 @@ public abstract class WirelessEnergyMultiMachineBase<T extends WirelessEnergyMul
     protected boolean wirelessMode = getDefaultWirelessMode();
     protected BigInteger costingEU = BigInteger.ZERO;
     protected String costingEUText = ZERO_STRING;
-    protected int cycleNum = machines().general.wirelessCycleLimit;
+    protected int cycleNum = TstConfig.machine(Settings.class).wirelessCycleLimit;
 
     @Override
     public void saveNBTData(NBTTagCompound aNBT) {
@@ -122,19 +134,11 @@ public abstract class WirelessEnergyMultiMachineBase<T extends WirelessEnergyMul
 
     @Override
     protected ProcessingLogic createProcessingLogic() {
-        return new GTCM_ProcessingLogic() {
+        return createWirelessProcessingLogic().setMaxParallelSupplier(this::getTrueParallel);
+    }
 
-            @NotNull
-            @Override
-            public CheckRecipeResult process() {
-
-                setEuModifier(getEuModifier());
-                setSpeedBonus(getSpeedBonus());
-                setOverclockType(
-                    isEnablePerfectOverclock() ? OverclockType.PerfectOverclock : OverclockType.NormalOverclock);
-
-                return super.process();
-            }
+    protected final ProcessingLogic createWirelessProcessingLogic() {
+        return new MachineProcessingLogic() {
 
             @Nonnull
             @Override
@@ -142,7 +146,7 @@ public abstract class WirelessEnergyMultiMachineBase<T extends WirelessEnergyMul
                 return wirelessMode ? OverclockCalculator.ofNoOverclock(recipe)
                     : super.createOverclockCalculator(recipe);
             }
-        }.setMaxParallelSupplier(this::getTrueParallel);
+        };
     }
 
     @Nonnull

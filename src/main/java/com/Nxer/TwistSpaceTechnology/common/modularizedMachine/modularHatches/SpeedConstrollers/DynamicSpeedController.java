@@ -3,8 +3,9 @@ package com.Nxer.TwistSpaceTechnology.common.modularizedMachine.modularHatches.S
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.nbt.NBTTagCompound;
 
-import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.gtnewhorizons.modularui.api.math.Alignment;
 import com.gtnewhorizons.modularui.api.math.Color;
 import com.gtnewhorizons.modularui.api.screen.ModularWindow;
@@ -22,12 +23,47 @@ import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 @SkipGenerateDescription
 public class DynamicSpeedController extends DynamicSpeedControllerBase {
 
+    public static final String MACHINE_ID = "DynamicSpeedController";
+    private static final MachineText TEXT = new MachineText(MACHINE_ID);
+
+    // #tr tier.1.name
+    // # Dynamic Speed Controller Module T1
+    // #zh_CN 动态速度控制器模块T1
+
+    // #tr tier.2.name
+    // # Dynamic Speed Controller Module T2
+    // #zh_CN 动态速度控制器模块T2
+
+    // #tr tier.3.name
+    // # Dynamic Speed Controller Module T3
+    // #zh_CN 动态速度控制器模块T3
+
+    // #tr tier.4.name
+    // # Dynamic Speed Controller Module T4
+    // #zh_CN 动态速度控制器模块T4
+
+    // #tr tier.5.name
+    // # Dynamic Speed Controller Module T5
+    // #zh_CN 动态速度控制器模块T5
+
+    // #tr tier.6.name
+    // # Dynamic Speed Controller Module T6
+    // #zh_CN 动态速度控制器模块T6
+
+    // #tr tier.7.name
+    // # Dynamic Speed Controller Module T7
+    // #zh_CN 动态速度控制器模块T7
+
+    // #tr tier.8.name
+    // # Dynamic Speed Controller Module T8
+    // #zh_CN 动态速度控制器模块T8
+
     // region Class Constructor
-    public DynamicSpeedController(int aID, String aName, String aNameRegional, int aTier, int maxSpeedMultiplier) {
-        super(aID, aName, aNameRegional, aTier);
+    public DynamicSpeedController(int id, int tier) {
+        super(id, tier, TEXT);
         registerTooltipCredits(ID.NXER);
-        this.maxSpeedMultiplier = maxSpeedMultiplier;
-        this.speedMultiplier = maxSpeedMultiplier;
+        maxSpeedMultiplier = TstConfig.machines().controllers.speedForTier(tier);
+        speedMultiplier = maxSpeedMultiplier;
     }
 
     public DynamicSpeedController(String aName, int aTier, int maxSpeedMultiplier, String[] aDescription,
@@ -87,10 +123,10 @@ public class DynamicSpeedController extends DynamicSpeedControllerBase {
     @Override
     public void addUIWidgets(ModularWindow.Builder builder, UIBuildContext buildContext) {
         builder.widget(
-            // #tr tst.machine.DynamicSpeedController.gui.speed_multiplier
+            // #tr gui.speed_multiplier
             // # Speed Multiplier
             // #zh_CN 速度倍率
-            TextWidget.localised("tst.machine.DynamicSpeedController.gui.speed_multiplier")
+            TextWidget.localised(TEXT.key("gui.speed_multiplier"))
                 .setPos(49, 18)
                 .setSize(81, 14))
             .widget(
@@ -108,24 +144,17 @@ public class DynamicSpeedController extends DynamicSpeedControllerBase {
     // region General
 
     // spotless:off
-    protected String[] description;
-
     @Override
     public String[] getDescription() {
-        if (description == null || description.length == 0) {
-            description =
-                new String[] {
-                    // #tr tst.machine.DynamicSpeedController.tooltip.info.01
-                    // # Speed controller module with adjustable parameters.
-                    // #zh_CN 可调参数的速度控制器模块.
-                    TSTUtils.tr("tst.machine.DynamicSpeedController.tooltip.info.01"),
-                    // #tr tst.machine.DynamicSpeedController.tooltip.info.02
-                    // # Provides up to speed x
-                    // #zh_CN 最高提供速度增幅
-                    TSTUtils.tr("tst.machine.DynamicSpeedController.tooltip.info.02") + " " + getMaxSpeedMultiplier() + "00%",
-                };
-        }
-        return description;
+        return new String[] {
+            // #tr
+            // # Speed controller module with adjustable parameters.
+            // #zh_CN 可调参数的速度控制器模块.
+            TEXT.info(1),
+            // #tr
+            // # Provides up to speed x
+            // #zh_CN 最高提供速度增幅
+            TEXT.info(2) + " " + getMaxSpeedMultiplier() + "00%" };
     }
     // spotless:on
 }

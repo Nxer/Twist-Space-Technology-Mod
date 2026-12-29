@@ -38,7 +38,6 @@ import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
 import com.Nxer.TwistSpaceTechnology.util.text.MachineMessage;
-import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
 import com.cleanroommc.modularui.drawable.UITexture;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
@@ -69,7 +68,6 @@ public class GT_TileEntity_MagneticDrivePressureFormer
     // # Magnetic Drive Pressure Former
     // #zh_CN 磁驱压力成型机
     public static final String MACHINE_ID = "MagneticDrivePressureFormer";
-    private static final MachineText TEXT = new MachineText(MACHINE_ID);
 
     public static final class Settings extends MachineSettings {
 
@@ -81,7 +79,7 @@ public class GT_TileEntity_MagneticDrivePressureFormer
             section(ConfigText.GENERAL.text);
         }
 
-        public final int parallel = parallel("parallel", 1024, 65536);
+        public final int parallel = parallel(1024, 65536);
         public final double euMultiplier = decimalPower(0.75f);
         public final int coilSpeedFactor = integer(
             "coilSpeedFactor",
@@ -100,7 +98,7 @@ public class GT_TileEntity_MagneticDrivePressureFormer
             section("Extruder | 压模模式");
         }
 
-        public final double extruderSpeedMultiplier = baseSpeed("extruderSpeedMultiplier", 8.0);
+        public final double extruderSpeedMultiplier = modeSpeed("extruderSpeedMultiplier", 8.0);
         public final int extruderPerfectOcCoilTier = integer(
             "extruderPerfectOcCoilTier",
             11,
@@ -112,9 +110,9 @@ public class GT_TileEntity_MagneticDrivePressureFormer
             section("Other modes | 其他模式");
         }
 
-        public final double otherSpeedMultiplier = baseSpeed("otherSpeedMultiplier", 16.0);
+        public final double otherSpeedMultiplier = modeSpeed("otherSpeedMultiplier", 16.0);
 
-        private double baseSpeed(String key, double fallback) {
+        private double modeSpeed(String key, double fallback) {
             return decimal(key, fallback, 1.0, 256.0, ConfigText.SPEED.text);
         }
 
@@ -152,12 +150,12 @@ public class GT_TileEntity_MagneticDrivePressureFormer
 
     // region Class Constructor
     public GT_TileEntity_MagneticDrivePressureFormer(int id) {
-        super(id, TEXT);
+        super(id, settings().text);
         registerTooltipCredits(ID.NXER);
     }
 
     public GT_TileEntity_MagneticDrivePressureFormer(String aName) {
-        super(aName, TEXT);
+        super(aName, settings().text);
     }
 
     @Override
@@ -335,16 +333,6 @@ public class GT_TileEntity_MagneticDrivePressureFormer
     }
 
     @Override
-    public int getMaxParallelRecipes() {
-        return settings().parallel;
-    }
-
-    @Override
-    protected float getEuModifier() {
-        return (float) settings().euMultiplier;
-    }
-
-    @Override
     protected float getSpeedBonus() {
         return (float) settings().durationMultiplier(machineMode == 0, coilLevel.getTier());
     }
@@ -417,7 +405,7 @@ public class GT_TileEntity_MagneticDrivePressureFormer
         var cfg = settings();
         String coil = HeatingCoilLevel.getFromTier((byte) cfg.extruderPerfectOcCoilTier)
             .getName();
-        return TEXT.tooltip()
+        return cfg.text.tooltip()
             // spotless:off
             // #tr
             // # Extruder | Bending Machine | Forming Press | Forge Hammer
@@ -469,14 +457,14 @@ public class GT_TileEntity_MagneticDrivePressureFormer
             // #tr
             // # Frame location, Osmiridium Casing.
             // #zh_CN 框架位置, 铱锇机械方块.
-            .addInputHatch(TEXT.structure(1), 1)
-            .addOutputHatch(TEXT.structure(1), 1)
-            .addInputBus(TEXT.structure(1), 1)
-            .addOutputBus(TEXT.structure(1), 1)
+            .addInputHatch(cfg.text.structure(1), 1)
+            .addOutputHatch(cfg.text.structure(1), 1)
+            .addInputBus(cfg.text.structure(1), 1)
+            .addOutputBus(cfg.text.structure(1), 1)
             // #tr
             // # The white, Iridium Casing, and the bottom center.
             // #zh_CN 铱强化机械方块, 和机器底层中心.
-            .addEnergyHatch(TEXT.structure(2), 2)
+            .addEnergyHatch(cfg.text.structure(2), 2)
             .toolTipFinisher();
         // spotless:on
     }

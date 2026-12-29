@@ -32,8 +32,6 @@ import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
 import com.Nxer.TwistSpaceTechnology.util.text.MachineMessage;
-import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
-import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTTooltipCredit;
 import com.gtnewhorizon.gtnhlib.capability.Capabilities;
 import com.gtnewhorizon.structurelib.StructureLibAPI;
@@ -68,7 +66,6 @@ public class TST_CleanRoom extends MTEExtendedPowerMultiBlockBase<TST_CleanRoom>
     // # CleanRoom
     // #zh_CN TST超净间
     public static final String MACHINE_ID = "TSTcleanroom";
-    private static final MachineText TEXT = new MachineText(MACHINE_ID);
 
     public static final class Settings extends MachineSettings {
 
@@ -127,7 +124,7 @@ public class TST_CleanRoom extends MTEExtendedPowerMultiBlockBase<TST_CleanRoom>
 
     // region Class Constructor
     public TST_CleanRoom(int id) {
-        this(id, "Name" + MACHINE_ID, TEXT.tr("name"));
+        this(id, settings().text.registrationName(), settings().text.tr("name"));
     }
 
     public TST_CleanRoom(int aID, String aName, String aNameRegional) {
@@ -715,7 +712,8 @@ public class TST_CleanRoom extends MTEExtendedPowerMultiBlockBase<TST_CleanRoom>
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        final TSTMultiblockTooltipBuilder tt = TEXT.tooltip();
+        var cfg = settings();
+        var tt = cfg.text.tooltip();
         // spotless:off
         // #tr
         // # Cleanroom
@@ -747,7 +745,7 @@ public class TST_CleanRoom extends MTEExtendedPowerMultiBlockBase<TST_CleanRoom>
         // #tr
         // # Up to %d%% of plascrete blocks can be replaced by other valid blocks
         // #zh_CN 最多%d%%的塑料混凝土可被其他有效方块替代
-        tt.addStructureInfo(1, settings().maxReplacementPercentage);
+        tt.addStructureInfo(1, cfg.maxReplacementPercentage);
         // #tr
         // # Any EV+ tier glass is allowed
         // #zh_CN 允许使用任何EV及以上等级的玻璃

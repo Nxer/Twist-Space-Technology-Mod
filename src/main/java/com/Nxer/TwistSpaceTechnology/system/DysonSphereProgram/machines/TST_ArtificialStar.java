@@ -64,7 +64,6 @@ import com.Nxer.TwistSpaceTechnology.config.machine.DysonSphereMachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.rewrites.TST_ItemID;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
-import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.Style;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
 import com.github.bsideup.jabel.Desugar;
@@ -98,7 +97,6 @@ public class TST_ArtificialStar extends GTCM_MultiMachineBase<TST_ArtificialStar
     // # Artificial Star
     // #zh_CN 人造恒星
     public static final String MACHINE_ID = "ArtificialStar";
-    private static final MachineText TEXT = new MachineText(MACHINE_ID);
 
     public static final class Settings extends DysonSphereMachineSettings {
 
@@ -137,12 +135,12 @@ public class TST_ArtificialStar extends GTCM_MultiMachineBase<TST_ArtificialStar
 
     // region Class Constructor
     public TST_ArtificialStar(int id) {
-        super(id, TEXT);
+        super(id, settings().text);
         registerTooltipCredits(ID.NXER);
     }
 
     public TST_ArtificialStar(String aName) {
-        super(aName, TEXT);
+        super(aName, settings().text);
     }
 
     @Override
@@ -805,7 +803,7 @@ public class TST_ArtificialStar extends GTCM_MultiMachineBase<TST_ArtificialStar
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         var cfg = settings();
-        final TSTMultiblockTooltipBuilder tt = TEXT.tooltip();
+        final TSTMultiblockTooltipBuilder tt = cfg.text.tooltip();
         // spotless:off
         // #tr
         // # Dyson Sphere Program: Annihilation Generator

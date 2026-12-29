@@ -60,7 +60,6 @@ public class GT_TileEntity_MagneticMixer extends GTCM_MultiMachineBase<GT_TileEn
     // # "Mini" Magnetic Mixer
     // #zh_CN "小型"磁力搅拌机
     public static final String MACHINE_ID = "MagneticMixer";
-    private static final MachineText TEXT = new MachineText(MACHINE_ID);
 
     public static final class Settings extends MachineSettings {
 
@@ -90,12 +89,12 @@ public class GT_TileEntity_MagneticMixer extends GTCM_MultiMachineBase<GT_TileEn
 
     // region Class Constructor
     public GT_TileEntity_MagneticMixer(int id) {
-        super(id, TEXT);
+        super(id, settings().text);
         registerTooltipCredits(ID.NXER);
     }
 
     public GT_TileEntity_MagneticMixer(String aName) {
-        super(aName, TEXT);
+        super(aName, settings().text);
     }
 
     @Override
@@ -263,8 +262,9 @@ public class GT_TileEntity_MagneticMixer extends GTCM_MultiMachineBase<GT_TileEn
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
+        var cfg = settings();
         // spotless:off
-        return TEXT.tooltip()
+        return cfg.text.tooltip()
             // #tr
             // # Mixer
             // #zh_CN 搅拌机
@@ -288,7 +288,7 @@ public class GT_TileEntity_MagneticMixer extends GTCM_MultiMachineBase<GT_TileEn
             // #tr
             // # Additional {\RED}%s{\GRAY} reduction in time per Voltage Tier, multiplication calculus.
             // #zh_CN 电压每提高1级, 额外降低{\RED}%s{\GRAY}配方耗时, 叠乘计算.
-            .addInfo(4, MachineText.durationReduction(settings().speedPerVoltageTier))
+            .addInfo(4, MachineText.durationReduction(cfg.speedPerVoltageTier))
             .beginStructureBlock(shape)
             .addInputHatch(TSTSharedLocalization.Structure.textUseBlueprint, 1)
             .addOutputHatch(TSTSharedLocalization.Structure.textUseBlueprint, 1)

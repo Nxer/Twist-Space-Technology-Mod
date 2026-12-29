@@ -35,7 +35,6 @@ import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.rewrites.TST_ItemID;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
-import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
 import com.google.common.collect.ImmutableList;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
@@ -68,7 +67,6 @@ public class TST_MicroSpaceTimeFabricatorio extends GTCM_MultiMachineBase<TST_Mi
     // # Micro SpaceTime Fabricatorio
     // #zh_CN 微型时空发生器
     public static final String MACHINE_ID = "MicroSpaceTimeFabricatorio";
-    private static final MachineText TEXT = new MachineText(MACHINE_ID);
 
     public static final class Settings extends MachineSettings {
 
@@ -76,7 +74,7 @@ public class TST_MicroSpaceTimeFabricatorio extends GTCM_MultiMachineBase<TST_Mi
             super(reader, MACHINE_ID);
         }
 
-        public final int parallel = parallel("parallel", 16, 2000000000);
+        public final int parallel = parallel(16, 2000000000);
         public final boolean safeCalamity = bool(
             "safeCalamity",
             false,
@@ -89,12 +87,12 @@ public class TST_MicroSpaceTimeFabricatorio extends GTCM_MultiMachineBase<TST_Mi
 
     // region Class Constructor
     public TST_MicroSpaceTimeFabricatorio(int id) {
-        super(id, TEXT);
+        super(id, settings().text);
         registerTooltipCredits(ID.NXER);
     }
 
     public TST_MicroSpaceTimeFabricatorio(String aName) {
-        super(aName, TEXT);
+        super(aName, settings().text);
     }
 
     @Override
@@ -280,11 +278,6 @@ public class TST_MicroSpaceTimeFabricatorio extends GTCM_MultiMachineBase<TST_Mi
         return GTCMRecipe.MicroSpaceTimeFabricatorioRecipeMap;
     }
 
-    @Override
-    public int getMaxParallelRecipes() {
-        return settings().parallel;
-    }
-
     @NotNull
     @Override
     public CheckRecipeResult checkProcessing() {
@@ -440,7 +433,8 @@ public class TST_MicroSpaceTimeFabricatorio extends GTCM_MultiMachineBase<TST_Mi
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        return TEXT.tooltip()
+        var cfg = settings();
+        return cfg.text.tooltip()
             // spotless:off
             // #tr
             // # Artificial SpaceTime Fabricator
@@ -474,11 +468,11 @@ public class TST_MicroSpaceTimeFabricatorio extends GTCM_MultiMachineBase<TST_Mi
             // #tr
             // # Input Bus of The Seed of Space and Time
             // #zh_CN 时空之种输入总线
-            .addOtherStructurePart(TEXT.structure(1),
+            .addOtherStructurePart(cfg.text.structure(1),
                 // #tr
                 // # Replace the casing at the front of controller block
                 // #zh_CN 替换主方块正前方结构方块
-                TEXT.structure(2), 2)
+                cfg.text.structure(2), 2)
             .addInputHatch(TSTSharedLocalization.Structure.textUseBlueprint, 1)
             .addOutputHatch(TSTSharedLocalization.Structure.textUseBlueprint, 1)
             .addInputBus(TSTSharedLocalization.Structure.textUseBlueprint, 1)

@@ -2,6 +2,7 @@ package com.Nxer.TwistSpaceTechnology.common.machine.singleBlock.hatch;
 
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static gregtech.api.enums.GTValues.V;
+import static gregtech.api.enums.GTValues.VN;
 
 import java.util.List;
 
@@ -17,6 +18,7 @@ import net.minecraftforge.common.util.ForgeDirection;
 
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTTooltipCredit;
 import com.gtnewhorizons.modularui.api.screen.ModularWindow;
 import com.gtnewhorizons.modularui.api.screen.UIBuildContext;
@@ -39,29 +41,73 @@ import mcp.mobius.waila.api.IWailaDataAccessor;
 @SkipGenerateDescription
 public class GT_Hatch_BufferedEnergyHatch extends MTEHatchEnergy implements TSTTooltipCredit {
 
+    public static final String MACHINE_ID = "BufferedEnergyHatch";
+    private static final MachineText TEXT = new MachineText(MACHINE_ID);
+
+    // #tr tier.lv.name
+    // # Buffered Energy Hatch LV
+    // #zh_CN 缓存能源仓LV
+
+    // #tr tier.mv.name
+    // # Buffered Energy Hatch MV
+    // #zh_CN 缓存能源仓MV
+
+    // #tr tier.hv.name
+    // # Buffered Energy Hatch HV
+    // #zh_CN 缓存能源仓HV
+
+    // #tr tier.ev.name
+    // # Buffered Energy Hatch EV
+    // #zh_CN 缓存能源仓EV
+
+    // #tr tier.iv.name
+    // # Buffered Energy Hatch IV
+    // #zh_CN 缓存能源仓IV
+
+    // #tr tier.luv.name
+    // # Buffered Energy Hatch LuV
+    // #zh_CN 缓存能源仓LuV
+
+    // #tr tier.zpm.name
+    // # Buffered Energy Hatch ZPM
+    // #zh_CN 缓存能源仓ZPM
+
+    // #tr tier.uv.name
+    // # Buffered Energy Hatch UV
+    // #zh_CN 缓存能源仓UV
+
+    // #tr tier.uhv.name
+    // # Buffered Energy Hatch UHV
+    // #zh_CN 缓存能源仓UHV
+
+    // #tr tier.uev.name
+    // # Buffered Energy Hatch UEV
+    // #zh_CN 缓存能源仓UEV
+
+    // #tr tier.uiv.name
+    // # Buffered Energy Hatch UIV
+    // #zh_CN 缓存能源仓UIV
+
+    // #tr tier.umv.name
+    // # Buffered Energy Hatch UMV
+    // #zh_CN 缓存能源仓UMV
+
+    // #tr tier.uxv.name
+    // # Buffered Energy Hatch UXV
+    // #zh_CN 缓存能源仓UXV
+
+    // #tr tier.max.name
+    // # Buffered Energy Hatch MAX
+    // #zh_CN 缓存能源仓MAX
+
     public boolean mCharge = false, mDecharge = false;
     public int mBatteryCount = 0, mChargeableCount = 0;
     private long count = 0;
     private long mStored = 0;
     private long mMax = 0;
 
-    public GT_Hatch_BufferedEnergyHatch(int aID, String aName, String aNameRegional, int aTier, int aInvSlotCount,
-        String[] aDescription) {
-        // #tr tst.machine.BufferedEnergyHatch.tooltip.info.01
-        // # Buffered Energy Injector for Multiblocks
-        // #zh_CN 为多方块机器提供更高缓存的能源输入
-
-        // #tr tst.machine.BufferedEnergyHatch.tooltip.info.02
-        // # Accepts up to 2 Amps
-        // #zh_CN 最大输入2安
-        super(
-            aID,
-            aName,
-            aNameRegional,
-            aTier,
-            aInvSlotCount,
-            new String[] { TSTUtils.tr("tst.machine.BufferedEnergyHatch.tooltip.info.01"),
-                TSTUtils.tr("tst.machine.BufferedEnergyHatch.tooltip.info.02") });
+    public GT_Hatch_BufferedEnergyHatch(int id, int tier) {
+        super(id, TEXT.registrationName() + VN[tier], TEXT.tierName(VN[tier]), tier, 16, null);
         registerTooltipCredits(ID.SHORDINGER);
     }
 
@@ -72,13 +118,19 @@ public class GT_Hatch_BufferedEnergyHatch extends MTEHatchEnergy implements TSTT
 
     @Override
     public String[] getDescription() {
-        String[] desc = new String[mDescriptionArray.length + 1];
-        System.arraycopy(mDescriptionArray, 0, desc, 0, mDescriptionArray.length);
-        // #tr tst.shared.machine_tooltip.slots
-        // #en_US Slots
-        // #zh_CN 格
-        desc[mDescriptionArray.length] = mInventory.length + " " + TSTUtils.tr("tst.shared.machine_tooltip.slots");
-        return desc;
+        return new String[] {
+            // #tr
+            // # Buffered Energy Injector for Multiblocks
+            // #zh_CN 为多方块机器提供更高缓存的能源输入
+            TEXT.info(1),
+            // #tr
+            // # Accepts up to 2 Amps
+            // #zh_CN 最大输入2安
+            TEXT.info(2),
+            // #tr tst.shared.machine_tooltip.slots
+            // #en_US Slots
+            // #zh_CN 格
+            mInventory.length + " " + TSTUtils.tr("tst.shared.machine_tooltip.slots") };
     }
 
     @Override
