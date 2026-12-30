@@ -1,6 +1,5 @@
 package com.Nxer.TwistSpaceTechnology.system.Thaumcraft;
 
-import static com.Nxer.TwistSpaceTechnology.common.api.ModItemHandler.BloodArsenal;
 import static com.Nxer.TwistSpaceTechnology.common.api.ModItemHandler.ModItem.getModItem;
 import static com.Nxer.TwistSpaceTechnology.common.api.ThaumcraftRecipeHandler.addInfusionCraftingRecipeAspectNotNull;
 import static com.Nxer.TwistSpaceTechnology.common.api.ThaumcraftRecipeHandler.getAspect;
@@ -602,11 +601,11 @@ public class TCRecipePool {
                     .merge(Aspect.MECHANISM, 16),
                 new ItemStack(WayofTime.alchemicalWizardry.ModBlocks.blockMasterStone),
                 new ItemStack[] { new ItemStack(WayofTime.alchemicalWizardry.ModItems.activationCrystal),
-                    BloodArsenal.AmorphicCatalyst.get(1),
+                    getAmorphicCatalyst(),
                     new ItemStack(WayofTime.alchemicalWizardry.ModBlocks.blockAltar),
-                    BloodArsenal.AmorphicCatalyst.get(1),
+                    getAmorphicCatalyst(),
                     new ItemStack(WayofTime.alchemicalWizardry.ModBlocks.blockWritingTable),
-                    BloodArsenal.AmorphicCatalyst.get(1) });
+                    getAmorphicCatalyst() });
         }
 
         infusionRecipeCoagulatedBloodCasing = addInfusionCraftingRecipeAspectNotNull(
@@ -671,11 +670,11 @@ public class TCRecipePool {
                 Industrial_AlloyBlastSmelter.get(1),
                 new ItemStack[] { new ItemStack(blockMetalDevice, 1, 9),
                     GTOreDictUnificator.get(OrePrefixes.circuit, Materials.IV, 1L),
-                    BloodArsenal.AmorphicCatalyst.get(1),
+                    getAmorphicCatalyst(),
                     GTOreDictUnificator.get(OrePrefixes.circuit, Materials.IV, 1L),
                     new ItemStack(blockMetalDevice, 1, 9),
                     GTOreDictUnificator.get(OrePrefixes.circuit, Materials.IV, 1L),
-                    BloodArsenal.AmorphicCatalyst.get(1),
+                    getAmorphicCatalyst(),
                     GTOreDictUnificator.get(OrePrefixes.circuit, Materials.IV, 1L) });
         }
         crucibleRecipeArcaneHole = ThaumcraftApi.addCrucibleRecipe(
@@ -837,6 +836,10 @@ public class TCRecipePool {
                     getModItem(Mods.Thaumcraft.ID, "FocusPortableHole", 1, 0),
                     getModItem(Mods.BloodArsenal.ID, "sigil_of_divinity", 1, 0), NHItemList.CircuitUHV.get(1) });
         }
+    }
+
+    private static ItemStack getAmorphicCatalyst() {
+        return getModItem(Mods.BloodArsenal, "amorphic_catalyst", 1, 0, "Amorphic Catalyst");
     }
 
     private static ItemStack getEnchantedCapacitor() {

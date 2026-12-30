@@ -14,13 +14,19 @@ import com.Nxer.TwistSpaceTechnology.recipe.craftRecipe.item.CosmicProcessorCirc
 import com.Nxer.TwistSpaceTechnology.recipe.craftRecipe.item.EnergySustainmentMatrixRecipes;
 import com.Nxer.TwistSpaceTechnology.recipe.craftRecipe.item.InfiniteFluidStorageCellRecipes;
 import com.Nxer.TwistSpaceTechnology.recipe.craftRecipe.item.LapotronChipRecipes;
+import com.Nxer.TwistSpaceTechnology.recipe.craftRecipe.item.LaserMeteorMinerComponentRecipes;
 import com.Nxer.TwistSpaceTechnology.recipe.craftRecipe.item.MolecularCasingRecipes;
+import com.Nxer.TwistSpaceTechnology.recipe.craftRecipe.item.MultiUseCoreRecipes;
+import com.Nxer.TwistSpaceTechnology.recipe.craftRecipe.item.ParallelismCasingRecipes;
+import com.Nxer.TwistSpaceTechnology.recipe.craftRecipe.item.PhotonControllerUpgradeRecipes;
 import com.Nxer.TwistSpaceTechnology.recipe.craftRecipe.item.SingleBlockRecipes;
 import com.Nxer.TwistSpaceTechnology.recipe.craftRecipe.item.SingleItemRecipes;
 import com.Nxer.TwistSpaceTechnology.recipe.craftRecipe.item.StabilisationFieldGeneratorRecipes;
 import com.Nxer.TwistSpaceTechnology.recipe.craftRecipe.machine.BottledChaosCraftingRecipes;
-import com.Nxer.TwistSpaceTechnology.recipe.craftRecipe.machine.GTCMMachineRecipes;
+import com.Nxer.TwistSpaceTechnology.recipe.craftRecipe.machine.EnergyTransmissionRecipes;
+import com.Nxer.TwistSpaceTechnology.recipe.craftRecipe.machine.MachineHatchRecipes;
 import com.Nxer.TwistSpaceTechnology.recipe.craftRecipe.machine.ModularHatchesRecipes;
+import com.Nxer.TwistSpaceTechnology.recipe.craftRecipe.machine.SingleMachineRecipes;
 import com.Nxer.TwistSpaceTechnology.recipe.craftRecipe.machine.TSTBufferedEnergyHatchRecipes;
 import com.Nxer.TwistSpaceTechnology.recipe.craftRecipe.machine.TSTSolidifierHatchRecipes;
 import com.Nxer.TwistSpaceTechnology.recipe.machineRecipe.expanded.AssemblyLineWithoutResearchRecipePool;
@@ -54,6 +60,8 @@ import com.Nxer.TwistSpaceTechnology.recipe.machineRecipe.expanded.RapidHeatExch
 import com.Nxer.TwistSpaceTechnology.recipe.machineRecipe.expanded.StarKernelForgeRecipePool;
 import com.Nxer.TwistSpaceTechnology.recipe.machineRecipe.expanded.StellarForgeRecipePool;
 import com.Nxer.TwistSpaceTechnology.recipe.machineRecipe.expanded.StellarMaterialSiphonRecipePool;
+import com.Nxer.TwistSpaceTechnology.recipe.machineRecipe.original.AlloyBlastSmelterRecipePool;
+import com.Nxer.TwistSpaceTechnology.recipe.machineRecipe.original.AssemblerRecipePool;
 import com.Nxer.TwistSpaceTechnology.recipe.machineRecipe.original.BeamCrafterRecipePool;
 import com.Nxer.TwistSpaceTechnology.recipe.machineRecipe.original.ChemicalPlantRecipePool;
 import com.Nxer.TwistSpaceTechnology.recipe.machineRecipe.original.ChemicalReactorRecipePool;
@@ -93,24 +101,34 @@ public class RecipeLoader {
         InfiniteFluidStorageCellRecipes.loadRecipes();
         SingleBlockRecipes.loadRecipes();
         MolecularCasingRecipes.loadRecipes();
-        BottledChaosCraftingRecipes.loadRecipes();
+        PhotonControllerUpgradeRecipes.loadRecipes();
+        ParallelismCasingRecipes.loadRecipes();
+        MultiUseCoreRecipes.loadRecipes();
+        LaserMeteorMinerComponentRecipes.loadRecipes();
         CosmicProcessorCircuitRecipes.loadRecipes();
         LapotronChipRecipes.loadRecipes();
         StabilisationFieldGeneratorRecipes.loadRecipes();
         EnergySustainmentMatrixRecipes.loadRecipes();
 
-        // Machine Recipes
+        // Hatches and energy transmission
         TSTBufferedEnergyHatchRecipes.loadRecipes();
         ModularHatchesRecipes.loadRecipes();
-
         TSTSolidifierHatchRecipes.loadRecipes();
-        GTCMMachineRecipes.loadRecipes();
+        MachineHatchRecipes.loadRecipes();
+        EnergyTransmissionRecipes.loadRecipes();
+
+        // Controllers
+        SingleMachineRecipes.loadRecipes();
+        BottledChaosCraftingRecipes.loadRecipes();
+
         PLAN.run(Phase.CRAFTING);
         CardiganRecipes.loadRecipes();
         PLAN.run(Phase.TRANSITIONS);
         SoulFragmentRecipes.loadRecipes();
 
         // Original GTNH RecipeMap
+        AlloyBlastSmelterRecipePool.loadRecipes();
+        AssemblerRecipePool.loadRecipes();
         BeamCrafterRecipePool.loadRecipes();
         ChemicalPlantRecipePool.loadRecipes();
         ChemicalReactorRecipePool.loadRecipes();

@@ -1,11 +1,11 @@
 package com.Nxer.TwistSpaceTechnology.recipe.craftRecipe.item;
 
+import static com.Nxer.TwistSpaceTechnology.common.api.ModItemHandler.ModItem.getModItem;
 import static gregtech.api.util.GTRecipeConstants.NANITE_TIERS;
 
 import net.minecraftforge.fluids.FluidStack;
 
 import com.Nxer.TwistSpaceTechnology.common.GTCMItemList;
-import com.Nxer.TwistSpaceTechnology.common.api.ModItemHandler;
 import com.Nxer.TwistSpaceTechnology.common.material.BECCondensates;
 import com.dreammaster.item.NHItemList;
 
@@ -35,7 +35,7 @@ public final class EnergySustainmentMatrixRecipes {
             GTValues.RA.stdBuilder()
                 .itemInputs(
                     GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.NaquadahAlloy, 4),
-                    ModItemHandler.GraviSuite.CoolingCore.get(16),
+                    getModItem(Mods.GraviSuite, "itemSimpleItem", 16, 2, "Cooling Core"),
                     new Object[] { OrePrefixes.circuit.get(Materials.UV), 4 },
                     ItemList.Circuit_Parts_Crystal_Chip_Master.get(16),
                     ItemList.Circuit_Chip_UHPIC.get(16),

@@ -34,6 +34,7 @@ import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
 import com.Nxer.TwistSpaceTechnology.util.text.MachineMessage;
+import com.emoniph.witchery.Witchery;
 import com.gtnewhorizon.structurelib.alignment.constructable.IConstructable;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IItemSource;
@@ -257,6 +258,8 @@ public class GT_TileEntity_MegaEggGenerator extends TST_GeneratorBase<GT_TileEnt
     @Override
     public IStructureDefinition<GT_TileEntity_MegaEggGenerator> getStructureDefinition() {
         if (structureDef == null) {
+            Block infinityEgg = Mods.Witchery.isModLoaded() && Witchery.Blocks != null ? Witchery.Blocks.INFINITY_EGG
+                : TstBlocks.PhotonControllerUpgrade;
             structureDef = StructureDefinition.<GT_TileEntity_MegaEggGenerator>builder()
                 .addShape(STRUCTURE_PIECE_BASE, transpose(shapeBase))
                 .addShape(STRUCTURE_PIECE_MIDDLE, transpose(shapeMiddle))
@@ -280,7 +283,7 @@ public class GT_TileEntity_MegaEggGenerator extends TST_GeneratorBase<GT_TileEnt
                         onElementPass(k -> ++k.mAirPosed, isAir()),
                         onElementPass(k -> ++k.mCreeperEggs, ofBlock(MarsBlocks.creeperEgg, 0)),
                         onElementPass(k -> ++k.mDragonEggs, ofBlock(Blocks.dragon_egg, 0)),
-                        onElementPass(k -> ++k.mInfinityEggs, ofBlock(InfinityEgg(), 0))))
+                        onElementPass(k -> ++k.mInfinityEggs, ofBlock(infinityEgg, 0))))
                 .build();
         }
         return structureDef;
@@ -563,16 +566,6 @@ public class GT_TileEntity_MegaEggGenerator extends TST_GeneratorBase<GT_TileEnt
     private void initValues() {
         this.updateOutput();
         this.updateEfficiencyIncrement();
-    }
-
-    /**
-     * I have to add this shit to deal with runtime conflicts that have nothing to do with TST.
-     */
-    private Block InfinityEgg() {
-        if (Mods.Witchery.isModLoaded()) {
-            return Block.getBlockFromName(Mods.Witchery.ID + ":infinityegg");
-            // Witchery.Blocks.INFINITY_EGG;
-        } else return TstBlocks.PhotonControllerUpgrade;
     }
 
     @Override

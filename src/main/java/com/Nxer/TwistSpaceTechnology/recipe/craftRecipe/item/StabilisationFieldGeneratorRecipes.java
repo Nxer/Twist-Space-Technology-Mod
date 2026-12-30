@@ -1,11 +1,11 @@
 package com.Nxer.TwistSpaceTechnology.recipe.craftRecipe.item;
 
+import static com.Nxer.TwistSpaceTechnology.common.api.ModItemHandler.ModItem.getModItem;
 import static gregtech.api.util.GTRecipeConstants.NANITE_TIERS;
 
 import net.minecraftforge.fluids.FluidStack;
 
 import com.Nxer.TwistSpaceTechnology.common.GTCMItemList;
-import com.Nxer.TwistSpaceTechnology.common.api.ModItemHandler;
 import com.Nxer.TwistSpaceTechnology.common.material.BECCondensates;
 import com.Nxer.TwistSpaceTechnology.common.material.MaterialPool;
 import com.Nxer.TwistSpaceTechnology.common.material.MaterialsTST;
@@ -40,7 +40,7 @@ public final class StabilisationFieldGeneratorRecipes {
             GTValues.RA.stdBuilder()
                 .itemInputs(
                     GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.HSSS, 4),
-                    ModItemHandler.GraviSuite.GravitationEngine.get(16),
+                    getModItem(Mods.GraviSuite, "itemSimpleItem", 16, 3, "Gravitation Engine"),
                     ItemList.Field_Generator_ZPM.get(2),
                     ItemList.Sensor_ZPM.get(4),
                     new Object[] { OrePrefixes.circuit.get(Materials.UV), 4 },

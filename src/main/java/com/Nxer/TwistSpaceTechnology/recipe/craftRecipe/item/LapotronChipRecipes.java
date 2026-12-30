@@ -1,5 +1,6 @@
 package com.Nxer.TwistSpaceTechnology.recipe.craftRecipe.item;
 
+import static com.Nxer.TwistSpaceTechnology.common.api.ModItemHandler.ModItem.getModItem;
 import static com.Nxer.TwistSpaceTechnology.util.TSTUtils.copyAmount;
 import static gtPlusPlus.xmod.gregtech.api.enums.GregtechItemList.Laser_Lens_Special;
 
@@ -8,7 +9,6 @@ import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.oredict.OreDictionary;
 
 import com.Nxer.TwistSpaceTechnology.common.GTCMItemList;
-import com.Nxer.TwistSpaceTechnology.common.api.ModItemHandler;
 import com.Nxer.TwistSpaceTechnology.common.material.MaterialPool;
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.GTCMRecipe;
 import com.Nxer.TwistSpaceTechnology.config.TstConfig;
@@ -20,6 +20,7 @@ import goodgenerator.items.GGMaterial;
 import gregtech.api.enums.GTValues;
 import gregtech.api.enums.ItemList;
 import gregtech.api.enums.Materials;
+import gregtech.api.enums.Mods;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.enums.TierEU;
 import gregtech.api.recipe.RecipeMaps;
@@ -185,6 +186,12 @@ public class LapotronChipRecipes {
             .duration(20 * 60)
             .addTo(RecipeMaps.laserEngraverRecipes);
 
+        ItemStack meteoricSingularity = getModItem(
+            Mods.EternalSingularity,
+            "combined_singularity",
+            1,
+            6,
+            "Meteoric Singularity");
         GTValues.RA.stdBuilder()
             .itemInputs(
                 GTCMItemList.EngravedEnergyExposedChip.get(1),
@@ -193,7 +200,7 @@ public class LapotronChipRecipes {
                 GTOreDictUnificator.get(OrePrefixes.foil, Materials.InfinityCatalyst, 16),
 
                 GTOreDictUnificator.get(OrePrefixes.plateSuperdense, Materials.EnergeticAlloy, 1),
-                ModItemHandler.EternalSingularity.MeteoricSingularity.get(1),
+                meteoricSingularity.copy(),
                 GTOreDictUnificator.get(OrePrefixes.foil, Materials.StellarAlloy, 16),
                 MaterialsAlloy.LAURENIUM.getFoil(16))
             .fluidInputs(
@@ -215,7 +222,7 @@ public class LapotronChipRecipes {
                 MaterialsElements.STANDALONE.ASTRAL_TITANIUM.getFoil(8),
 
                 GTOreDictUnificator.get(OrePrefixes.plateSuperdense, Materials.EnergeticAlloy, 1),
-                ModItemHandler.EternalSingularity.MeteoricSingularity.get(1),
+                meteoricSingularity.copy(),
                 MaterialsElements.STANDALONE.RHUGNOR.getFoil(8),
                 GTOreDictUnificator.get(OrePrefixes.foil, Materials.Rubidium, 8))
             .fluidInputs(
@@ -237,7 +244,7 @@ public class LapotronChipRecipes {
                 GTOreDictUnificator.get(OrePrefixes.foil, Materials.BlackDwarfMatter, 4),
 
                 GTOreDictUnificator.get(OrePrefixes.plateSuperdense, Materials.EnergeticAlloy, 1),
-                ModItemHandler.EternalSingularity.MeteoricSingularity.get(1),
+                meteoricSingularity.copy(),
                 GTOreDictUnificator.get(OrePrefixes.foil, Materials.Creon, 4),
                 MaterialsAlloy.TRINIUM_REINFORCED_STEEL.getFoil(4))
             .fluidInputs(
@@ -276,6 +283,12 @@ public class LapotronChipRecipes {
             .duration(20 * 120)
             .addTo(RecipeMaps.laserEngraverRecipes);
 
+        ItemStack nitronicSingularity = getModItem(
+            Mods.EternalSingularity,
+            "combined_singularity",
+            1,
+            0,
+            "Nitronic Singularity");
         GTValues.RA.stdBuilder()
             .itemInputs(
                 GTCMItemList.EngravedLaptronExposedChip.get(1),
@@ -284,7 +297,7 @@ public class LapotronChipRecipes {
                 MaterialsElements.STANDALONE.CELESTIAL_TUNGSTEN.getFoil(16),
 
                 GTOreDictUnificator.get(OrePrefixes.plateSuperdense, Materials.VibrantAlloy, 1),
-                ModItemHandler.EternalSingularity.NitronicSingularity.get(1),
+                nitronicSingularity.copy(),
                 MaterialsElements.STANDALONE.CHRONOMATIC_GLASS.getFoil(16),
                 GTOreDictUnificator.get(OrePrefixes.foil, Materials.DeepIron, 16))
             .fluidInputs(
@@ -306,7 +319,7 @@ public class LapotronChipRecipes {
                 GTOreDictUnificator.get(OrePrefixes.foil, Materials.WhiteDwarfMatter, 8),
 
                 GTOreDictUnificator.get(OrePrefixes.plateSuperdense, Materials.VibrantAlloy, 1),
-                ModItemHandler.EternalSingularity.NitronicSingularity.get(1),
+                nitronicSingularity.copy(),
                 GTOreDictUnificator.get(OrePrefixes.foil, Materials.Mellion, 8),
                 GGMaterial.tairitsu.get(OrePrefixes.foil, 8))
             .fluidInputs(
@@ -328,7 +341,7 @@ public class LapotronChipRecipes {
                 GTOreDictUnificator.get(OrePrefixes.foil, Materials.Universium, 4),
 
                 GTOreDictUnificator.get(OrePrefixes.plateSuperdense, Materials.VibrantAlloy, 1),
-                ModItemHandler.EternalSingularity.NitronicSingularity.get(1),
+                nitronicSingularity.copy(),
                 GGMaterial.metastableOganesson.get(OrePrefixes.foil, 4),
                 MaterialsAlloy.QUANTUM.getFoil(4))
             .fluidInputs(

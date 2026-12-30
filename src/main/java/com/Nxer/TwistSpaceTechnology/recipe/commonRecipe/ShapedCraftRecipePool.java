@@ -21,6 +21,7 @@ import gregtech.api.enums.ItemList;
 import gregtech.api.enums.Materials;
 import gregtech.api.enums.OreDictNames;
 import gregtech.api.enums.OrePrefixes;
+import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTOreDictUnificator;
 import gtPlusPlus.core.material.MaterialsAlloy;
 import wanion.avaritiaddons.block.extremeautocrafter.BlockExtremeAutoCrafter;
@@ -111,5 +112,12 @@ public class ShapedCraftRecipePool {
         }
 
         addCraftingRecipe(GTCMItemList.ResearchOnAAL.get(1), new Object[] { "X", 'X', GGItemList.AdvAssLine.get(1) });
+
+        // Garden of Grind field generator
+        addCraftingRecipe(
+            ItemList.Field_Generator_LV.get(1L),
+            GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
+            new Object[] { "WCW", "CGC", "WCW", 'G', OrePrefixes.plate.get(Materials.EnderPearl), 'C',
+                OrePrefixes.circuit.get(Materials.HV), 'W', OrePrefixes.plate.get(Materials.BlueSteel) });
     }
 }

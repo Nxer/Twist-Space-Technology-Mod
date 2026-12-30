@@ -1,6 +1,7 @@
 package com.Nxer.TwistSpaceTechnology.common.machine;
 
 import static bartworks.common.loaders.ItemRegistry.bw_realglas;
+import static com.Nxer.TwistSpaceTechnology.common.api.ModBlocksHandler.getModBlock;
 import static com.Nxer.TwistSpaceTechnology.common.init.TstBlocks.MetaBlockCasing01;
 import static com.Nxer.TwistSpaceTechnology.common.init.TstBlocks.MetaBlockCasing02;
 import static com.Nxer.TwistSpaceTechnology.common.machine.EcoSphere.EcoSphereFluidAreaHandler.FluidArea.LOWER_SOURCE;
@@ -52,7 +53,6 @@ import org.apache.commons.lang3.tuple.Pair;
 import org.jetbrains.annotations.NotNull;
 
 import com.Nxer.TwistSpaceTechnology.common.GTCMItemList;
-import com.Nxer.TwistSpaceTechnology.common.api.ModBlocksHandler;
 import com.Nxer.TwistSpaceTechnology.common.init.TstItems;
 import com.Nxer.TwistSpaceTechnology.common.machine.EcoSphere.EcoSphereFluidAreaHandler;
 import com.Nxer.TwistSpaceTechnology.common.machine.EcoSphere.EcoSphereModeResult;
@@ -86,8 +86,10 @@ import com.gtnewhorizon.structurelib.structure.IStructureElement;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
 
+import forestry.plugins.PluginCore;
 import gregtech.api.GregTechAPI;
 import gregtech.api.enums.Materials;
+import gregtech.api.enums.Mods;
 import gregtech.api.enums.TAE;
 import gregtech.api.interfaces.IHatchElement;
 import gregtech.api.interfaces.INEIPreviewModifier;
@@ -296,6 +298,7 @@ public class TST_EcoSphereSimulator extends GTCM_MultiMachineBase<TST_EcoSphereS
                     -1,
                     (machine, tier) -> machine.glassTier = tier,
                     machine -> machine.glassTier));
+            Block greenScreen = getModBlock(Mods.ExtraUtilities, "greenscreen").block();
             STRUCTURE_DEFINITION = StructureDefinition.<TST_EcoSphereSimulator>builder()
                 .addShape(STRUCTURE_PIECE_MAIN, transpose(shape))
                 .addShape(STRUCTURE_PIECE_MAIN1, transpose(shape2))
@@ -316,32 +319,20 @@ public class TST_EcoSphereSimulator extends GTCM_MultiMachineBase<TST_EcoSphereS
                 .addElement('H', ofBlock(ModBlocks.blockCasings2Misc, 15))
                 .addElement('h', ofBlock(MetaBlockCasing01, 13))
                 .addElement('I', ofBlock(ModBlocks.blockCasingsTieredGTPP, 8))
-                .addElement(
-                    'J',
-                    ofBlock(ModBlocksHandler.BlockTranslucent.getLeft(), ModBlocksHandler.BlockTranslucent.getRight()))
+                .addElement('J', getModBlock(Mods.Automagy, "blockTranslucent").ofBlock())
                 .addElement('j', ofBlock(seaLamp, 0))
-                .addElement(
-                    'K',
-                    ofBlock(ModBlocksHandler.AirCrystalBlock.getLeft(), ModBlocksHandler.AirCrystalBlock.getRight()))
-                .addElement(
-                    'L',
-                    ofBlock(
-                        ModBlocksHandler.WaterCrystalBlock.getLeft(),
-                        ModBlocksHandler.WaterCrystalBlock.getRight()))
-                .addElement(
-                    'M',
-                    ofBlock(
-                        ModBlocksHandler.EarthCrystalBlock.getLeft(),
-                        ModBlocksHandler.EarthCrystalBlock.getRight()))
-                .addElement('N', ofBlock(ModBlocksHandler.soil.getLeft(), ModBlocksHandler.soil.getRight()))
+                .addElement('K', getModBlock(Mods.ThaumicBases, "crystalBlock").ofBlock())
+                .addElement('L', getModBlock(Mods.ThaumicBases, "crystalBlock", 2).ofBlock())
+                .addElement('M', getModBlock(Mods.ThaumicBases, "crystalBlock", 3).ofBlock())
+                .addElement('N', ofBlock(PluginCore.blocks.soil, 0))
                 .addElement(
                     'O',
                     withChannel(
                         "lightscreen",
                         ofBlocksTiered(
-                            (block, meta) -> block == ModBlocksHandler.GreenScreen ? 0 : null,
+                            (block, meta) -> block == greenScreen ? 0 : null,
                             IntStream.range(0, 16)
-                                .mapToObj(meta -> Pair.of(ModBlocksHandler.GreenScreen, meta))
+                                .mapToObj(meta -> Pair.of(greenScreen, meta))
                                 .collect(toList()),
                             -1,
                             (machine, tier) -> {},

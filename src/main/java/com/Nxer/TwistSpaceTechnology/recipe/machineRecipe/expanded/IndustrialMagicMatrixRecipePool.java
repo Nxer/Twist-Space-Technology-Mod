@@ -1,5 +1,6 @@
 package com.Nxer.TwistSpaceTechnology.recipe.machineRecipe.expanded;
 
+import static com.Nxer.TwistSpaceTechnology.common.api.ModBlocksHandler.getModBlock;
 import static fox.spiteful.avaritia.items.LudicrousItems.bigPearl;
 import static gregtech.api.enums.TierEU.RECIPE_LV;
 import static gregtech.api.enums.TierEU.RECIPE_LuV;
@@ -21,7 +22,6 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 
-import com.Nxer.TwistSpaceTechnology.common.api.ModBlocksHandler;
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.GTCMRecipe;
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.metadata.IndustrialMagicMatrixRecipeIndexKey;
 import com.Nxer.TwistSpaceTechnology.system.Thaumcraft.TCRecipeTools;
@@ -141,7 +141,7 @@ public class IndustrialMagicMatrixRecipePool {
         GTValues.RA.stdBuilder()
             .clearInvalid()
             .itemInputs(new ItemStack(blockCosmeticSolid, 8, 6), new ItemStack(itemShard, 1, 6))
-            .itemOutputs(new ItemStack(ModBlocksHandler.BlockCrystalDeep.getLeft(), 8))
+            .itemOutputs(getModBlock(Mods.ThaumicHorizons, "crystalDeep").stack(8))
             .fluidInputs(Materials.Thaumium.getMolten(144))
             .duration(20)
             .eut(RECIPE_LV)

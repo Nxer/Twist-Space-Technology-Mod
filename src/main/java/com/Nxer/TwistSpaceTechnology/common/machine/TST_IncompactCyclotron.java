@@ -15,11 +15,10 @@ import static gregtech.api.enums.HatchElement.OutputBus;
 import static gregtech.api.enums.HatchElement.OutputHatch;
 import static gregtech.api.enums.Textures.BlockIcons.casingTexturePages;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
+import static gtPlusPlus.core.block.base.BlockBaseModular.getMaterialBlock;
 
 import java.util.List;
-import java.util.Objects;
 
-import net.minecraft.block.Block;
 import net.minecraft.item.ItemStack;
 import net.minecraftforge.common.util.ForgeDirection;
 
@@ -44,6 +43,8 @@ import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.util.MultiblockTooltipBuilder;
+import gtPlusPlus.core.block.base.BasicBlock;
+import gtPlusPlus.core.material.MaterialsAlloy;
 import gtPlusPlus.xmod.gregtech.common.blocks.textures.TexturesGtBlock;
 
 @SkipGenerateDescription
@@ -111,9 +112,7 @@ public class TST_IncompactCyclotron extends GTCM_MultiMachineBase<TST_IncompactC
             STRUCTURE_DEFINITION = StructureDefinition.<TST_IncompactCyclotron>builder()
                 .addShape(STRUCTURE_PIECE_MAIN, transpose(shapeMain))
                 .addElement('A', BorosilicateGlass.ofBoroGlass(10))
-                .addElement(
-                    'B',
-                    ofBlock(Objects.requireNonNull(Block.getBlockFromName("miscutils:blockFrameGtQuantum")), 0))
+                .addElement('B', ofBlock(getMaterialBlock(MaterialsAlloy.QUANTUM, BasicBlock.BlockTypes.FRAME), 0))
                 .addElement('C', ofBlock(MetaBlockCasing01, 12))
                 .addElement('D', ofBlock(MetaBlockCasing01, 11))
                 .addElement(

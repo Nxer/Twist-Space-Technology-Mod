@@ -1,7 +1,6 @@
 package com.Nxer.TwistSpaceTechnology.common.machine;
 
-import static com.Nxer.TwistSpaceTechnology.common.api.ModBlocksHandler.BlockArcane_1;
-import static com.Nxer.TwistSpaceTechnology.common.api.ModBlocksHandler.BlockArcane_4;
+import static com.Nxer.TwistSpaceTechnology.common.api.ModBlocksHandler.getModBlock;
 import static com.Nxer.TwistSpaceTechnology.util.AspectLevelCalculator.computeAspectLevel;
 import static com.Nxer.TwistSpaceTechnology.util.AspectLevelCalculator.computeAspectSynthesisTime;
 import static com.Nxer.TwistSpaceTechnology.util.ItemEssentiaHelper.createCrystal;
@@ -10,7 +9,6 @@ import static com.Nxer.TwistSpaceTechnology.util.ItemEssentiaHelper.readAspectFr
 import static com.Nxer.TwistSpaceTechnology.util.TSTStructureUtility.ofAccurateTile;
 import static com.Nxer.TwistSpaceTechnology.util.TSTStructureUtility.ofAccurateTileAdder;
 import static com.Nxer.TwistSpaceTechnology.util.TSTStructureUtility.ofAccurateTileExt;
-import static com.Nxer.TwistSpaceTechnology.util.TSTStructureUtility.ofVariableBlock;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.Structure.textSpace;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTTooltipCredit.Role.AUTHOR;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTTooltipCredit.Role.MAINTAINER;
@@ -82,6 +80,7 @@ import emt.tile.TileElectricCloud;
 import goodgenerator.blocks.tileEntity.MTEEssentiaOutputHatch;
 import goodgenerator.loader.Loaders;
 import gregtech.api.GregTechAPI;
+import gregtech.api.enums.Mods;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity.SkipGenerateDescription;
@@ -229,11 +228,12 @@ public class TST_SkypiercerTower extends GTCM_MultiMachineBase<TST_SkypiercerTow
     @Override
     public IStructureDefinition<TST_SkypiercerTower> getStructureDefinition() {
         if (multiDefinition == null) {
+            var arcane1 = getModBlock(Mods.Chisel, "arcane", 1);
             var channel = "chisel";
             var list = ImmutableList.of(
                 TSTUtils.newItemWithMeta(blockCosmeticSolid, 6),
-                TSTUtils.newItemWithMeta(BlockArcane_1.getLeft(), BlockArcane_1.getRight()),
-                TSTUtils.newItemWithMeta(BlockArcane_4.getLeft(), BlockArcane_4.getRight()));
+                arcane1.stack(1),
+                getModBlock(Mods.Chisel, "arcane", 4).stack(1));
             this.multiDefinition = StructureDefinition.<TST_SkypiercerTower>builder()
                 .addShape(STRUCTURE_PIECE_MAIN, transpose(shapeMain))
                 .addShape(STRUCTURE_PIECE_RINGS, transpose(shapeRings))
@@ -265,7 +265,7 @@ public class TST_SkypiercerTower extends GTCM_MultiMachineBase<TST_SkypiercerTow
                 .addElement('D', ofBlockAnyMeta(Blocks.iron_block, 1))
                 .addElement('E', ofBlock(blockMetalDevice, 9))
                 .addElement('F', ofBlock(ConfigBlocks.blockCosmeticOpaque, 2))
-                .addElement('G', ofVariableBlock(channel, BlockArcane_1.getLeft(), BlockArcane_1.getRight(), list))
+                .addElement('G', arcane1.ofVariableBlock(channel, list))
                 .addElement('H', ofBlock(ModBlocks.seaLamp, 0))
                 .addElement('I', ofAccurateTile(TileCrucible.class, blockMetalDevice, 0))
                 .addElement('J', ofBlock(ConfigBlocks.blockCosmeticOpaque, 2))

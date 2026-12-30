@@ -1,12 +1,13 @@
 package com.Nxer.TwistSpaceTechnology.recipe.machineRecipe.original;
 
+import static com.Nxer.TwistSpaceTechnology.common.api.ModItemHandler.ModItem.getModItem;
 import static gregtech.api.util.GTRecipeConstants.COIL_HEAT;
 import static gregtech.api.util.GTUtility.copyAmount;
 
 import net.minecraft.item.ItemStack;
 import net.minecraftforge.fluids.FluidStack;
 
-import com.Nxer.TwistSpaceTechnology.common.api.ModItemHandler;
+import com.Nxer.TwistSpaceTechnology.common.GTCMItemList;
 import com.Nxer.TwistSpaceTechnology.common.material.MaterialPool;
 import com.Nxer.TwistSpaceTechnology.common.material.MaterialsTST;
 import com.Nxer.TwistSpaceTechnology.config.TstConfig;
@@ -15,6 +16,7 @@ import goodgenerator.items.GGMaterial;
 import gregtech.api.enums.GTValues;
 import gregtech.api.enums.ItemList;
 import gregtech.api.enums.Materials;
+import gregtech.api.enums.Mods;
 import gregtech.api.enums.TierEU;
 import gregtech.api.interfaces.IRecipeMap;
 import gregtech.api.recipe.RecipeMaps;
@@ -139,13 +141,13 @@ public class DTPFRecipePool {
 
         final int[] Hypogen_eut = { 500_000_000, 1_000_000_000, 1_500_000_000, 2_000_000_000 };
 
-        // Infinity
-        {
-            final ItemStack InfiniteCatalyst = ModItemHandler.getInfinityCatalyst(1);
-
+        // Infinity and Infinity Bee comb require a real catalyst, never the missing-item placeholder.
+        final ItemStack infinityCatalyst = Mods.Avaritia.isModLoaded() ? getModItem(Mods.Avaritia.ID, "Resource", 1, 5)
+            : null;
+        if (infinityCatalyst != null && !GTCMItemList.TestItem0.equal(infinityCatalyst)) {
             for (int i = 0; i < Coils.length; i++) {
                 GTValues.RA.stdBuilder()
-                    .itemInputs(copyAmount(64 / multiply[i], InfiniteCatalyst), GTUtility.getIntegratedCircuit(5))
+                    .itemInputs(copyAmount(64 / multiply[i], infinityCatalyst), GTUtility.getIntegratedCircuit(5))
                     .fluidInputs(
                         Catalysts[i + 1].getFluid(Infinity_catalyst[i]),
                         Materials.CosmicNeutronium.getMolten(1_152 / multiply[i]),
@@ -163,7 +165,7 @@ public class DTPFRecipePool {
             for (int i = 0; i < Coils.length; i++) {
                 GTValues.RA.stdBuilder()
                     .itemInputs(
-                        copyAmount(32 / multiply[i], InfiniteCatalyst),
+                        copyAmount(32 / multiply[i], infinityCatalyst),
                         GTBees.combs.getStackForType(CombType.INFINITY, 64 / multiply[i]),
                         GTUtility.getIntegratedCircuit(6))
                     .fluidInputs(

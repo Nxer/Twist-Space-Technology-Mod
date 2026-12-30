@@ -1,8 +1,7 @@
 package com.Nxer.TwistSpaceTechnology.common.machine;
 
-import static com.Nxer.TwistSpaceTechnology.common.api.ModBlocksHandler.HorizontalDirt;
+import static com.Nxer.TwistSpaceTechnology.common.api.ModBlocksHandler.getModBlock;
 import static com.Nxer.TwistSpaceTechnology.common.api.ModItemHandler.ModItem.getModItem;
-import static com.Nxer.TwistSpaceTechnology.util.TSTStructureUtility.ofVariableBlock;
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.transpose;
@@ -138,17 +137,14 @@ public class GT_TileEntity_MegaBrickedBlastFurnace extends GTCM_MultiMachineBase
     @Override
     public IStructureDefinition<GT_TileEntity_MegaBrickedBlastFurnace> getStructureDefinition() {
         if (STRUCTURE_DEFINITION == null) {
+            var horizontalDirt = getModBlock(Mods.Chisel, "dirt", 9);
             STRUCTURE_DEFINITION = StructureDefinition.<GT_TileEntity_MegaBrickedBlastFurnace>builder()
                 .addShape(STRUCTURE_PIECE_MAIN, transpose(structure_string))
                 .addElement(
                     'C',
-                    ofVariableBlock(
+                    horizontalDirt.ofVariableBlock(
                         "chisel",
-                        HorizontalDirt.getLeft(),
-                        HorizontalDirt.getRight(),
-                        ImmutableList.of(
-                            TSTUtils.newItemWithMeta(HorizontalDirt.getLeft(), HorizontalDirt.getRight()),
-                            TSTUtils.newItemWithMeta(Blocks.dirt, 0))))
+                        ImmutableList.of(horizontalDirt.stack(1), TSTUtils.newItemWithMeta(Blocks.dirt, 0))))
                 .addElement(
                     'b',
                     buildHatchAdder(GT_TileEntity_MegaBrickedBlastFurnace.class).atLeast(InputBus, OutputBus)

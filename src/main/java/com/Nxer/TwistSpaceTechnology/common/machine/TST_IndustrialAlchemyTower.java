@@ -1,14 +1,7 @@
 package com.Nxer.TwistSpaceTechnology.common.machine;
 
-import static com.Nxer.TwistSpaceTechnology.common.api.ModBlocksHandler.BlockArcane_1;
-import static com.Nxer.TwistSpaceTechnology.common.api.ModBlocksHandler.BlockArcane_4;
-import static com.Nxer.TwistSpaceTechnology.common.api.ModBlocksHandler.BlockTranslucent;
-import static com.Nxer.TwistSpaceTechnology.common.api.ModBlocksHandler.BlockTravelAnchor;
-import static com.Nxer.TwistSpaceTechnology.common.api.ModBlocksHandler.CarvedEminenceStone;
-import static com.Nxer.TwistSpaceTechnology.common.api.ModBlocksHandler.EldritchArk;
-import static com.Nxer.TwistSpaceTechnology.common.api.ModBlocksHandler.FieryBlock;
+import static com.Nxer.TwistSpaceTechnology.common.api.ModBlocksHandler.getModBlock;
 import static com.Nxer.TwistSpaceTechnology.util.TSTStructureUtility.StructureDefinitionBuilder;
-import static com.Nxer.TwistSpaceTechnology.util.TSTStructureUtility.ofAccurateBlockAdder;
 import static com.Nxer.TwistSpaceTechnology.util.TSTStructureUtility.ofAccurateTile;
 import static com.Nxer.TwistSpaceTechnology.util.TSTStructureUtility.ofAccurateTileAdder;
 import static com.Nxer.TwistSpaceTechnology.util.TSTStructureUtility.ofAccurateTileExt;
@@ -51,9 +44,6 @@ import java.util.Objects;
 
 import javax.annotation.Nonnull;
 
-import net.minecraft.block.Block;
-import net.minecraft.block.ITileEntityProvider;
-import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
@@ -84,7 +74,9 @@ import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureUtility;
 
+import crazypants.enderio.EnderIO;
 import emt.tile.TileElectricCloud;
+import gregtech.api.enums.Mods;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity.SkipGenerateDescription;
@@ -112,6 +104,7 @@ import thaumcraft.common.tiles.TileOwned;
 import thaumicenergistics.common.blocks.BlockEnum;
 import thaumicenergistics.common.storage.EnumEssentiaStorageTypes;
 import thaumicenergistics.common.tiles.TileInfusionProvider;
+import twilightforest.block.TFBlocks;
 
 @SkipGenerateDescription
 public class TST_IndustrialAlchemyTower extends GTCM_MultiMachineBase<TST_IndustrialAlchemyTower> {
@@ -185,11 +178,12 @@ public class TST_IndustrialAlchemyTower extends GTCM_MultiMachineBase<TST_Indust
     @Override
     public IStructureDefinition<TST_IndustrialAlchemyTower> getStructureDefinition() {
         if (STRUCTURE_DEFINITION == null) {
+            var translucentBlock = getModBlock(Mods.Automagy, "blockTranslucent");
+            var arcane1 = getModBlock(Mods.Chisel, "arcane", 1);
+            var arcane4 = getModBlock(Mods.Chisel, "arcane", 4);
             var channel = "chisel";
-            var list = ImmutableList.of(
-                TSTUtils.newItemWithMeta(blockCosmeticSolid, 6),
-                TSTUtils.newItemWithMeta(BlockArcane_1.getLeft(), BlockArcane_1.getRight()),
-                TSTUtils.newItemWithMeta(BlockArcane_4.getLeft(), BlockArcane_4.getRight()));
+            var list = ImmutableList
+                .of(TSTUtils.newItemWithMeta(blockCosmeticSolid, 6), arcane1.stack(1), arcane4.stack(1));
             STRUCTURE_DEFINITION = StructureDefinitionBuilder(TST_IndustrialAlchemyTower.class)
                 .addShape(STRUCTURE_PIECE_MAIN, transpose(shape))
                 .addElement(
@@ -218,11 +212,8 @@ public class TST_IndustrialAlchemyTower extends GTCM_MultiMachineBase<TST_Indust
                             TST_IndustrialAlchemyTower::addInfusionProvider,
                             BlockEnum.INFUSION_PROVIDER.getBlock(),
                             0),
-                        ofAccurateBlockAdder(
-                            TST_IndustrialAlchemyTower::addTravelAnchor,
-                            BlockTravelAnchor.getLeft(),
-                            BlockTravelAnchor.getRight())))
-                .addElement('C', ofBlock(FieryBlock.getLeft(), FieryBlock.getRight()))
+                        ofBlock(EnderIO.blockTravelPlatform, 0)))
+                .addElement('C', ofBlock(TFBlocks.fieryMetalStorage, 0))
                 .addElement(
                     'D',
                     ofChain(
@@ -235,12 +226,12 @@ public class TST_IndustrialAlchemyTower extends GTCM_MultiMachineBase<TST_Indust
                 .addElement('I', ofBlockStrictExt(blockSlabStone, 8, blockSlabStone, 0))
                 .addElement('J', ofBlock(blockMetalDevice, 3))
                 .addElement('K', ofBlock(blockMetalDevice, 9))
-                .addElement('L', ofBlock(BlockTranslucent.getLeft(), BlockTranslucent.getRight()))
-                .addElement('M', ofBlock(BlockTranslucent.getLeft(), BlockTranslucent.getRight()))
-                .addElement('N', ofVariableBlock(channel, BlockArcane_1.getLeft(), BlockArcane_1.getRight(), list))
-                .addElement('O', ofVariableBlock(channel, BlockArcane_4.getLeft(), BlockArcane_4.getRight(), list))
-                .addElement('P', ofBlock(EldritchArk.getLeft(), EldritchArk.getRight()))
-                .addElement('Q', ofBlock(CarvedEminenceStone.getLeft(), CarvedEminenceStone.getRight()))
+                .addElement('L', translucentBlock.ofBlock())
+                .addElement('M', translucentBlock.ofBlock())
+                .addElement('N', arcane1.ofVariableBlock(channel, list))
+                .addElement('O', arcane4.ofVariableBlock(channel, list))
+                .addElement('P', getModBlock(Mods.ThaumicBases, "eldritchArk").ofBlock())
+                .addElement('Q', getModBlock(Mods.ExtraUtilities, "decorativeBlock1", 14).ofBlock())
                 .addElement('R', ofAccurateTile(TileCrucible.class, blockMetalDevice, 0))
                 .addElement(
                     'S',
@@ -481,14 +472,6 @@ public class TST_IndustrialAlchemyTower extends GTCM_MultiMachineBase<TST_Indust
     private String getPlayName() {
         return this.getBaseMetaTileEntity()
             .getOwnerName();
-    }
-
-    public boolean addTravelAnchor(Block block, int meta) {
-        if (block instanceof ITileEntityProvider) {
-            return block.getClass()
-                .getSimpleName()
-                .equals("BlockTravelAnchor");
-        } else return block == Blocks.stone; // dev environment subs
     }
 
     public boolean addCosmeticOpaque(TileEntity tileEntity) {

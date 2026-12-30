@@ -1,10 +1,7 @@
 package com.Nxer.TwistSpaceTechnology.common.machine;
 
 import static WayofTime.alchemicalWizardry.ModBlocks.blockLifeEssence;
-import static com.Nxer.TwistSpaceTechnology.common.api.ModBlocksHandler.BloodInfusedDiamondBlock;
-import static com.Nxer.TwistSpaceTechnology.common.api.ModBlocksHandler.BloodInfusedGlowstone;
-import static com.Nxer.TwistSpaceTechnology.common.api.ModBlocksHandler.BloodInfusedIronBlock;
-import static com.Nxer.TwistSpaceTechnology.common.api.ModBlocksHandler.ChiselBeacon_1;
+import static com.Nxer.TwistSpaceTechnology.common.api.ModBlocksHandler.getModBlock;
 import static com.Nxer.TwistSpaceTechnology.common.init.TstBlocks.MetaBlockCasing02;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.Structure.getBlueprintWithDot;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.Structure.textAroundController;
@@ -531,13 +528,13 @@ public class TST_BloodyHell extends GTCM_MultiMachineBase<TST_BloodyHell>
                             (x) -> { x.tbSpeedRuneCount += 1; },
                             ofBlockAnyMeta(TstBlocks.TimeBendingSpeedRune))))
                 .addElement('H', ofBlockAnyMeta(ModBlocks.largeBloodStoneBrick))
-                .addElement('I', ofBlock(BloodInfusedIronBlock.getLeft(), BloodInfusedIronBlock.getRight()))
+                .addElement('I', getModBlock(Mods.BloodArsenal, "blood_infused_iron_block").ofBlock())
                 .addElement('J', ofBlockAnyMeta(ModBlocks.blockCrystal))
-                .addElement('K', ofBlock(BloodInfusedGlowstone.getLeft(), BloodInfusedGlowstone.getRight()))
-                .addElement('L', ofBlock(BloodInfusedDiamondBlock.getLeft(), BloodInfusedDiamondBlock.getRight()))
+                .addElement('K', getModBlock(Mods.BloodArsenal, "blood_infused_glowstone").ofBlock())
+                .addElement('L', getModBlock(Mods.BloodArsenal, "blood_infused_diamond_block").ofBlock())
                 .addElement(
                     'M',
-                    Mods.Chisel.isModLoaded() ? ofBlock(ChiselBeacon_1.getLeft(), ChiselBeacon_1.getRight())
+                    Mods.Chisel.isModLoaded() ? getModBlock(Mods.Chisel, "beacon", 1).ofBlock()
                         : TSTStructureUtility.CommonElements.BlockBeacon.get())
                 .addElement(
                     'N',

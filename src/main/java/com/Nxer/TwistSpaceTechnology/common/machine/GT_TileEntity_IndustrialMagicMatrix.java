@@ -1,5 +1,6 @@
 package com.Nxer.TwistSpaceTechnology.common.machine;
 
+import static com.Nxer.TwistSpaceTechnology.common.api.ModBlocksHandler.getModBlock;
 import static com.Nxer.TwistSpaceTechnology.common.misc.StructureErrorDefs.SimpleStructureErrors.internal_structure_issue;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.Structure.textSpace;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTTooltipCredit.Role.AUTHOR;
@@ -51,7 +52,6 @@ import org.apache.commons.lang3.tuple.Pair;
 import org.jetbrains.annotations.NotNull;
 
 import com.Nxer.TwistSpaceTechnology.common.GTCMItemList;
-import com.Nxer.TwistSpaceTechnology.common.api.ModBlocksHandler;
 import com.Nxer.TwistSpaceTechnology.common.machine.MachineTexture.TSTControllerTextures;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_MultiMachineBase;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.processingLogics.GTCM_ProcessingLogic;
@@ -76,6 +76,7 @@ import com.gtnewhorizon.structurelib.structure.StructureUtility;
 
 import gregtech.api.GregTechAPI;
 import gregtech.api.enums.Materials;
+import gregtech.api.enums.Mods;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity.SkipGenerateDescription;
@@ -304,49 +305,23 @@ public class GT_TileEntity_IndustrialMagicMatrix extends GTCM_MultiMachineBase<G
                 .addElement('E', ofBlock(blockMetalDevice, 9))
                 .addElement('F', ofBlock(BloodyThaumium.block, 0))
                 .addElement('G', ofBlock(BloodyVoid.block, 0))
-                .addElement(
-                    'H',
-                    ofBlock(ModBlocksHandler.BlockCrystalDeep.getLeft(), ModBlocksHandler.BlockCrystalDeep.getRight()))
+                .addElement('H', getModBlock(Mods.ThaumicHorizons, "crystalDeep").ofBlock())
                 .addElement('I', ofBlock(blockCosmeticSolid, 0))
                 .addElement('J', ofBlock(blockCosmeticSolid, 4))
                 .addElement('K', ofBlock(blockCosmeticSolid, 6))
                 .addElement('L', ofBlock(blockCosmeticSolid, 7))
                 .addElement('M', ofBlock(blockMetalDevice, 3))
                 .addElement('N', ofChain(ofBlock(blockCosmeticSolid, 6), ofBlock(blockStoneDevice, 6)))
-                .addElement(
-                    'O',
-                    ofBlock(ModBlocksHandler.BlockTranslucent.getLeft(), ModBlocksHandler.BlockTranslucent.getRight()))
-                .addElement(
-                    'P',
-                    ofBlock(ModBlocksHandler.AirCrystalBlock.getLeft(), ModBlocksHandler.AirCrystalBlock.getRight()))
-                .addElement(
-                    'Q',
-                    ofBlock(ModBlocksHandler.FireCrystalBlock.getLeft(), ModBlocksHandler.FireCrystalBlock.getRight()))
-                .addElement(
-                    'R',
-                    ofBlock(
-                        ModBlocksHandler.WaterCrystalBlock.getLeft(),
-                        ModBlocksHandler.WaterCrystalBlock.getRight()))
-                .addElement(
-                    'S',
-                    ofBlock(
-                        ModBlocksHandler.EarthCrystalBlock.getLeft(),
-                        ModBlocksHandler.EarthCrystalBlock.getRight()))
-                .addElement(
-                    'T',
-                    ofBlock(
-                        ModBlocksHandler.OrderCrystalBlock.getLeft(),
-                        ModBlocksHandler.OrderCrystalBlock.getRight()))
-                .addElement(
-                    'U',
-                    ofBlock(
-                        ModBlocksHandler.EntropyCrystalBlock.getLeft(),
-                        ModBlocksHandler.EntropyCrystalBlock.getRight()))
-                .addElement('V', ofBlock(ModBlocksHandler.DustBlock.getLeft(), ModBlocksHandler.DustBlock.getRight()))
-                .addElement('W', ofBlock(ModBlocksHandler.VoidBlock.getLeft(), ModBlocksHandler.VoidBlock.getRight()))
-                .addElement(
-                    'X',
-                    ofBlock(ModBlocksHandler.ThauminiteBlock.getLeft(), ModBlocksHandler.ThauminiteBlock.getRight()))
+                .addElement('O', getModBlock(Mods.Automagy, "blockTranslucent").ofBlock())
+                .addElement('P', getModBlock(Mods.ThaumicBases, "crystalBlock").ofBlock())
+                .addElement('Q', getModBlock(Mods.ThaumicBases, "crystalBlock", 1).ofBlock())
+                .addElement('R', getModBlock(Mods.ThaumicBases, "crystalBlock", 2).ofBlock())
+                .addElement('S', getModBlock(Mods.ThaumicBases, "crystalBlock", 3).ofBlock())
+                .addElement('T', getModBlock(Mods.ThaumicBases, "crystalBlock", 4).ofBlock())
+                .addElement('U', getModBlock(Mods.ThaumicBases, "crystalBlock", 5).ofBlock())
+                .addElement('V', getModBlock(Mods.ThaumicBases, "blockSalisMundus").ofBlock())
+                .addElement('W', getModBlock(Mods.ThaumicBases, "voidBlock").ofBlock())
+                .addElement('X', getModBlock(Mods.ThaumicBases, "thauminiteBlock").ofBlock())
                 .addElement(
                     'Y',
                     ofChain(
