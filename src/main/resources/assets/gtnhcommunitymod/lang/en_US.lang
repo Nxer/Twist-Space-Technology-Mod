@@ -2450,6 +2450,7 @@ tst.machine.SwelegfyrBlastFurnace.tooltip.structure.13=   §fShutdown: §bCurren
 tst.machine.SwelegfyrBlastFurnace.tooltip.structure.14=   §fRecipe Change: Tier I §60%§f, Tier II §625%-75% §f(scaled by recipe voltage) [§9Decreasing§f]
 tst.machine.SwelegfyrBlastFurnace.tooltip.structure.15=Attention: Pyrotheum's dedicated input hatch location will be changed when upgrade machine.
 tst.machine.SwelegfyrBlastFurnace.tooltip.structure.16=Pyrotheum's dedicated input hatch
+tst.machine.SwelegfyrBlastFurnace.tooltip.upgraded=§bUpgraded to Tier 2
 tst.machine.SwelegfyrBlastFurnace.waila.blazing_pyrotheum_consumption=Current Blazing Pyrotheum Cost
 tst.machine.SwelegfyrBlastFurnace.waila.current_heat=Current Heat
 tst.machine.SwelegfyrBlastFurnace.waila.max_heat=Max Heat

@@ -2450,6 +2450,7 @@ tst.machine.SwelegfyrBlastFurnace.tooltip.structure.13=   §f关机状态: §b�
 tst.machine.SwelegfyrBlastFurnace.tooltip.structure.14=   §f切换配方: 一级结构 §60%§f, 二级结构 §625%-75% §f(按配方电压折算) [§9降温§f]
 tst.machine.SwelegfyrBlastFurnace.tooltip.structure.15=注意: 升级结构后炽焱专用的输入仓位置会发生变化.
 tst.machine.SwelegfyrBlastFurnace.tooltip.structure.16=炽焱专用的输入仓
+tst.machine.SwelegfyrBlastFurnace.tooltip.upgraded=§b已升级至二级
 tst.machine.SwelegfyrBlastFurnace.waila.blazing_pyrotheum_consumption=当前炽焰消耗
 tst.machine.SwelegfyrBlastFurnace.waila.current_heat=当前炉温
 tst.machine.SwelegfyrBlastFurnace.waila.max_heat=最高炉温
