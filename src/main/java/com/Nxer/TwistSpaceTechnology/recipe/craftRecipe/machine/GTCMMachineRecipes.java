@@ -3495,26 +3495,26 @@ public class GTCMMachineRecipes {
 
         // region Nether Interface
 
-        // Controller (disabled)
-        // ItemStack teleporter = getModItem(gregtech.api.enums.Mods.EnderIO.ID, "blockTransceiver", 4,
-        // getModItem(ic2.core.IC2.MODID, "blockMachine2", 4,
-        // new ItemStack(Blocks.obsidian, 64)));
-        // GTValues.RA
-        // .stdBuilder()
-        // .itemInputs(
-        // GTUtility.getIntegratedCircuit(10),
-        // GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.Obsidian, 16),
-        // teleporter,
-        //
-        // ItemList.Field_Generator_LuV.get(4),
-        // new Object[]{OrePrefixes.circuit.get(Materials.ZPM), 16},
-        // GTOreDictUnificator.get(OrePrefixes.plateDense, Materials.Netherite, 16)
-        // )
-        // .fluidInputs(Materials.HellishMetal.getMolten(144 * 64))
-        // .itemOutputs(GTCMItemList.NetherInterface.get(1))
-        // .eut(TierEU.RECIPE_LuV)
-        // .duration(20 * 360)
-        // .addTo(assembler);
+        // Controller
+        ItemStack teleporter = getModItem(
+            Mods.EnderIO.ID,
+            "blockTransceiver",
+            4,
+            getModItem(Mods.IndustrialCraft2.ID, "blockMachine2", 4, new ItemStack(Blocks.obsidian, 64)));
+        GTValues.RA.stdBuilder()
+            .itemInputs(
+                GTUtility.getIntegratedCircuit(10),
+                GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.Obsidian, 16),
+                teleporter,
+
+                ItemList.Field_Generator_LuV.get(4),
+                new Object[] { OrePrefixes.circuit.get(Materials.ZPM), 16 },
+                GTOreDictUnificator.get(OrePrefixes.plateDense, Materials.Netherite, 16))
+            .fluidInputs(Materials.HellishMetal.getMolten(144 * 64))
+            .itemOutputs(GTCMItemList.NetherInterface.get(1))
+            .eut(RECIPE_LuV)
+            .duration(20 * 360)
+            .addTo(assembler);
 
         // Mechanically Enhanced Obsidian
         GTValues.RA.stdBuilder()
