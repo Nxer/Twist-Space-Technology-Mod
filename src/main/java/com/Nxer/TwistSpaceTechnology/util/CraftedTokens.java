@@ -26,7 +26,8 @@ public enum CraftedTokens {
     SoulEater("Soul Eater", EnumChatFormatting.DARK_RED),
     Rubigon("Rubigon", EnumChatFormatting.GREEN),
     Golter_MangusWtf("Golter & MangusWtf", EnumChatFormatting.DARK_PURPLE),
-    FJXRichard("FJXRichard", EnumChatFormatting.GOLD);
+    FJXRichard("FJXRichard", EnumChatFormatting.GOLD),
+    misscce_and_yuanhaiwu("misscce & yuanhaiwu", EnumChatFormatting.WHITE);
 
     private final String name;
     private final EnumChatFormatting color;
