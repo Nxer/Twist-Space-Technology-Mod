@@ -6,6 +6,7 @@ import static gregtech.api.metatileentity.BaseTileEntity.TOOLTIP_DELAY;
 import net.minecraft.util.EnumChatFormatting;
 
 import com.Nxer.TwistSpaceTechnology.common.machine.GeneratorMultis.TST_MegaNqReactor;
+import com.Nxer.TwistSpaceTechnology.common.machine.GeneratorMultis.meganqreactor.MegaNqRunBonus;
 import com.Nxer.TwistSpaceTechnology.common.machine.GeneratorMultis.TST_MegaNqReactor.Message;
 import com.cleanroommc.modularui.api.drawable.IKey;
 import com.cleanroommc.modularui.api.widget.IWidget;
@@ -35,13 +36,14 @@ public class TST_Gui_MegaNqReactor extends TST_Gui<TST_MegaNqReactor> {
             "megaNqOutputUnit",
             new IntSyncValue(multiblock::getOutputUnitIndex, multiblock::setOutputUnitIndex).allowC2S());
         syncManager.syncValue("megaNqBasicOutput", new IntSyncValue(multiblock::getBasicOutput));
-        syncManager.syncValue("megaNqCoolantEfficiency", new IntSyncValue(multiblock::getCachedCoolantEfficiency));
-        syncManager.syncValue("megaNqTimeMultiplier", new IntSyncValue(multiblock::getCachedTimeMultiplier));
+        syncManager.syncValue("megaNqCoolantEfficiency", new IntSyncValue(multiblock::getCoolantEfficiency));
+        syncManager.syncValue("megaNqExcitedMultiplier", new IntSyncValue(multiblock::getExcitedMultiplier));
         syncManager.syncValue("megaNqParallel", new IntSyncValue(multiblock::getParallel));
         syncManager.syncValue("megaNqOutput", new LongSyncValue(null, multiblock::getCurrentOutput));
-        syncManager.syncValue("megaNqFuelName", new StringSyncValue(multiblock::getCachedFuelName));
-        syncManager.syncValue("megaNqFuelAmount", new LongSyncValue(null, multiblock::getCachedFuelAmount));
+        syncManager.syncValue("megaNqFuelName", new StringSyncValue(multiblock::getFuelName));
+        syncManager.syncValue("megaNqFuelAmount", new LongSyncValue(null, multiblock::getFuelAmount));
         syncManager.syncValue("megaNqRuntimeBonus", new DoubleSyncValue(multiblock::getRuntimeBonus));
+        syncManager.syncValue("megaNqRunTime", new LongSyncValue(null, multiblock::getRunTimeTicks));
     }
 
     @Override
@@ -76,12 +78,13 @@ public class TST_Gui_MegaNqReactor extends TST_Gui<TST_MegaNqReactor> {
         IntSyncValue unitSyncer = syncManager.findSyncHandler("megaNqOutputUnit", IntSyncValue.class);
         IntSyncValue basicSyncer = syncManager.findSyncHandler("megaNqBasicOutput", IntSyncValue.class);
         IntSyncValue efficiencySyncer = syncManager.findSyncHandler("megaNqCoolantEfficiency", IntSyncValue.class);
-        IntSyncValue multiplierSyncer = syncManager.findSyncHandler("megaNqTimeMultiplier", IntSyncValue.class);
+        IntSyncValue multiplierSyncer = syncManager.findSyncHandler("megaNqExcitedMultiplier", IntSyncValue.class);
         IntSyncValue parallelSyncer = syncManager.findSyncHandler("megaNqParallel", IntSyncValue.class);
         LongSyncValue outputSyncer = syncManager.findSyncHandler("megaNqOutput", LongSyncValue.class);
         StringSyncValue fuelNameSyncer = syncManager.findSyncHandler("megaNqFuelName", StringSyncValue.class);
         LongSyncValue fuelAmountSyncer = syncManager.findSyncHandler("megaNqFuelAmount", LongSyncValue.class);
         DoubleSyncValue bonusSyncer = syncManager.findSyncHandler("megaNqRuntimeBonus", DoubleSyncValue.class);
+        LongSyncValue runTimeSyncer = syncManager.findSyncHandler("megaNqRunTime", LongSyncValue.class);
 
         ListWidget<IWidget, ?> terminal = super.createTerminalTextWidget(syncManager, parent);
         // 插到终端文本最上方，避免结构错误/停机原因过长时被挤出可视区域
@@ -118,10 +121,17 @@ public class TST_Gui_MegaNqReactor extends TST_Gui<TST_MegaNqReactor> {
                     + String.format("%.2f", bonusSyncer.getDoubleValue())
                     + "x"
                     + EnumChatFormatting.RESET));
+        IWidget runTimeLine = createInfoLine(
+            IKey.dynamic(
+                () -> Message.GUI_RUNNING_TIME.tr() + " "
+                    + EnumChatFormatting.GOLD
+                    + MegaNqRunBonus.format(runTimeSyncer.getLongValue())
+                    + EnumChatFormatting.RESET));
         terminal.addChild(outputLine, 0);
         terminal.addChild(breakdownLine, 1);
         terminal.addChild(fuelLine, 2);
         terminal.addChild(bonusLine, 3);
+        terminal.addChild(runTimeLine, 4);
         return terminal;
     }
 
@@ -140,8 +150,8 @@ public class TST_Gui_MegaNqReactor extends TST_Gui<TST_MegaNqReactor> {
         return amount + " A " + TST_MegaNqReactor.OUTPUT_UNIT_NAMES[unitIndex];
     }
 
-    private static String formatBreakdown(int basicOutput, int efficiency, int multiplier, int parallel, double bonus,
-        int unitIndex) {
+    private static String formatBreakdown(int basicOutput, int efficiency, int excitedMultiplier, int parallel,
+        double bonus, int unitIndex) {
         return "= " + formatNumber(basicOutput)
             + " EU/t ("
             + Message.GUI_OUTPUT_BASE.tr()
@@ -150,7 +160,7 @@ public class TST_Gui_MegaNqReactor extends TST_Gui<TST_MegaNqReactor> {
             + "% ("
             + Message.GUI_OUTPUT_EFFICIENCY.tr()
             + ") * "
-            + multiplier
+            + excitedMultiplier
             + " ("
             + Message.GUI_OUTPUT_COEFFICIENT.tr()
             + ") * "

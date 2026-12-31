@@ -219,6 +219,8 @@ public enum GTCMItemList {
     MeteorMinerSchematic2,
     MeteorMinerSchematic3,
 
+    MiracleTopCompletionUpgradeChip,
+
     // endregion
 
     // region Blocks
@@ -265,6 +267,11 @@ public enum GTCMItemList {
     NeutroniumSupportCasing,
     EnergyFluxContainmentGlass,
     Laser_Beacon,
+    GravityConstrictor,
+    ForceFieldBoundaryConstrictor,
+    GravityBeam,
+    GravitySingularity,
+    GravityIris,
     // endregion
 
     // region Machines

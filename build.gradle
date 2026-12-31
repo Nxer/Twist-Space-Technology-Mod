@@ -34,6 +34,12 @@ def machineConfigs = tasks.register("generateMachineConfigs", GenerateMachineCon
 
 sourceSets.main.java.srcDir(machineConfigs.flatMap { it.outputDirectory })
 
+// JOML only reaches main as a compile-only transitive of Angelica, so unit tests of matrix math need it explicitly.
+// Its POM drags in a Kotlin stdlib that is irrelevant here and only cached with a running proxy, hence non-transitive.
+dependencies {
+    testImplementation('org.joml:joml:1.10.8') { transitive = false }
+}
+
 tasks.register("preprocessLangInJavaFiles", GenerateLanguageTask) {
     languageIndex = machineConfigs.flatMap { it.languageIndex }
     dependsOn(sourcesJar)

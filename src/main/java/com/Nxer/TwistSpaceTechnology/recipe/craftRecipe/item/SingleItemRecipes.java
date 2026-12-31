@@ -1,5 +1,13 @@
 package com.Nxer.TwistSpaceTechnology.recipe.craftRecipe.item;
 
+import com.Nxer.TwistSpaceTechnology.common.material.BECCondensates;
+import gregtech.api.enums.CondensateType;
+import gregtech.api.enums.NaniteTier;
+import static com.Nxer.TwistSpaceTechnology.common.GTCMItemList.GravitationalLens;
+import static gregtech.api.enums.TierEU.RECIPE_UXV;
+import static gregtech.api.util.GTRecipeBuilder.HOURS;
+import static gregtech.api.util.GTRecipeConstants.NANITE_TIERS;
+import tectech.recipe.TecTechRecipeMaps;
 import static com.Nxer.TwistSpaceTechnology.common.GTCMItemList.Antimatter;
 import static com.Nxer.TwistSpaceTechnology.common.GTCMItemList.BallLightningUpgradeChip;
 import static com.Nxer.TwistSpaceTechnology.common.GTCMItemList.CriticalPhoton;
@@ -57,6 +65,50 @@ import tectech.recipe.TTRecipeAdder;
 public class SingleItemRecipes {
 
     public static void loadRecipes() {
+        // MiracleTopCompletionUpgradeChip
+        // spotless:off
+        GTValues.RA.stdBuilder()
+                   .itemInputs(
+                       GTCMItemList.InformationHorizonInterventionShell.get(64),
+                       GTCMItemList.PerfectOverclockController.get(64),
+                       GTCMItemList.DynamicParallelControllerT7.get(64),
+                       GTCMItemList.InformationHorizonInterventionShell.get(64),
+
+                       ItemList.Circuit_Chip_APIC.get(64),
+                       NHItemList.CircuitUXV.get(64),
+                       NHItemList.CircuitUXV.get(64),
+                       ItemList.Circuit_Chip_APIC.get(64),
+
+                       ItemList.Circuit_Chip_APIC.get(64),
+                       GravitationalLens.get(64),
+                       GravitationalLens.get(64),
+                       ItemList.Circuit_Chip_APIC.get(64),
+
+                       ItemList.MetaMaterial_EnergyConduit3.get(64),
+                       ItemList.MetaMaterial_SensorArray4.get(64),
+                       ItemList.MetaMaterial_SensorArray4.get(64),
+                       ItemList.MetaMaterial_EnergyConduit3.get(64))
+                   .metadata(
+                       NANITE_TIERS,
+                       new NaniteTier[] {
+                           NaniteTier.Universium, NaniteTier.Eternity, NaniteTier.Eternity, NaniteTier.Universium,
+
+                           NaniteTier.Eternity, NaniteTier.SixPhasedCopper, NaniteTier.SixPhasedCopper, NaniteTier.Eternity,
+
+                           NaniteTier.Eternity, NaniteTier.SixPhasedCopper, NaniteTier.SixPhasedCopper, NaniteTier.Eternity,
+
+                           NaniteTier.Universium, NaniteTier.Eternity, NaniteTier.Eternity, NaniteTier.Universium })
+                   .fluidInputs(
+                       CondensateType.BoundlessCosmicSolder.getEntangled(4_096_000),
+                       CondensateType.CosmicNeutronium.getEntangled(144 * 262_144),
+                       CondensateType.Eternity.getEntangled(144 * 32_768),
+                       BECCondensates.ConcentratedUUMatter.getEntangled(1000 * 32_768))
+                   .itemOutputs(GTCMItemList.MiracleTopCompletionUpgradeChip.get(1))
+                   .eut(RECIPE_UXV)
+                   .duration(24 * HOURS)
+                   .addTo(TecTechRecipeMaps.condensateAssemblingRecipes);
+        // spotless:on
+
         final IRecipeMap assembler = RecipeMaps.assemblerRecipes;
 
         // spotless:off

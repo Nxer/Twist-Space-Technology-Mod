@@ -22,6 +22,7 @@ import java.util.Map;
 import net.minecraft.item.ItemStack;
 import net.minecraftforge.fluids.FluidStack;
 
+import com.Nxer.TwistSpaceTechnology.TwistSpaceTechnology;
 import com.Nxer.TwistSpaceTechnology.common.material.MaterialPool;
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.GTCMRecipe;
 import com.Nxer.TwistSpaceTechnology.util.rewrites.TST_ItemID;
@@ -51,12 +52,21 @@ public final class NACRecipeGenerator {
 
         for (GTRecipe aRecipe : RecipeMaps.nanochipAssemblyMatrixRecipes.getAllRecipes()) {
             if (aRecipe.mFakeRecipe) continue;
-            GTRecipe unwrappedRecipe = unwrapNACRecipe(aRecipe, producers, realComponents);
+            String product = productOf(aRecipe);
+            NACExpansionContext context = new NACExpansionContext(producers, realComponents);
+            GTRecipe unwrappedRecipe = unwrapNACRecipe(aRecipe, context);
             if (unwrappedRecipe == null || unwrappedRecipe.mOutputs == null || unwrappedRecipe.mOutputs.length == 0) {
+                reportLeftOut(product, unwrappedRecipe == null ? context.failureNote : "it has no output");
                 continue;
             }
             ItemStack output = unwrappedRecipe.mOutputs[0];
-            if (getNACComponent(output) != null) continue;
+            if (getNACComponent(output) != null) {
+                // A step inside the NAC chain that has no item of its own, not a product: expected, so only a trace.
+                TwistSpaceTechnology.LOG.debug(
+                    "Miracle Top: the assembly matrix recipe for {} gives no Miracle Top recipe: no real item stands for it.",
+                    product);
+                continue;
+            }
 
             GTRecipe generatedRecipe = packageCircuitRecipe(
                 new GTRecipe(
@@ -92,6 +102,25 @@ public final class NACRecipeGenerator {
         if (inputFluids != null) Collections.addAll(fluids, inputFluids);
         fluids.add(MaterialPool.EntropicFlux.getFluidOrGas(amount * output.stackSize));
         return mergeSameFluid(fluids.toArray(new FluidStack[0]));
+    }
+
+    // The product of an assembly matrix recipe as a log reader knows it.
+    private static String productOf(GTRecipe recipe) {
+        if (recipe.mOutputs == null || recipe.mOutputs.length == 0 || recipe.mOutputs[0] == null) return "(no product)";
+        return nameOf(TST_ItemID.create(recipe.mOutputs[0]));
+    }
+
+    // The name of a circuit component or an item as a log reader knows it.
+    private static String nameOf(TST_ItemID item) {
+        ItemStack stack = item.getItemStack(1);
+        CircuitComponent component = getNACComponent(stack);
+        return component == null ? stack.getUnlocalizedName() : component.name();
+    }
+
+    // Say that an assembly matrix recipe gives no Miracle Top recipe, and why.
+    private static void reportLeftOut(String product, String reason) {
+        TwistSpaceTechnology.LOG
+            .info("Miracle Top: the assembly matrix recipe for {} gives no Miracle Top recipe: {}.", product, reason);
     }
 
     // Index every real NAC output so recipes with several outputs are expanded only once.
@@ -193,11 +222,9 @@ public final class NACRecipeGenerator {
         return CircuitComponent.tryGetFromFakeStack(stack);
     }
 
-    // Expand the complete NAC chain while sharing byproducts between every input branch.
-    private static GTRecipe unwrapNACRecipe(GTRecipe recipe, Map<TST_ItemID, NACProducer> producers,
-        Map<TST_ItemID, CircuitComponent> realComponents) {
-        NACExpansionContext context = new NACExpansionContext(producers, realComponents);
-
+    // Expand the complete NAC chain while sharing byproducts between every input branch. Null when the chain does
+    // not expand, which the context says why.
+    private static GTRecipe unwrapNACRecipe(GTRecipe recipe, NACExpansionContext context) {
         if (recipe.mInputs != null) {
             for (ItemStack input : recipe.mInputs) {
                 expandNACInput(input, context);
@@ -272,7 +299,7 @@ public final class NACRecipeGenerator {
         }
 
         if (!context.expanding.add(inputId)) {
-            context.valid = false;
+            context.fail(inputId, "its chain runs into itself");
             return;
         }
         try {
@@ -286,7 +313,7 @@ public final class NACRecipeGenerator {
                     .equals(inputId)) outputAmount += output.stackSize;
             }
             if (outputAmount <= 0) {
-                context.valid = false;
+                context.fail(inputId, "its recipe gives none of it");
                 return;
             }
             int multiplier = (required - 1) / outputAmount + 1;
@@ -320,7 +347,7 @@ public final class NACRecipeGenerator {
 
             int remaining = context.availableItems.getOrDefault(inputId, 0) - required;
             if (remaining < 0) {
-                context.valid = false;
+                context.fail(inputId, "its recipe gives " + (required + remaining) + " of the " + required + " needed");
             } else if (remaining == 0) {
                 context.availableItems.remove(inputId);
             } else {
@@ -351,11 +378,20 @@ public final class NACRecipeGenerator {
         private final HashSet<TST_ItemID> expanding = new HashSet<>();
         private int extraDuration;
         private boolean valid = true;
+        private String failureNote;
 
         private NACExpansionContext(Map<TST_ItemID, NACProducer> producers,
             Map<TST_ItemID, CircuitComponent> realComponents) {
             this.producers = producers;
             this.realComponents = realComponents;
+        }
+
+        // The first reason that stops the chain is the one a log reader needs; the ones after it only follow.
+        private void fail(TST_ItemID input, String reason) {
+            valid = false;
+            if (failureNote == null) {
+                failureNote = "the chain of " + nameOf(input) + " does not expand: " + reason;
+            }
         }
     }
 }

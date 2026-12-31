@@ -23,6 +23,7 @@ import com.Nxer.TwistSpaceTechnology.common.material.MaterialsTST;
 import com.Nxer.TwistSpaceTechnology.common.tile.TileArcaneHole;
 import com.Nxer.TwistSpaceTechnology.common.tile.TileEyeOfWoodRender;
 import com.Nxer.TwistSpaceTechnology.common.tile.TileLargeSolarBoilerRender;
+import com.Nxer.TwistSpaceTechnology.common.tile.TileMiracleTopRender;
 import com.Nxer.TwistSpaceTechnology.common.tile.TilePowerChair;
 import com.Nxer.TwistSpaceTechnology.common.tile.TileStar;
 import com.Nxer.TwistSpaceTechnology.common.tile.TileStarContainment;
@@ -109,6 +110,8 @@ public class BlockRegister {
         GameRegistry.registerTileEntity(TileEntityLaserBeacon.class, "MeteorMinerRenderer");
         GameRegistry.registerBlock(BlockLargeSolarBoilerRender, BlockLargeSolarBoilerRender.unlocalizedName);
         GameRegistry.registerTileEntity(TileLargeSolarBoilerRender.class, "TileLargeSolarBoilerRender");
+        GameRegistry.registerBlock(TstBlocks.BlockMiracleTopRender, "BlockMiracleTopRender");
+        GameRegistry.registerTileEntity(TileMiracleTopRender.class, "TileMiracleTopRender");
         GameRegistry.registerBlock(TstBlocks.TimeBendingSpeedRune, "TimeBendingSpeedRune");
     }
 
@@ -372,6 +375,35 @@ public class BlockRegister {
         // # Ichorium Inlaid Arcane Stone
         // #zh_CN 灵宝镶嵌奥术石
         GTCMItemList.IchoriumInlaidStone.set(MetaBlockGlow01.registerVariantWithGlow(0));
+
+        // region Miracle Top second form
+
+        // #tr tile.tst.MetaBlockGlow01.1.name
+        // # Gravity Constrictor
+        // #zh_CN 引力约束器
+        GTCMItemList.GravityConstrictor.set(MetaBlockGlow01.registerVariantWithGlow(1));
+
+        // #tr tile.tst.MetaBlockGlow01.2.name
+        // # Force Field Boundary Constrictor
+        // #zh_CN 力场边界约束器
+        GTCMItemList.ForceFieldBoundaryConstrictor.set(MetaBlockGlow01.registerVariantWithGlow(2));
+
+        // #tr tile.tst.MetaBlockGlow01.3.name
+        // # Gravity Beam
+        // #zh_CN 引力束
+        GTCMItemList.GravityBeam.set(MetaBlockGlow01.registerVariantWithGlow(3));
+
+        // #tr tile.tst.MetaBlockGlow01.4.name
+        // # Gravity Singularity
+        // #zh_CN 引力奇点
+        GTCMItemList.GravitySingularity.set(MetaBlockGlow01.registerVariantWithGlow(4));
+
+        // #tr tile.tst.MetaBlockGlass01.1.name
+        // # Gravity Iris
+        // #zh_CN 引力虹膜
+        GTCMItemList.GravityIris.set(MetaBlockGlass01.registerVariant(1));
+
+        // endregion
 
         // region SpaceTimeOscillator
 

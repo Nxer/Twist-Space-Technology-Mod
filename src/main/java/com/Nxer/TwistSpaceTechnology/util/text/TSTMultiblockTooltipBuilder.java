@@ -468,6 +468,16 @@ public class TSTMultiblockTooltipBuilder extends MultiblockTooltipBuilder {
             hollow);
     }
 
+    /**
+     * Begins a structure tooltip whose dimensions are already coloured. For a formula whose variable is to stand out
+     * from the numbers, such as {@code "(3+8§an§6)x21x21"}: {@link #beginStructureBlock(String, boolean)} colours
+     * every number and the letter n alike.
+     */
+    public TSTMultiblockTooltipBuilder beginColoredStructureBlock(String coloredDimensions, boolean hollow) {
+        Objects.requireNonNull(coloredDimensions, "coloredDimensions");
+        return beginStructureBlockWithDimensions(EnumChatFormatting.GRAY + coloredDimensions, hollow);
+    }
+
     private TSTMultiblockTooltipBuilder beginStructureBlockWithDimensions(String dimensions, boolean hollow) {
         super.addStructureFooter(
             EnumChatFormatting.WHITE + StatCollector.translateToLocal("GT5U.MBTT.Dimensions")

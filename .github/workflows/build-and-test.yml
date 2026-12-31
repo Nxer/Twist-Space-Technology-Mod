@@ -11,5 +11,12 @@ jobs:
   build-and-test:
     uses: GTNewHorizons/GTNH-Actions-Workflows/.github/workflows/build-and-test.yml@master
     secrets: inherit
+    # The shared workflow's Linkage Check job posts a PR comment and a commit status, so it needs these
+    # permissions; the repository's default workflow permissions are read-only.
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: write
+      statuses: write
     with:
       timeout: 900
