@@ -46,18 +46,6 @@ import static com.Nxer.TwistSpaceTechnology.common.recipeMap.GTCMRecipe.MiracleT
 import static com.Nxer.TwistSpaceTechnology.config.TstConfig.isCraftingEnabled;
 import static com.Nxer.TwistSpaceTechnology.util.RecipeUtils.getCircuits;
 import static com.Nxer.TwistSpaceTechnology.util.TSTUtils.setStackSize;
-import static com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_EV;
-import static com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_IV;
-import static com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_LV;
-import static com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_LuV;
-import static com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_MAX;
-import static com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_UEV;
-import static com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_UHV;
-import static com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_UIV;
-import static com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_UMV;
-import static com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_UV;
-import static com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_UXV;
-import static com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_ZPM;
 import static com.dreammaster.item.NHItemList.HighEnergyFlowCircuit;
 import static goodgenerator.util.ItemRefer.Component_Assembly_Line;
 import static goodgenerator.util.ItemRefer.HiC_T5;
@@ -77,6 +65,18 @@ import static gregtech.api.enums.Materials.RadoxPolymer;
 import static gregtech.api.enums.Mods.AppliedEnergistics2;
 import static gregtech.api.enums.Mods.Forestry;
 import static gregtech.api.enums.Mods.GTPlusPlus;
+import static gregtech.api.enums.TierEU.RECIPE_EV;
+import static gregtech.api.enums.TierEU.RECIPE_IV;
+import static gregtech.api.enums.TierEU.RECIPE_LV;
+import static gregtech.api.enums.TierEU.RECIPE_LuV;
+import static gregtech.api.enums.TierEU.RECIPE_MAX;
+import static gregtech.api.enums.TierEU.RECIPE_UEV;
+import static gregtech.api.enums.TierEU.RECIPE_UHV;
+import static gregtech.api.enums.TierEU.RECIPE_UIV;
+import static gregtech.api.enums.TierEU.RECIPE_UMV;
+import static gregtech.api.enums.TierEU.RECIPE_UV;
+import static gregtech.api.enums.TierEU.RECIPE_UXV;
+import static gregtech.api.enums.TierEU.RECIPE_ZPM;
 import static gregtech.api.util.GTModHandler.addCraftingRecipe;
 import static gregtech.api.util.GTRecipeBuilder.HOURS;
 import static gregtech.api.util.GTRecipeBuilder.MINUTES;
@@ -191,7 +191,6 @@ import gregtech.api.enums.ItemList;
 import gregtech.api.enums.Materials;
 import gregtech.api.enums.Mods;
 import gregtech.api.enums.OrePrefixes;
-import gregtech.api.enums.TierEU;
 import gregtech.api.interfaces.IItemContainer;
 import gregtech.api.interfaces.IRecipeMap;
 import gregtech.api.recipe.RecipeMaps;
@@ -894,7 +893,7 @@ public class SingleMachineRecipes {
                     new FluidStack(solderPlasma, 144 * 2097152)
                 )
                 .itemOutputs(GTCMItemList.IndistinctTentacle.get(1))
-                .eut(TierEU.RECIPE_MAX)
+                .eut(RECIPE_MAX)
                 .duration(20 * 14400)
                 .addTo(MiracleTopRecipeMap);
         }
@@ -915,7 +914,7 @@ public class SingleMachineRecipes {
                 )
                 .fluidInputs(MaterialPool.LiquidMana.getFluidOrGas(16 * 1000))
                 .itemOutputs(GTCMItemList.MegaEggGenerator.get(1))
-                .eut(TierEU.RECIPE_LuV)
+                .eut(RECIPE_LuV)
                 .duration(120 * 20)
                 .addTo(assembler);
         }
@@ -1450,7 +1449,7 @@ public class SingleMachineRecipes {
                 )
                 .fluidInputs(Materials.HellishMetal.getMolten(144 * 64))
                 .itemOutputs(GTCMItemList.NetherInterface.get(1))
-                .eut(TierEU.RECIPE_LuV)
+                .eut(RECIPE_LuV)
                 .duration(20 * 360)
                 .addTo(assembler);
         }
@@ -1482,7 +1481,7 @@ public class SingleMachineRecipes {
                     Materials.Grade8PurifiedWater.getFluid(waterGradeCount),
                     Materials.StableBaryonicMatter.getFluid(waterGradeCount / 10))
                 .itemOutputs(SuperWaterPurifier.get(1))
-                .eut(TierEU.RECIPE_UXV)
+                .eut(RECIPE_UXV)
                 .duration(20 * 36_000)
                 .addTo(MiracleTopRecipeMap);
         }
@@ -1657,7 +1656,7 @@ public class SingleMachineRecipes {
                     GTOreDictUnificator.get(OrePrefixes.wireGt01, Materials.SuperconductorIV, 64))
                 .fluidInputs(MaterialsAlloy.NITINOL_60.getFluidStack(24576))
                 .itemOutputs(GTCMItemList.BigBroArray.get(1))
-                .eut(TierEU.RECIPE_IV)
+                .eut(RECIPE_IV)
                 .duration(20 * 1200)
                 .addTo(assembler);
         }

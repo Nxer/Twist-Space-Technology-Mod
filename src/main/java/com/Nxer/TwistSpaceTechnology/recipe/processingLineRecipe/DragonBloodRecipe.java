@@ -1,10 +1,10 @@
 package com.Nxer.TwistSpaceTechnology.recipe.processingLineRecipe;
 
 import static com.Nxer.TwistSpaceTechnology.recipe.machineRecipe.expanded.StellarForgeRecipePool.addToMiracleDoorRecipes;
-import static com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_MAX;
-import static com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_UEV;
-import static com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_UIV;
 import static gregtech.api.enums.Mods.Forestry;
+import static gregtech.api.enums.TierEU.RECIPE_MAX;
+import static gregtech.api.enums.TierEU.RECIPE_UEV;
+import static gregtech.api.enums.TierEU.RECIPE_UIV;
 import static gregtech.api.enums.TierEU.RECIPE_UXV;
 import static gregtech.api.recipe.RecipeMaps.chemicalBathRecipes;
 import static gtPlusPlus.core.material.MaterialsElements.STANDALONE.DRAGON_METAL;

@@ -1,11 +1,11 @@
 package com.Nxer.TwistSpaceTechnology.recipe.machineRecipe.original;
 
 import static com.Nxer.TwistSpaceTechnology.common.api.ModItemHandler.ModItem.getModItem;
-import static com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_LV;
-import static com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_UHV;
-import static com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_ZPM;
 import static gregtech.api.enums.Mods.AE2WCT;
 import static gregtech.api.enums.Mods.AppliedEnergistics2;
+import static gregtech.api.enums.TierEU.RECIPE_LV;
+import static gregtech.api.enums.TierEU.RECIPE_UHV;
+import static gregtech.api.enums.TierEU.RECIPE_ZPM;
 import static gregtech.api.util.GTRecipeBuilder.SECONDS;
 
 import net.minecraft.item.ItemStack;
@@ -21,7 +21,6 @@ import gregtech.api.enums.ItemList;
 import gregtech.api.enums.Materials;
 import gregtech.api.enums.Mods;
 import gregtech.api.enums.OrePrefixes;
-import gregtech.api.enums.TierEU;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.util.GTOreDictUnificator;
 import gregtech.api.util.GTUtility;
@@ -39,7 +38,7 @@ public final class AssemblerRecipePool {
             .itemOutputs(ItemList.Field_Generator_LV.get(1))
             .fluidInputs(Materials.BlueSteel.getMolten(288))
             .duration(30 * SECONDS)
-            .eut(TierEU.RECIPE_LV)
+            .eut(RECIPE_LV)
             .addTo(RecipeMaps.assemblerRecipes);
 
         // Containment Field casing
@@ -100,7 +99,7 @@ public final class AssemblerRecipePool {
                     .fluidInputs(lifeEssence)
                     .itemOutputs(getModItem(Mods.ThaumicHorizons.ID, "syringeBlood", 1, 0))
                     .duration(20)
-                    .eut(TierEU.RECIPE_LV)
+                    .eut(RECIPE_LV)
                     .addTo(RecipeMaps.assemblerRecipes);
             }
         }
@@ -116,7 +115,7 @@ public final class AssemblerRecipePool {
                 .fluidInputs(Materials.Redstone.getMolten(2880))
                 .itemOutputs(getModItem(Mods.Genetics.ID, "database", 1, 0))
                 .duration(60)
-                .eut(TierEU.RECIPE_LV)
+                .eut(RECIPE_LV)
                 .addTo(RecipeMaps.assemblerRecipes);
 
             if (Mods.ExtraTrees.isModLoaded() && Mods.Botany.isModLoaded() && Mods.ExtraBees.isModLoaded()) {
@@ -132,7 +131,7 @@ public final class AssemblerRecipePool {
                     .fluidInputs(Materials.Redstone.getMolten(4320))
                     .itemOutputs(getModItem(Mods.Genetics.ID, "registry", 1, 0))
                     .duration(60)
-                    .eut(TierEU.RECIPE_LV)
+                    .eut(RECIPE_LV)
                     .addTo(RecipeMaps.assemblerRecipes);
             }
         }

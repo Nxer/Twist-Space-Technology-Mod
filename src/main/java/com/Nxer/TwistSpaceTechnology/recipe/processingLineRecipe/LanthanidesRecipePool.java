@@ -1,7 +1,7 @@
 package com.Nxer.TwistSpaceTechnology.recipe.processingLineRecipe;
 
-import static com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_EV;
-import static com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_ZPM;
+import static gregtech.api.enums.TierEU.RECIPE_EV;
+import static gregtech.api.enums.TierEU.RECIPE_ZPM;
 
 import gregtech.api.enums.GTValues;
 import gregtech.api.enums.Materials;

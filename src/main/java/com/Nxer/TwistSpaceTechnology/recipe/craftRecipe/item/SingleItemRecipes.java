@@ -11,13 +11,15 @@ import static com.Nxer.TwistSpaceTechnology.common.GTCMItemList.WirelessUpdateIt
 import static com.Nxer.TwistSpaceTechnology.common.api.ModItemHandler.ModItem.getModItem;
 import static com.Nxer.TwistSpaceTechnology.common.machine.MiscHelper.scanningLV;
 import static com.Nxer.TwistSpaceTechnology.common.recipeMap.GTCMRecipe.MiracleTopRecipeMap;
-import static com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_LV;
-import static com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_UEV;
-import static com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_UIV;
-import static com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_UMV;
 import static com.dreammaster.item.NHItemList.HighEnergyFlowCircuit;
 import static com.dreammaster.item.NHItemList.PicoWafer;
 import static gregtech.api.enums.Mods.AE2WCT;
+import static gregtech.api.enums.TierEU.RECIPE_LV;
+import static gregtech.api.enums.TierEU.RECIPE_UEV;
+import static gregtech.api.enums.TierEU.RECIPE_UIV;
+import static gregtech.api.enums.TierEU.RECIPE_UMV;
+import static gregtech.api.enums.TierEU.RECIPE_UV;
+import static gregtech.api.enums.TierEU.RECIPE_ZPM;
 import static gregtech.api.util.GTRecipeConstants.AssemblyLine;
 import static gregtech.api.util.GTRecipeConstants.RESEARCH_ITEM;
 import static gregtech.api.util.GTRecipeConstants.SCANNING;
@@ -42,7 +44,6 @@ import gregtech.api.enums.GTValues;
 import gregtech.api.enums.ItemList;
 import gregtech.api.enums.Materials;
 import gregtech.api.enums.OrePrefixes;
-import gregtech.api.enums.TierEU;
 import gregtech.api.interfaces.IRecipeMap;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.util.GTOreDictUnificator;
@@ -67,7 +68,7 @@ public class SingleItemRecipes {
             .fluidInputs(Materials.Boron.getPlasma(144 * 32))
             .itemOutputs(GTCMItemList.BoropheneFoil.get(1))
             .outputChances(2500)
-            .eut(TierEU.RECIPE_UV)
+            .eut(RECIPE_UV)
             .duration(20 * 30)
             .addTo(RecipeMaps.laserEngraverRecipes);
 
@@ -77,7 +78,7 @@ public class SingleItemRecipes {
                 GTOreDictUnificator.get(OrePrefixes.lens, Materials.Dilithium, 0, false))
             .fluidInputs(Materials.Boron.getPlasma(144 * 2))
             .itemOutputs(GTCMItemList.BoropheneFoil.get(2))
-            .eut(TierEU.RECIPE_UEV)
+            .eut(RECIPE_UEV)
             .duration(20 * 5)
             .addTo(RecipeMaps.laserEngraverRecipes);
 
@@ -94,7 +95,7 @@ public class SingleItemRecipes {
                 WerkstoffLoader.LiquidHelium.getFluidOrGas(1000 * 6),
                 GGMaterial.hikarium.getMolten(144 * 10))
             .itemOutputs(GTCMItemList.BoropheneBasedNanowireCompositeThermalConductiveMedium.get(3))
-            .eut(TierEU.RECIPE_ZPM)
+            .eut(RECIPE_ZPM)
             .duration(20 * 10)
             .specialValue(3)
             .addTo(GoodGeneratorRecipeMaps.preciseAssemblerRecipes);
@@ -106,7 +107,7 @@ public class SingleItemRecipes {
 //                new ItemStack(FLUID_TERMINAL_EX, 1)
 //            )
 //            .itemOutputs(new ItemStack(EssentiaPatternTerminalEx, 1))
-//            .eut(TierEU.RECIPE_HV)
+//            .eut(RECIPE_HV)
 //            .duration(20 * 10)
 //            .addTo(RecipeMaps.assemblerRecipes);
 

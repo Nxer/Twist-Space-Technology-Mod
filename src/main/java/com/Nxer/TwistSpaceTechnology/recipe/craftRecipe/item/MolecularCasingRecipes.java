@@ -33,7 +33,6 @@ import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
 
 import com.Nxer.TwistSpaceTechnology.common.material.MaterialsTST;
-import com.Nxer.TwistSpaceTechnology.util.enums.TierEU;
 
 import bartworks.system.material.WerkstoffLoader;
 import goodgenerator.items.GGMaterial;
@@ -175,7 +174,7 @@ public final class MolecularCasingRecipes {
                 eM_Spacetime.get(1)
             )
 
-            .eut(TierEU.RECIPE_UHV)
+            .eut(RECIPE_UHV)
             .duration(20 * 512)
             .addTo(AssemblyLine);
 
@@ -197,7 +196,7 @@ public final class MolecularCasingRecipes {
             .fluidInputs(new FluidStack(solderPlasma, 144 * 32))
             .itemOutputs(eM_Containment_Field.get(4))
 
-            .eut(TierEU.RECIPE_UHV)
+            .eut(RECIPE_UHV)
             .duration(20 * 60)
             .addTo(assembler);
 
@@ -223,7 +222,7 @@ public final class MolecularCasingRecipes {
                 Materials.Infinity.getMolten(144 * 32)
             )
             .itemOutputs(eM_Ultimate_Containment_Field.get(2))
-            .eut(TierEU.RECIPE_UIV)
+            .eut(RECIPE_UIV)
             .duration(20 * 180)
             .addTo(AssemblyLine);
 
@@ -256,7 +255,7 @@ public final class MolecularCasingRecipes {
                 Materials.ExcitedDTEC.getFluid(1000 * 16)
             )
             .itemOutputs(eM_Teleportation.get(1))
-            .eut(TierEU.RECIPE_UMV)
+            .eut(RECIPE_UMV)
             .duration(20 * 120)
             .addTo(AssemblyLine);
         // spotless:on

@@ -12,16 +12,18 @@ import static com.Nxer.TwistSpaceTechnology.common.GTCMItemList.PerfectLapotronC
 import static com.Nxer.TwistSpaceTechnology.common.GTCMItemList.TestItem0;
 import static com.Nxer.TwistSpaceTechnology.common.api.ModItemHandler.ModItem.getModItem;
 import static com.Nxer.TwistSpaceTechnology.common.machine.MiscHelper.scanningLV;
-import static com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_EV;
-import static com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_LuV;
-import static com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_UEV;
-import static com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_UHV;
-import static com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_UIV;
-import static com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_UV;
-import static com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_ZPM;
 import static gregtech.api.enums.Materials.RadoxPolymer;
 import static gregtech.api.enums.Mods.Forestry;
 import static gregtech.api.enums.Mods.GTPlusPlus;
+import static gregtech.api.enums.TierEU.RECIPE_EV;
+import static gregtech.api.enums.TierEU.RECIPE_IV;
+import static gregtech.api.enums.TierEU.RECIPE_LV;
+import static gregtech.api.enums.TierEU.RECIPE_LuV;
+import static gregtech.api.enums.TierEU.RECIPE_UEV;
+import static gregtech.api.enums.TierEU.RECIPE_UHV;
+import static gregtech.api.enums.TierEU.RECIPE_UIV;
+import static gregtech.api.enums.TierEU.RECIPE_UV;
+import static gregtech.api.enums.TierEU.RECIPE_ZPM;
 import static gregtech.api.util.GTModHandler.addCraftingRecipe;
 import static gregtech.api.util.GTRecipeBuilder.HOURS;
 import static gregtech.api.util.GTRecipeConstants.RESEARCH_ITEM;
@@ -53,7 +55,6 @@ import gregtech.api.enums.ItemList;
 import gregtech.api.enums.Materials;
 import gregtech.api.enums.Mods;
 import gregtech.api.enums.OrePrefixes;
-import gregtech.api.enums.TierEU;
 import gregtech.api.interfaces.IItemContainer;
 import gregtech.api.interfaces.IRecipeMap;
 import gregtech.api.recipe.RecipeMaps;
@@ -91,7 +92,7 @@ public class SingleBlockRecipes {
                 Materials.Boron.getPlasma(144 * 16),
                 MaterialsElements.STANDALONE.CELESTIAL_TUNGSTEN.getFluidStack(144 * 12))
             .itemOutputs(GTCMItemList.BoropheneBasedNanowireCompositeThermalConductiveCasing.get(1))
-            .eut(TierEU.RECIPE_UV)
+            .eut(RECIPE_UV)
             .duration(20 * 30)
             .specialValue(3)
             .addTo(GoodGeneratorRecipeMaps.preciseAssemblerRecipes);
@@ -104,7 +105,7 @@ public class SingleBlockRecipes {
                 GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.Neutronium, 1),
                 GTUtility.getIntegratedCircuit(12))
             .itemOutputs(GTCMItemList.NeutroniumPipeCasing.get(1))
-            .eut(TierEU.RECIPE_LV)
+            .eut(RECIPE_LV)
             .duration(20 * 5)
             .addTo(RecipeMaps.assemblerRecipes);
 
@@ -126,7 +127,7 @@ public class SingleBlockRecipes {
                 ItemList.Electric_Pump_ZPM.get(2))
             .fluidInputs(Materials.SuperCoolant.getFluid(16000))
             .itemOutputs(GTCMItemList.CryogenicCoolingCasing.get(4))
-            .eut(TierEU.RECIPE_ZPM)
+            .eut(RECIPE_ZPM)
             .duration(20 * 8)
             .addTo(RecipeMaps.assemblerRecipes);
 
@@ -138,14 +139,14 @@ public class SingleBlockRecipes {
                 GTOreDictUnificator.get(OrePrefixes.plate, Materials.Neutronium, 6),
                 GTOreDictUnificator.get(OrePrefixes.screw, Materials.Osmiridium, 4))
             .itemOutputs(GTCMItemList.NeutroniumSupportCasing.get(1))
-            .eut(TierEU.RECIPE_LuV)
+            .eut(RECIPE_LuV)
             .duration(20 * 2)
             .addTo(RecipeMaps.formingPressRecipes);
 
         // Energy Conduction Glass: RGB optics, crystal control and a glass-fiber cladding.
         GTValues.RA.stdBuilder()
             .metadata(RESEARCH_ITEM, CustomItemList.eM_dynamoTunnel1_ZPM.get(1))
-            .metadata(SCANNING, new Scanning(20 * 60, TierEU.RECIPE_ZPM))
+            .metadata(SCANNING, new Scanning(20 * 60, RECIPE_ZPM))
             .itemInputs(
                 new ItemStack(ItemRegistry.bw_glasses[0], 1, 5),
                 CustomItemList.eM_dynamoTunnel1_ZPM.get(1),
@@ -166,7 +167,7 @@ public class SingleBlockRecipes {
                 GGMaterial.preciousMetalAlloy.getMolten(144 * 8),
                 MaterialsAlloy.INDALLOY_140.getFluidStack(144 * 8))
             .itemOutputs(GTCMItemList.EnergyFluxContainmentGlass.get(1))
-            .eut(TierEU.RECIPE_UV)
+            .eut(RECIPE_UV)
             .duration(20 * 10)
             .addTo(GTRecipeConstants.AssemblyLine);
 
@@ -179,7 +180,7 @@ public class SingleBlockRecipes {
             .fluidInputs(Materials.Force.getMolten(288))
             .itemOutputs(GTCMItemList.IchoriumInlaidStone.get(1))
             .duration(10 * 20)
-            .eut(TierEU.RECIPE_IV)
+            .eut(RECIPE_IV)
             .addTo(RecipeMaps.formingPressRecipes);
 
         GTValues.RA.stdBuilder()
@@ -191,7 +192,7 @@ public class SingleBlockRecipes {
                 getModItem(Mods.BloodMagic.ID, "sigilOfTheBridge", 1, 0))
             .itemOutputs(GTCMItemList.AstralAlloyBand.get(1))
             .duration(12 * 20)
-            .eut(TierEU.RECIPE_IV)
+            .eut(RECIPE_IV)
             .addTo(RecipeMaps.formingPressRecipes);
 
         // Load-Bearing Concrete Casing
@@ -306,7 +307,7 @@ public class SingleBlockRecipes {
             )
             .fluidInputs(Materials.HellishMetal.getMolten(144))
             .itemOutputs(MechanicallyEnhancedObsidian.get(1))
-            .eut(TierEU.RECIPE_LuV)
+            .eut(RECIPE_LuV)
             .duration(20 * 10)
             .addTo(assembler);
 

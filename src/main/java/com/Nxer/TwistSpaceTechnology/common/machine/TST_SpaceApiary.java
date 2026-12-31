@@ -1,10 +1,10 @@
 package com.Nxer.TwistSpaceTechnology.common.machine;
 
-import static com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_LuV;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.Structure.textColon;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTTooltipCredit.Role.AUTHOR;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTTooltipCredit.Role.MAINTAINER;
 import static forestry.api.apiculture.BeeManager.beeRoot;
+import static gregtech.api.enums.TierEU.RECIPE_LuV;
 import static net.minecraft.util.StatCollector.translateToLocal;
 
 import java.util.ArrayList;

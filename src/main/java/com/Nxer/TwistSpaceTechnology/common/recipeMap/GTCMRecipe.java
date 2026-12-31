@@ -688,30 +688,6 @@ public class GTCMRecipe {
         })
         .build();
 
-    // #tr tst.recipe.BloodyHellAlchemicRecipeMap.name
-    // # Bloody Hell Alchemic Chemistry Recipes
-    // #zh_CN 血狱炼金
-    @Deprecated
-    public static final RecipeMap<TST_RecipeMapBackend> BloodyHellAlchemicRecipeMap = RecipeMapBuilder
-        .of("tst.recipe.BloodyHellAlchemicRecipeMap.name", TST_RecipeMapBackend::new)
-        .frontend(TST_RecipeMapFrontend::new)
-        .maxIO(6, 1, 1, 0)
-        .neiHandlerInfo(displayMachine(GTCMItemList.BloodyHell))
-        .build();
-
-    // #tr tst.recipe.BloodyHellBindingRecipeMap.name
-    // # Bloody Hell Binding Ritual Recipes
-    // #zh_CN 血狱绑定仪式
-    @Deprecated
-    public static final RecipeMap<TST_RecipeMapBackend> BloodyHellBindingRecipeMap = RecipeMapBuilder
-        .of("tst.recipe.BloodyHellBindingRecipeMap.name", TST_RecipeMapBackend::new)
-        .frontend(TST_RecipeMapFrontend::new)
-        .maxIO(2, 1, 1, 0)
-        .neiHandlerInfo(displayMachine(GTCMItemList.BloodyHell))
-        .slotOverlays(
-            (index, isFluid, isOutput, isSpecial) -> !isFluid && !isOutput ? GTUITextures.OVERLAY_SLOT_CIRCUIT : null)
-        .build();
-
     // #tr tst.recipe.MegaStoneBreakerRecipeMap.name
     // # Mega Stone Breaker
     // #zh_CN 巨型碎石机

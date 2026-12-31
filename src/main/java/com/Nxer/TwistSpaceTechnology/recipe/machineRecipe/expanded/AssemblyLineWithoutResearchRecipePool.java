@@ -2,12 +2,6 @@ package com.Nxer.TwistSpaceTechnology.recipe.machineRecipe.expanded;
 
 import static com.Nxer.TwistSpaceTechnology.common.api.ModItemHandler.ModItem.getModItem;
 import static com.Nxer.TwistSpaceTechnology.util.TSTUtils.setStackSize;
-import static com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_LuV;
-import static com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_UHV;
-import static com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_UMV;
-import static com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_UV;
-import static com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_UXV;
-import static com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_ZPM;
 import static com.google.common.math.LongMath.pow;
 import static gregtech.api.enums.ItemList.DysonSwarmModule;
 import static gregtech.api.enums.Mods.GTPlusPlus;
@@ -15,6 +9,12 @@ import static gregtech.api.enums.Mods.GoodGenerator;
 import static gregtech.api.enums.Mods.GraviSuite;
 import static gregtech.api.enums.Mods.GregTech;
 import static gregtech.api.enums.Mods.SuperSolarPanels;
+import static gregtech.api.enums.TierEU.RECIPE_LuV;
+import static gregtech.api.enums.TierEU.RECIPE_UHV;
+import static gregtech.api.enums.TierEU.RECIPE_UMV;
+import static gregtech.api.enums.TierEU.RECIPE_UV;
+import static gregtech.api.enums.TierEU.RECIPE_UXV;
+import static gregtech.api.enums.TierEU.RECIPE_ZPM;
 import static gregtech.api.util.GTRecipeBuilder.INGOTS;
 import static gregtech.api.util.GTRecipeBuilder.MINUTES;
 import static gregtech.api.util.GTRecipeBuilder.SECONDS;
@@ -76,7 +76,6 @@ import gregtech.api.enums.ItemList;
 import gregtech.api.enums.Materials;
 import gregtech.api.enums.Mods;
 import gregtech.api.enums.OrePrefixes;
-import gregtech.api.enums.TierEU;
 import gregtech.api.objects.ItemData;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.util.GTOreDictUnificator;
@@ -280,7 +279,7 @@ public class AssemblyLineWithoutResearchRecipePool {
                     GTOreDictUnificator.get(OrePrefixes.wireGt01, Materials.Tungsten, 2))
                 .itemOutputs(new ItemStack(LanthItemList.FOCUS_MANIPULATION_CASING))
                 .duration(60 * GTRecipeBuilder.SECONDS)
-                .eut(TierEU.RECIPE_LuV)
+                .eut(RECIPE_LuV)
                 .addTo(MASL);
 
             TST_RecipeBuilder.builder()
@@ -297,7 +296,7 @@ public class AssemblyLineWithoutResearchRecipePool {
                     GTOreDictUnificator.get(OrePrefixes.wireGt01, Materials.Tungsten, 2))
                 .itemOutputs(new ItemStack(LanthItemList.TARGET_RECEPTACLE_CASING))
                 .duration(60 * GTRecipeBuilder.SECONDS)
-                .eut(TierEU.RECIPE_LuV)
+                .eut(RECIPE_LuV)
                 .addTo(MASL);
 
             TST_RecipeBuilder.builder()
@@ -315,7 +314,7 @@ public class AssemblyLineWithoutResearchRecipePool {
                     WerkstoffMaterialPool.MuMetal.get(OrePrefixes.plate, 4))
                 .itemOutputs(LanthItemList.LUV_BEAMLINE_INPUT_HATCH)
                 .duration(2 * GTRecipeBuilder.MINUTES)
-                .eut(TierEU.RECIPE_LuV)
+                .eut(RECIPE_LuV)
                 .addTo(MASL);
 
         }
