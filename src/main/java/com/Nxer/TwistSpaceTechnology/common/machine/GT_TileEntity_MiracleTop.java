@@ -87,12 +87,12 @@ import com.Nxer.TwistSpaceTechnology.common.misc.OverclockType;
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.GTCMRecipe;
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.metadata.CompletionUpgradeRequiredKey;
 import com.Nxer.TwistSpaceTechnology.common.tile.TileMiracleTopRender;
-import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
 import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
-import com.Nxer.TwistSpaceTechnology.util.text.MachineMessage;
+import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineMessage;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
 import com.cleanroommc.modularui.drawable.UITexture;
@@ -158,31 +158,138 @@ public class GT_TileEntity_MiracleTop extends WirelessEnergyMultiMachineBase<GT_
             16,
             "Rings required for perfect overclock | 无损超频所需环数");
 
-        public final int wirelessBatchTicks = ticks("wirelessBatchTicks", 64, 1, 72000, "Second shape, wireless mode: ticks per batch. Type: int");
-        public final List<String> completionUpgradeRequiredOutputs = stringList("completionUpgradeRequiredOutputs", new String[] { "dreamcraft:PlanckCircuit",
-        "gregtech:gt.metaitem.03:32279" }, "First outputs of the recipes that need the Completion Upgrade, each as modid:registeredName[:meta] with the meta the game shows for the item. Only generated recipes are marked. Type: string list");
-        public final boolean structureAnimation = bool("structureAnimation", true, "Dynamic structure animation, of either shape: whether a controller starts with it on. Type: boolean");
-        public final float ringSpeed = floating("ringSpeed", 1F, 0F, 30F, "Rings: turn of a ring per tick, in degrees, the odd and the even rings alike. Type: double");
-        public final boolean ringsAlternateDirection = bool("ringsAlternateDirection", true, "Rings: whether the even rings turn against the odd ones by default. Type: boolean");
-        public final float barrierSpeed = floating("barrierSpeed", 0.5F, 0F, 30F, "Force field of the rings: turn per tick, in degrees. Type: double");
-        public final int barrierOpacity = integer("barrierOpacity", 100, 0, 100, "Force field of the rings: opacity, in percent. Type: int");
-        public final int barrierScale = integer("barrierScale", 100, 25, 400, "Force field of the rings: pattern size, in percent. Type: int");
-        public final int barrierMembrane = integer("barrierMembrane", 20, 0, 100, "Force field of the rings: film strength, in percent. Type: int");
-        public final float sphereFieldSpeed = floating("sphereFieldSpeed", 0.5F, 0F, 30F, "Force field sphere: turn per tick, in degrees. Type: double");
-        public final int sphereFieldOpacity = integer("sphereFieldOpacity", 100, 0, 100, "Force field sphere: opacity, in percent. Type: int");
-        public final int sphereFieldScale = integer("sphereFieldScale", 100, 25, 400, "Force field sphere: pattern size, in percent. Type: int");
-        public final int sphereFieldMembrane = integer("sphereFieldMembrane", 20, 0, 100, "Force field sphere: film strength, in percent. Type: int");
-        public final float sphereRadius = floating("sphereRadius", 3.5F, 0.5F, 15F, "Force field sphere: radius, in blocks. Type: double");
-        public final boolean sailsTurning = bool("sailsTurning", true, "Gravity Sails: whether the whole turns by default. Type: boolean");
-        public final float sailsTurningSpeed = floating("sailsTurningSpeed", 0.2F, 0F, 10F, "Gravity Sails: turn of the whole per tick, in degrees. Type: double");
-        public final float sailsTurningTilt = floating("sailsTurningTilt", 0F, 0F, 180F, "Gravity Sails: how far the axis leans from straight up, in degrees. Type: double");
-        public final float sailsTurningAzimuth = floating("sailsTurningAzimuth", 0F, 0F, 360F, "Gravity Sails: where the axis leans to, 0 south, 90 west. Type: double");
-        public final boolean sailsTwisting = bool("sailsTwisting", true, "Gravity Sails: whether the halves twist by default. Type: boolean");
-        public final float sailsTwistingSpeed = floating("sailsTwistingSpeed", 2F, 0.1F, 30F, "Gravity Sails: turn of a twist per tick, in degrees. Type: double");
-        public final boolean sailsTwistRandomWait = bool("sailsTwistRandomWait", true, "Gravity Sails: whether twists wait a random length by default, as against a fixed one. Type: boolean");
-        public final int sailsTwistWait = integer("sailsTwistWait", 200, 0, 72000, "Gravity Sails: fixed wait between two twists, in ticks. Type: int");
-        public final int sailsTwistLeastWait = integer("sailsTwistLeastWait", 100, 0, 72000, "Gravity Sails: shortest wait between two twists, in ticks. Type: int");
-        public final int sailsTwistLongestWait = integer("sailsTwistLongestWait", 400, 0, 72000, "Gravity Sails: longest wait between two twists, in ticks. Type: int");
+        public final int wirelessBatchTicks = ticks(
+            "wirelessBatchTicks",
+            64,
+            1,
+            72000,
+            "Second shape, wireless mode: ticks per batch. Type: int");
+        public final List<String> completionUpgradeRequiredOutputs = stringList(
+            "completionUpgradeRequiredOutputs",
+            new String[] { "dreamcraft:PlanckCircuit", "gregtech:gt.metaitem.03:32279" },
+            "First outputs of the recipes that need the Completion Upgrade, each as modid:registeredName[:meta] with the meta the game shows for the item. Only generated recipes are marked. Type: string list");
+        public final boolean structureAnimation = bool(
+            "structureAnimation",
+            true,
+            "Dynamic structure animation, of either shape: whether a controller starts with it on. Type: boolean");
+        public final float ringSpeed = floating(
+            "ringSpeed",
+            1F,
+            0F,
+            30F,
+            "Rings: turn of a ring per tick, in degrees, the odd and the even rings alike. Type: double");
+        public final boolean ringsAlternateDirection = bool(
+            "ringsAlternateDirection",
+            true,
+            "Rings: whether the even rings turn against the odd ones by default. Type: boolean");
+        public final float barrierSpeed = floating(
+            "barrierSpeed",
+            0.5F,
+            0F,
+            30F,
+            "Force field of the rings: turn per tick, in degrees. Type: double");
+        public final int barrierOpacity = integer(
+            "barrierOpacity",
+            100,
+            0,
+            100,
+            "Force field of the rings: opacity, in percent. Type: int");
+        public final int barrierScale = integer(
+            "barrierScale",
+            100,
+            25,
+            400,
+            "Force field of the rings: pattern size, in percent. Type: int");
+        public final int barrierMembrane = integer(
+            "barrierMembrane",
+            20,
+            0,
+            100,
+            "Force field of the rings: film strength, in percent. Type: int");
+        public final float sphereFieldSpeed = floating(
+            "sphereFieldSpeed",
+            0.5F,
+            0F,
+            30F,
+            "Force field sphere: turn per tick, in degrees. Type: double");
+        public final int sphereFieldOpacity = integer(
+            "sphereFieldOpacity",
+            100,
+            0,
+            100,
+            "Force field sphere: opacity, in percent. Type: int");
+        public final int sphereFieldScale = integer(
+            "sphereFieldScale",
+            100,
+            25,
+            400,
+            "Force field sphere: pattern size, in percent. Type: int");
+        public final int sphereFieldMembrane = integer(
+            "sphereFieldMembrane",
+            20,
+            0,
+            100,
+            "Force field sphere: film strength, in percent. Type: int");
+        public final float sphereRadius = floating(
+            "sphereRadius",
+            3.5F,
+            0.5F,
+            15F,
+            "Force field sphere: radius, in blocks. Type: double");
+        public final boolean sailsTurning = bool(
+            "sailsTurning",
+            true,
+            "Gravity Sails: whether the whole turns by default. Type: boolean");
+        public final float sailsTurningSpeed = floating(
+            "sailsTurningSpeed",
+            0.2F,
+            0F,
+            10F,
+            "Gravity Sails: turn of the whole per tick, in degrees. Type: double");
+        public final float sailsTurningTilt = floating(
+            "sailsTurningTilt",
+            0F,
+            0F,
+            180F,
+            "Gravity Sails: how far the axis leans from straight up, in degrees. Type: double");
+        public final float sailsTurningAzimuth = floating(
+            "sailsTurningAzimuth",
+            0F,
+            0F,
+            360F,
+            "Gravity Sails: where the axis leans to, 0 south, 90 west. Type: double");
+        public final boolean sailsTwisting = bool(
+            "sailsTwisting",
+            true,
+            "Gravity Sails: whether the halves twist by default. Type: boolean");
+        public final float sailsTwistingSpeed = floating(
+            "sailsTwistingSpeed",
+            2F,
+            0.1F,
+            30F,
+            "Gravity Sails: turn of a twist per tick, in degrees. Type: double");
+        public final boolean sailsTwistRandomWait = bool(
+            "sailsTwistRandomWait",
+            true,
+            "Gravity Sails: whether twists wait a random length by default, as against a fixed one. Type: boolean");
+        public final int sailsTwistWait = integer(
+            "sailsTwistWait",
+            200,
+            0,
+            72000,
+            "Gravity Sails: fixed wait between two twists, in ticks. Type: int");
+        public final int sailsTwistLeastWait = integer(
+            "sailsTwistLeastWait",
+            100,
+            0,
+            72000,
+            "Gravity Sails: shortest wait between two twists, in ticks. Type: int");
+        public final int sailsTwistLongestWait = integer(
+            "sailsTwistLongestWait",
+            400,
+            0,
+            72000,
+            "Gravity Sails: longest wait between two twists, in ticks. Type: int");
     }
 
     public enum Message implements MachineMessage {
@@ -1850,18 +1957,14 @@ public class GT_TileEntity_MiracleTop extends WirelessEnergyMultiMachineBase<GT_
             ? ExtendedFacing.VALUES[facing]
             : null;
         // A machine saved before a setting of the first shape existed starts with the one the config gives.
-        oddRingSpeed = aNBT.hasKey("oddRingSpeed") ? aNBT.getFloat("oddRingSpeed")
-            : (float) settings().ringSpeed;
-        evenRingSpeed = aNBT.hasKey("evenRingSpeed") ? aNBT.getFloat("evenRingSpeed")
-            : (float) settings().ringSpeed;
+        oddRingSpeed = aNBT.hasKey("oddRingSpeed") ? aNBT.getFloat("oddRingSpeed") : (float) settings().ringSpeed;
+        evenRingSpeed = aNBT.hasKey("evenRingSpeed") ? aNBT.getFloat("evenRingSpeed") : (float) settings().ringSpeed;
         alternateDirection = aNBT.hasKey("alternateDirection") ? aNBT.getBoolean("alternateDirection")
             : settings().ringsAlternateDirection;
-        barrierSpeed = aNBT.hasKey("barrierSpeed") ? aNBT.getFloat("barrierSpeed")
-            : (float) settings().barrierSpeed;
+        barrierSpeed = aNBT.hasKey("barrierSpeed") ? aNBT.getFloat("barrierSpeed") : (float) settings().barrierSpeed;
         barrierOpacity = aNBT.hasKey("barrierOpacity") ? aNBT.getFloat("barrierOpacity")
             : settings().barrierOpacity / 100F;
-        barrierScale = aNBT.hasKey("barrierScale") ? aNBT.getFloat("barrierScale")
-            : settings().barrierScale / 100F;
+        barrierScale = aNBT.hasKey("barrierScale") ? aNBT.getFloat("barrierScale") : settings().barrierScale / 100F;
         barrierMembrane = aNBT.hasKey("barrierMembrane") ? aNBT.getFloat("barrierMembrane")
             : settings().barrierMembrane / 100F;
         secondFormUnlocked = aNBT.getBoolean("secondFormUnlocked");
@@ -1874,18 +1977,15 @@ public class GT_TileEntity_MiracleTop extends WirelessEnergyMultiMachineBase<GT_
             : settings().sphereFieldScale / 100F;
         sphereFieldMembrane = aNBT.hasKey("sphereFieldMembrane") ? aNBT.getFloat("sphereFieldMembrane")
             : settings().sphereFieldMembrane / 100F;
-        sphereRadius = aNBT.hasKey("sphereRadius") ? aNBT.getFloat("sphereRadius")
-            : (float) settings().sphereRadius;
-        sailsTurning = aNBT.hasKey("sailsTurning") ? aNBT.getBoolean("sailsTurning")
-            : settings().sailsTurning;
+        sphereRadius = aNBT.hasKey("sphereRadius") ? aNBT.getFloat("sphereRadius") : (float) settings().sphereRadius;
+        sailsTurning = aNBT.hasKey("sailsTurning") ? aNBT.getBoolean("sailsTurning") : settings().sailsTurning;
         sailsTurningSpeed = aNBT.hasKey("sailsTurningSpeed") ? aNBT.getFloat("sailsTurningSpeed")
             : (float) settings().sailsTurningSpeed;
         sailsTurningTilt = aNBT.hasKey("sailsTurningTilt") ? aNBT.getFloat("sailsTurningTilt")
             : (float) settings().sailsTurningTilt;
         sailsTurningAzimuth = aNBT.hasKey("sailsTurningAzimuth") ? aNBT.getFloat("sailsTurningAzimuth")
             : (float) settings().sailsTurningAzimuth;
-        sailsTwisting = aNBT.hasKey("sailsTwisting") ? aNBT.getBoolean("sailsTwisting")
-            : settings().sailsTwisting;
+        sailsTwisting = aNBT.hasKey("sailsTwisting") ? aNBT.getBoolean("sailsTwisting") : settings().sailsTwisting;
         sailsTwistingSpeed = aNBT.hasKey("sailsTwistingSpeed") ? aNBT.getFloat("sailsTwistingSpeed")
             : (float) settings().sailsTwistingSpeed;
         twistRandomWait = aNBT.hasKey("twistRandomWait") ? aNBT.getBoolean("twistRandomWait")
@@ -1936,15 +2036,15 @@ public class GT_TileEntity_MiracleTop extends WirelessEnergyMultiMachineBase<GT_
         final String indent = "   ";
         // spotless:off
         // The two lines on hatch slots stand in the text and again in the structure guide.
-        // #tr tst.machine.MiracleTop.tooltip.info.11
+        // #tr tst.machine.MiracleTop.tooltip.info.10
         // # Hatch slots: the §e%1$s§7 blocks around the controller, or the §e%2$s§7 on the rear end cap.
         // #zh_CN 仓室位置: 主机周围的 §e%1$s§7 格, 或末尾结构尾端面的 §e%2$s§7 格.
-        final String hatchSlotsFirstShape = TSTUtils.tr("tst.machine.MiracleTop.tooltip.info.11",
+        final String hatchSlotsFirstShape = TSTUtils.tr("tst.machine.MiracleTop.tooltip.info.10",
             MiracleTopTooltipNumbers.hatchCellsRoundController(), MiracleTopTooltipNumbers.hatchCellsOnEndCap());
-        // #tr tst.machine.MiracleTop.tooltip.info.16
+        // #tr tst.machine.MiracleTop.tooltip.info.15
         // # Hatch slots: the §e%1$s§7 Molecular Casing blocks of the core frame, and the §e%2$s§7 rods.
         // #zh_CN 仓室位置: 中心框架 §e%1$s§7 格分子机械方块位置, 以及 §e%2$s§7 根连杆.
-        final String hatchSlotsSecondShape = TSTUtils.tr("tst.machine.MiracleTop.tooltip.info.16",
+        final String hatchSlotsSecondShape = TSTUtils.tr("tst.machine.MiracleTop.tooltip.info.15",
             MiracleTopTooltipNumbers.frameHatchCells(), MiracleTopTooltipNumbers.rodCells());
 
         // 1. What the controller is.
@@ -1952,88 +2052,88 @@ public class GT_TileEntity_MiracleTop extends WirelessEnergyMultiMachineBase<GT_
         // # Circuit Assembler/Gravitation Breaker
         // #zh_CN 电路组装机/引力驱使核心
         tt.addMachineType(TSTUtils.tr("tst.machine.MiracleTop.tooltip.machine_type"))
-            // #tr tst.machine.MiracleTop.tooltip.info.01
+            // #tr tst.machine.MiracleTop.tooltip.controller
             // # Controller block for the Miracle Top.
             // #zh_CN 奇迹顶点的控制器方块.
-            .addInfo(TSTUtils.tr("tst.machine.MiracleTop.tooltip.info.01"))
-            // #tr tst.machine.MiracleTop.tooltip.info.02
+            .addInfo(TSTUtils.tr("tst.machine.MiracleTop.tooltip.controller"))
+            // #tr tst.machine.MiracleTop.tooltip.info.01
             // # §dI never think about the future, because it will come sooner or later.
             // #zh_CN §d我从不思考未来, 因为未来迟早会来.
-            .addInfo(TSTUtils.tr("tst.machine.MiracleTop.tooltip.info.02"))
-            // #tr tst.machine.MiracleTop.tooltip.info.03
+            .addInfo(TSTUtils.tr("tst.machine.MiracleTop.tooltip.info.01"))
+            // #tr tst.machine.MiracleTop.tooltip.info.02
             // # For absolute precision and efficiency, please abandon traditional manufacturing methods.
             // #zh_CN 为了绝对的精准和高效, 请放弃传统的制造思路.
-            .addInfo(TSTUtils.tr("tst.machine.MiracleTop.tooltip.info.03"))
-            // #tr tst.machine.MiracleTop.tooltip.info.04
+            .addInfo(TSTUtils.tr("tst.machine.MiracleTop.tooltip.info.02"))
+            // #tr tst.machine.MiracleTop.tooltip.info.03
             // # Right-click controller with a screwdriver to toggle dynamic structure animation.
             // #zh_CN 使用螺丝刀右键控制器可开关动态结构动画.
-            .addInfo(TSTUtils.tr("tst.machine.MiracleTop.tooltip.info.04"))
+            .addInfo(TSTUtils.tr("tst.machine.MiracleTop.tooltip.info.03"))
             .addSeparator()
             // 2. The first shape.
-            // #tr tst.machine.MiracleTop.tooltip.info.05
+            // #tr tst.machine.MiracleTop.tooltip.info.04
             // # §e§lFirst shape · Stacked Rings
             // #zh_CN §e§l第一形态 · 叠层环
-            .addInfo(TSTUtils.tr("tst.machine.MiracleTop.tooltip.info.05"))
-            // #tr tst.machine.MiracleTop.tooltip.info.06
+            .addInfo(TSTUtils.tr("tst.machine.MiracleTop.tooltip.info.04"))
+            // #tr tst.machine.MiracleTop.tooltip.info.05
             // # The machine consists of a ring section and a conveying section.
             // #zh_CN 整个机器由环部分和传输部分组成.
-            .addInfo(TSTUtils.tr("tst.machine.MiracleTop.tooltip.info.06"))
-            // #tr tst.machine.MiracleTop.tooltip.info.07
+            .addInfo(TSTUtils.tr("tst.machine.MiracleTop.tooltip.info.05"))
+            // #tr tst.machine.MiracleTop.tooltip.info.06
             // # The number of rings is variable:  Maximum §6%1$s§7 rings, Minimum §6%2$s§7 rings (the first and the last).
             // #zh_CN 环的数量是可变的:  最多§6%1$s§7环, 最少§6%2$s§7环(第一个环和最后一个环).
-            .addInfo(TSTUtils.tr("tst.machine.MiracleTop.tooltip.info.07",
+            .addInfo(TSTUtils.tr("tst.machine.MiracleTop.tooltip.info.06",
                 MiracleTopRingGeometry.MAX_RINGS, MiracleTopRingGeometry.MIN_RINGS))
-            // #tr tst.machine.MiracleTop.tooltip.info.08
+            // #tr tst.machine.MiracleTop.tooltip.info.07
             // # Total speed multiplier is equal to §c%s%%§7 x num of rings.
             // #zh_CN 速度倍率 = 环数 x §c%s%%§7.
-            .addInfo(TSTUtils.tr("tst.machine.MiracleTop.tooltip.info.08",
+            .addInfo(TSTUtils.tr("tst.machine.MiracleTop.tooltip.info.07",
                 MiracleTopTooltipNumbers.speedPercent(settings().speedPerRing)))
-            // #tr tst.machine.MiracleTop.tooltip.info.09
+            // #tr tst.machine.MiracleTop.tooltip.info.08
             // # Enable Perfect overclock when num of rings >= §c%s§7.
             // #zh_CN 环数大于等于§c%s§7时开启无损超频.
-            .addInfo(TSTUtils.tr("tst.machine.MiracleTop.tooltip.info.09",
+            .addInfo(TSTUtils.tr("tst.machine.MiracleTop.tooltip.info.08",
                 settings().perfectOverclockRings))
-            // #tr tst.machine.MiracleTop.tooltip.info.10
+            // #tr tst.machine.MiracleTop.tooltip.info.09
             // # §b%sx§7 Parallel per Ring.
             // #zh_CN 每环 §b%sx§7 并行.
-            .addInfo(TSTUtils.tr("tst.machine.MiracleTop.tooltip.info.10", settings().parallelPerRing))
+            .addInfo(TSTUtils.tr("tst.machine.MiracleTop.tooltip.info.09", settings().parallelPerRing))
             .addInfo(hatchSlotsFirstShape);
 
         // 3. The upgrade to the second shape, between two separator lines.
         tt.addSeparator();
-        // #tr tst.machine.MiracleTop.tooltip.info.12
+        // #tr tst.machine.MiracleTop.tooltip.info.11
         // # Use the §e§lMiracle Top Completion Upgrade Chip§r§7 to upgrade the machine to its second shape.
         // #zh_CN 使用§e§l奇迹顶点完备化升级芯片§r§7将机器升级至第二形态.
-        tt.addInfo(TSTUtils.tr("tst.machine.MiracleTop.tooltip.info.12"))
-            // #tr tst.machine.MiracleTop.tooltip.info.13
+        tt.addInfo(TSTUtils.tr("tst.machine.MiracleTop.tooltip.info.11"))
+            // #tr tst.machine.MiracleTop.tooltip.info.12
             // # §8Hold the chip and right-click the controller block to upgrade; the upgrade is irreversible.
             // #zh_CN §8手持升级芯片右键主机方块进行不可逆的升级.
-            .addInfo(TSTUtils.tr("tst.machine.MiracleTop.tooltip.info.13"));
+            .addInfo(TSTUtils.tr("tst.machine.MiracleTop.tooltip.info.12"));
         tt.addSeparator();
 
         // 4. The second shape.
-        // #tr tst.machine.MiracleTop.tooltip.info.14
+        // #tr tst.machine.MiracleTop.tooltip.info.13
         // # §e§lSecond shape · Gravity Sails
         // #zh_CN §e§l第二形态 · 引力帆
-        tt.addInfo(TSTUtils.tr("tst.machine.MiracleTop.tooltip.info.14"))
-            // #tr tst.machine.MiracleTop.tooltip.info.15
+        tt.addInfo(TSTUtils.tr("tst.machine.MiracleTop.tooltip.info.13"))
+            // #tr tst.machine.MiracleTop.tooltip.info.14
             // # A core holding the spatial bubble, with eight Gravity Sails round it.
             // #zh_CN 包着空间泡的核心与环绕它的八片引力帆.
-            .addInfo(TSTUtils.tr("tst.machine.MiracleTop.tooltip.info.15"))
+            .addInfo(TSTUtils.tr("tst.machine.MiracleTop.tooltip.info.14"))
             .addInfo(hatchSlotsSecondShape)
-            // #tr tst.machine.MiracleTop.tooltip.info.17
+            // #tr tst.machine.MiracleTop.tooltip.info.16
             // # §bWireless mode§7: uses energy straight from the wireless EU network.
             // #zh_CN §b无线模式§7: 直接使用无线电网中的能量.
-            .addInfo(TSTUtils.tr("tst.machine.MiracleTop.tooltip.info.17"))
-            // #tr tst.machine.MiracleTop.tooltip.info.18
+            .addInfo(TSTUtils.tr("tst.machine.MiracleTop.tooltip.info.16"))
+            // #tr tst.machine.MiracleTop.tooltip.info.17
             // # Each run takes a fixed §e%ss§7, unlimited parallel, across recipes.
             // #zh_CN 每次运行固定耗时 §e%ss§7, 无限并行, 跨配方并行.
-            .addInfo(TSTUtils.tr("tst.machine.MiracleTop.tooltip.info.18",
+            .addInfo(TSTUtils.tr("tst.machine.MiracleTop.tooltip.info.17",
                 MiracleTopTooltipNumbers.seconds(settings().wirelessBatchTicks)))
-            // #tr tst.machine.MiracleTop.tooltip.info.19
+            // #tr tst.machine.MiracleTop.tooltip.info.18
             // # Recipes that take the Completion Upgrade run in this shape only.
             // #zh_CN 需要完备化升级的配方只能在此形态下运行.
-            .addInfo(TSTUtils.tr("tst.machine.MiracleTop.tooltip.info.19"));
+            .addInfo(TSTUtils.tr("tst.machine.MiracleTop.tooltip.info.18"));
 
         // Structure guide, shown while LSHIFT is held. Both shapes go by their size, the first as a formula in n.
         // #tr tst.machine.MiracleTop.tooltip.structure.01

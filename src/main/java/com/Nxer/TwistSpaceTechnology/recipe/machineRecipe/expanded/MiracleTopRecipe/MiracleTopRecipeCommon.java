@@ -27,9 +27,9 @@ import net.minecraftforge.oredict.OreDictionary;
 
 import com.Nxer.TwistSpaceTechnology.TwistSpaceTechnology;
 import com.Nxer.TwistSpaceTechnology.common.machine.GT_TileEntity_MiracleTop;
-import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.GTCMRecipe;
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.metadata.CompletionUpgradeRequiredKey;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 import com.Nxer.TwistSpaceTechnology.util.recipes.TST_RecipeBuilder;
 import com.Nxer.TwistSpaceTechnology.util.rewrites.TST_ItemID;
 
@@ -345,7 +345,8 @@ public final class MiracleTopRecipeCommon {
     // is reported and left out: a typo in a config file is no reason to keep the game from starting.
     private static CompletionUpgradeTargets.ItemRef[] loadCompletionUpgradeTargets() {
         ArrayList<CompletionUpgradeTargets.ItemRef> targets = new ArrayList<>();
-        for (String entry : TstConfig.machine(GT_TileEntity_MiracleTop.Settings.class).completionUpgradeRequiredOutputs) {
+        for (String entry : TstConfig
+            .machine(GT_TileEntity_MiracleTop.Settings.class).completionUpgradeRequiredOutputs) {
             CompletionUpgradeTargets.ItemRef target = CompletionUpgradeTargets.parse(entry);
             if (target == null) {
                 TwistSpaceTechnology.LOG.warn(

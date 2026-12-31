@@ -59,8 +59,8 @@ import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.TST_Gene
 import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
 import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
-import com.Nxer.TwistSpaceTechnology.util.text.MachineMessage;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineMessage;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
 import com.cleanroommc.modularui.drawable.UITexture;
 import com.github.bsideup.jabel.Desugar;
@@ -847,6 +847,10 @@ public class TST_MegaNqReactor extends TST_GeneratorBase<TST_MegaNqReactor>
         // # Naquadah Reactor,LNR
         // #zh_CN 大型硅岩反应堆
         tt.addMachineType(tr("tst.machine.MegaNqReactor.tooltip.machine_type"))
+            // #tr tst.machine.MegaNqReactor.tooltip.controller
+            // # Controller block for the Mega Naquadah Reactor
+            // #zh_CN 巨型硅岩反应堆的控制器方块
+            .addInfo(tr("tst.machine.MegaNqReactor.tooltip.controller"))
             // #tr tst.machine.MegaNqReactor.tooltip.info.01
             // # §aHuman resource Friendly!
             // #zh_CN §a人力友好型!
