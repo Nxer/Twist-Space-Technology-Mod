@@ -7,11 +7,11 @@ public final class GeneralConfig extends ConfigSection {
 
     public static final String RESET_KEY = "Auto_Reset_Config_Files";
 
-    public final boolean autoResetTestBuilds = bool(
+    public final boolean autoReset = bool(
         RESET_KEY,
         false,
-        "Restore all other TST settings on every test or dirty build.\n"
-            + "Set this to false before tuning machines. This switch stays enabled until you turn it off.");
+        "Reset all other TST settings on every startup until you turn this off. Disable before tuning machines.\n"
+            + "开启后每次启动都会重置其余全部 TST 配置, 直到手动关闭. 调参前请先关闭.");
 
     public GeneralConfig(ConfigReader reader) {
         super(reader, "general", "Automatic reset");

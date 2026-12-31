@@ -2,7 +2,6 @@ package com.Nxer.TwistSpaceTechnology.config;
 
 import java.io.File;
 import java.io.IOException;
-import java.util.regex.Pattern;
 
 import net.minecraftforge.common.config.Configuration;
 import net.minecraftforge.common.config.Property;
@@ -21,8 +20,6 @@ import com.Nxer.TwistSpaceTechnology.config.system.SystemConfig;
 /** Startup settings shared by both sides. Only the loader owns the Forge configuration. */
 public final class TstConfig {
 
-    private static final Pattern TEST_BUILD = Pattern
-        .compile("(?:^|[.+_-])(?:test|dirty)(?:$|[.+_-])", Pattern.CASE_INSENSITIVE);
     private static volatile TstConfig current;
 
     final GeneralConfig general;
@@ -60,19 +57,29 @@ public final class TstConfig {
         }
     }
 
+    private static final class Version extends ConfigSection {
+
+        private static final String CATEGORY = "00_version";
+        private static final String KEY = "CurrentVersion";
+
+        private Version(ConfigReader reader, String version) {
+            super(reader, CATEGORY, "");
+            Property build = reader.claim(CATEGORY, KEY, this)
+                .get(CATEGORY, KEY, version, "Current Twist Space Technology version.");
+            if (!build.getString()
+                .equals(version)) build.set(version);
+        }
+    }
+
     static TstConfig read(ConfigFiles files, String version) {
         GeneralConfig control = new GeneralConfig(files.reader(Part.CONTROL));
-        if (control.autoResetTestBuilds && version != null
-            && TEST_BUILD.matcher(version)
-                .find()) {
-            TwistSpaceTechnology.LOG.info("Regenerating TST configuration from defaults for test build {}", version);
+        if (control.autoReset) {
+            TwistSpaceTechnology.LOG
+                .info("Resetting all TST settings except Config.cfg on startup (version {})", version);
             files.resetSettings();
         }
 
-        Configuration file = files.get(Part.GENERAL);
-        Property build = file.get("00_version", "CurrentVersion", version, "Current Twist Space Technology version.");
-        if (!build.getString()
-            .equals(version)) build.set(version);
+        new Version(files.reader(Part.GENERAL), version);
         TstConfig settings = new TstConfig(files, control);
         files.finish();
         return settings;

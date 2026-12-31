@@ -56,16 +56,30 @@ public final class ConfigReader {
         errors.add(path + " / " + category + "." + key + " " + reason);
     }
 
-    void finish() {
-        declarations.forEach((category, entries) -> {
+    boolean finish() {
+        boolean pruned = false;
+        for (String category : file.getCategoryNames()) {
+            // Forge removes descendants recursively, but the names are a snapshot.
+            if (!file.hasCategory(category)) continue;
+            var group = file.getCategory(category);
+            var entries = declarations.get(category);
+            if (entries == null) {
+                file.removeCategory(group);
+                pruned = true;
+                continue;
+            }
+            pruned |= group.keySet()
+                .retainAll(entries.keySet());
+
             // Keep the heading and its fields first even if another base registered in this category earlier.
             List<String> order = new ArrayList<>(entries.size());
             entries.forEach((key, section) -> { if (section.startsCategory) order.add(key); });
             entries.forEach((key, section) -> { if (!section.startsCategory) order.add(key); });
             file.setCategoryPropertyOrder(category, order);
-        });
+        }
         declarations.clear();
         categoryTitles = null;
         file = null;
+        return pruned;
     }
 }

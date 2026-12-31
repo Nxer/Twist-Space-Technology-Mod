@@ -11,6 +11,7 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -44,6 +45,7 @@ final class ConfigFiles {
 
     private final Map<Part, Configuration> files = new EnumMap<>(Part.class);
     private final Map<Part, ConfigReader> readers = new EnumMap<>(Part.class);
+    private final EnumSet<Part> pruned = EnumSet.noneOf(Part.class);
     private final List<String> errors = new ArrayList<>();
     private final Map<Part, Map<String, String>> categoryTitles = new EnumMap<>(Part.class);
 
@@ -98,8 +100,11 @@ final class ConfigFiles {
     }
 
     void finish() {
-        readers.values()
-            .forEach(ConfigReader::finish);
+        checkErrors();
+        readers.forEach((part, reader) -> { if (reader.finish()) pruned.add(part); });
+    }
+
+    private void checkErrors() {
         if (!errors.isEmpty())
             throw new IllegalArgumentException("Invalid TST settings:\n" + String.join("\n", errors));
     }
@@ -111,12 +116,13 @@ final class ConfigFiles {
     }
 
     void save(File original) throws IOException {
+        checkErrors();
         Path folder = folder(original);
         for (Map.Entry<Part, Configuration> entry : files.entrySet()) {
             Part part = entry.getKey();
             Configuration file = entry.getValue();
             Path path = folder.resolve(part.path);
-            if (file.hasChanged() || Files.notExists(path)) write(path, part, file);
+            if (file.hasChanged() || pruned.contains(part) || Files.notExists(path)) write(path, part, file);
         }
     }
 

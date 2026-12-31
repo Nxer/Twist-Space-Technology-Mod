@@ -114,8 +114,6 @@ class RecipeConfigTest {
         var original = dir.resolve("TwistSpaceTechnology.cfg")
             .toFile();
         var files = new ConfigFiles();
-        files.get(Part.CONTROL)
-            .get("general", "Auto_Reset_Config_Files", true);
         files.get(Part.RECIPES)
             .get("dragonblood", "extraRecipes", false);
         files.get(Part.RECIPES)
@@ -124,13 +122,17 @@ class RecipeConfigTest {
         assertFalse(regular.recipes.dragonBlood.extraRecipes);
         assertTrue(regular.recipes.bottledChaos.oneStepTesseracts);
         assertFalse(regular.recipes.bottledChaos.cycleRecipes);
+        files.get(Part.CONTROL)
+            .getCategory("general")
+            .get("Auto_Reset_Config_Files")
+            .set(true);
         files.save(original);
 
         var reset = ConfigFiles.open(original, ForgeTestFile::new);
-        assertDefaults(TstConfig.read(reset, "1.1-TEST.1").recipes);
+        assertDefaults(TstConfig.read(reset, "1.1").recipes);
         reset.save(original);
         var reread = TstConfig.read(ConfigFiles.open(original, ForgeTestFile::new), "1.1");
-        assertTrue(reread.general.autoResetTestBuilds);
+        assertTrue(reread.general.autoReset);
         assertDefaults(reread.recipes);
     }
 

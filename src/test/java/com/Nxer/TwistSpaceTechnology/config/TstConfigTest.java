@@ -1,5 +1,6 @@
 package com.Nxer.TwistSpaceTechnology.config;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -10,8 +11,11 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
+import java.nio.file.attribute.FileTime;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.EnumMap;
 import java.util.List;
 
 import net.minecraftforge.common.config.Configuration;
@@ -21,6 +25,7 @@ import net.minecraftforge.common.config.Property;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_LargeSteamAlloySmelter;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_MultiMachineBase;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.WirelessEnergyMultiMachineBase;
 import com.Nxer.TwistSpaceTechnology.config.ConfigFiles.Part;
@@ -32,7 +37,7 @@ class TstConfigTest {
         ConfigFiles files = new ConfigFiles();
         Configuration file = files.get(Part.GENERAL);
         TstConfig settings = TstConfig.read(files, "1.0");
-        assertFalse(settings.general.autoResetTestBuilds);
+        assertFalse(settings.general.autoReset);
         assertFalse(settings.machines.get(GTCM_MultiMachineBase.Settings.class).defaultBatchMode);
         assertEquals(100, settings.machines.get(WirelessEnergyMultiMachineBase.Settings.class).wirelessCycleLimit);
         assertFalse(
@@ -111,7 +116,7 @@ class TstConfigTest {
         Files.write(previous, "unreadable old settings".getBytes(StandardCharsets.UTF_8));
         ConfigFiles files = ConfigFiles.open(original.toFile(), ForgeTestFile::new);
         TstConfig settings = TstConfig.read(files, "1.0-dirty");
-        assertFalse(settings.general.autoResetTestBuilds);
+        assertFalse(settings.general.autoReset);
         assertFalse(settings.machines.get(GTCM_MultiMachineBase.Settings.class).defaultBatchMode);
         assertTrue(settings.machines.controllers.enabled);
         files.save(original.toFile());
@@ -224,75 +229,121 @@ class TstConfigTest {
     }
 
     @Test
-    void resetRequiresExplicitOptInAndAnExactBuildMarker() {
-        ConfigFiles regular = new ConfigFiles();
-        regular.get(Part.CONTROL)
-            .get("general", "Auto_Reset_Config_Files", true);
-        regular.get(Part.MACHINES)
-            .get("general", "DEFAULT_BATCH_MODE", true);
-        assertTrue(
-            TstConfig.read(regular, "1.0-contest").machines.get(GTCM_MultiMachineBase.Settings.class).defaultBatchMode);
-        ConfigFiles test = new ConfigFiles();
-        test.get(Part.CONTROL)
-            .get("general", "Auto_Reset_Config_Files", true);
-        test.get(Part.MACHINES)
-            .get("general", "DEFAULT_BATCH_MODE", true);
-        test.get(Part.MODULAR)
-            .get("modularizedmachinestuffs", "EnableModularizedMachineSystem", false);
-        Configuration general = test.get(Part.GENERAL);
-        general.get("debug", "showAdvCircuitAssemblyLineRecipes", true);
-        general.get("debug", "logExtremeCraftingRecipes", true);
-        test.get(Part.DSP)
-            .get("dsp", "other", 1);
-        TstConfig reset = TstConfig.read(test, "1.0-TEST.3");
-        assertTrue(reset.general.autoResetTestBuilds);
-        assertFalse(reset.debug.showAdvCircuitAssemblyLineRecipes);
-        assertFalse(reset.debug.logExtremeCraftingRecipes);
-        assertFalse(reset.machines.get(GTCM_MultiMachineBase.Settings.class).defaultBatchMode);
-        assertFalse(
-            test.get(Part.DSP)
-                .hasKey("dsp", "other"));
-        assertTrue(reset.systems.dysonSphere.enabled);
-        assertTrue(reset.machines.controllers.enabled);
-        ConfigFiles dirty = new ConfigFiles();
-        dirty.get(Part.MACHINES)
-            .get("general", "DEFAULT_BATCH_MODE", true);
-        assertTrue(
-            TstConfig.read(dirty, "1.0-dirty").machines.get(GTCM_MultiMachineBase.Settings.class).defaultBatchMode);
-    }
-
-    @Test
-    void resetPersistsUntilDisabledAndNeverOverwritesControlFile(@TempDir Path dir) throws Exception {
+    void prunesUndeclaredPropertiesAndNestedCategoriesAfterInheritance(@TempDir Path dir) throws IOException {
         File original = dir.resolve("TwistSpaceTechnology.cfg")
             .toFile();
         Path folder = dir.resolve("TwistSpaceTechnology");
-        Files.createDirectories(folder);
-        Path control = folder.resolve("Config.cfg");
-        Path machines = folder.resolve("Machines.cfg");
-        String enabled = "# user note\ngeneral {\n    B:Auto_Reset_Config_Files=true\n}\n";
-        String custom = "general {\n    B:DEFAULT_BATCH_MODE=true\n}\n";
-        Files.write(control, enabled.getBytes(StandardCharsets.UTF_8));
-        for (String version : Arrays.asList("1.0-TEST.1", "1.1-dirty", "1.2")) {
-            Files.write(machines, custom.getBytes(StandardCharsets.UTF_8));
-            ConfigFiles files = ConfigFiles.open(original, ForgeTestFile::new);
-            TstConfig settings = TstConfig.read(files, version);
-            assertTrue(settings.general.autoResetTestBuilds);
-            assertEquals(
-                version.equals("1.2"),
-                settings.machines.get(GTCM_MultiMachineBase.Settings.class).defaultBatchMode);
-            files.save(original);
-            assertEquals(enabled, new String(Files.readAllBytes(control), StandardCharsets.UTF_8));
-            assertFalse(
-                new String(Files.readAllBytes(folder.resolve("General.cfg")), StandardCharsets.UTF_8)
-                    .contains("Auto_Reset_Config_Files"));
+        ConfigFiles defaults = new ConfigFiles();
+        TstConfig.read(defaults, "1.0");
+        defaults.save(original);
+        for (Part part : Part.values()) {
+            Path path = folder.resolve(part.path);
+            String text = new String(Files.readAllBytes(path), StandardCharsets.UTF_8);
+            text = text.replaceFirst("\\{", "{\n    B:obsolete=true\n    nested {\n        B:old=true\n    }")
+                + "\nlegacy {\n    nested {\n        B:old=true\n    }\n}\nempty {\n}\n";
+            if (part == Part.GENERAL)
+                text = text.replace("logExtremeCraftingRecipes=false", "logExtremeCraftingRecipes=true");
+            if (part == Part.MACHINES)
+                text = text.replace("largesteamalloysmelter {", "largesteamalloysmelter {\n    D:euMultiplier=0.75");
+            Files.write(path, text.getBytes(StandardCharsets.UTF_8));
         }
+        ConfigFiles edited = ConfigFiles.open(original, ForgeTestFile::new);
+        TstConfig.read(edited, "1.0");
+        edited.save(original);
+
+        ConfigFiles clean = ConfigFiles.open(original, ForgeTestFile::new);
+        for (Part part : Part.values()) {
+            Configuration file = clean.get(part);
+            assertEquals(
+                defaults.get(part)
+                    .getCategoryNames(),
+                file.getCategoryNames(),
+                part.path);
+            for (String name : file.getCategoryNames()) {
+                assertFalse(file.hasKey(name, "obsolete"), part.path);
+            }
+        }
+        String general = new String(Files.readAllBytes(folder.resolve("General.cfg")), StandardCharsets.UTF_8);
+        assertTrue(general.indexOf("00_version {") < general.indexOf("debug {"));
+        assertTrue(general.contains("S:CurrentVersion=1.0"));
+        TstConfig settings = TstConfig.read(clean, "1.0");
+        assertTrue(settings.debug.logExtremeCraftingRecipes);
+        assertEquals(
+            0.75f,
+            settings.machines.processing(TST_LargeSteamAlloySmelter.class)
+                .powerOr(1F));
+        assertFalse(settings.general.autoReset);
+    }
+
+    @Test
+    void unchangedFilesKeepUserNotesAndTimestamps(@TempDir Path dir) throws IOException {
+        File original = dir.resolve("TwistSpaceTechnology.cfg")
+            .toFile();
+        Path folder = dir.resolve("TwistSpaceTechnology");
+        ConfigFiles initial = new ConfigFiles();
+        TstConfig.read(initial, "1.0");
+        initial.save(original);
+        var timestamp = FileTime.fromMillis(1_600_000_000_000L);
+        for (Part part : Part.values()) {
+            Path path = folder.resolve(part.path);
+            Files.write(path, "# user note\n".getBytes(StandardCharsets.UTF_8), StandardOpenOption.APPEND);
+            Files.setLastModifiedTime(path, timestamp);
+        }
+        ConfigFiles unchanged = ConfigFiles.open(original, ForgeTestFile::new);
+        TstConfig.read(unchanged, "1.0");
+        unchanged.save(original);
+        for (Part part : Part.values()) {
+            Path path = folder.resolve(part.path);
+            assertEquals(timestamp, Files.getLastModifiedTime(path), part.path);
+            assertTrue(
+                new String(Files.readAllBytes(path), StandardCharsets.UTF_8).endsWith("# user note\n"),
+                part.path);
+        }
+    }
+
+    @Test
+    void optInResetsAllSevenSettingsFilesOnEveryReleaseStartup(@TempDir Path dir) throws IOException {
+        File original = dir.resolve("TwistSpaceTechnology.cfg")
+            .toFile();
+        Path folder = dir.resolve("TwistSpaceTechnology");
+        ConfigFiles defaults = new ConfigFiles();
+        TstConfig.read(defaults, "1.0");
+        defaults.save(original);
+        var expected = new EnumMap<Part, byte[]>(Part.class);
+        for (Part part : Part.values()) {
+            if (part != Part.CONTROL) expected.put(part, Files.readAllBytes(folder.resolve(part.path)));
+        }
+
+        Path control = folder.resolve("Config.cfg");
+        String enabled = "# user note\ngeneral {\n    B:Auto_Reset_Config_Files=true\n}\n";
+        Files.write(control, enabled.getBytes(StandardCharsets.UTF_8));
+        for (int run = 0; run < 2; run++) {
+            for (Part part : expected.keySet()) {
+                String text = new String(expected.get(part), StandardCharsets.UTF_8);
+                String edited = text.replace("=true", "=false");
+                if (edited.equals(text)) edited = text.replace("=false", "=true");
+                assertFalse(edited.equals(text), part.path);
+                Files.write(folder.resolve(part.path), edited.getBytes(StandardCharsets.UTF_8));
+            }
+            ConfigFiles files = ConfigFiles.open(original, ForgeTestFile::new);
+            TstConfig settings = TstConfig.read(files, "1.0");
+            assertTrue(settings.general.autoReset);
+            files.save(original);
+            assertArrayEquals(enabled.getBytes(StandardCharsets.UTF_8), Files.readAllBytes(control));
+            for (Part part : expected.keySet()) {
+                assertArrayEquals(expected.get(part), Files.readAllBytes(folder.resolve(part.path)), part.path);
+            }
+        }
+
         Files.write(
             control,
             enabled.replace("=true", "=false")
                 .getBytes(StandardCharsets.UTF_8));
+        Files.write(
+            folder.resolve("Machines.cfg"),
+            "general {\nB:DEFAULT_BATCH_MODE=true\n}\n".getBytes(StandardCharsets.UTF_8));
         ConfigFiles disabled = ConfigFiles.open(original, ForgeTestFile::new);
-        assertTrue(
-            TstConfig.read(disabled, "1.3-dirty").machines.get(GTCM_MultiMachineBase.Settings.class).defaultBatchMode);
+        assertTrue(TstConfig.read(disabled, "1.0").machines.get(GTCM_MultiMachineBase.Settings.class).defaultBatchMode);
     }
 
     @Test
@@ -309,7 +360,7 @@ class TstConfigTest {
                 .toFile(),
             ForgeTestFile::new);
         TstConfig settings = TstConfig.read(files, "1.0-test");
-        assertFalse(settings.general.autoResetTestBuilds);
+        assertFalse(settings.general.autoReset);
         assertTrue(settings.machines.get(GTCM_MultiMachineBase.Settings.class).defaultBatchMode);
     }
 
@@ -320,13 +371,17 @@ class TstConfigTest {
         Path folder = Files.createDirectories(dir.resolve("TwistSpaceTechnology"));
         String source = "general {\n    B:DEFAULT_BATCH_MODE=typo\n    I:DefaultCycleNum_WirelessEnergyMultiMachineBase=0\n}\n";
         Files.write(folder.resolve("Machines.cfg"), source.getBytes(StandardCharsets.UTF_8));
-        String debug = "debug {\n    B:showAdvCircuitAssemblyLineRecipes=typo\n    B:logExtremeCraftingRecipes=1\n}\n";
+        String debug = "legacy {\n    B:old=true\n}\ndebug {\n    B:showAdvCircuitAssemblyLineRecipes=typo\n    B:logExtremeCraftingRecipes=1\n}\n";
         Files.write(folder.resolve("General.cfg"), debug.getBytes(StandardCharsets.UTF_8));
         Files.write(
             folder.resolve("Systems.cfg"),
             "combatstats {\n    B:activateCombatStats=oops\n}\n".getBytes(StandardCharsets.UTF_8));
         ConfigFiles files = ConfigFiles.open(original, ForgeTestFile::new);
         String errors = assertThrows(IllegalArgumentException.class, () -> TstConfig.read(files, "1.0")).getMessage();
+        assertTrue(
+            files.get(Part.GENERAL)
+                .hasKey("legacy", "old"));
+        assertThrows(IllegalArgumentException.class, () -> files.save(original));
         assertTrue(errors.contains("Machines.cfg / general.DEFAULT_BATCH_MODE"));
         assertTrue(errors.contains("Machines.cfg / general.DefaultCycleNum_WirelessEnergyMultiMachineBase"));
         assertTrue(errors.contains("Systems.cfg / combatstats.activateCombatStats"));
