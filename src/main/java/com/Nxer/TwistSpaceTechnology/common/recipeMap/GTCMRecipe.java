@@ -190,7 +190,8 @@ public class GTCMRecipe {
     public static final RecipeMap<RecipeMapBackend> RuneEngraverRecipeMap = RecipeMapBuilder
         .of("tst.recipe.RuneEngraverRecipeMap.name")
         .frontend(TST_RecipeMapFrontend::new)
-        .maxIO(6, 1, 1, 0)
+        // 2 output slots: the sin rune recipes hand the petal back with the rune
+        .maxIO(6, 2, 1, 0)
         .progressBar(GTUITextures.PROGRESSBAR_ARROW_MULTIPLE)
         .neiHandlerInfo(displayMachine(GTCMItemList.ElvenWorkshop))
         .build();
