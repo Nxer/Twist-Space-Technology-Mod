@@ -8,8 +8,6 @@ import java.util.Map;
 
 import net.minecraftforge.fluids.FluidStack;
 
-import com.Nxer.TwistSpaceTechnology.config.TstConfig;
-
 import bartworks.system.material.WerkstoffLoader;
 import cpw.mods.fml.common.Loader;
 import galaxyspace.SolarSystem.SolarSystemPlanets;
@@ -65,8 +63,6 @@ public class StellarMaterialSiphonRecipePool {
     }
 
     public static void loadRecipes() {
-        if (TstConfig.systems().spaceStation.enabled) {
-            addPumpingRecipes();
-        }
+        addPumpingRecipes();
     }
 }

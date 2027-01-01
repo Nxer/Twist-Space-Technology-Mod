@@ -6,6 +6,7 @@ import com.Nxer.TwistSpaceTechnology.TwistSpaceTechnology;
 import com.Nxer.TwistSpaceTechnology.common.machine.EcoSphere.Mode.Handler.DirectedMobClonerRecipeCache;
 import com.Nxer.TwistSpaceTechnology.common.material.BECCondensates;
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.GTCMRecipe;
+import com.Nxer.TwistSpaceTechnology.config.system.SystemConfig;
 import com.Nxer.TwistSpaceTechnology.loader.RegistrationPlan.Phase;
 import com.Nxer.TwistSpaceTechnology.recipe.commonRecipe.ShapedCraftRecipePool;
 import com.Nxer.TwistSpaceTechnology.recipe.commonRecipe.SimpleFurnaceFuelPool;
@@ -157,8 +158,10 @@ public class RecipeLoader {
         PreciseHighEnergyPhotonicQuantumMasterRecipePool.loadRecipes();
         CrystallineInfinitierRecipePool.loadRecipes();
         DSPRecipePool.loadRecipes();
-        MegaUniversalSpaceStationRecipePool.loadRecipes();
-        StellarMaterialSiphonRecipePool.loadRecipes();
+        if (SystemConfig.SPACE_STATION) {
+            MegaUniversalSpaceStationRecipePool.loadRecipes();
+            StellarMaterialSiphonRecipePool.loadRecipes();
+        }
         AssemblyLineWithoutResearchRecipePool.loadRecipes();
         BOTRecipePool.loadRecipes();
         StarKernelForgeRecipePool.loadRecipes();

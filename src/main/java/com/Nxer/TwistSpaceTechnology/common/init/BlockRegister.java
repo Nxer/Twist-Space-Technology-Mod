@@ -27,7 +27,7 @@ import com.Nxer.TwistSpaceTechnology.common.tile.TileMiracleTopRender;
 import com.Nxer.TwistSpaceTechnology.common.tile.TilePowerChair;
 import com.Nxer.TwistSpaceTechnology.common.tile.TileStar;
 import com.Nxer.TwistSpaceTechnology.common.tile.TileStarContainment;
-import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.config.system.SystemConfig;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 
 import cpw.mods.fml.common.registry.GameRegistry;
@@ -84,7 +84,7 @@ public class BlockRegister {
             TstMetaBlockItem.class,
             TstBlocks.BottledChaosCapacity.unlocalizedName);
 
-        if (TstConfig.systems().spaceStation.enabled) {
+        if (SystemConfig.SPACE_STATION) {
             GameRegistry.registerBlock(
                 SpaceStationStructureBlock,
                 TstMetaBlockItem.class,
@@ -806,7 +806,7 @@ public class BlockRegister {
         // endregion
         // ---------------------------------------------------------------------------------------------------------------------------//
         // region MegaSpaceStation
-        if (TstConfig.systems().spaceStation.enabled) {
+        if (SystemConfig.SPACE_STATION) {
 
             // #tr tile.tst.space_station_structure_block.0.name
             // # SpaceStationStructureBlock LV Tier

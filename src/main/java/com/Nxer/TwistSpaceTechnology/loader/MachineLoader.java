@@ -125,7 +125,7 @@ import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.modularHatches.Po
 import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.modularHatches.SpeedConstrollers.DynamicSpeedController;
 import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.modularHatches.SpeedConstrollers.StaticSpeedController;
 import com.Nxer.TwistSpaceTechnology.common.ship.Ship;
-import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.config.system.SystemConfig;
 import com.Nxer.TwistSpaceTechnology.system.CircuitConverter.machines.TST_CircuitConverter;
 import com.Nxer.TwistSpaceTechnology.system.Disassembler.TST_Disassembler;
 import com.Nxer.TwistSpaceTechnology.system.DysonSphereProgram.machines.TST_ArtificialStar;
@@ -145,7 +145,7 @@ public final class MachineLoader {
     // GTCMItemList.NuclearReactor.set(IndistinctTentacle); // emm 应该是之前测试IndistinctTentacle用的
 
     public static void loadMachines() {
-        if (TstConfig.systems().spaceStation.enabled) EntityList.addMapping(Ship.class, "Ship", 114);
+        if (SystemConfig.SPACE_STATION) EntityList.addMapping(Ship.class, "Ship", 114);
 
         // test
         // new Test_ModularizedMachine(19000, "TestMachine", "TestMachine");

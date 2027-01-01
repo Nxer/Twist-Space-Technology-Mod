@@ -29,6 +29,7 @@ import com.Nxer.TwistSpaceTechnology.common.machine.TST_LargeSteamAlloySmelter;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_MultiMachineBase;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.WirelessEnergyMultiMachineBase;
 import com.Nxer.TwistSpaceTechnology.config.ConfigFiles.Part;
+import com.Nxer.TwistSpaceTechnology.config.system.SystemConfig;
 
 class TstConfigTest {
 
@@ -46,7 +47,6 @@ class TstConfigTest {
         assertFalse(settings.compatibility.rewriteTravelStaff);
         assertFalse(file.hasCategory("recipe"));
         assertTrue(settings.client.powerChairMusic);
-        assertFalse(settings.systems.combatStats);
         assertFalse(file.hasKey("debug", "Debug_remove_sciencenotleisure_CompressedStargateTier7_ExtremeRecipe"));
         assertFalse(settings.debug.showAdvCircuitAssemblyLineRecipes);
         assertFalse(settings.debug.logExtremeCraftingRecipes);
@@ -70,7 +70,7 @@ class TstConfigTest {
                 .get("DEFAULT_BATCH_MODE").comment.startsWith("[Machine defaults | 机器默认设置]\n"));
         assertTrue(
             file.getCategory("general")
-                .get("RewriteEIOTravelStaffConfig").comment.startsWith("[Ender IO compatibility]\n"));
+                .get("RewriteEIOTravelStaffConfig").comment.startsWith("[Ender IO compatibility | Ender IO 兼容]\n"));
         assertFalse(
             machines.getCategory("general")
                 .get("DefaultCycleNum_WirelessEnergyMultiMachineBase").comment.contains("[Machine defaults | 机器默认设置]"));
@@ -85,6 +85,38 @@ class TstConfigTest {
             machines.getCategory("general")
                 .get("DefaultCycleNum_WirelessEnergyMultiMachineBase")
                 .getType());
+    }
+
+    @Test
+    void legacySystemsFileCannotEnableUnfinishedFeatures(@TempDir Path dir) throws IOException {
+        File original = dir.resolve("TwistSpaceTechnology.cfg")
+            .toFile();
+        Path legacy = Files.createDirectories(dir.resolve("TwistSpaceTechnology"))
+            .resolve("Systems.cfg");
+        String text = "combatstats {\n    B:activateCombatStats=true\n}\n"
+            + "spacestation {\n    B:activateMegaSpaceStation=true\n}\n";
+        Files.write(legacy, text.getBytes(StandardCharsets.UTF_8));
+
+        ConfigFiles files = ConfigFiles.open(original, ForgeTestFile::new);
+        TstConfig.read(files, "1.0");
+        files.save(original);
+        assertFalse(SystemConfig.COMBAT_STATS);
+        assertFalse(SystemConfig.SPACE_STATION);
+        assertArrayEquals(text.getBytes(StandardCharsets.UTF_8), Files.readAllBytes(legacy));
+    }
+
+    @Test
+    void enderIoTravelStaffOverrideRoundTripsInGeneral(@TempDir Path dir) throws IOException {
+        File original = dir.resolve("TwistSpaceTechnology.cfg")
+            .toFile();
+        ConfigFiles files = new ConfigFiles();
+        files.get(Part.GENERAL)
+            .get("general", "RewriteEIOTravelStaffConfig", true);
+        TstConfig.read(files, "1.0");
+        files.save(original);
+
+        var loaded = TstConfig.read(ConfigFiles.open(original, ForgeTestFile::new), "1.1");
+        assertTrue(loaded.compatibility.rewriteTravelStaff);
     }
 
     @Test
@@ -147,7 +179,8 @@ class TstConfigTest {
             }
         }
         assertFalse(Files.exists(folder.resolve("legacy/.imported")));
-        assertEquals(8, Part.values().length);
+        assertEquals(7, Part.values().length);
+        assertFalse(Files.exists(folder.resolve("Systems.cfg")));
         for (Part part : Part.values()) {
             assertTrue(Files.isRegularFile(folder.resolve(part.path)), part.path);
         }
@@ -180,12 +213,6 @@ class TstConfigTest {
             next.get(Part.DSP)
                 .getCategory("dsp")
                 .size());
-        assertTrue(
-            next.get(Part.SYSTEMS)
-                .hasKey("spacestation", "activateMegaSpaceStation"));
-        assertFalse(
-            next.get(Part.SYSTEMS)
-                .hasCategory("bottledchaos"));
         assertTrue(
             next.get(Part.RECIPES)
                 .hasKey("bottledchaos", "cycleRecipes"));
@@ -302,7 +329,7 @@ class TstConfigTest {
     }
 
     @Test
-    void optInResetsAllSevenSettingsFilesOnEveryReleaseStartup(@TempDir Path dir) throws IOException {
+    void optInResetsAllSettingsFilesOnEveryReleaseStartup(@TempDir Path dir) throws IOException {
         File original = dir.resolve("TwistSpaceTechnology.cfg")
             .toFile();
         Path folder = dir.resolve("TwistSpaceTechnology");
@@ -371,11 +398,9 @@ class TstConfigTest {
         Path folder = Files.createDirectories(dir.resolve("TwistSpaceTechnology"));
         String source = "general {\n    B:DEFAULT_BATCH_MODE=typo\n    I:DefaultCycleNum_WirelessEnergyMultiMachineBase=0\n}\n";
         Files.write(folder.resolve("Machines.cfg"), source.getBytes(StandardCharsets.UTF_8));
-        String debug = "legacy {\n    B:old=true\n}\ndebug {\n    B:showAdvCircuitAssemblyLineRecipes=typo\n    B:logExtremeCraftingRecipes=1\n}\n";
+        String debug = "general {\n    B:RewriteEIOTravelStaffConfig=typo\n}\n"
+            + "legacy {\n    B:old=true\n}\ndebug {\n    B:showAdvCircuitAssemblyLineRecipes=typo\n    B:logExtremeCraftingRecipes=1\n}\n";
         Files.write(folder.resolve("General.cfg"), debug.getBytes(StandardCharsets.UTF_8));
-        Files.write(
-            folder.resolve("Systems.cfg"),
-            "combatstats {\n    B:activateCombatStats=oops\n}\n".getBytes(StandardCharsets.UTF_8));
         ConfigFiles files = ConfigFiles.open(original, ForgeTestFile::new);
         String errors = assertThrows(IllegalArgumentException.class, () -> TstConfig.read(files, "1.0")).getMessage();
         assertTrue(
@@ -384,7 +409,7 @@ class TstConfigTest {
         assertThrows(IllegalArgumentException.class, () -> files.save(original));
         assertTrue(errors.contains("Machines.cfg / general.DEFAULT_BATCH_MODE"));
         assertTrue(errors.contains("Machines.cfg / general.DefaultCycleNum_WirelessEnergyMultiMachineBase"));
-        assertTrue(errors.contains("Systems.cfg / combatstats.activateCombatStats"));
+        assertTrue(errors.contains("General.cfg / general.RewriteEIOTravelStaffConfig"));
         assertTrue(errors.contains("General.cfg / debug.showAdvCircuitAssemblyLineRecipes"));
         assertTrue(errors.contains("General.cfg / debug.logExtremeCraftingRecipes"));
         assertEquals(debug, new String(Files.readAllBytes(folder.resolve("General.cfg")), StandardCharsets.UTF_8));

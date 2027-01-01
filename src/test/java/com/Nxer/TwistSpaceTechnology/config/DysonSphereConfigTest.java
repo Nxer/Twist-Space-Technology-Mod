@@ -26,7 +26,6 @@ class DysonSphereConfigTest {
     void sharedSettingsAndControllersKeepTheirOriginalDefaults() {
         ConfigFiles files = new ConfigFiles();
         var settings = TstConfig.read(files, "1.0");
-        assertFalse(settings.systems.spaceStation.enabled);
         var dsp = settings.systems.dysonSphere;
         assertEquals(524288L, dsp.solarSailPowerPoint);
         assertEquals(BigInteger.valueOf(524288), dsp.solarSailPowerPointBig);
@@ -86,8 +85,6 @@ class DysonSphereConfigTest {
         File original = dir.resolve("TwistSpaceTechnology.cfg")
             .toFile();
         ConfigFiles files = new ConfigFiles();
-        files.get(Part.SYSTEMS)
-            .get("spacestation", "activateMegaSpaceStation", true);
         var cfg = files.get(Part.DSP);
         cfg.get("dsp", "enabled", false);
         cfg.get("dsp", "solarSailPowerPoint", Long.toString(Long.MAX_VALUE));
@@ -112,7 +109,6 @@ class DysonSphereConfigTest {
 
         ConfigFiles next = ConfigFiles.open(original, ForgeTestFile::new);
         var loaded = TstConfig.read(next, "1.0");
-        assertTrue(loaded.systems.spaceStation.enabled);
         assertFalse(loaded.machines.isCraftingEnabled(TST_StrangeMatterAggregator.class));
         assertEquals(101, loaded.systems.dysonSphere.solarSailCapacity(Long.MAX_VALUE));
         assertEquals(BigInteger.valueOf(Long.MAX_VALUE), loaded.systems.dysonSphere.solarSailPowerPointBig);
@@ -175,8 +171,6 @@ class DysonSphereConfigTest {
         dsp.get("strangematteraggregator", "tier3OscillatorTicks", Integer.MAX_VALUE / 3 + 1);
         dsp.get("strangematteraggregator", "tier1AuxiliaryRate", 0d);
         dsp.get("strangematteraggregator", "starMatterPlasmaMultiplier", Integer.MAX_VALUE);
-        files.get(Part.SYSTEMS)
-            .get("spacestation", "activateMegaSpaceStation", "typo");
         String message = assertThrows(IllegalArgumentException.class, () -> TstConfig.read(files, "1.0")).getMessage();
         for (String key : new String[] { "dsp.solarSailPowerPoint", "dsp.solarSailCanHoldDefault",
             "dsplauncher.solarSailSeconds", "dsplauncher.nodeSeconds", "artificialstar.cycleSeconds",
@@ -185,6 +179,5 @@ class DysonSphereConfigTest {
             "strangematteraggregator.starMatterPlasmaMultiplier" }) {
             assertTrue(message.contains("DysonSphere.cfg / " + key), message);
         }
-        assertTrue(message.contains("Systems.cfg / spacestation.activateMegaSpaceStation"), message);
     }
 }

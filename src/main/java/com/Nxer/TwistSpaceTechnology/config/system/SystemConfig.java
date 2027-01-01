@@ -5,26 +5,16 @@ import java.math.BigInteger;
 import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
 import com.Nxer.TwistSpaceTechnology.config.ConfigSection;
 
-public final class SystemConfig extends ConfigSection {
+public final class SystemConfig {
 
-    public final boolean combatStats = bool("activateCombatStats", false, "Enable the unfinished combat stats system.");
+    // Unfinished systems stay disabled regardless of legacy configuration files.
+    public static final boolean COMBAT_STATS = false;
+    public static final boolean SPACE_STATION = false;
 
-    public final SpaceStation spaceStation;
     public final DysonSphere dysonSphere;
 
-    public SystemConfig(ConfigReader reader, ConfigReader dsp) {
-        super(reader, "combatstats", "Experimental systems");
-        spaceStation = new SpaceStation(reader);
+    public SystemConfig(ConfigReader dsp) {
         dysonSphere = new DysonSphere(dsp);
-    }
-
-    public static final class SpaceStation extends ConfigSection {
-
-        public final boolean enabled = bool("activateMegaSpaceStation", false, "Enable the mega space station.");
-
-        private SpaceStation(ConfigReader reader) {
-            super(reader, "spacestation", "Space station");
-        }
     }
 
     public static final class DysonSphere extends ConfigSection {

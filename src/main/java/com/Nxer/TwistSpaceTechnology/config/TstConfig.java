@@ -34,7 +34,7 @@ public final class TstConfig {
         this.general = general;
         compatibility = new CompatibilityConfig(files.reader(Part.GENERAL));
         ConfigReader dsp = files.reader(Part.DSP);
-        systems = new SystemConfig(files.reader(Part.SYSTEMS), dsp);
+        systems = new SystemConfig(dsp);
         machines = new MachineConfig(
             files.reader(Part.MACHINES),
             files.reader(Part.MODULAR),
