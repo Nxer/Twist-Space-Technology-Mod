@@ -62,7 +62,14 @@ class RecipeConfigTest {
             for (Property property : cfg.getCategory(group)
                 .values()) {
                 assertEquals(Property.Type.BOOLEAN, property.getType());
-                assertTrue(property.comment.contains(" | "), property.comment);
+                String[] lines = property.comment.split("\n");
+                assertEquals(3, lines.length, property.comment);
+                assertFalse(lines[0].contains(" | "), property.comment);
+                assertTrue(
+                    lines[1].codePoints()
+                        .anyMatch(Character::isIdeographic),
+                    property.comment);
+                assertTrue(lines[2].startsWith("[default: "), property.comment);
             }
         }
         files.save(

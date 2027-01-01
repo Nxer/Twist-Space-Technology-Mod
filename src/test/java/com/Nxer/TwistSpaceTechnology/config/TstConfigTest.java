@@ -179,6 +179,15 @@ class TstConfigTest {
             }
         }
         assertFalse(Files.exists(folder.resolve("legacy/.imported")));
+        String general = new String(Files.readAllBytes(folder.resolve("General.cfg")), StandardCharsets.UTF_8)
+            .replace("\r\n", "\n");
+        assertTrue(
+            general.contains(
+                "# Log each extreme crafting recipe during loading\n"
+                    + "    # 加载时记录每条极限合成配方的明细\n    # [default: false]\n    B:logExtremeCraftingRecipes=false"));
+        String control = new String(Files.readAllBytes(folder.resolve("Config.cfg")), StandardCharsets.UTF_8)
+            .replace("\r\n", "\n");
+        assertTrue(control.contains("\n    # [default: false]\n    B:Auto_Reset_Config_Files=false"));
         assertEquals(7, Part.values().length);
         assertFalse(Files.exists(folder.resolve("Systems.cfg")));
         for (Part part : Part.values()) {

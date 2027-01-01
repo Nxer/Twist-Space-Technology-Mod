@@ -1306,9 +1306,16 @@ class MachineConfigTest {
         assertTrue(text.startsWith("# Twist Space Technology - Machine settings | 机器设置\n\ngeneral {"));
         for (ConfigText label : new ConfigText[] { ConfigText.ENABLE, ConfigText.MAX_PARALLEL, ConfigText.SPEED,
             ConfigText.POWER }) {
-            assertTrue(text.contains("# " + label.text + "\n    # [default: "));
+            String lines = label.text.replace(" | ", "\n    # ");
+            assertTrue(text.contains("# " + lines + "\n    # [default: "), label.text);
         }
-        assertTrue(text.contains("# Speed multiplier | 速度倍率\n    # [default: 3.9]\n    D:normalSpeedMultiplier=3.9"));
+        assertTrue(
+            text.contains("# Speed multiplier\n    # 速度倍率\n    # [default: 3.9]\n    D:normalSpeedMultiplier=3.9"));
+        assertTrue(text.contains("# Wireless batch duration (ticks)\n    # 无线模式每批耗时（tick）\n    # [default: 64,"));
+        assertTrue(
+            text.contains(
+                "# First outputs requiring the Completion Upgrade (generated recipes only)\n"
+                    + "    # 需完备化升级的首个产物 (仅自动生成的配方)\n    # Format | 格式: modid:name[:meta]"));
         assertTrue(text.contains("实际速度倍率 = 模式速度倍率 × (1 + 线圈等级 × 此值)"));
     }
 
@@ -1372,8 +1379,8 @@ class MachineConfigTest {
                     || thaumcraft.contains(header),
                 id);
         }
-        assertTrue(text.contains("Parallel recipes per piece | 每层并行数"));
-        assertTrue(text.contains("Parallel recipes per ring | 每环并行数"));
+        assertTrue(text.contains("Parallel recipes per piece\n    # 每层并行数"));
+        assertTrue(text.contains("Parallel recipes per ring\n    # 每环并行数"));
         assertTrue(text.contains("D:baseSpeedBonus=0.2\n"));
         assertTrue(text.contains("D:absSeconds=25.6\n"));
     }

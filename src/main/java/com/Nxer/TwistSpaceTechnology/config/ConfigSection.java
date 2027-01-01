@@ -44,6 +44,8 @@ public abstract class ConfigSection {
 
     // Put the heading on the first property of each group.
     private String describe(String comment) {
+        // Only split the bilingual description. A following line can contain a shared format hint.
+        comment = comment.replaceFirst(" \\| ", "\n");
         if (heading.isEmpty()) return comment;
         String result = "[" + heading + "]" + (reader.supportsCategoryTitles() ? "\n\n" : "\n") + comment;
         heading = "";
@@ -67,12 +69,17 @@ public abstract class ConfigSection {
         });
     }
 
+    private static String withUnit(String comment, String english, String chinese) {
+        if (!comment.contains(" | ")) return comment + english;
+        return comment.replace(" | ", english + " | ") + chinese;
+    }
+
     protected final int ticks(String key, int fallback, int min, int max, String comment) {
-        return integer(key, fallback, min, max, comment + " (ticks)");
+        return integer(key, fallback, min, max, withUnit(comment, " (ticks)", "（tick）"));
     }
 
     protected final int seconds(String key, int fallback, int min, int max, String comment) {
-        return integer(key, fallback, min, max, comment + " (seconds)");
+        return integer(key, fallback, min, max, withUnit(comment, " (seconds)", "（秒）"));
     }
 
     protected final long longValue(String key, long fallback, long min, long max, String comment) {
@@ -178,7 +185,7 @@ public abstract class ConfigSection {
             String range = type == Type.INTEGER || expected.contains(" to ") ? ", range: " + expected : "";
             help = comment + "\n[default: " + initial + range + "]";
         } else {
-            help = comment + " [default: " + initial + (type == Type.BOOLEAN ? "]" : ", allowed: " + expected + "]");
+            help = comment + "\n[default: " + initial + (type == Type.BOOLEAN ? "]" : ", allowed: " + expected + "]");
         }
         // The typed Forge getters may replace malformed values before we can report them.
         Property property = reader.claim(category, key, this)
@@ -232,7 +239,7 @@ public abstract class ConfigSection {
         String expected = "at least " + fallback.length + " integers from " + min + " to " + max;
         String help = reader.supportsCategoryTitles()
             ? comment + "\n[default: " + String.join(", ", defaults) + ", range: " + min + " to " + max + "]"
-            : comment + " [" + expected + "]";
+            : comment + "\n[" + expected + "]";
         Property property = reader.claim(category, key, this)
             .get(category, key, defaults, describe(help), Type.INTEGER);
         List<Integer> values = new ArrayList<>();
