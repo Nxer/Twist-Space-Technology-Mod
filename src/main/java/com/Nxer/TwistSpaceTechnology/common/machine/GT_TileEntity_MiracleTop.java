@@ -124,6 +124,7 @@ import com.gtnewhorizon.structurelib.structure.IStructureElement;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
 
+import gregtech.GTMod;
 import gregtech.api.GregTechAPI;
 import gregtech.api.casing.Casings;
 import gregtech.api.interfaces.ITexture;
@@ -136,7 +137,7 @@ import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.SimpleCheckRecipeResult;
 import gregtech.api.structure.error.StructureError;
-import gregtech.api.threads.RunnableMachineUpdate;
+import gregtech.api.threads.RunnableUpdateManager;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTStructureUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
@@ -1284,8 +1285,9 @@ public class GT_TileEntity_MiracleTop extends WirelessEnergyMultiMachineBase<GT_
         World world = getBaseMetaTileEntity().getWorld();
         if (!(world instanceof WorldServer) || world.isRemote) return;
 
-        boolean wasUpdateEnabled = RunnableMachineUpdate.isEnabled();
-        RunnableMachineUpdate.setEnabled(false);
+        RunnableUpdateManager updateManager = GTMod.proxy.getRunnableUpdateManager();
+        boolean wasUpdateEnabled = updateManager.isEnabled();
+        updateManager.setEnabled(false);
         try {
             if (secondFormUnlocked) {
                 writeSecondForm(getExtendedFacing(), true, world);
@@ -1316,7 +1318,7 @@ public class GT_TileEntity_MiracleTop extends WirelessEnergyMultiMachineBase<GT_
                 }
             }
         } finally {
-            RunnableMachineUpdate.setEnabled(wasUpdateEnabled);
+            updateManager.setEnabled(wasUpdateEnabled);
         }
 
         this.renderedRings = secondFormUnlocked ? 0 : this.amountRings;
@@ -1342,8 +1344,9 @@ public class GT_TileEntity_MiracleTop extends WirelessEnergyMultiMachineBase<GT_
         ExtendedFacing facing = renderFacing();
 
         int ringsToRestore = this.renderedRings > 0 ? this.renderedRings : this.amountRings;
-        boolean wasUpdateEnabled = RunnableMachineUpdate.isEnabled();
-        RunnableMachineUpdate.setEnabled(false);
+        RunnableUpdateManager updateManager = GTMod.proxy.getRunnableUpdateManager();
+        boolean wasUpdateEnabled = updateManager.isEnabled();
+        updateManager.setEnabled(false);
         try {
             if (secondFormUnlocked) {
                 // Cell by cell under the facing the sails were virtualised under, whichever way the controller faces
@@ -1372,7 +1375,7 @@ public class GT_TileEntity_MiracleTop extends WirelessEnergyMultiMachineBase<GT_
                 restoreRingsUnder(facing, ringsToRestore, world);
             }
         } finally {
-            RunnableMachineUpdate.setEnabled(wasUpdateEnabled);
+            updateManager.setEnabled(wasUpdateEnabled);
         }
 
         this.renderActive = false;

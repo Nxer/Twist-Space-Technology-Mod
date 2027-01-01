@@ -20,7 +20,6 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.nbt.NBTTagList;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -73,7 +72,6 @@ import gregtech.api.recipe.check.SimpleCheckRecipeResult;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.shutdown.ShutDownReasonRegistry;
 import gregtech.common.tileentities.machines.MTEHatchInputME;
-import gregtech.common.tileentities.machines.outputme.base.MTEHatchOutputMEBase;
 import mcp.mobius.waila.api.IWailaConfigHandler;
 import mcp.mobius.waila.api.IWailaDataAccessor;
 
@@ -975,22 +973,12 @@ public class TST_AEStorageCellInputHatch extends MTEHatchInputME
             TST_AEStorageCellHelper
                 .limitPullableAmount(Long.MAX_VALUE, Config.MaxTotalIntSegments_AEStorageCellInput, pullMode));
 
-        List<Integer> entries = new ArrayList<>();
-        for (int i = 0; i < selectedContents.length; i++) {
-            if (selectedContents[i] != null && pullableAmounts[i] > 0) entries.add(i);
-        }
-        entries.sort((a, b) -> Long.compare(pullableAmounts[b], pullableAmounts[a]));
-
-        tag.setInteger("stackCount", entries.size());
-        NBTTagList stacks = new NBTTagList();
-        tag.setTag("stacks", stacks);
-        for (int i = 0; i < Math.min(10, entries.size()); i++) {
-            int index = entries.get(i);
-            NBTTagCompound stack = new NBTTagCompound();
-            stack.setString("Name", selectedContents[index].displayStack.getLocalizedName());
-            stack.setLong("Amount", pullableAmounts[index]);
-            stacks.appendTag(stack);
-        }
+        TST_AEStorageCellHelper.writeWailaStacks(
+            tag,
+            selectedContents,
+            pullableAmounts,
+            entry -> GTUtility.copyAmount(1, entry.displayStack)
+                .writeToNBT(new NBTTagCompound()));
     }
 
     @Override
@@ -1009,7 +997,8 @@ public class TST_AEStorageCellInputHatch extends MTEHatchInputME
     @Override
     @SideOnly(Side.CLIENT)
     public boolean hasWailaAdvancedBody(ItemStack itemStack, IWailaDataAccessor accessor, IWailaConfigHandler config) {
-        return true;
+        return accessor.getNBTData()
+            .hasKey("stackCount");
     }
 
     @Override
@@ -1017,7 +1006,7 @@ public class TST_AEStorageCellInputHatch extends MTEHatchInputME
     public void getWailaAdvancedBody(ItemStack itemStack, List<String> currentTip, IWailaDataAccessor accessor,
         IWailaConfigHandler config) {
         super.getWailaAdvancedBody(itemStack, currentTip, accessor, config);
-        MTEHatchOutputMEBase.WailaHelper.getWailaAdvancedBody("fluid", currentTip, accessor);
+        TST_AEStorageCellHelper.addWailaStacks(currentTip, accessor.getNBTData(), StorageChannel.FLUIDS);
     }
 
     @Override

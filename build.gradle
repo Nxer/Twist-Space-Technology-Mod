@@ -14,7 +14,10 @@ minecraft {
 configurations.configureEach {
     resolutionStrategy {
         force gtnhB("Applied-Energistics-2-Unofficial")
+        force gtnhB("GTNHLib")
+        force gtnhB("NotEnoughItems")
         force gtnhB("ThaumicBoots")
+        force gtnhB("waila")
     }
 }
 
