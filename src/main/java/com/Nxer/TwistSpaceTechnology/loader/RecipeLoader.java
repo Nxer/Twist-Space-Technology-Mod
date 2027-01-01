@@ -73,6 +73,7 @@ import com.Nxer.TwistSpaceTechnology.recipe.processingLineRecipe.DragonBloodReci
 import com.Nxer.TwistSpaceTechnology.recipe.processingLineRecipe.LanthanidesRecipePool;
 import com.Nxer.TwistSpaceTechnology.recipe.specialRecipes.CropsMutationRecipes;
 import com.Nxer.TwistSpaceTechnology.recipe.tempRecipe.ElvenWorkshopTransitionRecipes;
+import com.Nxer.TwistSpaceTechnology.recipe.tempRecipe.NeutroniumPipeCasingTransitionRecipes;
 import com.Nxer.TwistSpaceTechnology.recipe.tempRecipe.SoulFragmentRecipes;
 import com.Nxer.TwistSpaceTechnology.recipe.tempRecipe.StarThatNeverWasTransitionRecipes;
 import com.Nxer.TwistSpaceTechnology.recipe.tempRecipe.SwelegfyrTransitionRecipes;
@@ -113,6 +114,7 @@ public class RecipeLoader {
         ElvenWorkshopTransitionRecipes.loadRecipes();
         SwelegfyrTransitionRecipes.loadRecipes();
         StarThatNeverWasTransitionRecipes.loadRecipes();
+        NeutroniumPipeCasingTransitionRecipes.loadRecipes();
         SoulFragmentRecipes.loadRecipes();
 
         // Original GTNH RecipeMap

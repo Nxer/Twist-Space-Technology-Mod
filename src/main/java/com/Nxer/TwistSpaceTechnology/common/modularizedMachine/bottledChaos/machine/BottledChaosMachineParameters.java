@@ -51,6 +51,7 @@ import gregtech.common.blocks.ItemMachines;
 import gregtech.common.tileentities.machines.multi.MTEElectricImplosionCompressor;
 import gregtech.common.tileentities.machines.multi.MTEFusionComputer;
 import gregtech.common.tileentities.machines.multi.MTEIndustrialElectromagneticSeparator;
+import gregtech.common.tileentities.machines.multi.MTEMultiAutoclave;
 import gregtech.common.tileentities.machines.multi.MTENaquadahFuelRefinery;
 import gregtech.common.tileentities.machines.multi.foundry.FoundryData;
 import gregtech.common.tools.ToolTurbineHuge;
@@ -451,7 +452,10 @@ public final class BottledChaosMachineParameters {
             }
             case AUTOCLAVE -> {
                 if (u.itemPipe < 1 || u.fluidPipe < 1 || c < 0) return Evaluation.INVALID;
-                value.set(12L * u.itemPipe, (12 - u.fluidPipe) / 12d, 1 / (1 + 0.25 * (c + 1)));
+                value.set(
+                    12L * u.itemPipe,
+                    ((MTEMultiAutoclave) original).euModifier(u.fluidPipe),
+                    1 / (1 + 0.25 * (c + 1)));
             }
             case CRYSTALLINE -> {
                 if (pool != RecipeMaps.autoclaveRecipes && pool != RecipeMaps.chemicalBathRecipes)
@@ -936,6 +940,7 @@ public final class BottledChaosMachineParameters {
                 if (glassTier != null) glass = Math.max(glass, glassTier);
                 if (block == GregTechAPI.sBlockCasings11 && meta >= 0 && meta < 8) itemPipe = meta + 1;
                 if (block == GregTechAPI.sBlockCasings2 && meta >= 12 && meta <= 15) fluidPipe = meta - 11;
+                if (block == GregTechAPI.sBlockCasings14 && meta >= 10 && meta <= 15) fluidPipe = meta - 5;
                 if (block == GregTechAPI.sBlockCasings1 && meta >= 0 && meta <= 9) machineCasing = meta;
                 if (block == ModBlocks.blockCustomMachineCasings && meta >= 0 && meta <= 3)
                     solidCasing = new int[] { 0, 2, 6, 7 }[meta];

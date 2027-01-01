@@ -279,7 +279,9 @@ public final class BottledChaosStandardStructure extends BottledChaosStructure {
                     ofChain(ofBlock(TstBlocks.MetaBlockCasing01, 14), ofBlock(GregTechAPI.sBlockCasingsDyson, 9)))
                 .addElement('M', ofBlock(TstBlocks.MetaBlockCasing01, 1))
                 .addElement('N', ofBlock(TstBlocks.MetaBlockCasing02, 2))
-                .addElement('O', ofBlock(TstBlocks.MetaBlockCasing02, 4))
+                .addElement(
+                    'O',
+                    ofChain(Casings.NeutroniumPipeCasing.asElement(), ofBlock(TstBlocks.MetaBlockCasing02, 4)))
                 .addElement('P', ofBlock(TstBlocks.MetaBlockCasing02, 7))
                 .addElement('Q', ofBlock(TstBlocks.MetaBlockCasing02, 8))
                 .addElement('R', ofBlock(TstBlocks.MetaBlockGlass01, 0))
