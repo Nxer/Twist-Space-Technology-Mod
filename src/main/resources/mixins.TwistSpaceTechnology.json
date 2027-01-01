@@ -11,7 +11,8 @@
     "HookMaterials_Mixin",
     "IC2_InternalName_Adder_Mixin",
     "MixinContainerPatternTermEncode",
-    "MTEBECDiodeMixin"
+    "MTEBECDiodeMixin",
+    "QuestCommandDefaultsMixin"
   ],
   "client": [
     "FluidDisplayStackRendererMixin",

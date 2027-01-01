@@ -30,6 +30,12 @@ Of course, the game still needs to remain GTNH-style balanced.
   - `GTNH-Lanthanides` mod need version 0.11.0+
   - `GregTech` mod need version 5.09.44.03+
 
+## Questbook
+
+On GTNH 2.9.3, BetterQuesting loads the TST chapter maintained by [Aditya and contributors](https://github.com/AdityaVG13/Twist-Stuff) from the TST JAR. No files need to be copied. To use a custom questbook, set `EnableBuiltInQuestbook=false` in the server's `TwistSpaceTechnology.cfg` before loading the world.
+
+Builds use the commit in [gradle/questbook.version](gradle/questbook.version). To update the chapter, run `./gradlew updateQuestbook`, review the upstream changes, then run `./gradlew build` separately.
+
 ## Update this mod
 While updating this mod, you need to:
 * Reset the GT lang file `GregTech.lang`.

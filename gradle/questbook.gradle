@@ -1,0 +1,49 @@
+// Only resolve Twist-Stuff from GitHub, and only when packaging resources.
+repositories {
+    exclusiveContent {
+        forRepository {
+            ivy {
+                name = 'TwistStuff'
+                url = uri('https://codeload.github.com/')
+                patternLayout { artifact '[organisation]/[module]/zip/[revision]' }
+                metadataSources { artifact() }
+            }
+        }
+        filter { includeModule 'AdityaVG13', 'Twist-Stuff' }
+    }
+}
+
+def versionFile = layout.projectDirectory.file('gradle/questbook.version')
+def pinnedRevision = providers.fileContents(versionFile).asText.get().trim()
+if (!(pinnedRevision ==~ /[0-9a-f]{40}/)) {
+    throw new GradleException('Expected a full Twist-Stuff commit in gradle/questbook.version')
+}
+
+def questArchive = configurations.detachedConfiguration(dependencies.create("AdityaVG13:Twist-Stuff:${pinnedRevision}@zip"))
+def generateQuestbook = tasks.register('generateQuestbook', GenerateQuestbookTask) {
+    archive.from(questArchive)
+    revision.set(pinnedRevision)
+    outputFile.set(layout.buildDirectory.file('generated/questbook/twist-stuff.json.gz'))
+}
+
+tasks.named('processResources') {
+    from(generateQuestbook) { into 'assets/gtnhcommunitymod/betterquesting' }
+}
+
+// Updating the tracked revision is explicit. A normal build never follows a moving branch.
+tasks.register('updateQuestbook') {
+    group = 'build setup'
+    description = 'Pin Twist-Stuff to the latest main commit for the next build.'
+    def offline = gradle.startParameter.offline
+    doLast {
+        if (offline) throw new GradleException('Updating Twist-Stuff requires network access')
+        def connection = new URL('https://api.github.com/repos/AdityaVG13/Twist-Stuff/commits/main').openConnection()
+        connection.setRequestProperty('Accept', 'application/vnd.github.sha')
+        connection.connectTimeout = 15000
+        connection.readTimeout = 30000
+        def sha = connection.inputStream.withCloseable { it.getText('UTF-8').trim() }
+        if (!(sha ==~ /[0-9a-f]{40}/)) throw new GradleException('Unexpected Twist-Stuff revision from GitHub')
+        if (sha != pinnedRevision) versionFile.asFile.setText(sha + '\n', 'UTF-8')
+        logger.lifecycle("Twist-Stuff: ${pinnedRevision} -> ${sha}. Run generateQuestbook to verify the pin.")
+    }
+}

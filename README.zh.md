@@ -31,6 +31,12 @@
   - 需要升级`GTNH-Lanthanides`mod 至 0.11.0+ 版本或专门适配版本
   - 需要升级`GregTech`mod 至 5.09.44.03+ 版本
 
+## 任务书
+
+在 GTNH 2.9.3 中，BetterQuesting 会从 TST 的 JAR 加载由 [Aditya 和贡献者](https://github.com/AdityaVG13/Twist-Stuff) 维护的 TST 章节，无需手动复制文件。使用自定义任务书的服主可以在加载世界前，将服务端 `TwistSpaceTechnology.cfg` 中的 `EnableBuiltInQuestbook` 设为 `false`。
+
+构建时会拉取 [gradle/questbook.version](gradle/questbook.version) 指定的提交。需要更新时，先运行 `./gradlew updateQuestbook`，核对上游改动，再单独运行 `./gradlew build`。
+
 ## Mod更新
 更新此mod时需要：
 * 重置GT语言文件`GregTech.lang`

@@ -33,6 +33,8 @@ tasks.register("preprocessLangInJavaFiles", GenerateLanguageTask) {
     outputDirectory = layout.projectDirectory.dir("src/main/resources/assets/gtnhcommunitymod/lang/")
 }
 
+apply from: 'gradle/questbook.gradle'
+
 tasks.processResources {
     dependsOn(tasks.preprocessLangInJavaFiles)
 }
