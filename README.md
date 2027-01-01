@@ -32,7 +32,7 @@ Of course, the game still needs to remain GTNH-style balanced.
 
 ## Questbook
 
-On GTNH 2.9.3, BetterQuesting loads the TST chapter maintained by [Aditya and contributors](https://github.com/AdityaVG13/Twist-Stuff) from the TST JAR. No files need to be copied. To use a custom questbook, set `EnableBuiltInQuestbook=false` in the server's `TwistSpaceTechnology.cfg` before loading the world.
+On GTNH 2.9.3, BetterQuesting loads the TST chapter maintained by [Aditya and contributors](https://github.com/AdityaVG13/Twist-Stuff) from the TST JAR. No files need to be copied. Worlds with a manually installed copy of the chapter switch to the bundled version on first load. Subsequent loads update the chapter only when its revision changes.
 
 Builds use the commit in [gradle/questbook.version](gradle/questbook.version). To update the chapter, run `./gradlew updateQuestbook`, review the upstream changes, then run `./gradlew build` separately.
 

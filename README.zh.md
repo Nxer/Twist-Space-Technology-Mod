@@ -33,7 +33,7 @@
 
 ## 任务书
 
-在 GTNH 2.9.3 中，BetterQuesting 会从 TST 的 JAR 加载由 [Aditya 和贡献者](https://github.com/AdityaVG13/Twist-Stuff) 维护的 TST 章节，无需手动复制文件。使用自定义任务书的服主可以在加载世界前，将服务端 `TwistSpaceTechnology.cfg` 中的 `EnableBuiltInQuestbook` 设为 `false`。
+在 GTNH 2.9.3 中，BetterQuesting 会从 TST 的 JAR 加载由 [Aditya 和贡献者](https://github.com/AdityaVG13/Twist-Stuff) 维护的 TST 章节，无需手动复制文件。已有同一章节的存档会在首次加载时更新到内置版本，此后仅在任务书版本变化时更新。
 
 构建时会拉取 [gradle/questbook.version](gradle/questbook.version) 指定的提交。需要更新时，先运行 `./gradlew updateQuestbook`，核对上游改动，再单独运行 `./gradlew build`。
 

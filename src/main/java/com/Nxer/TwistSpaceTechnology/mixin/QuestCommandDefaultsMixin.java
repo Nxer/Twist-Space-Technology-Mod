@@ -9,7 +9,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-import com.Nxer.TwistSpaceTechnology.config.Config;
 import com.Nxer.TwistSpaceTechnology.loader.TwistQuestbook;
 
 import betterquesting.storage.DefaultQuestArchive;
@@ -27,7 +26,7 @@ public abstract class QuestCommandDefaultsMixin {
         boolean loadWorldSettings, CallbackInfoReturnable<Boolean> cir) {
         // The default archive can also be loaded by name. Leave other named backups alone.
         if (databaseName == null || DefaultQuestArchive.FILE_NAME.equals(databaseName)) {
-            TwistQuestbook.apply(database, Config.EnableBuiltInQuestbook);
+            TwistQuestbook.apply(database);
         }
     }
 }

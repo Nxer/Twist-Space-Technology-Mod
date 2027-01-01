@@ -18,8 +18,6 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.zip.GZIPInputStream;
 
-import javax.annotation.Nullable;
-
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
 
@@ -35,9 +33,9 @@ public class TwistQuestbook {
     private static final String DOMAIN = TwistSpaceTechnology.RESOURCE_ROOT_ID;
     private static final String REVISION = "twistStuffRevision";
 
-    public static void apply(NBTTagCompound database, boolean enabled) {
+    public static void apply(NBTTagCompound database) {
         try {
-            merge(database, enabled ? readBundle() : null);
+            merge(database, readBundle());
         } catch (IOException | RuntimeException e) {
             LOG.error("Could not load the bundled Twist-Stuff chapter. Keeping the original quest database.", e);
         }
@@ -54,41 +52,44 @@ public class TwistQuestbook {
         }
     }
 
-    static void merge(NBTTagCompound database, @Nullable NBTTagCompound bundle) {
+    static void merge(NBTTagCompound database, NBTTagCompound bundle) {
         NBTTagList lines = database.getTagList("questLines", TAG_COMPOUND);
         NBTTagList quests = database.getTagList("questDatabase", TAG_COMPOUND);
         // getTagList returns a detached empty list for missing or incompatible tags.
         if (database.getTag("questLines") != lines || database.getTag("questDatabase") != quests) return;
 
-        List<NBTTagCompound> ordered = new ArrayList<>();
-        String revision = bundle == null ? "" : bundle.getString("revision");
-        NBTTagCompound chapter = null;
-        NBTTagList additions = new NBTTagList();
-        if (bundle != null) {
-            NBTTagList chapters = bundle.getTagList("questLines", TAG_COMPOUND);
-            additions = bundle.getTagList("questDatabase", TAG_COMPOUND);
-            if (revision.isEmpty() || chapters.tagCount() != 1 || additions.tagCount() == 0) {
-                throw new IllegalArgumentException("Invalid Twist-Stuff bundle");
-            }
-            chapter = chapters.getCompoundTagAt(0);
+        String revision = bundle.getString("revision");
+        NBTTagList chapters = bundle.getTagList("questLines", TAG_COMPOUND);
+        NBTTagList additions = bundle.getTagList("questDatabase", TAG_COMPOUND);
+        if (revision.isEmpty() || chapters.tagCount() != 1 || additions.tagCount() == 0) {
+            throw new IllegalArgumentException("Invalid Twist-Stuff bundle");
         }
-
-        // BQ persists the definitions in each world. Only replace entries previously installed by TST.
-        UUID chapterId = chapter == null ? null : QUEST_LINE.readId(chapter);
+        NBTTagCompound chapter = chapters.getCompoundTagAt(0);
+        UUID chapterId = QUEST_LINE.readId(chapter);
+        List<NBTTagCompound> ordered = new ArrayList<>();
+        Set<UUID> previous = new HashSet<>();
         for (int i = 0; i < lines.tagCount(); i++) {
             NBTTagCompound line = lines.getCompoundTagAt(i);
-            String source = sourceRevision(line);
-            if (!source.isEmpty()) {
-                if (source.equals(revision)) return;
-                continue;
+            if (chapterId.equals(QUEST_LINE.readId(line))) {
+                if (revision.equals(sourceRevision(line))) return;
+                // The saved layout also identifies quests from versions without a revision tag.
+                NBTTagList layout = line.getTagList("quests", TAG_COMPOUND);
+                for (int j = 0; j < layout.tagCount(); j++) {
+                    previous.add(QUEST.readId(layout.getCompoundTagAt(j)));
+                }
+            } else {
+                ordered.add(line);
             }
-            if (chapterId != null && chapterId.equals(QUEST_LINE.readId(line))) {
-                LOG.info("Keeping the existing, independently installed Twist-Stuff chapter");
-                return;
-            }
-            ordered.add(line);
         }
-        if (bundle == null && ordered.size() == lines.tagCount()) return;
+
+        // BQ stores one definition per UUID, even when multiple chapters reference it.
+        for (NBTTagCompound line : ordered) {
+            if (previous.isEmpty()) break;
+            NBTTagList layout = line.getTagList("quests", TAG_COMPOUND);
+            for (int i = 0; i < layout.tagCount(); i++) {
+                previous.remove(QUEST.readId(layout.getCompoundTagAt(i)));
+            }
+        }
 
         Set<UUID> ids = new HashSet<>();
         for (int i = 0; i < additions.tagCount(); i++) {
@@ -98,8 +99,8 @@ public class TwistQuestbook {
         NBTTagList merged = new NBTTagList();
         for (int i = 0; i < quests.tagCount(); i++) {
             NBTTagCompound quest = quests.getCompoundTagAt(i);
-            if (!sourceRevision(quest).isEmpty()) continue;
             UUID id = QUEST.readId(quest);
+            if (previous.contains(id)) continue;
             if (ids.contains(id)) {
                 LOG.warn("Skipping Twist-Stuff because quest {} already exists", id);
                 return;
@@ -109,12 +110,10 @@ public class TwistQuestbook {
 
         ordered
             .sort(Comparator.comparingInt(line -> line.hasKey("order") ? line.getInteger("order") : Integer.MAX_VALUE));
-        if (chapter != null) {
-            for (int i = 0; i < additions.tagCount(); i++) {
-                merged.appendTag(markSource(additions.getCompoundTagAt(i), revision));
-            }
-            ordered.add(insertionIndex(ordered, bundle.getString("insertAfter")), markSource(chapter, revision));
+        for (int i = 0; i < additions.tagCount(); i++) {
+            merged.appendTag(additions.getCompoundTagAt(i));
         }
+        ordered.add(insertionIndex(ordered, bundle.getString("insertAfter")), markSource(chapter, revision));
 
         // BQ orders chapters by the stored order field, not the physical order in the NBT list.
         NBTTagList mergedLines = new NBTTagList();
@@ -125,7 +124,7 @@ public class TwistQuestbook {
         }
         database.setTag("questDatabase", merged);
         database.setTag("questLines", mergedLines);
-        if (bundle != null) LOG.info("Loaded {} Twist-Stuff quests from {}", additions.tagCount(), revision);
+        LOG.info("Loaded {} Twist-Stuff quests from {}", additions.tagCount(), revision);
     }
 
     private static int insertionIndex(List<NBTTagCompound> lines, String insertAfter) {

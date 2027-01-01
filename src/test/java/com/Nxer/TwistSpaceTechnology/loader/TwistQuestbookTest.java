@@ -55,68 +55,86 @@ class TwistQuestbookTest {
         NBTTagCompound settings = database.getCompoundTag("questSettings");
         NBTTagCompound original = quests(database).getCompoundTagAt(0);
         NBTTagCompound bundle = TwistQuestbook.readBundle();
-        TwistQuestbook.apply(database, true);
+        TwistQuestbook.apply(database);
         assertOrder(database, MASS_PROCESSING, TWIST, POWER);
         assertEquals(quests(bundle).tagCount() + 1, quests(database).tagCount());
         assertSame(original, quests(database).getCompoundTagAt(0));
         assertSame(settings, database.getCompoundTag("questSettings"));
 
-        NBTTagCompound first = (NBTTagCompound) database.copy();
-        TwistQuestbook.apply(database, true);
-        assertEquals(first, database);
+        NBTTagCompound installed = lines(database).getCompoundTagAt(1);
+        TwistQuestbook.apply(database);
+        assertSame(installed, lines(database).getCompoundTagAt(1));
     }
 
     @Test
-    void replacesOnlyManagedDefinitionsAfterBetterQuestingSavesTheWorld() throws IOException {
+    void updatesAnOlderChapterAfterBetterQuestingSavesTheWorld() throws IOException {
         NBTTagCompound database = base();
         NBTTagCompound old = TwistQuestbook.readBundle();
         old.setString("revision", "older");
         UUID obsolete = new UUID(1, 2);
-        QUEST.writeId(obsolete, quests(old).getCompoundTagAt(0));
+        quests(old).appendTag(QUEST.writeId(obsolete));
+        NBTTagCompound chapter = lines(old).getCompoundTagAt(0);
+        chapter.getTagList("quests", TAG_COMPOUND)
+            .appendTag(QUEST.writeId(obsolete));
         TwistQuestbook.merge(database, old);
 
-        // Both QuestInstance and QuestLine persist their properties through this container.
         roundTripProperties(lines(database).getCompoundTagAt(1));
-        roundTripProperties(quests(database).getCompoundTagAt(1));
-        TwistQuestbook.apply(database, true);
+        TwistQuestbook.apply(database);
         assertOrder(database, MASS_PROCESSING, TWIST, POWER);
-        assertEquals(quests(old).tagCount() + 1, quests(database).tagCount());
+        assertEquals(quests(TwistQuestbook.readBundle()).tagCount() + 1, quests(database).tagCount());
         for (int i = 0; i < quests(database).tagCount(); i++) {
             assertFalse(
                 QUEST.readId(quests(database).getCompoundTagAt(i))
                     .equals(obsolete));
         }
-
-        TwistQuestbook.apply(database, false);
-        assertOrder(database, MASS_PROCESSING, POWER);
-        assertEquals(1, quests(database).tagCount());
-        assertEquals(new UUID(0, 10), QUEST.readId(quests(database).getCompoundTagAt(0)));
     }
 
     @Test
-    void appendsIfTheAnchorIsMissingAndHonorsTheServerSwitch() {
+    void adoptsAnUnversionedChapterOnceAndKeepsSharedQuests() throws IOException {
+        NBTTagCompound database = base();
+        NBTTagCompound bundle = TwistQuestbook.readBundle();
+        NBTTagCompound chapter = lines(bundle).getCompoundTagAt(0);
+        NBTTagList layout = chapter.getTagList("quests", TAG_COMPOUND);
+        UUID shared = new UUID(0, 10);
+        layout.appendTag(QUEST.writeId(shared));
+        NBTTagList otherLayout = new NBTTagList();
+        otherLayout.appendTag(QUEST.writeId(shared));
+        lines(database).getCompoundTagAt(0)
+            .setTag("quests", otherLayout);
+        lines(database).appendTag(chapter);
+        NBTTagCompound original = quests(database).getCompoundTagAt(0);
+        NBTTagCompound manual = quests(bundle).getCompoundTagAt(0);
+        manual.setString("old", "manual");
+        quests(database).appendTag(manual);
+
+        TwistQuestbook.apply(database);
+        assertOrder(database, MASS_PROCESSING, TWIST, POWER);
+        assertSame(original, quests(database).getCompoundTagAt(0));
+        assertEquals(quests(bundle).tagCount() + 1, quests(database).tagCount());
+        assertEquals(QUEST.readId(manual), QUEST.readId(quests(database).getCompoundTagAt(1)));
+        assertFalse(
+            quests(database).getCompoundTagAt(1)
+                .hasKey("old"));
+        NBTTagCompound installed = lines(database).getCompoundTagAt(1);
+        roundTripProperties(installed);
+        TwistQuestbook.apply(database);
+        assertSame(installed, lines(database).getCompoundTagAt(1));
+    }
+
+    @Test
+    void appendsIfTheAnchorIsMissing() {
         NBTTagCompound database = base();
         lines(database).removeTag(1);
-        NBTTagCompound before = (NBTTagCompound) database.copy();
-        TwistQuestbook.apply(database, false);
-        assertEquals(before, database);
-        TwistQuestbook.apply(database, true);
+        TwistQuestbook.apply(database);
         assertOrder(database, POWER, TWIST);
     }
 
     @Test
-    void leavesManualChaptersAndConflictingQuestIdsUntouched() throws IOException {
-        NBTTagCompound manual = base();
-        lines(manual).appendTag(line(TWIST, 2));
-        NBTTagCompound before = (NBTTagCompound) manual.copy();
-        TwistQuestbook.apply(manual, true);
-        TwistQuestbook.apply(manual, false);
-        assertEquals(before, manual);
-
+    void leavesConflictingQuestIdsOutsideTheChapterUntouched() throws IOException {
         NBTTagCompound conflict = base();
         quests(conflict).appendTag(quests(TwistQuestbook.readBundle()).getCompoundTagAt(0));
-        before = (NBTTagCompound) conflict.copy();
-        TwistQuestbook.apply(conflict, true);
+        NBTTagCompound before = (NBTTagCompound) conflict.copy();
+        TwistQuestbook.apply(conflict);
         assertEquals(before, conflict);
     }
 
@@ -138,7 +156,7 @@ class TwistQuestbookTest {
         incompatible.appendTag(new NBTTagString("unknown format"));
         database.setTag("questDatabase", incompatible);
         NBTTagCompound before = (NBTTagCompound) database.copy();
-        TwistQuestbook.apply(database, true);
+        TwistQuestbook.apply(database);
         assertEquals(before, database);
     }
 
