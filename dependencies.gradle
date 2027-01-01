@@ -5,6 +5,21 @@ dependencies {
         setManifestNoCache(true)
     }
 
+    // DreamAssemblerXXL migrated past releases to schema 2. Seed Elytra's cache until it supports that format.
+    def release = project.elytraModpackVersion.getGtnhVersion()
+    def manifest = project.layout.buildDirectory.file("elytra_conventions/${release}.json").get().asFile
+    def expectedHash = "a5a92c3532d433d37a82c6b535f6327b9ed4076adec322d6c01a40d3ca21ab0e"
+    def sha256 = { bytes -> java.security.MessageDigest.getInstance("SHA-256").digest(bytes).encodeHex().toString() }
+    if (!manifest.isFile() || sha256(manifest.bytes) != expectedHash) {
+        def revision = "3625d3567c187b9becf0bf16207ec000384453a1"
+        def source = project.resources.text.fromUri(
+            "https://raw.githubusercontent.com/GTNewHorizons/DreamAssemblerXXL/${revision}/releases/manifests/${release}.json"
+        ).asFile().bytes
+        if (sha256(source) != expectedHash) throw new GradleException("Invalid GTNH ${release} manifest")
+        manifest.parentFile.mkdirs()
+        manifest.bytes = source
+    }
+
     // GTNH mods
     implementation(gtnh("GT5-Unofficial"))
     implementation(gtnh("GTNHLib"))
