@@ -1,5 +1,10 @@
 package com.Nxer.TwistSpaceTechnology.common.machine.singleBlock.hatch;
 
+import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatFluid;
+import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
+import static net.minecraft.util.StatCollector.translateToLocal;
+import static net.minecraft.util.StatCollector.translateToLocalFormatted;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -16,6 +21,10 @@ import java.util.function.LongUnaryOperator;
 import javax.annotation.Nullable;
 
 import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.nbt.NBTTagList;
+import net.minecraft.util.EnumChatFormatting;
+import net.minecraftforge.common.util.Constants;
 import net.minecraftforge.fluids.FluidStack;
 
 import appeng.api.AEApi;
@@ -26,11 +35,14 @@ import appeng.api.storage.StorageChannel;
 import appeng.api.storage.data.IAEStack;
 import appeng.me.GridAccessException;
 import appeng.me.helpers.AENetworkProxy;
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
 import gregtech.api.util.GTUtility;
 
 public final class TST_AEStorageCellHelper {
 
     static final int MAX_TYPES = 16;
+    private static final int WAILA_STACK_LIMIT = 10;
 
     /** Selects the amount exposed to recipes and reported by the GUI and Waila. */
     enum PullMode {
@@ -224,6 +236,61 @@ public final class TST_AEStorageCellHelper {
         long limit = pullMode == PullMode.TST_SEGMENTED ? (long) Integer.MAX_VALUE * allocatedSegments
             : Integer.MAX_VALUE;
         return Math.min(availableAmount, limit);
+    }
+
+    static <T> void writeWailaStacks(NBTTagCompound tag, T[] contents, long[] amounts,
+        Function<T, NBTTagCompound> writeType) {
+        List<Integer> entries = new ArrayList<>();
+        for (int i = 0; i < contents.length; i++) {
+            if (contents[i] != null && amounts[i] > 0) entries.add(i);
+        }
+        entries.sort((a, b) -> Long.compare(amounts[b], amounts[a]));
+
+        tag.setInteger("stackCount", entries.size());
+        NBTTagList stacks = new NBTTagList();
+        for (int i = 0; i < Math.min(WAILA_STACK_LIMIT, entries.size()); i++) {
+            int index = entries.get(i);
+            // Send the type for client-side localization, keeping the long count separate from FluidStack.Amount.
+            NBTTagCompound stack = writeType.apply(contents[index]);
+            stack.setLong("pullableAmount", amounts[index]);
+            stacks.appendTag(stack);
+        }
+        tag.setTag("stacks", stacks);
+    }
+
+    @SideOnly(Side.CLIENT)
+    static void addWailaStacks(List<String> currentTip, NBTTagCompound tag, StorageChannel channel) {
+        boolean fluids = channel == StorageChannel.FLUIDS;
+        String key = "GT5U.waila.hatch.outputme." + (fluids ? "fluid" : "item") + "_cache_";
+        int count = tag.getInteger("stackCount");
+        if (count == 0) {
+            currentTip.add(translateToLocal(key + "empty"));
+            return;
+        }
+        currentTip.add(translateToLocalFormatted(key + (count == 1 ? "detail" : "details"), count));
+        NBTTagList stacks = tag.getTagList("stacks", Constants.NBT.TAG_COMPOUND);
+        for (int i = 0; i < stacks.tagCount(); i++) {
+            NBTTagCompound stack = stacks.getCompoundTagAt(i);
+            String name;
+            if (fluids) {
+                FluidStack fluid = FluidStack.loadFluidStackFromNBT(stack);
+                if (fluid == null) continue;
+                name = fluid.getLocalizedName();
+            } else {
+                ItemStack item = ItemStack.loadItemStackFromNBT(stack);
+                if (item == null) continue;
+                name = item.getDisplayName();
+            }
+            long amount = stack.getLong("pullableAmount");
+            currentTip.add(
+                name + ": "
+                    + EnumChatFormatting.GOLD
+                    + (fluids ? formatFluid(amount) : formatNumber(amount))
+                    + EnumChatFormatting.RESET);
+        }
+        if (count > stacks.tagCount()) {
+            currentTip.add(translateToLocalFormatted(key + "detail.more", count - stacks.tagCount()));
+        }
     }
 
     static int[] distributeIntSegments(long[] amounts, int totalSegmentLimit) {

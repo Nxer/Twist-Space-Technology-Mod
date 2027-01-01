@@ -165,7 +165,7 @@ public class TST_HyperSpacetimeTransformer extends GTCM_MultiMachineBase<TST_Hyp
                             machine -> machine.fusionCoilTier)))
                 .addElement('J', ofBlock(TstBlocks.MetaBlockCasing01, 12))
                 .addElement('K', Casings.ContainmentFieldMachineCasing.asElement())
-                .addElement('L', ofBlock(TstBlocks.MetaBlockCasing02, 4))
+                .addElement('L', Casings.NeutroniumPipeCasing.asElement())
                 .addElement(
                     'M',
                     withChannel(

@@ -1,7 +1,6 @@
 package com.Nxer.TwistSpaceTechnology.recipe.craftRecipe.item;
 
 import static com.Nxer.TwistSpaceTechnology.common.api.ModItemHandler.ModItem.getModItem;
-import static gregtech.api.util.GTModHandler.addCraftingRecipe;
 import static gregtech.api.util.GTRecipeConstants.RESEARCH_ITEM;
 import static gregtech.api.util.GTRecipeConstants.SCANNING;
 
@@ -52,25 +51,6 @@ public class SingleBlockRecipes {
             .duration(20 * 30)
             .specialValue(3)
             .addTo(GoodGeneratorRecipeMaps.preciseAssemblerRecipes);
-
-        // Neutronium Pipe Casing
-        TST_RecipeBuilder.builder()
-            .itemInputs(
-                GTOreDictUnificator.get(OrePrefixes.pipeMedium, Materials.Neutronium, 4),
-                GTOreDictUnificator.get(OrePrefixes.plate, Materials.Neutronium, 4),
-                GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.Neutronium, 1),
-                GTUtility.getIntegratedCircuit(12))
-            .itemOutputs(GTCMItemList.NeutroniumPipeCasing.get(1))
-            .eut(TierEU.RECIPE_LV)
-            .duration(20 * 5)
-            .addTo(RecipeMaps.assemblerRecipes);
-
-        addCraftingRecipe(
-            GTCMItemList.NeutroniumPipeCasing.get(1),
-            new Object[] { "ABA", "BCB", "ABA",
-                'A', GTOreDictUnificator.get(OrePrefixes.plate, Materials.Neutronium, 1),
-                'B', GTOreDictUnificator.get(OrePrefixes.pipeMedium, Materials.Neutronium, 1),
-                'C', GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.Neutronium, 1)});
 
         // Cryogenic Cooling Casing
         TST_RecipeBuilder.builder()

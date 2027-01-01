@@ -4,6 +4,7 @@ import static com.Nxer.TwistSpaceTechnology.common.misc.StructureErrorDefs.Simpl
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.General.Text_SeparatingLine;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.Structure.getBlueprintWithDot;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
+import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofChain;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.transpose;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_DTPF_OFF;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_DTPF_OFF_GLOW;
@@ -47,6 +48,7 @@ import com.gtnewhorizon.structurelib.structure.StructureDefinition;
 
 import goodgenerator.loader.Loaders;
 import gregtech.api.GregTechAPI;
+import gregtech.api.casing.Casings;
 import gregtech.api.enums.Materials;
 import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.IOutputHatch;
@@ -167,7 +169,9 @@ public class TST_HyperThermalConvector extends GTCM_MultiMachineBase<TST_HyperTh
                 .addElement('M', ofBlock(GregTechAPI.sBlockCasingsDyson, 9))
                 .addElement('N', ofBlock(TstBlocks.MetaBlockCasing02, 2))
                 .addElement('O', ofBlock(TstBlocks.MetaBlockCasing02, 3))
-                .addElement('P', ofBlock(TstBlocks.MetaBlockCasing02, 4))
+                .addElement(
+                    'P',
+                    ofChain(Casings.NeutroniumPipeCasing.asElement(), ofBlock(TstBlocks.MetaBlockCasing02, 4)))
                 .addElement('Q', ofBlock(GregTechAPI.sBlockCasings2, 8))
                 .addElement(
                     'R',
