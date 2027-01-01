@@ -1,5 +1,6 @@
 package com.Nxer.TwistSpaceTechnology.recipe.machineRecipe.expanded.MiracleTopRecipe;
 
+import static com.Nxer.TwistSpaceTechnology.common.api.ModItemHandler.ModItem.getModItem;
 import static com.Nxer.TwistSpaceTechnology.recipe.machineRecipe.expanded.MiracleTopRecipe.MiracleTopRecipeInitialization.circuitGTOreDict;
 import static com.Nxer.TwistSpaceTechnology.recipe.machineRecipe.expanded.MiracleTopRecipe.MiracleTopRecipeInitialization.circuitItemWrappedMap;
 import static com.Nxer.TwistSpaceTechnology.recipe.machineRecipe.expanded.MiracleTopRecipe.MiracleTopRecipeInitialization.recipeComparisonWhitelist;
@@ -26,6 +27,7 @@ import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.oredict.OreDictionary;
 
 import com.Nxer.TwistSpaceTechnology.TwistSpaceTechnology;
+import com.Nxer.TwistSpaceTechnology.common.GTCMItemList;
 import com.Nxer.TwistSpaceTechnology.common.machine.GT_TileEntity_MiracleTop;
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.GTCMRecipe;
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.metadata.CompletionUpgradeRequiredKey;
@@ -41,7 +43,6 @@ import gregtech.api.enums.Materials;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.objects.ItemData;
 import gregtech.api.recipe.RecipeMap;
-import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTOreDictUnificator;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
@@ -335,7 +336,7 @@ public final class MiracleTopRecipeCommon {
         }
         for (String note : CompletionUpgradeTargets.whyUnmatched(target, outputsOfRecipes)) {
             TwistSpaceTechnology.LOG.warn(
-                "CompletionUpgradeRequiredOutputs_MiracleTop: no generated recipe has \"{}\" as its first output. {}",
+                "miracletop.completionUpgradeRequiredOutputs: no generated recipe has \"{}\" as its first output. {}",
                 target.entry(),
                 note);
         }
@@ -345,25 +346,27 @@ public final class MiracleTopRecipeCommon {
     // is reported and left out: a typo in a config file is no reason to keep the game from starting.
     private static CompletionUpgradeTargets.ItemRef[] loadCompletionUpgradeTargets() {
         ArrayList<CompletionUpgradeTargets.ItemRef> targets = new ArrayList<>();
-        for (String entry : TstConfig
-            .machine(GT_TileEntity_MiracleTop.Settings.class).completionUpgradeRequiredOutputs) {
+        var cfg = TstConfig.machine(GT_TileEntity_MiracleTop.Settings.class);
+        // Only the explicit fallback is returned by reference. A missing item must never become a target.
+        ItemStack missing = GTCMItemList.TestItem0.get(1);
+        for (String entry : cfg.completionUpgradeRequiredOutputs) {
             CompletionUpgradeTargets.ItemRef target = CompletionUpgradeTargets.parse(entry);
             if (target == null) {
                 TwistSpaceTechnology.LOG.warn(
-                    "CompletionUpgradeRequiredOutputs_MiracleTop: \"{}\" is not written as modid:registeredName[:meta], left out.",
+                    "miracletop.completionUpgradeRequiredOutputs: \"{}\" is not written as modid:registeredName[:meta], left out.",
                     entry);
                 continue;
             }
-            if (GTModHandler.getModItem(target.mod(), target.name(), 1, target.meta()) == null) {
+            if (getModItem(target.mod(), target.name(), 1, target.meta(), missing) == missing) {
                 TwistSpaceTechnology.LOG
-                    .warn("CompletionUpgradeRequiredOutputs_MiracleTop: no item \"{}\", left out.", entry);
+                    .warn("miracletop.completionUpgradeRequiredOutputs: no item \"{}\", left out.", entry);
                 continue;
             }
             targets.add(target);
         }
         if (targets.isEmpty()) {
             TwistSpaceTechnology.LOG.warn(
-                "CompletionUpgradeRequiredOutputs_MiracleTop names no item: no generated recipe takes the Completion Upgrade.");
+                "miracletop.completionUpgradeRequiredOutputs names no item: no generated recipe takes the Completion Upgrade.");
         }
         return targets.toArray(new CompletionUpgradeTargets.ItemRef[0]);
     }

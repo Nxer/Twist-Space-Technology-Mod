@@ -2,7 +2,6 @@ package com.Nxer.TwistSpaceTechnology.common.machine.UI.MUI2;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -19,24 +18,24 @@ import java.util.regex.Pattern;
 
 import org.junit.jupiter.api.Test;
 
+import com.Nxer.TwistSpaceTechnology.common.machine.GT_TileEntity_MiracleTop.Message;
+
 /**
  * The labels of the dynamic structure settings panel. They are drawn through {@code IKey.lang}, which always runs the
  * translated text through {@code String.format} (vanilla {@code Locale.formatMessage}), arguments or not. A lone
  * percent sign therefore shows up as "Format error: ..." in game, and has to be written {@code %%} in the lang files.
  *
  * <p>
- * The lang files are generated from {@code // #tr} comments in the GUI's source. A label the panel names in code and
- * no comment declares, or the other way round, shows up in game as its raw key, and nothing at build time says so.
+ * GUI labels are declared by the controller's Message enum and passed to IKey.lang by key.
  */
 class TST_Gui_MiracleTopLangTest {
 
-    private static final String LABEL_PREFIX = "tst.miracle_top.render.";
+    private static final String LABEL_PREFIX = "tst.machine.MiracleTop.message.gui_";
     private static final String[] LANGUAGES = { "en_US", "zh_CN" };
     private static final Path LANG_DIRECTORY = Paths.get("src/main/resources/assets/gtnhcommunitymod/lang");
     private static final Path GUI_SOURCE = Paths
         .get("src/main/java/com/Nxer/TwistSpaceTechnology/common/machine/UI/MUI2/TST_Gui_MiracleTop.java");
-    /** A key of the settings quoted in the GUI's code, which is how a label is asked for. */
-    private static final Pattern NAMED_LABEL = Pattern.compile("\"(" + Pattern.quote(LABEL_PREFIX) + "[a-z_.]+)\"");
+    private static final Pattern NAMED_LABEL = Pattern.compile("Message\\.(GUI_[A-Z_]+)\\.key\\(\\)");
 
     @Test
     void everySettingsLabelSurvivesTranslationWithoutArguments() throws IOException {
@@ -75,7 +74,9 @@ class TST_Gui_MiracleTopLangTest {
         Set<String> asked = new HashSet<>();
         Matcher named = NAMED_LABEL.matcher(new String(Files.readAllBytes(GUI_SOURCE), StandardCharsets.UTF_8));
         while (named.find()) {
-            asked.add(named.group(1));
+            asked.add(
+                Message.valueOf(named.group(1))
+                    .key());
         }
         assertFalse(asked.isEmpty(), "no label of the settings found in " + GUI_SOURCE);
 
@@ -84,11 +85,7 @@ class TST_Gui_MiracleTopLangTest {
             for (String[] label : labelsOf(language)) {
                 translated.add(label[0]);
             }
-            for (String key : asked) {
-                assertTrue(
-                    translated.contains(key),
-                    key + " is asked for by the settings, but " + language + ".lang has no entry for it");
-            }
+            assertEquals(asked, translated, language);
         }
     }
 

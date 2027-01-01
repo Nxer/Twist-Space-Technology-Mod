@@ -1,7 +1,7 @@
 package com.Nxer.TwistSpaceTechnology.common.machine.GeneratorMultis;
 
 import static com.Nxer.TwistSpaceTechnology.common.machine.GeneratorMultis.meganqreactor.MegaNqReactorLiteral.SHAPE_MAIN;
-import static com.Nxer.TwistSpaceTechnology.util.TSTUtils.tr;
+import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.Structure.textSpace;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTTooltipCredit.Role.ART;
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
@@ -61,7 +61,6 @@ import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
 import com.Nxer.TwistSpaceTechnology.util.text.MachineMessage;
-import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
 import com.cleanroommc.modularui.drawable.UITexture;
 import com.github.bsideup.jabel.Desugar;
 import com.gtnewhorizon.structurelib.alignment.constructable.IConstructable;
@@ -134,11 +133,6 @@ public class TST_MegaNqReactor extends TST_GeneratorBase<TST_MegaNqReactor>
         // # Runtime Bonus
         // #zh_CN 持续运行奖励
         GUI_RUNTIME_BONUS,
-
-        // #tr
-        // # Current Output:
-        // #zh_CN 当前输出:
-        GUI_CURRENT_OUTPUT,
 
         // #tr
         // # Output:
@@ -841,40 +835,42 @@ public class TST_MegaNqReactor extends TST_GeneratorBase<TST_MegaNqReactor>
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        final TSTMultiblockTooltipBuilder tt = new TSTMultiblockTooltipBuilder();
+        var cfg = settings();
+        var tt = cfg.tooltip();
         // spotless:off
-        // #tr tst.machine.MegaNqReactor.tooltip.machine_type
+        // #tr
         // # Naquadah Reactor,LNR
         // #zh_CN 大型硅岩反应堆
-        tt.addMachineType(tr("tst.machine.MegaNqReactor.tooltip.machine_type"))
-            // #tr tst.machine.MegaNqReactor.tooltip.controller
+        tt.addMachineType()
+            // #tr
             // # Controller block for the Mega Naquadah Reactor
             // #zh_CN 巨型硅岩反应堆的控制器方块
-            .addInfo(tr("tst.machine.MegaNqReactor.tooltip.controller"))
-            // #tr tst.machine.MegaNqReactor.tooltip.info.01
+            .addControllerInfo()
+            // #tr
             // # §aHuman resource Friendly!
             // #zh_CN §a人力友好型!
-            .addInfo(tr("tst.machine.MegaNqReactor.tooltip.info.01"))
-            // #tr tst.machine.MegaNqReactor.tooltip.info.02
+            .addInfo(1)
+            .addInfo(textSpace)
+            // #tr
             // # Similar to §5LNR§7, Maximum of§b %s §7parallels
             // #zh_CN 就像§5大型硅岩反应堆§7一样, 但是拥有%s并行
-            .addInfo(tr("tst.machine.MegaNqReactor.tooltip.info.02", formatNumber(settings().parallel)))
-            // #tr tst.machine.MegaNqReactor.tooltip.info.03
+            .addInfo(2, formatNumber(cfg.parallel))
+            // #tr
             // # §aContinuous operation increases power output
             // #zh_CN §a连续运行可提升发电量!
-            .addInfo(tr("tst.machine.MegaNqReactor.tooltip.info.03"))
-            // #tr tst.machine.MegaNqReactor.tooltip.info.04
+            .addInfo(3)
+            // #tr
             // # Up to §52.25x§7. Max in 12h, decays when idle.
             // #zh_CN 最多 §52.25x§7, 12小时达上限, 停机时衰减.
-            .addInfo(tr("tst.machine.MegaNqReactor.tooltip.info.04"))
-            // #tr tst.machine.MegaNqReactor.tooltip.info.05
+            .addInfo(4)
+            // #tr
             // # §bWithout a dynamo hatch, energy is output directly to the wireless EU network.§7
             // #zh_CN §b未安装动力仓时，能量将直接输出到无线EU网络§7.
-            .addInfo(tr("tst.machine.MegaNqReactor.tooltip.info.05"))
-            // #tr tst.machine.MegaNqReactor.tooltip.info.06
+            .addInfo(5)
+            // #tr
             // # §cWith dynamo hatches, ensure sufficient capacity or the machine will shut down.§7
             // #zh_CN §c安装动力仓时请保证容量足够, 否则机器会停机§7.
-            .addInfo(tr("tst.machine.MegaNqReactor.tooltip.info.06"))
+            .addInfo(6)
             .beginStructureBlock(SHAPE_MAIN)
             .toolTipFinisher();
         // spotless:on

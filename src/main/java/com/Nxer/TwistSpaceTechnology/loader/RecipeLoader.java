@@ -15,6 +15,7 @@ import com.Nxer.TwistSpaceTechnology.recipe.craftRecipe.item.EnergySustainmentMa
 import com.Nxer.TwistSpaceTechnology.recipe.craftRecipe.item.InfiniteFluidStorageCellRecipes;
 import com.Nxer.TwistSpaceTechnology.recipe.craftRecipe.item.LapotronChipRecipes;
 import com.Nxer.TwistSpaceTechnology.recipe.craftRecipe.item.LaserMeteorMinerComponentRecipes;
+import com.Nxer.TwistSpaceTechnology.recipe.craftRecipe.item.MiracleTopComponentRecipes;
 import com.Nxer.TwistSpaceTechnology.recipe.craftRecipe.item.MolecularCasingRecipes;
 import com.Nxer.TwistSpaceTechnology.recipe.craftRecipe.item.MultiUseCoreRecipes;
 import com.Nxer.TwistSpaceTechnology.recipe.craftRecipe.item.ParallelismCasingRecipes;
@@ -105,6 +106,7 @@ public class RecipeLoader {
         ParallelismCasingRecipes.loadRecipes();
         MultiUseCoreRecipes.loadRecipes();
         LaserMeteorMinerComponentRecipes.loadRecipes();
+        MiracleTopComponentRecipes.loadRecipes();
         CosmicProcessorCircuitRecipes.loadRecipes();
         LapotronChipRecipes.loadRecipes();
         StabilisationFieldGeneratorRecipes.loadRecipes();

@@ -8,6 +8,7 @@ import static com.Nxer.TwistSpaceTechnology.util.MathUtils.numericalApproximatio
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.General.Kelvin;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.General.Text_SeparatingLine;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.MachineTooltip.Tooltip_DoNotNeedMaintenance;
+import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.MachineTooltip.upgraded;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.Structure.getBlueprintWithDot;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.Structure.textFrontBottom;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.Structure.textSpace;
@@ -1181,14 +1182,9 @@ public class TST_SwelegfyrBlastFurnace extends GTCM_MultiMachineBase<TST_Swelegf
     @Override
     public void addAdditionalTooltipInformation(ItemStack stack, List<String> tooltip) {
         super.addAdditionalTooltipInformation(stack, tooltip);
-        // The description lines are added before this hook, so index 1 is right below the machine type line, as
-        // with GT's Industrial Macerator.
-        if (stack.hasTagCompound() && stack.getTagCompound()
-            .hasKey("mTier")) {
-            // #tr tst.machine.SwelegfyrBlastFurnace.tooltip.upgraded
-            // # {\AQUA}Upgraded to Tier 2
-            // #zh_CN {\AQUA}已升级至二级
-            tooltip.add(1, TSTUtils.tr("tst.machine.SwelegfyrBlastFurnace.tooltip.upgraded"));
+        NBTTagCompound tag = stack.getTagCompound();
+        if (tag != null && tag.getByte("mTier") > 1) {
+            tooltip.add(1, EnumChatFormatting.AQUA + upgraded());
         }
     }
 

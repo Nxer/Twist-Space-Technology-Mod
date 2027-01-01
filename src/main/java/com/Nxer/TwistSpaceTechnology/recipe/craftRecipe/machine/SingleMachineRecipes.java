@@ -1434,8 +1434,8 @@ public class SingleMachineRecipes {
         if (isCraftingEnabled(TST_NetherInterface.class)) {
             // Controller
             ItemStack teleporter = getModItem(
-                gregtech.api.enums.Mods.EnderIO.ID, "blockTransceiver", 4,
-                getModItem(ic2.core.IC2.MODID, "blockMachine2", 4, new ItemStack(Blocks.obsidian, 64)));
+                Mods.EnderIO.ID, "blockTransceiver", 4,
+                getModItem(Mods.IndustrialCraft2.ID, "blockMachine2", 4, new ItemStack(Blocks.obsidian, 64)));
             GTValues.RA
                 .stdBuilder()
                 .itemInputs(

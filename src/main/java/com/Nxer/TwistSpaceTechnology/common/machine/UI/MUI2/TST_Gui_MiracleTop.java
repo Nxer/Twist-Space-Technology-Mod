@@ -8,6 +8,7 @@ import java.util.function.IntConsumer;
 import java.util.function.IntSupplier;
 
 import com.Nxer.TwistSpaceTechnology.common.machine.GT_TileEntity_MiracleTop;
+import com.Nxer.TwistSpaceTechnology.common.machine.GT_TileEntity_MiracleTop.Message;
 import com.cleanroommc.modularui.api.IPanelHandler;
 import com.cleanroommc.modularui.api.drawable.IKey;
 import com.cleanroommc.modularui.api.widget.IWidget;
@@ -83,9 +84,6 @@ public final class TST_Gui_MiracleTop extends TST_Gui<GT_TileEntity_MiracleTop> 
     }
 
     private IWidget createSettingsButton(IPanelHandler rings, IPanelHandler sails, BooleanSyncValue secondForm) {
-        // #tr tst.miracle_top.render.settings
-        // # Dynamic Structure Settings
-        // #zh_CN 动态结构设置
         return new ButtonWidget<>().size(18, 18)
             .overlay(GTGuiTextures.OVERLAY_BUTTON_SHOW_WORK_AREA)
             .onMousePressed(mouseButton -> {
@@ -99,56 +97,14 @@ public final class TST_Gui_MiracleTop extends TST_Gui<GT_TileEntity_MiracleTop> 
                 }
                 return true;
             })
-            .tooltipBuilder(t -> t.addLine(IKey.lang("tst.miracle_top.render.settings")));
+            .tooltipBuilder(t -> t.addLine(IKey.lang(Message.GUI_SETTINGS.key())));
     }
 
     private ModularPanel createRenderSettingsPanel(PanelSyncManager manager) {
-        // #tr tst.miracle_top.render.master
-        // # Dynamic structure animation
-        // #zh_CN 动态结构动画
-
-        // #tr tst.miracle_top.render.direction
-        // # Rotation direction
-        // #zh_CN 旋转方向模式
-
-        // #tr tst.miracle_top.render.direction.alternate
-        // # Alternating
-        // #zh_CN 偶数环逆向
-
-        // #tr tst.miracle_top.render.direction.sync
-        // # Synchronized
-        // #zh_CN 全部同向
-
-        // #tr tst.miracle_top.render.odd_speed
-        // # Odd ring speed (deg/t)
-        // #zh_CN 奇数环转速 (度/tick)
-
-        // #tr tst.miracle_top.render.even_speed
-        // # Even ring speed (deg/t)
-        // #zh_CN 偶数环转速 (度/tick)
-
-        // #tr tst.miracle_top.render.barrier_speed
-        // # Force field speed (deg/t)
-        // #zh_CN 力场转速 (度/tick)
-
-        // The labels are drawn through IKey.lang, which always runs the text through String.format, so a percent
-        // sign has to be escaped as %% or the label reads "Format error: ..." in game.
-        // #tr tst.miracle_top.render.barrier_opacity
-        // # Force field opacity (%%)
-        // #zh_CN 力场透明度 (%%)
-
-        // #tr tst.miracle_top.render.barrier_scale
-        // # Force field pattern size (%%)
-        // #zh_CN 力场网格大小 (%%)
-
-        // #tr tst.miracle_top.render.barrier_membrane
-        // # Force field membrane (%%)
-        // #zh_CN 力场薄膜浓度 (%%)
-
         ParentWidget<?> masterRow = createToggleRow(
             manager,
             "miracleTopAnimEnabled",
-            "tst.miracle_top.render.master",
+            Message.GUI_MASTER.key(),
             multiblock::isAnimationEnabled,
             multiblock::setAnimationEnabled).height(ROW_HEIGHT)
                 .background(GTGuiTextures.BACKGROUND_GRAY_BORDER);
@@ -160,16 +116,15 @@ public final class TST_Gui_MiracleTop extends TST_Gui<GT_TileEntity_MiracleTop> 
 
         ToggleButton directionButton = new ToggleButton().size(80, 18)
             .value(alternateSync)
-            .overlay(false, IKey.lang("tst.miracle_top.render.direction.sync"))
-            .overlay(true, IKey.lang("tst.miracle_top.render.direction.alternate"));
-        ParentWidget<?> directionRow = createControlRow("tst.miracle_top.render.direction", directionButton)
-            .height(ROW_HEIGHT)
+            .overlay(false, IKey.lang(Message.GUI_DIRECTION_SYNC.key()))
+            .overlay(true, IKey.lang(Message.GUI_DIRECTION_ALTERNATE.key()));
+        ParentWidget<?> directionRow = createControlRow(Message.GUI_DIRECTION.key(), directionButton).height(ROW_HEIGHT)
             .background(GTGuiTextures.BACKGROUND_GRAY_BORDER);
 
         ParentWidget<?> oddSpeedRow = createNumberRow(
             manager,
             "miracleTopOddSpeed",
-            "tst.miracle_top.render.odd_speed",
+            Message.GUI_ODD_SPEED.key(),
             multiblock::getOddRingSpeed,
             multiblock::setOddRingSpeed,
             GT_TileEntity_MiracleTop.MIN_RING_SPEED,
@@ -178,7 +133,7 @@ public final class TST_Gui_MiracleTop extends TST_Gui<GT_TileEntity_MiracleTop> 
         ParentWidget<?> evenSpeedRow = createNumberRow(
             manager,
             "miracleTopEvenSpeed",
-            "tst.miracle_top.render.even_speed",
+            Message.GUI_EVEN_SPEED.key(),
             multiblock::getEvenRingSpeed,
             multiblock::setEvenRingSpeed,
             GT_TileEntity_MiracleTop.MIN_RING_SPEED,
@@ -188,7 +143,7 @@ public final class TST_Gui_MiracleTop extends TST_Gui<GT_TileEntity_MiracleTop> 
         ParentWidget<?> barrierSpeedRow = createNumberRow(
             manager,
             "miracleTopBarrierSpeed",
-            "tst.miracle_top.render.barrier_speed",
+            Message.GUI_BARRIER_SPEED.key(),
             multiblock::getBarrierSpeed,
             multiblock::setBarrierSpeed,
             GT_TileEntity_MiracleTop.MIN_RING_SPEED,
@@ -197,7 +152,7 @@ public final class TST_Gui_MiracleTop extends TST_Gui<GT_TileEntity_MiracleTop> 
         ParentWidget<?> barrierOpacityRow = createNumberRow(
             manager,
             "miracleTopBarrierOpacity",
-            "tst.miracle_top.render.barrier_opacity",
+            Message.GUI_BARRIER_OPACITY.key(),
             () -> multiblock.getBarrierOpacity() * 100,
             value -> multiblock.setBarrierOpacity(value / 100),
             GT_TileEntity_MiracleTop.MIN_BARRIER_OPACITY * 100,
@@ -206,7 +161,7 @@ public final class TST_Gui_MiracleTop extends TST_Gui<GT_TileEntity_MiracleTop> 
         ParentWidget<?> barrierScaleRow = createNumberRow(
             manager,
             "miracleTopBarrierScale",
-            "tst.miracle_top.render.barrier_scale",
+            Message.GUI_BARRIER_SCALE.key(),
             () -> multiblock.getBarrierScale() * 100,
             value -> multiblock.setBarrierScale(value / 100),
             GT_TileEntity_MiracleTop.MIN_BARRIER_SCALE * 100,
@@ -215,7 +170,7 @@ public final class TST_Gui_MiracleTop extends TST_Gui<GT_TileEntity_MiracleTop> 
         ParentWidget<?> barrierMembraneRow = createNumberRow(
             manager,
             "miracleTopBarrierMembrane",
-            "tst.miracle_top.render.barrier_membrane",
+            Message.GUI_BARRIER_MEMBRANE.key(),
             () -> multiblock.getBarrierMembrane() * 100,
             value -> multiblock.setBarrierMembrane(value / 100),
             GT_TileEntity_MiracleTop.MIN_BARRIER_MEMBRANE * 100,
@@ -223,7 +178,7 @@ public final class TST_Gui_MiracleTop extends TST_Gui<GT_TileEntity_MiracleTop> 
 
         return new ModularPanel("miracleTopRenderSettings").size(RENDER_PANEL_WIDTH, 262)
             .center()
-            .child(new TextWidget<>(IKey.lang("tst.miracle_top.render.settings")).pos(12, 8))
+            .child(new TextWidget<>(IKey.lang(Message.GUI_SETTINGS.key())).pos(12, 8))
             .child(ButtonWidget.panelCloseButton())
             .child(
                 column(RENDER_CONTENT_WIDTH).pos(8, 24)
@@ -248,90 +203,10 @@ public final class TST_Gui_MiracleTop extends TST_Gui<GT_TileEntity_MiracleTop> 
      * screen is, and the longest English name does not fit a column a third of the panel wide.
      */
     private ModularPanel createSailSettingsPanel(PanelSyncManager manager) {
-        // The master switch has the same label as in the ring settings, where its key is defined.
-
-        // #tr tst.miracle_top.render.sphere
-        // # Force field sphere
-        // #zh_CN 力场球
-
-        // #tr tst.miracle_top.render.sphere_speed
-        // # Sphere speed (deg/t)
-        // #zh_CN 力场球转速 (度/tick)
-
-        // The labels are drawn through IKey.lang, which always runs the text through String.format, so a percent
-        // sign has to be escaped as %% or the label reads "Format error: ..." in game.
-        // #tr tst.miracle_top.render.sphere_opacity
-        // # Sphere opacity (%%)
-        // #zh_CN 力场球透明度 (%%)
-
-        // #tr tst.miracle_top.render.sphere_scale
-        // # Sphere pattern size (%%)
-        // #zh_CN 力场球网格大小 (%%)
-
-        // #tr tst.miracle_top.render.sphere_membrane
-        // # Sphere membrane (%%)
-        // #zh_CN 力场球薄膜浓度 (%%)
-
-        // #tr tst.miracle_top.render.sphere_radius
-        // # Sphere radius (blocks)
-        // #zh_CN 力场球半径 (格)
-
-        // #tr tst.miracle_top.render.turning
-        // # Whole turn
-        // #zh_CN 整体旋转
-
-        // #tr tst.miracle_top.render.turning_speed
-        // # Turn speed (deg/t)
-        // #zh_CN 整体转速 (度/tick)
-
-        // #tr tst.miracle_top.render.axis_tilt
-        // # Axis tilt (deg)
-        // #zh_CN 轴倾角 (度)
-
-        // #tr tst.miracle_top.render.axis_azimuth
-        // # Axis azimuth (deg)
-        // #zh_CN 轴方位角 (度)
-
-        // #tr tst.miracle_top.render.twists
-        // # Cube twists
-        // #zh_CN 魔方扭动
-
-        // #tr tst.miracle_top.render.twisting
-        // # Twisting
-        // #zh_CN 魔方扭动
-
-        // #tr tst.miracle_top.render.twisting_speed
-        // # Twist speed (deg/t)
-        // #zh_CN 扭动速度 (度/tick)
-
-        // #tr tst.miracle_top.render.twist_interval
-        // # Twist interval
-        // #zh_CN 间隔模式
-
-        // #tr tst.miracle_top.render.twist_interval.fixed
-        // # Fixed
-        // #zh_CN 固定值
-
-        // #tr tst.miracle_top.render.twist_interval.random
-        // # Random range
-        // #zh_CN 随机区间
-
-        // #tr tst.miracle_top.render.twist_wait
-        // # Fixed interval (t)
-        // #zh_CN 固定间隔 (tick)
-
-        // #tr tst.miracle_top.render.twist_least_wait
-        // # Shortest interval (t)
-        // #zh_CN 最小间隔 (tick)
-
-        // #tr tst.miracle_top.render.twist_longest_wait
-        // # Longest interval (t)
-        // #zh_CN 最大间隔 (tick)
-
         ParentWidget<?> masterRow = createToggleRow(
             manager,
             "miracleTopAnimEnabled",
-            "tst.miracle_top.render.master",
+            Message.GUI_MASTER.key(),
             multiblock::isAnimationEnabled,
             multiblock::setAnimationEnabled).height(ROW_HEIGHT)
                 .background(GTGuiTextures.BACKGROUND_GRAY_BORDER)
@@ -342,7 +217,7 @@ public final class TST_Gui_MiracleTop extends TST_Gui<GT_TileEntity_MiracleTop> 
         ParentWidget<?> sphereSpeed = numberCell(
             manager,
             "miracleTopSphereSpeed",
-            "tst.miracle_top.render.sphere_speed",
+            Message.GUI_SPHERE_SPEED.key(),
             multiblock::getSphereFieldSpeed,
             multiblock::setSphereFieldSpeed,
             GT_TileEntity_MiracleTop.MIN_RING_SPEED,
@@ -350,7 +225,7 @@ public final class TST_Gui_MiracleTop extends TST_Gui<GT_TileEntity_MiracleTop> 
         ParentWidget<?> sphereOpacity = numberCell(
             manager,
             "miracleTopSphereOpacity",
-            "tst.miracle_top.render.sphere_opacity",
+            Message.GUI_SPHERE_OPACITY.key(),
             () -> multiblock.getSphereFieldOpacity() * 100,
             value -> multiblock.setSphereFieldOpacity(value / 100),
             GT_TileEntity_MiracleTop.MIN_SPHERE_FIELD_OPACITY * 100,
@@ -358,7 +233,7 @@ public final class TST_Gui_MiracleTop extends TST_Gui<GT_TileEntity_MiracleTop> 
         ParentWidget<?> sphereScale = numberCell(
             manager,
             "miracleTopSphereScale",
-            "tst.miracle_top.render.sphere_scale",
+            Message.GUI_SPHERE_SCALE.key(),
             () -> multiblock.getSphereFieldScale() * 100,
             value -> multiblock.setSphereFieldScale(value / 100),
             GT_TileEntity_MiracleTop.MIN_SPHERE_FIELD_SCALE * 100,
@@ -366,7 +241,7 @@ public final class TST_Gui_MiracleTop extends TST_Gui<GT_TileEntity_MiracleTop> 
         ParentWidget<?> sphereMembrane = numberCell(
             manager,
             "miracleTopSphereMembrane",
-            "tst.miracle_top.render.sphere_membrane",
+            Message.GUI_SPHERE_MEMBRANE.key(),
             () -> multiblock.getSphereFieldMembrane() * 100,
             value -> multiblock.setSphereFieldMembrane(value / 100),
             GT_TileEntity_MiracleTop.MIN_SPHERE_FIELD_MEMBRANE * 100,
@@ -374,7 +249,7 @@ public final class TST_Gui_MiracleTop extends TST_Gui<GT_TileEntity_MiracleTop> 
         ParentWidget<?> sphereRadius = numberCell(
             manager,
             "miracleTopSphereRadius",
-            "tst.miracle_top.render.sphere_radius",
+            Message.GUI_SPHERE_RADIUS.key(),
             multiblock::getSphereRadius,
             multiblock::setSphereRadius,
             GT_TileEntity_MiracleTop.MIN_SPHERE_RADIUS,
@@ -384,13 +259,13 @@ public final class TST_Gui_MiracleTop extends TST_Gui<GT_TileEntity_MiracleTop> 
         ParentWidget<?> turning = toggleCell(
             manager,
             "miracleTopSailsTurning",
-            "tst.miracle_top.render.turning",
+            Message.GUI_TURNING.key(),
             multiblock::isSailsTurning,
             multiblock::setSailsTurning);
         ParentWidget<?> turningSpeed = numberCell(
             manager,
             "miracleTopSailsTurningSpeed",
-            "tst.miracle_top.render.turning_speed",
+            Message.GUI_TURNING_SPEED.key(),
             multiblock::getSailsTurningSpeed,
             multiblock::setSailsTurningSpeed,
             GT_TileEntity_MiracleTop.MIN_SAILS_TURNING_SPEED,
@@ -398,7 +273,7 @@ public final class TST_Gui_MiracleTop extends TST_Gui<GT_TileEntity_MiracleTop> 
         ParentWidget<?> tilt = numberCell(
             manager,
             "miracleTopSailsTurningTilt",
-            "tst.miracle_top.render.axis_tilt",
+            Message.GUI_AXIS_TILT.key(),
             multiblock::getSailsTurningTilt,
             multiblock::setSailsTurningTilt,
             GT_TileEntity_MiracleTop.MIN_AXIS_TILT,
@@ -406,7 +281,7 @@ public final class TST_Gui_MiracleTop extends TST_Gui<GT_TileEntity_MiracleTop> 
         ParentWidget<?> azimuth = numberCell(
             manager,
             "miracleTopSailsTurningAzimuth",
-            "tst.miracle_top.render.axis_azimuth",
+            Message.GUI_AXIS_AZIMUTH.key(),
             multiblock::getSailsTurningAzimuth,
             multiblock::setSailsTurningAzimuth,
             GT_TileEntity_MiracleTop.MIN_AXIS_AZIMUTH,
@@ -417,13 +292,13 @@ public final class TST_Gui_MiracleTop extends TST_Gui<GT_TileEntity_MiracleTop> 
         ParentWidget<?> twisting = toggleCell(
             manager,
             "miracleTopSailsTwisting",
-            "tst.miracle_top.render.twisting",
+            Message.GUI_TWISTING.key(),
             multiblock::isSailsTwisting,
             multiblock::setSailsTwisting);
         ParentWidget<?> twistingSpeed = numberCell(
             manager,
             "miracleTopSailsTwistingSpeed",
-            "tst.miracle_top.render.twisting_speed",
+            Message.GUI_TWISTING_SPEED.key(),
             multiblock::getSailsTwistingSpeed,
             multiblock::setSailsTwistingSpeed,
             GT_TileEntity_MiracleTop.MIN_TWIST_SPEED,
@@ -435,14 +310,14 @@ public final class TST_Gui_MiracleTop extends TST_Gui<GT_TileEntity_MiracleTop> 
         manager.syncValue("miracleTopTwistRandomWait", randomWait);
         ToggleButton intervalButton = new ToggleButton().size(SAIL_COLUMN_WIDTH, FIELD_HEIGHT)
             .value(randomWait)
-            .overlay(false, IKey.lang("tst.miracle_top.render.twist_interval.fixed"))
-            .overlay(true, IKey.lang("tst.miracle_top.render.twist_interval.random"));
-        ParentWidget<?> interval = cell("tst.miracle_top.render.twist_interval", intervalButton);
+            .overlay(false, IKey.lang(Message.GUI_TWIST_INTERVAL_FIXED.key()))
+            .overlay(true, IKey.lang(Message.GUI_TWIST_INTERVAL_RANDOM.key()));
+        ParentWidget<?> interval = cell(Message.GUI_TWIST_INTERVAL.key(), intervalButton);
 
         ParentWidget<?> wait = tickCell(
             manager,
             "miracleTopTwistWait",
-            "tst.miracle_top.render.twist_wait",
+            Message.GUI_TWIST_WAIT.key(),
             multiblock::getTwistWait,
             multiblock::setTwistWait,
             GT_TileEntity_MiracleTop.MIN_TWIST_WAIT,
@@ -450,7 +325,7 @@ public final class TST_Gui_MiracleTop extends TST_Gui<GT_TileEntity_MiracleTop> 
         ParentWidget<?> leastWait = tickCell(
             manager,
             "miracleTopTwistLeastWait",
-            "tst.miracle_top.render.twist_least_wait",
+            Message.GUI_TWIST_LEAST_WAIT.key(),
             multiblock::getTwistLeastWait,
             multiblock::setTwistLeastWait,
             GT_TileEntity_MiracleTop.MIN_TWIST_WAIT,
@@ -458,7 +333,7 @@ public final class TST_Gui_MiracleTop extends TST_Gui<GT_TileEntity_MiracleTop> 
         ParentWidget<?> longestWait = tickCell(
             manager,
             "miracleTopTwistLongestWait",
-            "tst.miracle_top.render.twist_longest_wait",
+            Message.GUI_TWIST_LONGEST_WAIT.key(),
             multiblock::getTwistLongestWait,
             multiblock::setTwistLongestWait,
             GT_TileEntity_MiracleTop.MIN_TWIST_WAIT,
@@ -466,7 +341,7 @@ public final class TST_Gui_MiracleTop extends TST_Gui<GT_TileEntity_MiracleTop> 
 
         return new ModularPanel("miracleTopSailSettings").size(SAIL_PANEL_WIDTH, SAIL_PANEL_HEIGHT)
             .center()
-            .child(new TextWidget<>(IKey.lang("tst.miracle_top.render.settings")).pos(12, 8))
+            .child(new TextWidget<>(IKey.lang(Message.GUI_SETTINGS.key())).pos(12, 8))
             .child(ButtonWidget.panelCloseButton())
             .child(
                 column(SAIL_CONTENT_WIDTH).pos(8, 24)

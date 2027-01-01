@@ -14,6 +14,8 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.Locale;
 import java.util.Properties;
 
@@ -96,6 +98,7 @@ import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.MM_LargeNeutronOs
 import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.MM_MassFabricatorGenesis;
 import com.Nxer.TwistSpaceTechnology.config.ConfigFiles.Part;
 import com.Nxer.TwistSpaceTechnology.config.machine.MachineConfig.Controllers;
+import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.system.Disassembler.TST_Disassembler;
 import com.Nxer.TwistSpaceTechnology.system.DysonSphereProgram.machines.TST_ArtificialStar;
 import com.Nxer.TwistSpaceTechnology.system.DysonSphereProgram.machines.TST_DSPLauncher;
@@ -888,7 +891,7 @@ class MachineConfigTest {
 
         assertFalse(machines.isCraftingEnabled(GT_TileEntity_MegaEggGenerator.class));
         assertTrue(machines.isCraftingEnabled(GT_TileEntity_MiracleTop.class));
-        assertFalse(machines.isCraftingEnabled(TST_NetherInterface.class));
+        assertTrue(machines.isCraftingEnabled(TST_NetherInterface.class));
         assertFalse(machines.isCraftingEnabled(GT_TileEntity_IndustrialMagicMatrix.class));
         assertTrue(machines.isCraftingEnabled(TST_SkypiercerTower.class));
         assertThrows(IllegalArgumentException.class, () -> machines.isCraftingEnabled(MachineConfigTest.class));
@@ -937,6 +940,22 @@ class MachineConfigTest {
     }
 
     @Test
+    void disabledCraftingDefaultCanBeOverridden() {
+        class OptionalMachine extends MachineSettings {
+
+            OptionalMachine(ConfigFiles files) {
+                super(files.reader(Part.MACHINES), "OptionalMachine", Crafting.DISABLED);
+            }
+        }
+
+        assertFalse(new OptionalMachine(new ConfigFiles()).enabled);
+        var files = new ConfigFiles();
+        files.get(Part.MACHINES)
+            .get("optionalmachine", "enabled", true);
+        assertTrue(new OptionalMachine(files).enabled);
+    }
+
+    @Test
     void controllerDefaultsAndCompanionHatches() {
         var files = new ConfigFiles();
         var config = TstConfig.read(files, "1.0");
@@ -945,7 +964,7 @@ class MachineConfigTest {
         assertTrue(machines.get(GT_TileEntity_MiracleTop.Settings.class).enabled);
         assertTrue(machines.get(TST_StrangeMatterAggregator.Settings.class).enabled);
         assertTrue(machines.get(TST_MegaCraftingCenter.Settings.class).enabled);
-        assertFalse(machines.get(TST_NetherInterface.Settings.class).enabled);
+        assertTrue(machines.get(TST_NetherInterface.Settings.class).enabled);
         assertFalse(machines.get(TST_IncompactCyclotron.Settings.class).perfectOverclock);
         assertFalse(
             files.get(Part.MACHINES)
@@ -981,7 +1000,7 @@ class MachineConfigTest {
         var cfg = files.get(Part.MACHINES);
         var modules = files.get(Part.MODULAR);
         modules.get("modularizedmachinestuffs", "EnableModularizedMachineSystem", false);
-        cfg.get("netherinterface", "enabled", true);
+        cfg.get("netherinterface", "enabled", false);
         cfg.get("incompactcyclotron", "perfectOverclock", true);
         modules.get("bottledchaos", "BottledChaosChainedProcessingSeconds", 27);
         modules.get("bottledchaos", "BottledChaosMinimumOverclockSeconds", 4);
@@ -992,7 +1011,8 @@ class MachineConfigTest {
         assertFalse(config.systems.dysonSphere.enabled);
         assertFalse(config.machines.controllers.enabled);
         assertTrue(config.machines.get(TST_StrangeMatterAggregator.Settings.class).enabled);
-        assertTrue(config.machines.get(TST_NetherInterface.Settings.class).enabled);
+        assertFalse(config.machines.get(TST_NetherInterface.Settings.class).enabled);
+        assertFalse(config.machines.isCraftingEnabled(TST_NetherInterface.class));
         assertTrue(config.machines.get(TST_IncompactCyclotron.Settings.class).perfectOverclock);
         var chaos = config.machines.get(MM_BottledChaos.Settings.class);
         assertTrue(chaos.enabled);
@@ -1155,6 +1175,43 @@ class MachineConfigTest {
         assertEquals(2.5d, machines.get(GT_MetaTileEntity_Hatch_Air.Settings.class).fillSeconds);
         assertEquals(255, machines.get(TST_StarcoreMiner.Settings.class).heightLimit);
         assertFalse(machines.get(TST_BloodyHell.Settings.class).enabled);
+    }
+
+    @Test
+    void miracleTopKeepsWirelessAndRenderingDefaultsInMachines() {
+        var defaults = TstConfig.read(new ConfigFiles(), "1.0").machines.get(GT_TileEntity_MiracleTop.Settings.class);
+        assertEquals(64, defaults.wirelessBatchTicks);
+        assertEquals(
+            Arrays.asList("dreamcraft:PlanckCircuit", "gregtech:gt.metaitem.03:32279"),
+            defaults.completionUpgradeRequiredOutputs);
+        assertTrue(defaults.structureAnimation);
+        assertEquals(3.5F, defaults.sphereRadius);
+        assertEquals(0.2F, defaults.sailsTurningSpeed);
+        assertEquals(200, defaults.sailsTwistWait);
+
+        var machines = TestMachineConfig.read(file -> {
+            file.get("miracletop", "enabled", false);
+            file.get("miracletop", "wirelessBatchTicks", 80);
+            file.get("miracletop", "completionUpgradeRequiredOutputs", new String[] { "mod:item:42" });
+            file.get("miracletop", "structureAnimation", false);
+            file.get("miracletop", "sphereRadius", 7.25);
+            file.get("miracletop", "sailsTwistWait", 0);
+            file.get("meganqreactor", "parallel", 2048);
+        });
+        var custom = machines.get(GT_TileEntity_MiracleTop.Settings.class);
+        assertFalse(machines.isCraftingEnabled(GT_TileEntity_MiracleTop.class));
+        assertEquals(80, custom.wirelessBatchTicks);
+        assertEquals(Collections.singletonList("mod:item:42"), custom.completionUpgradeRequiredOutputs);
+        assertFalse(custom.structureAnimation);
+        assertEquals(7.25F, custom.sphereRadius);
+        assertEquals(0, custom.sailsTwistWait);
+        assertEquals(2048, machines.get(TST_MegaNqReactor.Settings.class).parallel);
+        assertThrows(
+            IllegalArgumentException.class,
+            () -> TestMachineConfig.read(file -> file.get("miracletop", "wirelessBatchTicks", 0)));
+        assertThrows(
+            IllegalArgumentException.class,
+            () -> TestMachineConfig.read(file -> file.get("miracletop", "sphereRadius", 15.1)));
     }
 
     @Test
