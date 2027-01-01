@@ -41,10 +41,10 @@ When updating TST, reset `GregTech.lang` and the configuration files under `conf
 | `ModularMachines.cfg` | Modular machines and controllers |
 | `DysonSphere.cfg` | Dyson Sphere system and machines |
 | `Thaumcraft.cfg` | Thaumcraft machines, research and recipes |
-| `Systems.cfg` | Combat stats and space station |
-| `General.cfg` | General settings, compatibility, recipes, audio and diagnostics |
+| `Recipes.cfg` | Optional production lines and recipe shortcuts |
+| `General.cfg` | General settings, compatibility, audio and diagnostics |
 | `Config.cfg` | Automatic reset switch (off by default) |
 
 Setting `enabled` to `false` disables crafting of the controller and its dedicated hatches. Existing machines keep working.
 
-With `Auto_Reset_Config_Files` enabled, `test` and `dirty` builds reset all other settings on every startup.
+When `Auto_Reset_Config_Files` is enabled, every startup resets all other TST configuration files. The switch stays on until you turn it off.

@@ -42,10 +42,10 @@
 | `ModularMachines.cfg` | 模块化机器与控制器 |
 | `DysonSphere.cfg` | 戴森球系统与主机 |
 | `Thaumcraft.cfg` | 神秘时代机器、研究与配方 |
-| `Systems.cfg` | 战斗系统与空间站 |
-| `General.cfg` | 通用设置、兼容性、配方、音效与调试 |
+| `Recipes.cfg` | 可选产线与简化配方 |
+| `General.cfg` | 通用设置、兼容性、音效与调试 |
 | `Config.cfg` | 自动重置开关（默认关闭） |
 
 关闭主机的 `enabled` 只会禁用主机及专属仓室的合成，已有机器仍可运行。
 
-开启 `Auto_Reset_Config_Files` 后，`test` 和 `dirty` 构建每次启动都会重置其余配置。
+开启 `Auto_Reset_Config_Files` 后，每次启动都会重置其余 TST 配置文件，直到手动关闭该开关。
