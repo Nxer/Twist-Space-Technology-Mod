@@ -241,16 +241,17 @@ public class TST_BottledChaosRecipeTokenHatch extends TST_BottledChaosAuthorizat
     @Override
     public void setItemNBT(NBTTagCompound nbt) {
         super.setItemNBT(nbt);
-        nbt.setBoolean(EXECUTION_ENABLED_NBT, executionEnabled);
         nbt.setTag(MATERIAL_CACHE_NBT, materialCache.save());
     }
 
     @Override
     public void initDefaultModes(NBTTagCompound nbt) {
         super.initDefaultModes(nbt);
-        if (nbt == null) return;
-        executionEnabled = nbt.getBoolean(EXECUTION_ENABLED_NBT);
-        if (nbt.hasKey(MATERIAL_CACHE_NBT, 10)) materialCache.load(nbt.getCompoundTag(MATERIAL_CACHE_NBT));
+        // GT also loads legacy item NBT through loadNBTData before placement.
+        executionEnabled = false;
+        if (nbt != null && nbt.hasKey(MATERIAL_CACHE_NBT, 10)) {
+            materialCache.load(nbt.getCompoundTag(MATERIAL_CACHE_NBT));
+        }
     }
 
     @Override
