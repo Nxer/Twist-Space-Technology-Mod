@@ -26,15 +26,21 @@ public final class BottledChaosCraftingOutput {
     private static final int SYNC_REVISION = 3;
     private final BottledChaosMachineBase<?> machine;
     private final BooleanSupplier panelOpen;
+    private final boolean client;
     private final ItemStackHandler display = new ItemStackHandler(2);
     private Preview selected;
     private int selectedVariant;
     private long selectionExpires;
     private long clientRevision = -1;
 
-    public BottledChaosCraftingOutput(BottledChaosMachineBase<?> machine, BooleanSupplier panelOpen) {
+    public BottledChaosCraftingOutput(BottledChaosMachineBase<?> machine, BooleanSupplier panelOpen, boolean client) {
         this.machine = machine;
         this.panelOpen = panelOpen;
+        this.client = client;
+    }
+
+    private static boolean isMachineValid(BottledChaosMachineBase<?> machine) {
+        return machine.isValid() && machine.getBaseMetaTileEntity().getWorld() != null;
     }
 
     private BottledChaosCrafting crafting() {
@@ -47,15 +53,11 @@ public final class BottledChaosCraftingOutput {
             .getTotalWorldTime();
     }
 
-    private boolean isClient() {
-        return !machine.getBaseMetaTileEntity()
-            .isServerSide();
-    }
-
     private ItemStack output(int slot) {
-        if (isClient()) {
+        if (client) {
             return BottledChaosCrafting.displayStack(display.getStackInSlot(slot - OUTPUT_SLOT));
         }
+        if (!isMachineValid(machine)) return null;
         ItemStack result = crafting().result(slot);
         if (result != null) return result;
         Preview preview = crafting().preview();
@@ -71,7 +73,7 @@ public final class BottledChaosCraftingOutput {
     /** A client selects only an already validated output, never arbitrary module NBT. */
     private void select(long revision, ItemStack primary) {
         selected = null;
-        if (!panelOpen.getAsBoolean()) return;
+        if (!panelOpen.getAsBoolean() || !isMachineValid(machine)) return;
         Preview preview = crafting().preview();
         if (preview == null || preview.revision() != revision || !crafting().canTake(preview)) return;
         for (int variant = 0; variant < preview.variants(); variant++) {
@@ -84,6 +86,7 @@ public final class BottledChaosCraftingOutput {
     }
 
     private boolean take(int slot) {
+        if (!isMachineValid(machine)) return false;
         if (crafting().result(slot) != null) {
             crafting().takeResult(slot);
             return true;
@@ -100,7 +103,8 @@ public final class BottledChaosCraftingOutput {
 
             @Override
             public void detectAndSendChanges(boolean init) {
-                if (!getSyncManager().isClient()) {
+                if (!client) {
+                    if (!isMachineValid(machine)) return;
                     Preview preview = crafting().preview();
                     long revision = preview == null ? -1 : preview.revision();
                     if (init || sentRevision != revision) {
@@ -180,7 +184,7 @@ public final class BottledChaosCraftingOutput {
 
         @Override
         public boolean canTakeStack(EntityPlayer player) {
-            if (isClient()) {
+            if (client) {
                 if (!panelOpen.getAsBoolean() || getStack() == null) return false;
                 // Native click prediction runs before the window-click packet, including Shift and hotkeys.
                 getSyncHandler().sync(SELECT_RESULT, buffer -> {
@@ -199,7 +203,7 @@ public final class BottledChaosCraftingOutput {
 
         @Override
         public void putStack(ItemStack stack) {
-            if (isClient()) display.setStackInSlot(index - OUTPUT_SLOT, stack);
+            if (client) display.setStackInSlot(index - OUTPUT_SLOT, stack);
             else if (stack == null || stack.stackSize <= 0) takeChecked();
         }
 
@@ -207,7 +211,7 @@ public final class BottledChaosCraftingOutput {
         public ItemStack decrStackSize(int amount) {
             ItemStack stack = getStack();
             if (amount <= 0 || stack == null) return null;
-            if (isClient()) display.setStackInSlot(index - OUTPUT_SLOT, null);
+            if (client) display.setStackInSlot(index - OUTPUT_SLOT, null);
             else takeChecked();
             return stack;
         }
@@ -216,16 +220,32 @@ public final class BottledChaosCraftingOutput {
         public void onPickupFromSlot(EntityPlayer player, ItemStack stack) {
             selected = null;
             extracted = false;
-            if (!isClient()) container().completeTake();
+            if (!client) container().completeTake();
         }
     }
 
     /** Roll back native cursor/Shift/hotbar edits if the subsequent input commit rejects the take. */
     public static final class CraftingContainer extends ModularContainer {
 
+        private final BottledChaosMachineBase<?> machine;
         private boolean clicking;
         private ItemStack[] inventoryBefore;
         private ItemStack cursorBefore;
+
+        CraftingContainer(BottledChaosMachineBase<?> machine) {
+            this.machine = machine;
+        }
+
+        @Override
+        public void detectAndSendChanges() {
+            // EntityPlayerMP syncs slots before checking whether to close the screen.
+            if (isClient() || isMachineValid(machine)) super.detectAndSendChanges();
+        }
+
+        @Override
+        public boolean canInteractWith(EntityPlayer player) {
+            return (isClient() || isMachineValid(machine)) && super.canInteractWith(player);
+        }
 
         private boolean prepareTake(EntityPlayer player) {
             if (!clicking) return false;
@@ -248,6 +268,7 @@ public final class BottledChaosCraftingOutput {
         @Override
         public ItemStack slotClick(int slotId, int mouseButton, int mode, EntityPlayer player) {
             if (isClient()) return super.slotClick(slotId, mouseButton, mode, player);
+            if (!isMachineValid(machine)) return null;
             clicking = true;
             try {
                 // An empty server result must also correct a client that still predicts a take.
@@ -287,9 +308,11 @@ public final class BottledChaosCraftingOutput {
 
         @Override
         public ItemStack transferStackInSlot(EntityPlayer player, int index) {
-            // MUI repeats Shift transfers without another canTakeStack call; validate each result independently.
-            if (!isClient() && getSlot(index) instanceof ResultSlot slot) {
-                if (slot.getStack() == null || inventoryBefore == null && !slot.canTakeStack(player)) return null;
+            if (!isClient()) {
+                if (!isMachineValid(machine)) return null;
+                // MUI repeats Shift transfers without another canTakeStack call; validate each result independently.
+                if (getSlot(index) instanceof ResultSlot slot
+                    && (slot.getStack() == null || inventoryBefore == null && !slot.canTakeStack(player))) return null;
             }
             return super.transferStackInSlot(player, index);
         }

@@ -224,7 +224,7 @@ public class TST_Gui_BottledChaos<T extends BottledChaosMachineBase<T>> extends 
 
     @Override
     public ModularPanel build(PosGuiData guiData, PanelSyncManager syncManager, UISettings uiSettings) {
-        uiSettings.customContainer(BottledChaosCraftingOutput.CraftingContainer::new);
+        uiSettings.customContainer(() -> new BottledChaosCraftingOutput.CraftingContainer(multiblock));
         return super.build(guiData, syncManager, uiSettings);
     }
 
@@ -601,7 +601,7 @@ public class TST_Gui_BottledChaos<T extends BottledChaosMachineBase<T>> extends 
         BooleanSupplier open = () -> manager.getModularSyncManager()
             .isOpen();
         manager.registerSlotGroup(new SlotGroup(CREDENTIAL_SLOT_GROUP, 4).setAllowSorting(false));
-        var outputs = new BottledChaosCraftingOutput(multiblock, open);
+        var outputs = new BottledChaosCraftingOutput(multiblock, open, manager.isClient());
         StringSyncValue status = new StringSyncValue(
             () -> multiblock.getCredentialCrafting()
                 .status());
