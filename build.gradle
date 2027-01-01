@@ -1,28 +1,12 @@
 //version: 1707058017
 //
 plugins {
-    id 'com.github.ElytraServers.elytra-conventions' version 'v1.1.2'
     id 'com.gtnewhorizons.gtnhconvention'
 }
 
 minecraft {
     extraRunJvmArguments.add("-Xmx8G")
     extraRunJvmArguments.add("-Xms8G")
-}
-
-// Align transitive dependencies with the selected GTNH modpack manifest.
-configurations.configureEach {
-    resolutionStrategy {
-        force gtnhB("Applied-Energistics-2-Unofficial")
-        force gtnhB("GTNHLib")
-        force gtnhB("NotEnoughItems")
-        force gtnhB("ThaumicBoots")
-        force gtnhB("waila")
-    }
-}
-
-String gtnhB(String name) {
-    return project.elytraModpackVersion.gtnh(name)
 }
 
 test {

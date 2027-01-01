@@ -1,0 +1,62 @@
+import groovy.json.JsonSlurper
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
+
+// Run in settings, before GTNHGradle applies dependencies.gradle.
+def path = new File(settingsDir, "dependencies.gradle").toPath()
+def original = Files.readString(path)
+def requested = original =~ /(?m)^\/\/ setGtnhVersion\("([\w.+-]+)"\)$/
+if (requested.count != 1) {
+    throw new GradleException("Expected one setGtnhVersion comment in dependencies.gradle")
+}
+def target = requested[0][1]
+def cacheDir = gradle.startParameter.projectCacheDir ?: new File(settingsDir, ".gradle")
+def versionFile = new File(cacheDir, "gtnh-version").toPath()
+if (Files.exists(versionFile)) {
+    if (Files.readString(versionFile) == target) return
+} else if (new File(settingsDir, ".git").exists()) {
+    // A fresh checkout already has the committed coordinates, unless the version was edited before import.
+    def committed = providers.exec {
+        workingDir settingsDir
+        commandLine "git", "show", "HEAD:dependencies.gradle"
+        ignoreExitValue = true
+    }.standardOutput.asText.get()
+    if (committed.contains('setGtnhVersion("' + target + '")')) {
+        Files.writeString(versionFile, target)
+        return
+    }
+}
+
+def url = "https://raw.githubusercontent.com/GTNewHorizons/DreamAssemblerXXL/master/releases/manifests/${target}.json"
+def manifest = new JsonSlurper().parseText(resources.text.fromUri(url).asString())
+if (manifest.schema_version != 2 || manifest.version != target || !(manifest.mods instanceof Map)) {
+    throw new GradleException("Unexpected GTNH manifest at $url")
+}
+
+// Match literal Maven coordinates, preserving classifiers, closures, comments and line endings.
+def coordinate = ~/(?m)^([ \t]*(?:\w+\(|def \w+ = )["'])([\w.-]+):([\w.-]+):([\w.+-]+)((?::dev)?["'].*)$/
+def missing = [] as Set
+def updated = original.replaceAll(coordinate) { line, prefix, group, name, version, suffix ->
+    def id = group + ':' + name
+    if (group != 'com.github.GTNewHorizons' && id != 'com.github.slprime:ChromaticTooltips') return line
+    if (suffix.trim().endsWith("// gtnh:pin")) return line
+    def next = manifest.mods[name.toLowerCase(Locale.ROOT)]?.version_tag
+    if (!(next instanceof String) || !(next ==~ /[\w.+-]+/)) {
+        missing.add(name)
+        return line
+    }
+    return prefix + id + ':' + next + suffix
+}
+if (missing) throw new GradleException("Missing or invalid GTNH $target versions: ${missing.join(', ')}")
+
+if (Files.readString(path) != original) throw new GradleException("dependencies.gradle changed during GTNH update")
+if (updated != original) {
+    def temp = Files.createTempFile(path.parent, "dependencies-", ".tmp")
+    try {
+        Files.writeString(temp, updated)
+        Files.move(temp, path, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
+    } finally {
+        Files.deleteIfExists(temp)
+    }
+}
+Files.writeString(versionFile, target)
