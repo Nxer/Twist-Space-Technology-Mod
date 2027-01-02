@@ -11,6 +11,10 @@ dependencies {
     implementation(gtnh("StructureLib"))
     compileOnly(gtnh("Angelica"))
     compileOnly(gtnh("GuideNH")) { transitive = false }
+    // GTNH 2.9.3 added the unified quest loader. Keep the rest of the pack on the selected manifest.
+    def betterQuesting = "com.github.GTNewHorizons:BetterQuesting:3.8.96-GTNH:dev"
+    compileOnly(betterQuesting) { transitive = false }
+    testImplementation(betterQuesting) { transitive = false }
     // Tooltip title integration when ChromaticTooltips is present.
     compileOnly(gtnh("ChromaticTooltips").replace("com.github.GTNewHorizons:", "com.github.slprime:")) { transitive = false }
     implementation(gtnh("NewHorizonsCoreMod"))
