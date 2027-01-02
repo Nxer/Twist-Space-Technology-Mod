@@ -84,7 +84,7 @@ public class TST_HephaestusAtelier extends GTCM_MultiMachineBase<TST_HephaestusA
             super(reader, MACHINE_ID);
         }
 
-        public final boolean perfectOverclock = perfectOverclock(true);
+        public final boolean perfectOverclock = perfectOverclock(false);
 
         public final int eutPerParallel = integer(
             "eutPerParallel",

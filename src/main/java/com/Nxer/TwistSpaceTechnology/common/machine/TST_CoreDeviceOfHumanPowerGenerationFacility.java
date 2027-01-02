@@ -68,7 +68,7 @@ public class TST_CoreDeviceOfHumanPowerGenerationFacility
             super(reader, MACHINE_ID);
         }
 
-        public final boolean perfectOverclock = perfectOverclock(true);
+        public final boolean perfectOverclock = perfectOverclock(false);
     }
 
     public enum Message implements MachineMessage {

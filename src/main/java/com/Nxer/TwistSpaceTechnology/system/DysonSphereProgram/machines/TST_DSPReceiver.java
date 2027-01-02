@@ -36,6 +36,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 
+import com.gtnewhorizon.gtnhlib.util.numberformatting.options.FormatOptions;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
@@ -803,7 +804,7 @@ public class TST_DSPReceiver extends GTCM_MultiMachineBase<TST_DSPReceiver>
             // #tr
             // # Base power point limit: {\GOLD}%s{\GRAY}.
             // #zh_CN 基础产能点数上限为 {\GOLD}%s{\GRAY}.
-            .addInfo(6, formatNumber(cfg.maxPowerPointPerReceiver))
+            .addInfo(6, formatNumber(cfg.maxPowerPointPerReceiver, new FormatOptions().disableExponentialFormatting()))
             // #tr
             // # Actual output power is affected by stellar and planetary coefficients.
             // #zh_CN 实际输出功率受恒星系数和行星系数影响.
