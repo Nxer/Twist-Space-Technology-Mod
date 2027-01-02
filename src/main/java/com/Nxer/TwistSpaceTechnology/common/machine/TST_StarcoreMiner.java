@@ -1,9 +1,6 @@
 package com.Nxer.TwistSpaceTechnology.common.machine;
 
-import static com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum.DurationPerMining_StarcoreMiner;
-import static com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum.Eut_StarcoreMiner;
-import static com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum.SPACE_ELEVATOR_BASE_CASING_INDEX;
-import static com.Nxer.TwistSpaceTechnology.config.Config.CheckMiningPipeStructure_StarcoreMiner;
+import static com.Nxer.TwistSpaceTechnology.common.machine.MachineTexture.TSTControllerTextures.SPACE_ELEVATOR_BASE_CASING_INDEX;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofChain;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.transpose;
@@ -16,6 +13,7 @@ import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_DTPF_OFF;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_DTPF_OFF_GLOW;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_DTPF_ON;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FUSION1_GLOW;
+import static gregtech.api.enums.TierEU.RECIPE_MAX;
 import static gregtech.api.util.GTStructureUtility.chainAllGlasses;
 import static gregtech.api.util.GTStructureUtility.ofFrame;
 import static gregtech.common.misc.WirelessNetworkManager.addEUToGlobalEnergyMap;
@@ -35,12 +33,11 @@ import org.jetbrains.annotations.NotNull;
 import com.Nxer.TwistSpaceTechnology.TwistSpaceTechnology;
 import com.Nxer.TwistSpaceTechnology.common.machine.MachineTexture.TSTControllerTextures;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_MultiMachineBase;
-import com.Nxer.TwistSpaceTechnology.config.Config;
-import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
+import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
-import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
-import com.cleanroommc.modularui.drawable.UITexture;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
@@ -68,14 +65,52 @@ import gregtech.api.util.shutdown.ShutDownReasonRegistry;
 @SkipGenerateDescription
 public class TST_StarcoreMiner extends GTCM_MultiMachineBase<TST_StarcoreMiner> {
 
+    // #tr name
+    // # Starcore Miner
+    // #zh_CN 星核钻机
+    public static final String MACHINE_ID = "StarcoreMiner";
+
+    public static final class Settings extends MachineSettings {
+
+        public Settings(ConfigReader reader) {
+            super(reader, MACHINE_ID);
+        }
+
+        public final int heightLimit = integer("heightLimit", 24, 1, 255, "Mining pipe target height | 采矿管道目标高度");
+        public final int oreStackSize = integer(
+            "oreStackSize",
+            131072,
+            1,
+            Integer.MAX_VALUE,
+            "Ore amount per output stack | 每组矿石产量");
+        public final int oreStacks = integer("oreStacks", 24, 1, Integer.MAX_VALUE, "Ore stacks per cycle | 每周期矿石组数");
+        public final int eut = integer(
+            "eut",
+            (int) RECIPE_MAX,
+            1,
+            Integer.MAX_VALUE,
+            "Mining energy per tick | 采矿每刻耗电");
+        public final int miningTicks = integer(
+            "miningTicks",
+            128,
+            1,
+            Integer.MAX_VALUE,
+            "Mining cycle in ticks | 采矿周期 (刻)");
+        public final boolean checkMiningPipe = bool("checkMiningPipe", true, "Check mining pipe structure | 检查采矿管道结构");
+    }
+
+    private static Settings settings() {
+        return TstConfig.machine(Settings.class);
+    }
+
     // region Class Constructor
-    public TST_StarcoreMiner(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public TST_StarcoreMiner(int id) {
+        super(id, settings().text);
         registerTooltipCredits(ID.NXER);
     }
 
     public TST_StarcoreMiner(String aName) {
-        super(aName);
+        super(aName, settings().text);
     }
 
     @Override
@@ -250,6 +285,7 @@ public class TST_StarcoreMiner extends GTCM_MultiMachineBase<TST_StarcoreMiner> 
 
     @Override
     public void checkMachine(IGregTechTileEntity aBaseMetaTileEntity, ItemStack aStack, List<StructureError> errors) {
+        var cfg = settings();
         repairMachine();
         if (!checkPiece(STRUCTURE_PIECE_MAIN, horizontalOffSetMain, verticalOffSetMain, depthOffSetMain, errors)) {
             IGregTechTileEntity b = getBaseMetaTileEntity();
@@ -258,13 +294,11 @@ public class TST_StarcoreMiner extends GTCM_MultiMachineBase<TST_StarcoreMiner> 
                     .getXCoord() + " y=" + b.getYCoord() + " z=" + b.getZCoord());
             return;
         }
-        if (CheckMiningPipeStructure_StarcoreMiner) {
+        if (cfg.checkMiningPipe) {
             IGregTechTileEntity b = getBaseMetaTileEntity();
             int y_value = b.getYCoord();
-            if (y_value > ValueEnum.HeightValueLimit_StarcoreMiner) {
-                // if controller block is at location higher than 20
-                // continue check pipe structure
-                int needPiece = y_value - ValueEnum.HeightValueLimit_StarcoreMiner;
+            if (y_value > cfg.heightLimit) {
+                int needPiece = y_value - cfg.heightLimit;
                 int p = 0;
                 for (; p < needPiece; p++) {
                     if (checkPiece(
@@ -305,12 +339,7 @@ public class TST_StarcoreMiner extends GTCM_MultiMachineBase<TST_StarcoreMiner> 
     protected boolean canVoidMine = true;
     protected boolean isWirelessMode = false;
     protected UUID ownerUUID;
-    protected int oreStackSize = Config.StackSizeOfEveryOreItemStackWhenMining_StarcoreMiner;
-
-    @Override
-    public UITexture[] getMachineModeIcons() {
-        return new UITexture[0];
-    }
+    protected int oreStackSize = settings().oreStackSize;
 
     @Override
     public int getMaxParallelRecipes() {
@@ -355,6 +384,7 @@ public class TST_StarcoreMiner extends GTCM_MultiMachineBase<TST_StarcoreMiner> 
     @NotNull
     @Override
     public CheckRecipeResult checkProcessing() {
+        var cfg = settings();
         if (dropMap == null || totalWeight == 0) {
             TwistSpaceTechnology.LOG.info(
                 "WARNING! Starcore Miner dropmap = null when checkProcessing ! Dim = "
@@ -363,41 +393,34 @@ public class TST_StarcoreMiner extends GTCM_MultiMachineBase<TST_StarcoreMiner> 
             TwistSpaceTechnology.LOG.info("dropMap : " + dropMap);
             TwistSpaceTechnology.LOG.info("totalWeight : " + totalWeight);
             TwistSpaceTechnology.LOG.info("extraDropMap : " + extraDropMap);
-            if (Config.DebugMode_StarcoreMiner) {
-                TwistSpaceTechnology.LOG.info("Trying to re-generate drop map.");
-
-                // TODO Debug Regeneration
-            }
         }
 
         if (this.totalWeight != 0.f) {
 
             if (isWirelessMode) {
                 lEUt = 0;
-                if (!addEUToGlobalEnergyMap(ownerUUID, -1L * DurationPerMining_StarcoreMiner * Eut_StarcoreMiner)) {
+                if (!addEUToGlobalEnergyMap(ownerUUID, -1L * cfg.miningTicks * cfg.eut)) {
                     this.stopMachine(ShutDownReasonRegistry.POWER_LOSS);
-                    return CheckRecipeResultRegistry
-                        .insufficientPower((long) DurationPerMining_StarcoreMiner * Eut_StarcoreMiner);
+                    return CheckRecipeResultRegistry.insufficientPower((long) cfg.miningTicks * cfg.eut);
                 }
             } else {
-                lEUt = -Eut_StarcoreMiner;
+                lEUt = -cfg.eut;
             }
 
             ItemStack controllerSlot = getControllerSlot();
             if (controllerSlot != null && MiscHelper.ASTRAL_ARRAY_FABRICATOR.isItemEqual(controllerSlot)
                 && controllerSlot.stackSize > 0) {
-                oreStackSize = Config.StackSizeOfEveryOreItemStackWhenMining_StarcoreMiner * 2
-                    * (int) Math.ceil(Math.pow(controllerSlot.stackSize, 1.5d));
+                oreStackSize = cfg.oreStackSize * 2 * (int) Math.ceil(Math.pow(controllerSlot.stackSize, 1.5d));
             } else {
-                oreStackSize = Config.StackSizeOfEveryOreItemStackWhenMining_StarcoreMiner;
+                oreStackSize = cfg.oreStackSize;
             }
 
-            mOutputItems = new ItemStack[ValueEnum.AmountOfOreStackPerMining_StarcoreMiner];
-            for (int i = 0; i < ValueEnum.AmountOfOreStackPerMining_StarcoreMiner; i++) {
+            mOutputItems = new ItemStack[cfg.oreStacks];
+            for (int i = 0; i < cfg.oreStacks; i++) {
                 mOutputItems[i] = generateOneStackOre();
             }
             updateSlots();
-            mMaxProgresstime = DurationPerMining_StarcoreMiner;
+            mMaxProgresstime = cfg.miningTicks;
             mEfficiency = 10000;
             mEfficiencyIncrease = 10000;
 
@@ -511,69 +534,58 @@ public class TST_StarcoreMiner extends GTCM_MultiMachineBase<TST_StarcoreMiner> 
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        final TSTMultiblockTooltipBuilder tt = new TSTMultiblockTooltipBuilder();
-        // spotless:off
-        // #tr tst.machine.StarcoreMiner.tooltip.info.01
-        // # Void Miner
-        // #zh_CN 虚空采矿场
-        tt.addMachineType(TSTUtils.tr("tst.machine.StarcoreMiner.tooltip.info.01"))
+        var cfg = settings();
+        return cfg.tooltip()
+            // spotless:off
+            // #tr
+            // # Void Miner
+            // #zh_CN 虚空采矿场
+            .addMachineType()
+            // #tr
+            // # Controller block for the Starcore Miner
+            // #zh_CN 星核钻机的控制器方块
+            .addControllerInfo()
             .addInfo(" ")
-            // #tr tst.machine.StarcoreMiner.tooltip.info.02
+            // #tr
             // # {\ITALIC} " Do you sell them ? "
             // #zh_CN {\ITALIC} " Do you sell them ? "
-            .addInfo(TSTUtils.tr("tst.machine.StarcoreMiner.tooltip.info.02"))
-            // #tr tst.machine.StarcoreMiner.tooltip.info.03
+            .addInfo(1)
+            // #tr
             // # {\ITALIC} " I'm afraid not. "
             // #zh_CN {\ITALIC} " I'm afraid not. "
-            .addInfo(TSTUtils.tr("tst.machine.StarcoreMiner.tooltip.info.03"))
-            // #tr tst.machine.StarcoreMiner.tooltip.info.04
+            .addInfo(2)
+            // #tr
             // # {\ITALIC} " But, maybe we could make a deal ? "
             // #zh_CN {\ITALIC} " But, maybe we could make a deal ? "
-            .addInfo(TSTUtils.tr("tst.machine.StarcoreMiner.tooltip.info.04"))
-            // #tr tst.machine.StarcoreMiner.tooltip.info.05
-            // # {\SPACE}
-            // #zh_CN {\SPACE}
-            .addInfo(TSTUtils.tr("tst.machine.StarcoreMiner.tooltip.info.05"))
-            // #tr tst.machine.StarcoreMiner.tooltip.info.06
+            .addInfo(3)
+            .addInfo(" ")
+            // #tr
             // # To the depths, to gather for you the deepest riches of the planet.
             // #zh_CN 直达深处, 为你采集这个星球最深层的财富.
-            .addInfo(TSTUtils.tr("tst.machine.StarcoreMiner.tooltip.info.06"))
-            // #tr tst.machine.StarcoreMiner.tooltip.info.07
-            // # Each run produces 24 types of ore, 131072 of each type,
-            // #zh_CN 每次运行产出 24 种矿石, 每种 131072个,
-            .addInfo(TSTUtils.tr("tst.machine.StarcoreMiner.tooltip.info.07"))
-            // #tr tst.machine.StarcoreMiner.tooltip.info.08
-            // # {\SPACE}{\SPACE}and takes 6.4s, 2,013,265,920 EU/t (MAX).
-            // #zh_CN {\SPACE}{\SPACE}耗时 6.4s, 耗电 2,013,265,920 EU/t (MAX).
-            .addInfo(TSTUtils.tr("tst.machine.StarcoreMiner.tooltip.info.08"))
-            // #tr tst.machine.StarcoreMiner.tooltip.info.09
-            // # The mining access portion of the structure needs to extend at least to a height of 20 below.
-            // #zh_CN 结构中采矿通道部分需要至少延伸至高度20以下.
-            .addInfo(TSTUtils.tr("tst.machine.StarcoreMiner.tooltip.info.09"))
-            // #tr tst.machine.StarcoreMiner.tooltip.info.10
+            .addInfo(4)
+            // #tr
+            // # Each run produces %s types of ore, %s of each type,
+            // #zh_CN 每次运行产出 %s 种矿石, 每种 %s 个,
+            .addInfo(5, cfg.oreStacks, cfg.oreStackSize)
+            // #tr
+            // # {\SPACE}{\SPACE}and takes %s ticks, %s EU/t.
+            // #zh_CN {\SPACE}{\SPACE}耗时 %s 刻, 耗电 %s EU/t.
+            .addInfo(6, cfg.miningTicks, cfg.eut)
+            // #tr
+            // # The mining access portion of the structure needs to extend at least to a height of %s below.
+            // #zh_CN 结构中采矿通道部分需要至少延伸至高度%s以下.
+            .addInfo(7, cfg.heightLimit)
+            // #tr
             // # Put §b§l§oAstral Array Fabricator§7 into controller slot then machine can further increase ore production.
             // #zh_CN 控制器内放入 {\AQUA}{\BOLD}{\ITALIC}星阵{\GRAY} 可以进一步提高矿石产量.
-            .addInfo(TSTUtils.tr("tst.machine.StarcoreMiner.tooltip.info.10"))
-            // #tr tst.machine.StarcoreMiner.tooltip.info.11
-            // # There is a serious bug in the blueprint automatic construction function of borosilicate glass,
-            // #zh_CN {\RED}{\BOLD}蓝图自动搭建硼玻璃功能发现严重bug,
-//            .addInfo(TstUtils.tr("tst.machine.StarcoreMiner.tooltip.info.11"))
-            // #tr tst.machine.StarcoreMiner.tooltip.info.12
-            // # {\RED}{\BOLD}{\SPACE}which may cause the save file to crash and become inaccessible.
-            // #zh_CN {\RED}{\BOLD}{\SPACE}可能导致存档崩溃无法进入.
-//            .addInfo(TstUtils.tr("tst.machine.StarcoreMiner.tooltip.info.12"))
-            // #tr tst.machine.StarcoreMiner.tooltip.info.13
-            // # In case of emergency, you can install ZeroPointBugFix mod for temporary fix.
-            // #zh_CN {\RED}紧急情况可安装 ZeroPointBugFix mod 临时修复.
-//            .addInfo(TstUtils.tr("tst.machine.StarcoreMiner.tooltip.info.13"))
+            .addInfo(8)
             .addInfo(TSTSharedLocalization.MachineTooltip.Tooltips_JoinWirelessNetWithoutEnergyHatch)
             .beginStructureBlock("31x21x(26+1xn)", false)
+            .addStructureInfo(TSTSharedLocalization.MachineTooltip.Tooltip_DoNotNeedMaintenance)
             .addOutputBus(TSTSharedLocalization.Structure.textUseBlueprint, 1)
             .addEnergyHatch(TSTSharedLocalization.Structure.textUseBlueprint, 1)
-            .addStructureInfo(TSTSharedLocalization.MachineTooltip.Tooltip_DoNotNeedMaintenance)
             .toolTipFinisher();
         // spotless:on
-        return tt;
     }
 
     // endregion

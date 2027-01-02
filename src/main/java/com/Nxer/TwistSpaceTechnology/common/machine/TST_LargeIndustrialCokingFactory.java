@@ -26,10 +26,10 @@ import net.minecraftforge.common.util.ForgeDirection;
 import com.Nxer.TwistSpaceTechnology.common.machine.MachineTexture.TSTControllerTextures;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_MultiMachineBase;
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.GTCMRecipe;
-import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
+import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
-import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
-import com.cleanroommc.modularui.drawable.UITexture;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
@@ -51,14 +51,30 @@ import gtPlusPlus.core.block.ModBlocks;
 @SkipGenerateDescription
 public class TST_LargeIndustrialCokingFactory extends GTCM_MultiMachineBase<TST_LargeIndustrialCokingFactory> {
 
+    // #tr name
+    // # Large Industrial Coking Factory
+    // #zh_CN 大型工业炼焦厂
+    public static final String MACHINE_ID = "LargeIndustrialCokingFactory";
+
+    public static final class Settings extends MachineSettings {
+
+        public Settings(ConfigReader reader) {
+            super(reader, MACHINE_ID);
+        }
+    }
+
+    private static Settings settings() {
+        return TstConfig.machine(Settings.class);
+    }
+
     // region Class Constructor
-    public TST_LargeIndustrialCokingFactory(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public TST_LargeIndustrialCokingFactory(int id) {
+        super(id, settings().text);
         registerTooltipCredits(ID.NXER);
     }
 
     public TST_LargeIndustrialCokingFactory(String aName) {
-        super(aName);
+        super(aName, settings().text);
     }
 
     @Override
@@ -163,11 +179,6 @@ public class TST_LargeIndustrialCokingFactory extends GTCM_MultiMachineBase<TST_
     }
 
     @Override
-    public UITexture[] getMachineModeIcons() {
-        return new UITexture[0];
-    }
-
-    @Override
     public int getMaxParallelRecipes() {
         return Integer.MAX_VALUE;
     }
@@ -204,28 +215,29 @@ public class TST_LargeIndustrialCokingFactory extends GTCM_MultiMachineBase<TST_
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        final TSTMultiblockTooltipBuilder tt = new TSTMultiblockTooltipBuilder();
-        // spotless:off
-        // #tr tst.machine.LargeIndustrialCokingFactory.tooltip.machine_type
-        // # Coke Oven
-        // #zh_CN 焦炉
-        tt.addMachineType(TSTUtils.tr("tst.machine.LargeIndustrialCokingFactory.tooltip.machine_type"))
-            // #tr tst.machine.LargeIndustrialCokingFactory.tooltip.controller
+        var cfg = settings();
+        return cfg.tooltip()
+            // spotless:off
+            // #tr
+            // # Coke Oven
+            // #zh_CN 焦炉
+            .addMachineType()
+            // #tr
             // # Controller block for the Large Industrial Coking Factory
             // #zh_CN 大型工业炼焦厂的控制器方块
-            .addInfo(TSTUtils.tr("tst.machine.LargeIndustrialCokingFactory.tooltip.controller"))
-            // #tr tst.machine.LargeIndustrialCokingFactory.tooltip.info.01
+            .addControllerInfo()
+            // #tr
             // # {\DARK_AQUA}{\BOLD}Seizing like a ravenous beast, lavishing like a breezing east.
             // #zh_CN {\DARK_AQUA}{\BOLD}取之尽锱铢, 用之如泥沙.
-            .addInfo(TSTUtils.tr("tst.machine.LargeIndustrialCokingFactory.tooltip.info.01"))
-            // #tr tst.machine.LargeIndustrialCokingFactory.tooltip.info.02
+            .addInfo(1)
+            // #tr
             // # Process endless inputs in one time.
             // #zh_CN 无尽的原料一次加工完成.
-            .addInfo(TSTUtils.tr("tst.machine.LargeIndustrialCokingFactory.tooltip.info.02"))
-            // #tr tst.machine.LargeIndustrialCokingFactory.tooltip.info.03
+            .addInfo(2)
+            // #tr
             // # Higher tier of coil make machine more faster.
             // #zh_CN 更高级的线圈可以让机器更快.
-            .addInfo(TSTUtils.tr("tst.machine.LargeIndustrialCokingFactory.tooltip.info.03"))
+            .addInfo(3)
             .beginStructureBlock(shapeMain)
             .addController(textFrontBottom)
             .addInputHatch(textUseBlueprint, 1)
@@ -235,7 +247,6 @@ public class TST_LargeIndustrialCokingFactory extends GTCM_MultiMachineBase<TST_
             .addEnergyHatch(textUseBlueprint, 1)
             .toolTipFinisher();
         // spotless:on
-        return tt;
     }
 
     // endregion

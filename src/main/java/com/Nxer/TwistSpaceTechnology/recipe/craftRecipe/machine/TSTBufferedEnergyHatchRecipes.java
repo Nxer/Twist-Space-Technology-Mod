@@ -13,23 +13,21 @@ import static com.Nxer.TwistSpaceTechnology.common.GTCMItemList.BufferedEnergyHa
 import static com.Nxer.TwistSpaceTechnology.common.GTCMItemList.BufferedEnergyHatchUV;
 import static com.Nxer.TwistSpaceTechnology.common.GTCMItemList.BufferedEnergyHatchUXV;
 import static com.Nxer.TwistSpaceTechnology.common.GTCMItemList.BufferedEnergyHatchZPM;
-import static com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_EV;
-import static com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_HV;
-import static com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_IV;
-import static com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_LV;
-import static com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_LuV;
-import static com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_MV;
-import static com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_UEV;
-import static com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_UHV;
-import static com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_UIV;
-import static com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_UMV;
-import static com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_UV;
-import static com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_UXV;
-import static com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_ZPM;
+import static gregtech.api.enums.TierEU.RECIPE_EV;
+import static gregtech.api.enums.TierEU.RECIPE_HV;
+import static gregtech.api.enums.TierEU.RECIPE_IV;
+import static gregtech.api.enums.TierEU.RECIPE_LV;
+import static gregtech.api.enums.TierEU.RECIPE_LuV;
+import static gregtech.api.enums.TierEU.RECIPE_MV;
+import static gregtech.api.enums.TierEU.RECIPE_UEV;
+import static gregtech.api.enums.TierEU.RECIPE_UHV;
+import static gregtech.api.enums.TierEU.RECIPE_UIV;
+import static gregtech.api.enums.TierEU.RECIPE_UMV;
+import static gregtech.api.enums.TierEU.RECIPE_UV;
+import static gregtech.api.enums.TierEU.RECIPE_UXV;
+import static gregtech.api.enums.TierEU.RECIPE_ZPM;
 
 import net.minecraft.item.ItemStack;
-
-import com.Nxer.TwistSpaceTechnology.common.GTCMItemList;
 
 import gregtech.api.enums.GTValues;
 import gregtech.api.enums.ItemList;
@@ -37,7 +35,6 @@ import gregtech.api.enums.Materials;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.interfaces.IRecipeMap;
 import gregtech.api.recipe.RecipeMaps;
-import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTOreDictUnificator;
 
 public class TSTBufferedEnergyHatchRecipes {
@@ -201,11 +198,6 @@ public class TSTBufferedEnergyHatchRecipes {
             .eut(RECIPE_UXV)
             .duration(120)
             .addTo(assembler);
-        GTModHandler.addCraftingRecipe(
-            GTCMItemList.superCleanRoom.get(1),
-            new Object[] { "COL", "XMP", "COL", 'M', ItemList.Machine_Multi_Cleanroom, 'C',
-                OrePrefixes.cableGt01.get(Materials.Tin), 'X', OrePrefixes.circuit.get(Materials.LV), 'O',
-                ItemList.LV_Coil, 'L', OrePrefixes.cell.get(Materials.Lubricant), 'P', ItemList.Electric_Pump_LV });
         // GTValues.RA.stdBuilder().itemInputs(CustomItemList.Hatch_Energy_MAX.get(1)).fluidInputs().itemOutputs(BufferedEnergyHatchMAX.get(1)).noOptimize().eut(RECIPE_MAX).duration(120).addTo(assembler);
     }
 

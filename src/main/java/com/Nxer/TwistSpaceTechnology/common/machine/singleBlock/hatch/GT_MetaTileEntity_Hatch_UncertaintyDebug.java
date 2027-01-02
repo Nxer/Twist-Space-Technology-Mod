@@ -3,8 +3,8 @@ package com.Nxer.TwistSpaceTechnology.common.machine.singleBlock.hatch;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.EnumChatFormatting;
 
-import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTTooltipCredit;
 import com.gtnewhorizons.modularui.api.screen.ModularWindow;
@@ -19,8 +19,14 @@ import tectech.thing.metaTileEntity.hatch.MTEHatchUncertainty;
 @SkipGenerateDescription
 public class GT_MetaTileEntity_Hatch_UncertaintyDebug extends MTEHatchUncertainty implements TSTTooltipCredit {
 
-    public GT_MetaTileEntity_Hatch_UncertaintyDebug(int aID, String aName, String aNameRegional, int aTier) {
-        super(aID, aName, aNameRegional, aTier);
+    // #tr name
+    // # Debug Uncertainty Hatch
+    // #zh_CN Debug未定元解析器
+    public static final String MACHINE_ID = "DebugUncertaintyHatch";
+    private static final MachineText TEXT = new MachineText(MACHINE_ID);
+
+    public GT_MetaTileEntity_Hatch_UncertaintyDebug(int id, int tier) {
+        super(id, TEXT.registrationName(), TEXT.tr("name"), tier);
         registerTooltipCredits(ID.NXER);
     }
 
@@ -36,16 +42,15 @@ public class GT_MetaTileEntity_Hatch_UncertaintyDebug extends MTEHatchUncertaint
 
     @Override
     public String[] getDescription() {
-        return new String[] { TSTSharedLocalization.MachineTooltip.Mark_TecTech_ElementalMatter,
-            // #tr tst.machine.DebugUncertaintyHatch.tooltip.info.02
+        return new String[] { TSTSharedLocalization.MachineTooltip.elementalMatterMark(),
+            // #tr
             // # Solve the impossible.
             // #zh_CN 解决不可能解决的问题.
-            TSTUtils.tr("tst.machine.DebugUncertaintyHatch.tooltip.info.02"),
-            "" + EnumChatFormatting.AQUA + EnumChatFormatting.BOLD
-            // #tr tst.machine.DebugUncertaintyHatch.tooltip.info.01
+            TEXT.info(2), "" + EnumChatFormatting.AQUA + EnumChatFormatting.BOLD
+            // #tr
             // # The quantum world collapses.
             // #zh_CN 量子世界坍塌.
-                + TSTUtils.tr("tst.machine.DebugUncertaintyHatch.tooltip.info.01") };
+                + TEXT.info(1) };
     }
 
     @Override

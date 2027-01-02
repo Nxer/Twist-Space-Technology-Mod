@@ -33,11 +33,12 @@ import org.jetbrains.annotations.NotNull;
 
 import com.Nxer.TwistSpaceTechnology.common.machine.MachineTexture.TSTControllerTextures;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_MultiMachineBase;
+import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
-import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
-import com.cleanroommc.modularui.drawable.UITexture;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
@@ -66,14 +67,30 @@ import gregtech.common.blocks.BlockCasings1;
 @SkipGenerateDescription
 public class TST_UniversalGenerator extends GTCM_MultiMachineBase<TST_UniversalGenerator> {
 
+    // #tr name
+    // # Universal Generator
+    // #zh_CN 通用发电机
+    public static final String MACHINE_ID = "UniversalGenerator";
+
+    public static final class Settings extends MachineSettings {
+
+        public Settings(ConfigReader reader) {
+            super(reader, MACHINE_ID);
+        }
+    }
+
+    private static Settings settings() {
+        return TstConfig.machine(Settings.class);
+    }
+
     // region Class Constructor
-    public TST_UniversalGenerator(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public TST_UniversalGenerator(int id) {
+        super(id, settings().text);
         registerTooltipCredits(ID.EVGEN_WAR_GOLD);
     }
 
     public TST_UniversalGenerator(String aName) {
-        super(aName);
+        super(aName, settings().text);
     }
 
     @Override
@@ -239,11 +256,6 @@ public class TST_UniversalGenerator extends GTCM_MultiMachineBase<TST_UniversalG
     }
 
     @Override
-    public UITexture[] getMachineModeIcons() {
-        return new UITexture[0];
-    }
-
-    @Override
     public boolean supportsVoidProtection() {
         return false;
     }
@@ -371,9 +383,6 @@ public class TST_UniversalGenerator extends GTCM_MultiMachineBase<TST_UniversalG
                         + EnumChatFormatting.GOLD
                         + numberFormat.format(1000.0 / fuelBurning)
                         + EnumChatFormatting.WHITE
-                        // #tr tst.shared.unit.per_second
-                        // # /s
-                        // #zh_CN /s
                         + TSTUtils.tr("tst.shared.unit.per_second")
                         + EnumChatFormatting.RESET)
                     .setEnabled(fuelBurning != 0))
@@ -430,34 +439,34 @@ public class TST_UniversalGenerator extends GTCM_MultiMachineBase<TST_UniversalG
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        final TSTMultiblockTooltipBuilder tt = new TSTMultiblockTooltipBuilder();
-        // spotless:off
-        // #tr tst.machine.UniversalGenerator.tooltip.machine_type
-        // # Universal Generator
-        // #zh_CN 通用发电机
-        tt.addMachineType(TSTUtils.tr("tst.machine.UniversalGenerator.tooltip.machine_type"))
-            // #tr tst.machine.UniversalGenerator.tooltip.info.01
+        var cfg = settings();
+        return cfg.tooltip()
+            // spotless:off
+            // #tr
+            // # Universal Generator
+            // #zh_CN 通用发电机
+            .addMachineType()
+            // #tr
             // # Has 2 modes: Gas | Fuel
             // #zh_CN 拥有两种模式: 燃气 | 燃油
-            .addInfo(TSTUtils.tr("tst.machine.UniversalGenerator.tooltip.info.01"))
-            // #tr tst.machine.UniversalGenerator.tooltip.info.02
+            .addInfo(1)
+            // #tr
             // # Maximum 8 dynamo hatches
             // #zh_CN 最多8个动力仓
-            .addInfo(TSTUtils.tr("tst.machine.UniversalGenerator.tooltip.info.02"))
-            // #tr tst.machine.UniversalGenerator.tooltip.info.03
+            .addInfo(2)
+            // #tr
             // # Dynamo hatches Lv-Hv tier
             // #zh_CN 动力仓等级 LV-HV
-            .addInfo(TSTUtils.tr("tst.machine.UniversalGenerator.tooltip.info.03"))
-            // #tr tst.machine.UniversalGenerator.tooltip.info.04
+            .addInfo(3)
+            // #tr
             // # Fuel Efficiency: 150%
             // #zh_CN 燃料效率: 150%
-            .addInfo(TSTUtils.tr("tst.machine.UniversalGenerator.tooltip.info.04"))
+            .addInfo(4)
             .beginStructureBlock(shapeGas, shapeFuel)
             .addInputHatch(TSTSharedLocalization.Structure.textUseBlueprint, 1)
             .addDynamoHatch(TSTSharedLocalization.Structure.textUseBlueprint, 1)
             .toolTipFinisher();
         // spotless:on
-        return tt;
     }
 
     // endregion

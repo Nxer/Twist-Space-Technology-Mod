@@ -30,11 +30,12 @@ import net.minecraftforge.fluids.FluidStack;
 
 import com.Nxer.TwistSpaceTechnology.common.machine.MachineTexture.TSTControllerTextures;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_MultiMachineBase;
+import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
-import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
-import com.cleanroommc.modularui.drawable.UITexture;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
@@ -60,14 +61,30 @@ import gregtech.common.blocks.BlockCasings2;
 @SkipGenerateDescription
 public class TST_SteamBasicGenerator extends GTCM_MultiMachineBase<TST_SteamBasicGenerator> {
 
+    // #tr name
+    // # Basic Steam Generator
+    // #zh_CN 基础蒸汽发电机
+    public static final String MACHINE_ID = "SteamBasicGenerator";
+
+    public static final class Settings extends MachineSettings {
+
+        public Settings(ConfigReader reader) {
+            super(reader, MACHINE_ID);
+        }
+    }
+
+    private static Settings settings() {
+        return TstConfig.machine(Settings.class);
+    }
+
     // region Class Constructor
-    public TST_SteamBasicGenerator(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public TST_SteamBasicGenerator(int id) {
+        super(id, settings().text);
         registerTooltipCredits(ID.EVGEN_WAR_GOLD);
     }
 
     public TST_SteamBasicGenerator(String aName) {
-        super(aName);
+        super(aName, settings().text);
     }
 
     @Override
@@ -186,11 +203,6 @@ public class TST_SteamBasicGenerator extends GTCM_MultiMachineBase<TST_SteamBasi
     }
 
     @Override
-    public UITexture[] getMachineModeIcons() {
-        return new UITexture[0];
-    }
-
-    @Override
     public boolean supportsVoidProtection() {
         return false;
     }
@@ -300,34 +312,34 @@ public class TST_SteamBasicGenerator extends GTCM_MultiMachineBase<TST_SteamBasi
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        final TSTMultiblockTooltipBuilder tt = new TSTMultiblockTooltipBuilder();
-        // spotless:off
-        // #tr tst.machine.SteamBasicGenerator.tooltip.machine_type
-        // # Steam generator
-        // #zh_CN 蒸汽发电机
-        tt.addMachineType(TSTUtils.tr("tst.machine.SteamBasicGenerator.tooltip.machine_type"))
-            // #tr tst.machine.SteamBasicGenerator.tooltip.info.01
+        var cfg = settings();
+        return cfg.tooltip()
+            // spotless:off
+            // #tr
+            // # Steam generator
+            // #zh_CN 蒸汽发电机
+            .addMachineType()
+            // #tr
             // # Converts steam into EU
             // #zh_CN 将蒸汽转换成EU
-            .addInfo(TSTUtils.tr("tst.machine.SteamBasicGenerator.tooltip.info.01"))
-            // #tr tst.machine.SteamBasicGenerator.tooltip.info.02
+            .addInfo(1)
+            // #tr
             // # Base rate:§6 1L of Steam -> 0.71 EU§7
             // #zh_CN 基础比率:§6 1L 蒸汽 -> 0.71 EU§7
-            .addInfo(TSTUtils.tr("tst.machine.SteamBasicGenerator.tooltip.info.02"))
-            // #tr tst.machine.SteamBasicGenerator.tooltip.info.03
+            .addInfo(2)
+            // #tr
             // # Fuel Efficiency:§c 142%§7
             // #zh_CN 燃料效率:§c 142%§7
-            .addInfo(TSTUtils.tr("tst.machine.SteamBasicGenerator.tooltip.info.03"))
-            // #tr tst.machine.SteamBasicGenerator.tooltip.info.04
+            .addInfo(3)
+            // #tr
             // # Accepts 1 to 8 LV dynamo hatches, or a single 1A MV or HV dynamo hatch
             // #zh_CN 兼容1-8个LV动力仓，或1个1A的MV或HV动力仓
-            .addInfo(TSTUtils.tr("tst.machine.SteamBasicGenerator.tooltip.info.04"))
+            .addInfo(4)
             .beginStructureBlock(shapeMain)
             .addInputHatch(TSTSharedLocalization.Structure.textUseBlueprint, 1)
             .addDynamoHatch(TSTSharedLocalization.Structure.textUseBlueprint, 1)
             .toolTipFinisher();
         // spotless:on
-        return tt;
     }
 
     // endregion

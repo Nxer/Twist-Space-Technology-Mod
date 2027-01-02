@@ -20,7 +20,9 @@ import gregtech.api.interfaces.tileentity.RecipeMapWorkable;
 public class NEIHandler {
 
     public static void IMCSender() {
-        API.addRecipeCatalyst(GTCMItemList.HephaestusAtelier.get(1), "smelting");
+        if (GTCMItemList.HephaestusAtelier.hasBeenSet()) {
+            API.addRecipeCatalyst(GTCMItemList.HephaestusAtelier.get(1), "smelting");
+        }
         API.addRecipeCatalyst(
             GTCMItemList.EcoSphereExecutionProtocol1.get(1),
             "tst.recipe.TreeGrowthSimulatorWithoutToolFakeRecipes.name",

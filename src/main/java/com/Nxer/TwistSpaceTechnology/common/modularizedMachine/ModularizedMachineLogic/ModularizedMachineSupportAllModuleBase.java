@@ -6,10 +6,19 @@ import java.util.Collections;
 import net.minecraft.nbt.NBTTagCompound;
 
 import com.Nxer.TwistSpaceTechnology.common.misc.OverclockType;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.google.common.collect.ImmutableList;
 
 public abstract class ModularizedMachineSupportAllModuleBase<T extends ModularizedMachineSupportAllModuleBase<T>>
     extends ModularizedMachineBase<T> implements IModularizedMachine.ISupportAllModularHatches {
+
+    protected ModularizedMachineSupportAllModuleBase(int id, MachineText text) {
+        super(id, text);
+    }
+
+    protected ModularizedMachineSupportAllModuleBase(String name, MachineText text) {
+        super(name, text);
+    }
 
     public ModularizedMachineSupportAllModuleBase(int aID, String aName, String aNameRegional) {
         super(aID, aName, aNameRegional);
@@ -29,7 +38,7 @@ public abstract class ModularizedMachineSupportAllModuleBase<T extends Modulariz
     public float dynamicSpeedBonus = 1;
 
     protected OverclockType getDefaultOverclockType() {
-        return OverclockType.NormalOverclock;
+        return configuredProcessing().overclockTypeOr(OverclockType.NormalOverclock);
     }
 
     @Override
@@ -61,9 +70,10 @@ public abstract class ModularizedMachineSupportAllModuleBase<T extends Modulariz
     @Override
     public void loadNBTData(NBTTagCompound aNBT) {
         super.loadNBTData(aNBT);
-        overclockType = OverclockType.checkOverclockType(
+        var savedOverclock = OverclockType.checkOverclockType(
             aNBT.getInteger("OverclockTypeTimeReduction"),
             aNBT.getInteger("OverclockTypePowerIncrease"));
+        overclockType = configuredProcessing().overclockTypeOr(savedOverclock);
         staticParallel = aNBT.getInteger("staticParallel");
         dynamicParallel = aNBT.getInteger("dynamicParallel");
         staticPowerConsumptionMultiplier = aNBT.getFloat("staticPowerConsumptionMultiplier");

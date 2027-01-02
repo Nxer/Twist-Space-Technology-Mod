@@ -1,7 +1,6 @@
 package com.Nxer.TwistSpaceTechnology.common.modularizedMachine;
 
 import static com.Nxer.TwistSpaceTechnology.common.modularizedMachine.ModularizedMachineLogic.ModularizedHatchElement.AllModule;
-import static com.Nxer.TwistSpaceTechnology.config.Config.MaxFuelDiscount_DTMPFP;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.transpose;
 import static gregtech.api.enums.HatchElement.Energy;
@@ -25,7 +24,6 @@ import javax.annotation.Nonnull;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.util.EnumChatFormatting;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.FluidStack;
 
@@ -35,11 +33,14 @@ import com.Nxer.TwistSpaceTechnology.common.machine.MachineTexture.TSTController
 import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.ModularizedMachineLogic.MultiExecutionCoreMachineSupportAllModuleBase;
 import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.ModularizedMachineLogic.MultiExecutionProcessingLogic;
 import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.modularHatches.ExecutionCores.IExecutionCore;
+import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.config.machine.ModularMachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
-import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineMessage;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
-import com.cleanroommc.modularui.drawable.UITexture;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
@@ -68,14 +69,48 @@ import tectech.thing.block.BlockQuantumGlass;
 public class MM_DimensionallyTranscendentMatterPlasmaForgePrototypeMK2
     extends MultiExecutionCoreMachineSupportAllModuleBase<MM_DimensionallyTranscendentMatterPlasmaForgePrototypeMK2> {
 
+    // #tr name
+    // # Dimensionally Transcendent Matter Plasma Forge Prototype MK-II
+    // #zh_CN 超维度物质等离子锻炉原型机MK-II
+    public static final String MACHINE_ID = "DimensionallyTranscendentMatterPlasmaForgePrototypeMK2";
+
+    public static final class Settings extends ModularMachineSettings {
+
+        public Settings(ConfigReader reader) {
+            super(reader, MACHINE_ID);
+        }
+
+        public final double minFuelMultiplier = decimal(
+            "minFuelMultiplier",
+            0.25d,
+            "Minimum fuel consumption multiplier | 最低燃料消耗倍率");
+    }
+
+    public enum Message implements MachineMessage {
+
+        // #tr
+        // # Running time (tick)
+        // #zh_CN 已运行时间(tick)
+        RUNNING_TIME,
+
+        // #tr
+        // # Fuel consumption multiplier
+        // #zh_CN 维度催化剂消耗率
+        FUEL_MULTIPLIER
+    }
+
+    private static Settings settings() {
+        return TstConfig.machine(Settings.class);
+    }
+
     // region Class Constructor
-    public MM_DimensionallyTranscendentMatterPlasmaForgePrototypeMK2(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public MM_DimensionallyTranscendentMatterPlasmaForgePrototypeMK2(int id) {
+        super(id, settings().text);
         registerTooltipCredits(ID.NXER);
     }
 
     public MM_DimensionallyTranscendentMatterPlasmaForgePrototypeMK2(String aName) {
-        super(aName);
+        super(aName, settings().text);
     }
 
     @Override
@@ -214,8 +249,6 @@ public class MM_DimensionallyTranscendentMatterPlasmaForgePrototypeMK2
     // 3600 seconds in an hour, 24 hours, 20 ticks in a second.
     protected static final double max_efficiency_time_in_ticks = 3600d * 24d * 20d;
 
-    protected static final double maximum_discount = MaxFuelDiscount_DTMPFP;
-    protected static final double maximum_decrease = 1d - MaxFuelDiscount_DTMPFP;
     protected static final long tick_decrease_per_tick = 24;
 
     // Valid fuels which the discount will get applied to.
@@ -231,11 +264,6 @@ public class MM_DimensionallyTranscendentMatterPlasmaForgePrototypeMK2
     @Override
     public RecipeMap<?> getRecipeMap() {
         return RecipeMaps.plasmaForgeRecipes;
-    }
-
-    @Override
-    public UITexture[] getMachineModeIcons() {
-        return new UITexture[0];
     }
 
     @Override
@@ -362,16 +390,15 @@ public class MM_DimensionallyTranscendentMatterPlasmaForgePrototypeMK2
     @Nonnull
     protected GTRecipe recipeAfterDiscount(@Nonnull GTRecipe recipe) {
         GTRecipe tRecipe = recipe.copy();
+        double minFuelMultiplier = settings().minFuelMultiplier;
         for (int i = 0; i < recipe.mFluidInputs.length; i++) {
             for (FluidStack fuel : valid_fuels) {
                 if (tRecipe.mFluidInputs[i].isFluidEqual(fuel)) {
                     if (runningTime > max_efficiency_time_in_ticks) {
-                        fuelCostMultiplier = maximum_discount;
+                        fuelCostMultiplier = minFuelMultiplier;
                     } else {
-                        // If running for max_efficiency_time_in_ticks then discount is at maximum.
-                        double time_percentage = Math.min(runningTime / max_efficiency_time_in_ticks, 1.0d);
-                        // Multiplied by 0.5 because that is the maximum achievable discount
-                        fuelCostMultiplier = Math.max(maximum_discount, 1 - time_percentage * maximum_decrease);
+                        double progress = runningTime / max_efficiency_time_in_ticks;
+                        fuelCostMultiplier = Math.max(minFuelMultiplier, 1 - progress * (1d - minFuelMultiplier));
                     }
                     tRecipe.mFluidInputs[i].amount = (int) Math
                         .round(tRecipe.mFluidInputs[i].amount * fuelCostMultiplier);
@@ -384,22 +411,10 @@ public class MM_DimensionallyTranscendentMatterPlasmaForgePrototypeMK2
 
     @Override
     public String[] getInfoData() {
-        String[] origin = super.getInfoData();
-        String[] ret = new String[origin.length + 2];
-        System.arraycopy(origin, 0, ret, 0, origin.length);
-        // spotless:off
-        // #tr tst.machine.DimensionallyTranscendentMatterPlasmaForgePrototypeMK2.info.01
-        // # Running time (tick)
-        // #zh_CN 已运行时间(tick)
-        ret[origin.length] = TSTUtils.tr("tst.machine.DimensionallyTranscendentMatterPlasmaForgePrototypeMK2.info.01") + ": " + EnumChatFormatting.YELLOW + runningTime;
-
-        // #tr tst.machine.DimensionallyTranscendentMatterPlasmaForgePrototypeMK2.info.02
-        // # Fuel discount
-        // #zh_CN 维度催化剂消耗率
-        ret[origin.length + 1] = TSTUtils.tr("tst.machine.DimensionallyTranscendentMatterPlasmaForgePrototypeMK2.info.02") + ": " + EnumChatFormatting.YELLOW + fuelCostMultiplier;
-
-        // spotless:on
-        return ret;
+        return TSTUtils.buildInfoData(super.getInfoData(), info -> {
+            info.add(Message.RUNNING_TIME.scan(String.valueOf(runningTime)));
+            info.add(Message.FUEL_MULTIPLIER.scan(String.valueOf(fuelCostMultiplier)));
+        });
     }
 
     // endregion
@@ -443,66 +458,64 @@ public class MM_DimensionallyTranscendentMatterPlasmaForgePrototypeMK2
     // endregion
 
     // region Tooltip
-    private static TSTMultiblockTooltipBuilder tooltip;
-
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        if (tooltip == null) {
-            tooltip = new TSTMultiblockTooltipBuilder();
+        var cfg = settings();
+        return cfg.tooltip()
             // spotless:off
-            // #tr tst.machine.DimensionallyTranscendentMatterPlasmaForgePrototypeMK2.tooltip.machine_type
+            // #tr
             // # {\WHITE}Modularized Machine {\GRAY}- {\YELLOW}Plasma Forge
             // #zh_CN {\WHITE}模块化机械 {\GRAY}- {\YELLOW}等离子锻炉
-            tooltip
-                .addMachineType(
-                    TSTUtils.tr("tst.machine.DimensionallyTranscendentMatterPlasmaForgePrototypeMK2.tooltip.machine_type"))
-                // #tr tst.machine.DimensionallyTranscendentMatterPlasmaForgePrototypeMK2.tooltip.info.01
-                // # {\BLUE}{\ITALIC}If the facts don't fit the theory, change the facts.
-                // #zh_CN {\BLUE}{\ITALIC}如果事实与理论不符， 那就修改事实。
-                .addInfo(TSTUtils.tr("tst.machine.DimensionallyTranscendentMatterPlasmaForgePrototypeMK2.tooltip.info.01"))
-                // #tr tst.machine.DimensionallyTranscendentMatterPlasmaForgePrototypeMK2.tooltip.info.02
-                // # The Prototype of Dimensionally Transcendent Plasma Forge
-                // #zh_CN 超维度等离子锻炉的原型机.
-                .addInfo(TSTUtils.tr("tst.machine.DimensionallyTranscendentMatterPlasmaForgePrototypeMK2.tooltip.info.02"))
-                // #tr tst.machine.DimensionallyTranscendentMatterPlasmaForgePrototypeMK2.tooltip.info.03
-                // # Better at continuous long-term operation and mass production.
-                // #zh_CN 更擅长连续长时间运行和大批量生产.
-                .addInfo(TSTUtils.tr("tst.machine.DimensionallyTranscendentMatterPlasmaForgePrototypeMK2.tooltip.info.03"))
-                // #tr tst.machine.DimensionallyTranscendentMatterPlasmaForgePrototypeMK2.tooltip.info.04
-                // # But it is not good enough in miniaturization.
-                // #zh_CN 但在小型化方面不够好.
-                .addInfo(TSTUtils.tr("tst.machine.DimensionallyTranscendentMatterPlasmaForgePrototypeMK2.tooltip.info.04"))
-                // #tr tst.machine.DimensionallyTranscendentMatterPlasmaForgePrototypeMK2.tooltip.info.05
-                // # Reach the best operating state after {\RED}24 {\GRAY} hours of continuous operation, reducing {\AQUA}75%{\GRAY} fuel consumption.
-                // #zh_CN 连续运行 {\RED}24 {\GRAY}小时后达到最佳运行状态, 降低 {\AQUA}75%{\GRAY} 燃料消耗.
-                .addInfo(TSTUtils.tr("tst.machine.DimensionallyTranscendentMatterPlasmaForgePrototypeMK2.tooltip.info.05"))
-                // #tr tst.machine.DimensionallyTranscendentMatterPlasmaForgePrototypeMK2.tooltip.info.06
-                // # After stopping operation, the fuel consumption reduction rate will quickly decrease to {\AQUA}0%{\GRAY} within {\RED}1{\GRAY} hours.
-                // #zh_CN 停止运行后燃料消耗减免率会在 {\RED}1{\GRAY} 小时内快速降低至 {\AQUA}0%{\GRAY}.
-                .addInfo(TSTUtils.tr("tst.machine.DimensionallyTranscendentMatterPlasmaForgePrototypeMK2.tooltip.info.06"))
-                .addInfo(TSTSharedLocalization.ModularizedMachine.InstallingModuleNearControllerImproveMachine)
-                .beginStructureBlock(SHAPE_MAIN)
-                .addStructureInfo(TSTSharedLocalization.ModularizedMachine.ModularizedMachineSystemDescription01)
-                .addStructureInfo(TSTSharedLocalization.ModularizedMachine.ModularizedMachineSystemDescription02)
-                .addStructureInfo(TSTSharedLocalization.ModularizedMachine.OverclockControllerDescription)
-                .addStructureInfo(TSTSharedLocalization.ModularizedMachine.ParallelControllerDescription)
-                .addStructureInfo(TSTSharedLocalization.ModularizedMachine.PowerConsumptionControllerDescription)
-                .addStructureInfo(TSTSharedLocalization.ModularizedMachine.SpeedControllerDescription)
-                .addStructureInfo(TSTSharedLocalization.ModularizedMachine.ExecutionCoreDescription)
-                .addStructureInfo(TSTSharedLocalization.ModularizedMachine.NotMultiplyInstallSameTypeModule)
-                .addStructureInfo(TSTSharedLocalization.General.Text_SeparatingLine)
+            .addMachineType()
+            // #tr
+            // # Controller block for the Dimensionally Transcendent Matter Plasma Forge Prototype MK-II
+            // #zh_CN 超维度物质等离子锻炉原型机MK-II的控制器方块
+            .addControllerInfo()
+            // #tr
+            // # {\BLUE}{\ITALIC}If the facts don't fit the theory, change the facts.
+            // #zh_CN {\BLUE}{\ITALIC}如果事实与理论不符， 那就修改事实。
+            .addInfo(1)
+            // #tr
+            // # The Prototype of Dimensionally Transcendent Plasma Forge
+            // #zh_CN 超维度等离子锻炉的原型机.
+            .addInfo(2)
+            // #tr
+            // # Better at continuous long-term operation and mass production.
+            // #zh_CN 更擅长连续长时间运行和大批量生产.
+            .addInfo(3)
+            // #tr
+            // # But it is not good enough in miniaturization.
+            // #zh_CN 但在小型化方面不够好.
+            .addInfo(4)
+            // #tr
+            // # Reach the best operating state after {\RED}24 {\GRAY} hours of continuous operation, reducing {\AQUA}%s{\GRAY} fuel consumption.
+            // #zh_CN 连续运行 {\RED}24 {\GRAY}小时后达到最佳运行状态, 降低 {\AQUA}%s{\GRAY} 燃料消耗.
+            .addInfo(5, MachineText.percent((float) (1d - cfg.minFuelMultiplier)))
+            // #tr
+            // # After stopping operation, the fuel consumption reduction rate will quickly decrease to {\AQUA}0%{\GRAY} within {\RED}1{\GRAY} hours.
+            // #zh_CN 停止运行后燃料消耗减免率会在 {\RED}1{\GRAY} 小时内快速降低至 {\AQUA}0%{\GRAY}.
+            .addInfo(6)
+            .addInfo(TSTSharedLocalization.ModularizedMachine.InstallingModuleNearControllerImproveMachine)
+            .beginStructureBlock(SHAPE_MAIN)
+            .addStructureInfo(TSTSharedLocalization.ModularizedMachine.ModularizedMachineSystemDescription01)
+            .addStructureInfo(TSTSharedLocalization.ModularizedMachine.ModularizedMachineSystemDescription02)
+            .addStructureInfo(TSTSharedLocalization.ModularizedMachine.OverclockControllerDescription)
+            .addStructureInfo(TSTSharedLocalization.ModularizedMachine.ParallelControllerDescription)
+            .addStructureInfo(TSTSharedLocalization.ModularizedMachine.PowerConsumptionControllerDescription)
+            .addStructureInfo(TSTSharedLocalization.ModularizedMachine.SpeedControllerDescription)
+            .addStructureInfo(TSTSharedLocalization.ModularizedMachine.ExecutionCoreDescription)
+            .addStructureInfo(TSTSharedLocalization.ModularizedMachine.NotMultiplyInstallSameTypeModule)
+            .addStructureInfo(TSTSharedLocalization.General.Text_SeparatingLine)
 
-                .addInputHatch(TSTSharedLocalization.Structure.textUseBlueprint, 1)
-                .addOutputHatch(TSTSharedLocalization.Structure.textUseBlueprint, 1)
-                .addInputBus(TSTSharedLocalization.Structure.textUseBlueprint, 1)
-                .addOutputBus(TSTSharedLocalization.Structure.textUseBlueprint, 1)
-                .addEnergyHatch(TSTSharedLocalization.Structure.textUseBlueprint, 1)
-                .addStructureInfo("  " + TSTSharedLocalization.ModularizedMachine.ModularHatch + ": " + TSTSharedLocalization.Structure.textUseBlueprint)
-                .addStructureHint(TSTSharedLocalization.ModularizedMachine.ModularHatchKey, 2)
-                .toolTipFinisher();
-            // spotless:on
-        }
-        return tooltip;
+            .addStructureInfo("  " + TSTSharedLocalization.ModularizedMachine.ModularHatch + ": " + TSTSharedLocalization.Structure.textUseBlueprint)
+            .addInputHatch(TSTSharedLocalization.Structure.textUseBlueprint, 1)
+            .addOutputHatch(TSTSharedLocalization.Structure.textUseBlueprint, 1)
+            .addInputBus(TSTSharedLocalization.Structure.textUseBlueprint, 1)
+            .addOutputBus(TSTSharedLocalization.Structure.textUseBlueprint, 1)
+            .addEnergyHatch(TSTSharedLocalization.Structure.textUseBlueprint, 1)
+            .addStructureHint(TSTSharedLocalization.ModularizedMachine.ModularHatchKey, 2)
+            .toolTipFinisher();
+        // spotless:on
     }
 
     // endregion

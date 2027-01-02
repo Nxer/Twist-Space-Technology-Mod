@@ -31,7 +31,7 @@ public class IntensifyChemicalDistorterRecipePool {
     // 5-7: silicone / styrene-butadiene rubber / PPS; 8: PTFE and PVC; 9: Kevlar.
     // 10-11: advanced glue / super glue; 12-13: phthalic / phosphoric acid.
     // 14: both fluoroantimonic acid routes; 15: agar; 16: potassium / sodium ethyl xanthate.
-    // 17: hydrogen peroxide (registered in loadRecipePostInit after its external fluid is available).
+    // 17: hydrogen peroxide.
 
     // Coil enum names are not their crafting voltage tiers: UHV = Trinium, UEV = Electrum Flux,
     // UIV = Awakened Draconium, UMV = Infinity, UXV = Hypogen.
@@ -403,24 +403,16 @@ public class IntensifyChemicalDistorterRecipePool {
             .addTo(ICD);
         // endregion
 
-    }
-
-    public static void loadRecipePostInit() {
         // region H2O2
-        GTValues.RA
-            .stdBuilder()
+        GTValues.RA.stdBuilder()
             .itemInputs(GTUtility.getIntegratedCircuit(17))
-            .fluidInputs(
-                Materials.Hydrogen.getGas(1000*128),
-                Materials.Oxygen.getGas(1000*128))
-            .fluidOutputs(getFluidStack("fluid.hydrogenperoxide",1000*64))
+            .fluidInputs(Materials.Hydrogen.getGas(128_000), Materials.Oxygen.getGas(128_000))
+            .fluidOutputs(getFluidStack("fluid.hydrogenperoxide", 64_000))
             .specialValue((int) HeatingCoilLevel.UEV.getHeat())
             .eut(RECIPE_UHV)
             .duration(20 * 32)
             .addTo(ICD);
-
         // endregion
-
     }
     // spotless:on
 }

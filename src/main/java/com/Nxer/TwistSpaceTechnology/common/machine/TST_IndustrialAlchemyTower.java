@@ -1,14 +1,7 @@
 package com.Nxer.TwistSpaceTechnology.common.machine;
 
-import static com.Nxer.TwistSpaceTechnology.common.api.ModBlocksHandler.BlockArcane_1;
-import static com.Nxer.TwistSpaceTechnology.common.api.ModBlocksHandler.BlockArcane_4;
-import static com.Nxer.TwistSpaceTechnology.common.api.ModBlocksHandler.BlockTranslucent;
-import static com.Nxer.TwistSpaceTechnology.common.api.ModBlocksHandler.BlockTravelAnchor;
-import static com.Nxer.TwistSpaceTechnology.common.api.ModBlocksHandler.CarvedEminenceStone;
-import static com.Nxer.TwistSpaceTechnology.common.api.ModBlocksHandler.EldritchArk;
-import static com.Nxer.TwistSpaceTechnology.common.api.ModBlocksHandler.FieryBlock;
+import static com.Nxer.TwistSpaceTechnology.common.api.ModBlocksHandler.getModBlock;
 import static com.Nxer.TwistSpaceTechnology.util.TSTStructureUtility.StructureDefinitionBuilder;
-import static com.Nxer.TwistSpaceTechnology.util.TSTStructureUtility.ofAccurateBlockAdder;
 import static com.Nxer.TwistSpaceTechnology.util.TSTStructureUtility.ofAccurateTile;
 import static com.Nxer.TwistSpaceTechnology.util.TSTStructureUtility.ofAccurateTileAdder;
 import static com.Nxer.TwistSpaceTechnology.util.TSTStructureUtility.ofAccurateTileExt;
@@ -51,9 +44,6 @@ import java.util.Objects;
 
 import javax.annotation.Nonnull;
 
-import net.minecraft.block.Block;
-import net.minecraft.block.ITileEntityProvider;
-import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
@@ -71,19 +61,22 @@ import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.processi
 import com.Nxer.TwistSpaceTechnology.common.misc.OverclockType;
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.GTCMRecipe;
 import com.Nxer.TwistSpaceTechnology.common.tile.TileArcaneHole;
+import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.config.machine.ThaumcraftMachineSettings;
 import com.Nxer.TwistSpaceTechnology.system.Thaumcraft.TCRecipeTools;
 import com.Nxer.TwistSpaceTechnology.util.TSTStructureUtility;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
 import com.Nxer.TwistSpaceTechnology.util.text.Style;
-import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
-import com.cleanroommc.modularui.drawable.UITexture;
 import com.google.common.collect.ImmutableList;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureUtility;
 
+import crazypants.enderio.EnderIO;
 import emt.tile.TileElectricCloud;
+import gregtech.api.enums.Mods;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity.SkipGenerateDescription;
@@ -111,18 +104,38 @@ import thaumcraft.common.tiles.TileOwned;
 import thaumicenergistics.common.blocks.BlockEnum;
 import thaumicenergistics.common.storage.EnumEssentiaStorageTypes;
 import thaumicenergistics.common.tiles.TileInfusionProvider;
+import twilightforest.block.TFBlocks;
 
 @SkipGenerateDescription
 public class TST_IndustrialAlchemyTower extends GTCM_MultiMachineBase<TST_IndustrialAlchemyTower> {
 
+    // #tr name
+    // # Industrial Alchemy Tower
+    // #zh_CN 工业炼金塔
+    public static final String MACHINE_ID = "IndustrialAlchemyTower";
+
+    public static final class Settings extends ThaumcraftMachineSettings {
+
+        public Settings(ConfigReader reader) {
+            super(reader, MACHINE_ID);
+        }
+
+        public final List<Integer> parallelByTier = nodeParallels(1, 32, 243, 1024);
+        public final double maxNodeSpeedMultiplier = nodeSpeedLimit(11.4514);
+    }
+
+    private static Settings settings() {
+        return TstConfig.machine(Settings.class);
+    }
+
     // region Class Constructor
-    public TST_IndustrialAlchemyTower(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public TST_IndustrialAlchemyTower(int id) {
+        super(id, MACHINE_ID, settings().text);
         registerTooltipCredits(AUTHOR, ID.TC_TRAVELER, MAINTAINER, ID.KERIILS);
     }
 
     public TST_IndustrialAlchemyTower(String aName) {
-        super(aName);
+        super(aName, settings().text);
     }
 
     @Override
@@ -165,11 +178,12 @@ public class TST_IndustrialAlchemyTower extends GTCM_MultiMachineBase<TST_Indust
     @Override
     public IStructureDefinition<TST_IndustrialAlchemyTower> getStructureDefinition() {
         if (STRUCTURE_DEFINITION == null) {
+            var translucentBlock = getModBlock(Mods.Automagy, "blockTranslucent");
+            var arcane1 = getModBlock(Mods.Chisel, "arcane", 1);
+            var arcane4 = getModBlock(Mods.Chisel, "arcane", 4);
             var channel = "chisel";
-            var list = ImmutableList.of(
-                TSTUtils.newItemWithMeta(blockCosmeticSolid, 6),
-                TSTUtils.newItemWithMeta(BlockArcane_1.getLeft(), BlockArcane_1.getRight()),
-                TSTUtils.newItemWithMeta(BlockArcane_4.getLeft(), BlockArcane_4.getRight()));
+            var list = ImmutableList
+                .of(TSTUtils.newItemWithMeta(blockCosmeticSolid, 6), arcane1.stack(1), arcane4.stack(1));
             STRUCTURE_DEFINITION = StructureDefinitionBuilder(TST_IndustrialAlchemyTower.class)
                 .addShape(STRUCTURE_PIECE_MAIN, transpose(shape))
                 .addElement(
@@ -198,11 +212,8 @@ public class TST_IndustrialAlchemyTower extends GTCM_MultiMachineBase<TST_Indust
                             TST_IndustrialAlchemyTower::addInfusionProvider,
                             BlockEnum.INFUSION_PROVIDER.getBlock(),
                             0),
-                        ofAccurateBlockAdder(
-                            TST_IndustrialAlchemyTower::addTravelAnchor,
-                            BlockTravelAnchor.getLeft(),
-                            BlockTravelAnchor.getRight())))
-                .addElement('C', ofBlock(FieryBlock.getLeft(), FieryBlock.getRight()))
+                        ofBlock(EnderIO.blockTravelPlatform, 0)))
+                .addElement('C', ofBlock(TFBlocks.fieryMetalStorage, 0))
                 .addElement(
                     'D',
                     ofChain(
@@ -215,12 +226,12 @@ public class TST_IndustrialAlchemyTower extends GTCM_MultiMachineBase<TST_Indust
                 .addElement('I', ofBlockStrictExt(blockSlabStone, 8, blockSlabStone, 0))
                 .addElement('J', ofBlock(blockMetalDevice, 3))
                 .addElement('K', ofBlock(blockMetalDevice, 9))
-                .addElement('L', ofBlock(BlockTranslucent.getLeft(), BlockTranslucent.getRight()))
-                .addElement('M', ofBlock(BlockTranslucent.getLeft(), BlockTranslucent.getRight()))
-                .addElement('N', ofVariableBlock(channel, BlockArcane_1.getLeft(), BlockArcane_1.getRight(), list))
-                .addElement('O', ofVariableBlock(channel, BlockArcane_4.getLeft(), BlockArcane_4.getRight(), list))
-                .addElement('P', ofBlock(EldritchArk.getLeft(), EldritchArk.getRight()))
-                .addElement('Q', ofBlock(CarvedEminenceStone.getLeft(), CarvedEminenceStone.getRight()))
+                .addElement('L', translucentBlock.ofBlock())
+                .addElement('M', translucentBlock.ofBlock())
+                .addElement('N', arcane1.ofVariableBlock(channel, list))
+                .addElement('O', arcane4.ofVariableBlock(channel, list))
+                .addElement('P', getModBlock(Mods.ThaumicBases, "eldritchArk").ofBlock())
+                .addElement('Q', getModBlock(Mods.ExtraUtilities, "decorativeBlock1", 14).ofBlock())
                 .addElement('R', ofAccurateTile(TileCrucible.class, blockMetalDevice, 0))
                 .addElement(
                     'S',
@@ -297,11 +308,6 @@ public class TST_IndustrialAlchemyTower extends GTCM_MultiMachineBase<TST_Indust
     }
 
     @Override
-    public UITexture[] getMachineModeIcons() {
-        return new UITexture[0];
-    }
-
-    @Override
     public int getMaxParallelRecipes() {
         if (getControllerSlot() == null) {
             return getmParallel();
@@ -312,9 +318,10 @@ public class TST_IndustrialAlchemyTower extends GTCM_MultiMachineBase<TST_Indust
 
     @Override
     protected float getSpeedBonus() {
+        double minTime = 1 / settings().maxNodeSpeedMultiplier;
         if (mNodeEnergized.size() < 4) {
             enablePerfectOverclock = false;
-            mSpeedBonus = 1 - mNodeEnergized.size() * 0.1;
+            mSpeedBonus = Math.max(minTime, 1 - mNodeEnergized.size() * 0.1);
             return (float) mSpeedBonus;
         }
 
@@ -328,7 +335,7 @@ public class TST_IndustrialAlchemyTower extends GTCM_MultiMachineBase<TST_Indust
 
         // Missing points only reduce their own contribution. Excess weakens the entire bonus.
         enablePerfectOverclock = points == 40 && maxReading == 10;
-        mSpeedBonus = 0.7 - (0.7 - 1 / 11.4514) * (points / 40.0) * (10.0 / maxReading);
+        mSpeedBonus = Math.max(minTime, 0.7 - (0.7 - minTime) * (points / 40.0) * (10.0 / maxReading));
         return (float) mSpeedBonus;
     }
 
@@ -452,7 +459,9 @@ public class TST_IndustrialAlchemyTower extends GTCM_MultiMachineBase<TST_Indust
     }
 
     private int getmParallel() {
-        return (int) Math.pow(essentiaCellTier, 5);
+        var limits = settings().parallelByTier;
+        if (essentiaCellTier < 1 || essentiaCellTier > limits.size()) return 0;
+        return limits.get(essentiaCellTier - 1);
     }
 
     @Override
@@ -463,14 +472,6 @@ public class TST_IndustrialAlchemyTower extends GTCM_MultiMachineBase<TST_Indust
     private String getPlayName() {
         return this.getBaseMetaTileEntity()
             .getOwnerName();
-    }
-
-    public boolean addTravelAnchor(Block block, int meta) {
-        if (block instanceof ITileEntityProvider) {
-            return block.getClass()
-                .getSimpleName()
-                .equals("BlockTravelAnchor");
-        } else return block == Blocks.stone; // dev environment subs
     }
 
     public boolean addCosmeticOpaque(TileEntity tileEntity) {
@@ -576,96 +577,86 @@ public class TST_IndustrialAlchemyTower extends GTCM_MultiMachineBase<TST_Indust
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        final TSTMultiblockTooltipBuilder tt = new TSTMultiblockTooltipBuilder();
+        var cfg = settings();
         // spotless:off
-        // #tr tst.machine.IndustrialAlchemyTower.tooltip.machine_type
-        // # Alchemy Tower
-        // #zh_CN 炼金塔
-        tt.addMachineType(TSTUtils.tr("tst.machine.IndustrialAlchemyTower.tooltip.machine_type"))
-            // #tr tst.machine.IndustrialAlchemyTower.tooltip.controller
+        return cfg.tooltip()
+            // #tr
+            // # Alchemy Tower
+            // #zh_CN 炼金塔
+            .addMachineType()
+            // #tr
             // # Controller block for the Industrial Alchemy Tower
             // #zh_CN 工业炼金塔的控制器方块
-            .addInfo(TSTUtils.tr("tst.machine.IndustrialAlchemyTower.tooltip.controller"))
-            // #tr tst.machine.IndustrialAlchemyTower.tooltip.info.01
+            .addControllerInfo()
+            // #tr
             // # {\DARK_PURPLE}Gurgling
             // #zh_CN {\DARK_PURPLE}咕噜咕噜
-            .addInfo(TSTUtils.tr("tst.machine.IndustrialAlchemyTower.tooltip.info.01"))
+            .addInfo(1)
             .addInfo(textSpace)
-            // #tr tst.machine.IndustrialAlchemyTower.tooltip.info.02
+            // #tr
             // # Runs crucible recipes in parallel using the owner's research.
             // #zh_CN 按机主已完成的研究批量处理坩埚配方.
-            .addInfo(TSTUtils.tr("tst.machine.IndustrialAlchemyTower.tooltip.info.02"))
-            // #tr tst.machine.IndustrialAlchemyTower.tooltip.info.03
+            .addInfo(2)
+            // #tr
             // # Supply essentia through Infusion Providers.
             // #zh_CN 通过注魔供应器供给源质.
-            .addInfo(TSTUtils.tr("tst.machine.IndustrialAlchemyTower.tooltip.info.03"))
-            // #tr tst.machine.IndustrialAlchemyTower.tooltip.info.04
+            .addInfo(3)
+            // #tr
             // # Upgrade Essentia Diffusion Cells for more parallels.
             // #zh_CN 升级源质扩散单元可提升并行数.
-            .addInfo(TSTUtils.tr("tst.machine.IndustrialAlchemyTower.tooltip.info.04"))
-            // #tr tst.machine.IndustrialAlchemyTower.tooltip.info.05
+            .addInfo(4)
+            // #tr
             // # Energized Nodes speed up alchemy. The tower uses 4/2 overclocking by default.
             // #zh_CN 充能节点可加速炼金. 默认使用 4/2 超频.
-            .addInfo(TSTUtils.tr("tst.machine.IndustrialAlchemyTower.tooltip.info.05"))
-            // #tr tst.machine.IndustrialAlchemyTower.tooltip.info.06
+            .addInfo(5)
+            // #tr
             // # With 4 nodes, Aer, Ignis, Perditio and Ordo at exactly §b10§7 each enable perfect overclocking.
             // #zh_CN 装满 4 个节点且风、火、混沌、秩序读数均为 §b10§7 点时, 启用无损超频.
-            .addInfo(TSTUtils.tr("tst.machine.IndustrialAlchemyTower.tooltip.info.06"))
-            .addSeparator()
+            .addInfo(6)
             .addChiselChannelInfo()
             .beginStructureBlock(shape)
-            // #tr tst.machine.IndustrialAlchemyTower.tooltip.info.17
+            // #tr
             // # Infusion Provider
             // #zh_CN 注魔供应器
-
-            // #tr tst.machine.IndustrialAlchemyTower.tooltip.structure.01
-            // # §bAny Magic Casing
-            // #zh_CN §b任意魔法机械方块
-            .addOtherStructurePart(
-                TSTUtils.tr("tst.machine.IndustrialAlchemyTower.tooltip.info.17"),
-                TSTUtils.tr("tst.machine.IndustrialAlchemyTower.tooltip.structure.01"))
-            .addInputBus(TSTUtils.tr("tst.machine.IndustrialAlchemyTower.tooltip.structure.01"))
-            .addOutputBus(TSTUtils.tr("tst.machine.IndustrialAlchemyTower.tooltip.structure.01"))
-            .addEnergyHatch(TSTUtils.tr("tst.machine.IndustrialAlchemyTower.tooltip.structure.01"))
-            // #tr tst.machine.IndustrialAlchemyTower.tooltip.structure.02
+            .addOtherStructurePart(cfg.text.info(17),
+                // #tr
+                // # §bAny Magic Casing
+                // #zh_CN §b任意魔法机械方块
+                cfg.text.structure(1))
+            .addInputBus(cfg.text.structure(1))
+            .addOutputBus(cfg.text.structure(1))
+            .addEnergyHatch(cfg.text.structure(1))
+            // #tr
             // # Travel Anchor
             // #zh_CN 旅行锚
-            .addOtherStructurePart(
-                TSTUtils.tr("tst.machine.IndustrialAlchemyTower.tooltip.structure.02"),
-                TSTUtils.tr("tst.machine.IndustrialAlchemyTower.tooltip.structure.01"))
-            // #tr tst.machine.IndustrialAlchemyTower.tooltip.info.18
+            .addOtherStructurePart(cfg.text.structure(2),
+                cfg.text.structure(1))
+            // #tr
             // # Essentia Diffusion Cell
             // #zh_CN 源质扩散单元
-
-            // #tr tst.machine.IndustrialAlchemyTower.tooltip.structure.03
-            // # §bIn the platform above the controller
-            // #zh_CN §b控制器上方的平台内
-            .addOtherStructurePart(
-                TSTUtils.tr("tst.machine.IndustrialAlchemyTower.tooltip.info.18"),
-                TSTUtils.tr("tst.machine.IndustrialAlchemyTower.tooltip.structure.03"))
-            // #tr tst.machine.IndustrialAlchemyTower.tooltip.info.19
+            .addOtherStructurePart(cfg.text.info(18),
+                // #tr
+                // # §bIn the platform above the controller
+                // #zh_CN §b控制器上方的平台内
+                cfg.text.structure(3))
+            // #tr
             // # §l§dArcane Empty Space
             // #zh_CN §l§d奥术裂隙
-
-            // #tr tst.machine.IndustrialAlchemyTower.tooltip.structure.04
-            // # §bCan replace Warded Glass on both sides of the tower
-            // #zh_CN §b可替换机器两侧的守卫者玻璃
-            .addOtherStructurePart(
-                TSTUtils.tr("tst.machine.IndustrialAlchemyTower.tooltip.info.19"),
-                TSTUtils.tr("tst.machine.IndustrialAlchemyTower.tooltip.structure.04"))
-            // #tr tst.machine.IndustrialAlchemyTower.tooltip.structure.05
+            .addOtherStructurePart(cfg.text.info(19),
+                // #tr
+                // # §bCan replace Warded Glass on both sides of the tower
+                // #zh_CN §b可替换机器两侧的守卫者玻璃
+                cfg.text.structure(4))
+            // #tr
             // # Energized Node
             // #zh_CN 充能节点
-
-            // #tr tst.machine.IndustrialAlchemyTower.tooltip.structure.06
-            // # §bBetween an Advanced Node Stabilizer and a Node Transducer
-            // #zh_CN §b高级节点稳定器与节点换能器之间
-            .addOtherStructurePart(
-                TSTUtils.tr("tst.machine.IndustrialAlchemyTower.tooltip.structure.05"),
-                TSTUtils.tr("tst.machine.IndustrialAlchemyTower.tooltip.structure.06"))
+            .addOtherStructurePart(cfg.text.structure(5),
+                // #tr
+                // # §bBetween an Advanced Node Stabilizer and a Node Transducer
+                // #zh_CN §b高级节点稳定器与节点换能器之间
+                cfg.text.structure(6))
             .toolTipFinisher();
         // spotless:on
-        return tt;
     }
 
     @Override

@@ -25,11 +25,11 @@ import net.minecraftforge.common.util.ForgeDirection;
 import com.Nxer.TwistSpaceTechnology.common.machine.MachineTexture.TSTControllerTextures;
 import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.ModularizedMachineLogic.MultiExecutionCoreMachineSupportAllModuleBase;
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.GTCMRecipe;
-import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
+import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.config.machine.ModularMachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
-import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
-import com.cleanroommc.modularui.drawable.UITexture;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
@@ -53,14 +53,30 @@ import gregtech.common.blocks.BlockCasings8;
 public class MM_LargeNeutronOscillator
     extends MultiExecutionCoreMachineSupportAllModuleBase<MM_LargeNeutronOscillator> {
 
+    // #tr name
+    // # Large Neutron Oscillator
+    // #zh_CN 大型中子振荡器
+    public static final String MACHINE_ID = "LargeNeutronOscillator";
+
+    public static final class Settings extends ModularMachineSettings {
+
+        public Settings(ConfigReader reader) {
+            super(reader, MACHINE_ID);
+        }
+    }
+
+    private static Settings settings() {
+        return TstConfig.machine(Settings.class);
+    }
+
     // region Class Constructor
-    public MM_LargeNeutronOscillator(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public MM_LargeNeutronOscillator(int id) {
+        super(id, settings().text);
         registerTooltipCredits(ID.NXER);
     }
 
     public MM_LargeNeutronOscillator(String aName) {
-        super(aName);
+        super(aName, settings().text);
     }
 
     @Override
@@ -198,11 +214,6 @@ public class MM_LargeNeutronOscillator
     }
 
     @Override
-    public UITexture[] getMachineModeIcons() {
-        return new UITexture[0];
-    }
-
-    @Override
     public boolean supportsSingleRecipeLocking() {
         return true;
     }
@@ -233,55 +244,53 @@ public class MM_LargeNeutronOscillator
     // endregion
 
     // region Tooltip
-    private static TSTMultiblockTooltipBuilder tooltip;
-
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        if (tooltip == null) {
-            tooltip = new TSTMultiblockTooltipBuilder();
+        var cfg = settings();
+        return cfg.tooltip()
             // spotless:off
-            // #tr tst.machine.LargeNeutronOscillator.tooltip.machine_type
+            // #tr
             // # {\WHITE}Modularized Machine {\GRAY}- {\YELLOW}Neutron Activator
             // #zh_CN {\WHITE}模块化机械 {\GRAY}- {\YELLOW}中子活化器
-            tooltip
-                .addMachineType(
-                    TSTUtils.tr("tst.machine.LargeNeutronOscillator.tooltip.machine_type"))
-                // #tr tst.machine.LargeNeutronOscillator.tooltip.info.01
-                // # {\AQUA}{\UNDERLINE}The more physics you know the less engineering you need.
-                // #zh_CN {\AQUA}{\UNDERLINE}掌握的物理学越多， 需要的工程学越少。
-                .addInfo(TSTUtils.tr("tst.machine.LargeNeutronOscillator.tooltip.info.01"))
+            .addMachineType()
+            // #tr
+            // # Controller block for the Large Neutron Oscillator
+            // #zh_CN 大型中子振荡器的控制器方块
+            .addControllerInfo()
+            // #tr
+            // # {\AQUA}{\UNDERLINE}The more physics you know the less engineering you need.
+            // #zh_CN {\AQUA}{\UNDERLINE}掌握的物理学越多， 需要的工程学越少。
+            .addInfo(1)
 
-                // #tr tst.machine.LargeNeutronOscillator.tooltip.info.02
-                // # It consumes a lot of electricity to produce large quantities quickly.
-                // #zh_CN 通过消耗大量电力来进行快速大批量生产.
-                .addInfo(TSTUtils.tr("tst.machine.LargeNeutronOscillator.tooltip.info.02"))
+            // #tr
+            // # It consumes a lot of electricity to produce large quantities quickly.
+            // #zh_CN 通过消耗大量电力来进行快速大批量生产.
+            .addInfo(2)
 
-                // #tr tst.machine.LargeNeutronOscillator.tooltip.info.03
-                // # Installing module hatches near the controller block can significantly improve machine performance.
-                // #zh_CN 在主机附近安装模块仓室可以显著提升机器性能.
-                .addInfo(TSTUtils.tr("tst.machine.LargeNeutronOscillator.tooltip.info.03"))
-                .beginStructureBlock(SHAPE_MAIN)
-                .addStructureInfo(TSTSharedLocalization.ModularizedMachine.ModularizedMachineSystemDescription01)
-                .addStructureInfo(TSTSharedLocalization.ModularizedMachine.ModularizedMachineSystemDescription02)
-                .addStructureInfo(TSTSharedLocalization.ModularizedMachine.OverclockControllerDescription)
-                .addStructureInfo(TSTSharedLocalization.ModularizedMachine.ParallelControllerDescription)
-                .addStructureInfo(TSTSharedLocalization.ModularizedMachine.PowerConsumptionControllerDescription)
-                .addStructureInfo(TSTSharedLocalization.ModularizedMachine.SpeedControllerDescription)
-                .addStructureInfo(TSTSharedLocalization.ModularizedMachine.ExecutionCoreDescription)
-                .addStructureInfo(TSTSharedLocalization.ModularizedMachine.NotMultiplyInstallSameTypeModule)
-                .addStructureInfo(TSTSharedLocalization.General.Text_SeparatingLine)
+            // #tr
+            // # Installing module hatches near the controller block can significantly improve machine performance.
+            // #zh_CN 在主机附近安装模块仓室可以显著提升机器性能.
+            .addInfo(3)
+            .beginStructureBlock(SHAPE_MAIN)
+            .addStructureInfo(TSTSharedLocalization.ModularizedMachine.ModularizedMachineSystemDescription01)
+            .addStructureInfo(TSTSharedLocalization.ModularizedMachine.ModularizedMachineSystemDescription02)
+            .addStructureInfo(TSTSharedLocalization.ModularizedMachine.OverclockControllerDescription)
+            .addStructureInfo(TSTSharedLocalization.ModularizedMachine.ParallelControllerDescription)
+            .addStructureInfo(TSTSharedLocalization.ModularizedMachine.PowerConsumptionControllerDescription)
+            .addStructureInfo(TSTSharedLocalization.ModularizedMachine.SpeedControllerDescription)
+            .addStructureInfo(TSTSharedLocalization.ModularizedMachine.ExecutionCoreDescription)
+            .addStructureInfo(TSTSharedLocalization.ModularizedMachine.NotMultiplyInstallSameTypeModule)
+            .addStructureInfo(TSTSharedLocalization.General.Text_SeparatingLine)
 
-                .addStructureInfo("  " + TSTSharedLocalization.ModularizedMachine.ModularHatch + ": " + TSTSharedLocalization.Structure.textUseBlueprint)
-                .addEnergyHatch(TSTSharedLocalization.Structure.textUseBlueprint, 2)
-                .addInputHatch(TSTSharedLocalization.Structure.textUseBlueprint, 3)
-                .addOutputHatch(TSTSharedLocalization.Structure.textUseBlueprint, 3)
-                .addInputBus(TSTSharedLocalization.Structure.textUseBlueprint, 3)
-                .addOutputBus(TSTSharedLocalization.Structure.textUseBlueprint, 3)
-                .addStructureHint(TSTSharedLocalization.ModularizedMachine.ModularHatchKey, 1)
-                .toolTipFinisher();
-            // spotless:on
-        }
-        return tooltip;
+            .addStructureInfo("  " + TSTSharedLocalization.ModularizedMachine.ModularHatch + ": " + TSTSharedLocalization.Structure.textUseBlueprint)
+            .addEnergyHatch(TSTSharedLocalization.Structure.textUseBlueprint, 2)
+            .addInputHatch(TSTSharedLocalization.Structure.textUseBlueprint, 3)
+            .addOutputHatch(TSTSharedLocalization.Structure.textUseBlueprint, 3)
+            .addInputBus(TSTSharedLocalization.Structure.textUseBlueprint, 3)
+            .addOutputBus(TSTSharedLocalization.Structure.textUseBlueprint, 3)
+            .addStructureHint(TSTSharedLocalization.ModularizedMachine.ModularHatchKey, 1)
+            .toolTipFinisher();
+        // spotless:on
     }
 
     // endregion

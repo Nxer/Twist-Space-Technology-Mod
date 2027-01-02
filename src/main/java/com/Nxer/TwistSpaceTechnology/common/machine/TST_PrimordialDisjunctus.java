@@ -34,11 +34,11 @@ import net.minecraftforge.common.util.ForgeDirection;
 import org.jetbrains.annotations.NotNull;
 
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_MultiMachineBase;
-import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
+import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.config.machine.ThaumcraftMachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
 import com.Nxer.TwistSpaceTechnology.util.text.Style;
-import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
-import com.cleanroommc.modularui.drawable.UITexture;
 import com.gtnewhorizon.structurelib.alignment.constructable.IConstructable;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
@@ -77,14 +77,128 @@ import thaumicenergistics.common.tiles.TileEssentiaProvider;
 public class TST_PrimordialDisjunctus extends GTCM_MultiMachineBase<TST_PrimordialDisjunctus>
     implements IConstructable, ISurvivalConstructable {
 
+    // #tr name
+    // # Primordial Disjunctus
+    // #zh_CN 初源解离机
+    public static final String MACHINE_ID = "PrimordialDisjunctus";
+
+    public static final class Settings extends ThaumcraftMachineSettings {
+
+        public Settings(ConfigReader reader) {
+            super(reader, MACHINE_ID);
+        }
+
+        public final int baseRecipeSeconds = seconds(
+            "baseRecipeSeconds",
+            20,
+            1,
+            Integer.MAX_VALUE / 20,
+            "Base processing time | 基础耗时");
+        public final int diffusionCellParallel = integer(
+            "diffusionCellParallel",
+            1,
+            1,
+            512,
+            "Base parallel per diffusion cell, doubles per tier | 每个扩散单元的基础并行，每级翻倍");
+        public final int primalAspectsPerParallel = integer(
+            "primalAspectsPerParallel",
+            16,
+            1,
+            16384,
+            "Each primal aspect per parallel | 每并行各原始要素产量");
+
+        {
+            section("Purification | 净化");
+        }
+
+        public final int purificationDrainLimitCV = integer(
+            "purificationDrainLimitCV",
+            200,
+            0,
+            Integer.MAX_VALUE,
+            "Maximum Ordo draw per 5 ticks (CV) | 每 5 tick 秩序魔力抽取上限（CV）");
+        public final int purificationStepCostCV = integer(
+            "purificationStepCostCV",
+            50,
+            1,
+            Integer.MAX_VALUE,
+            "Ordo per purification step (CV) | 每档净化所需秩序魔力（CV）");
+        public final int purificationGainMultiplier = integer(
+            "purificationGainMultiplier",
+            1,
+            0,
+            100,
+            "Purification gain multiplier | 净化效率增益倍率");
+        public final int purificationReduction = integer(
+            "purificationReduction",
+            1,
+            0,
+            100,
+            "Purification loss per 5 ticks | 每 5 tick 净化效率衰减量");
+
+        {
+            section("Boost | 增幅");
+        }
+
+        public final int boostDrainLimitCV = integer(
+            "boostDrainLimitCV",
+            640,
+            0,
+            Integer.MAX_VALUE,
+            "Maximum Perditio draw per 5 ticks (CV) | 每 5 tick 混沌魔力抽取上限（CV）");
+        public final int boostStepCostCV = integer(
+            "boostStepCostCV",
+            40,
+            1,
+            Integer.MAX_VALUE,
+            "Perditio per boost step (CV) | 每档增幅所需混沌魔力（CV）");
+        public final int boostGainMultiplier = integer(
+            "boostGainMultiplier",
+            1,
+            0,
+            100,
+            "Boost gain multiplier | 增幅增益倍率");
+        public final int boostMultiplier = integer("boostMultiplier", 1, 0, 16, "Output boost multiplier | 产出增幅倍率");
+
+        private static long visSteps(int drainedCV, int limitCV, int gainMultiplier, int stepCostCV) {
+            long amount = Math.max(0, Math.min(drainedCV, limitCV));
+            return amount * gainMultiplier / stepCostCV;
+        }
+
+        public int applyPurificationGain(int efficiency, int drainedCV) {
+            long gain = visSteps(
+                drainedCV,
+                purificationDrainLimitCV,
+                purificationGainMultiplier,
+                purificationStepCostCV);
+            return (int) Math.min(100, efficiency + gain);
+        }
+
+        public long boostSteps(int drainedCV) {
+            return visSteps(drainedCV, boostDrainLimitCV, boostGainMultiplier, boostStepCostCV);
+        }
+
+        public long outputBoost(long steps) {
+            return steps * boostMultiplier;
+        }
+
+        public long boostPercent(long steps) {
+            return outputBoost(steps) * 100L;
+        }
+    }
+
+    private static Settings settings() {
+        return TstConfig.machine(Settings.class);
+    }
+
     // region Class Constructor
-    public TST_PrimordialDisjunctus(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public TST_PrimordialDisjunctus(int id) {
+        super(id, MACHINE_ID, settings().text);
         registerTooltipCredits(AUTHOR, ID.AEFHMV, MAINTAINER, ID.ABLAZING);
     }
 
     public TST_PrimordialDisjunctus(String mName) {
-        super(mName);
+        super(mName, settings().text);
     }
 
     @Override
@@ -216,7 +330,7 @@ public class TST_PrimordialDisjunctus extends GTCM_MultiMachineBase<TST_Primordi
     protected double mParallel = 0;
     private int pTier = 0;
     protected int primalAspectsGenerated = 0;
-    protected int nodeIncrease = 0;
+    protected long nodeIncrease = 0;
     protected int nodePurificationEfficiency = 0;
     private static final int SECOND_IN_TICKS = 20;
     private static final int RECIPE_EUT = 1920;
@@ -224,25 +338,11 @@ public class TST_PrimordialDisjunctus extends GTCM_MultiMachineBase<TST_Primordi
     Aspect[] primalsAspect = new Aspect[] { Aspect.AIR, Aspect.EARTH, Aspect.FIRE, Aspect.WATER, Aspect.ORDER,
         Aspect.ENTROPY };
 
-    // Config values
-    private static final int STANDARD_RECIPE_DURATION = ValueEnum.BaseRecipeDuration_PrimordialDisjunctus;
-
-    private static final int STANDARD_DIFFUSION_CELL_PARALLEL = ValueEnum.DiffusionCellParallel_PrimordialDisjunctus;
-    private static final int STANDARD_PRIMAL_ASPECTS_PER_PARALLEL = ValueEnum.PrimalAspectsPerParallel_PrimordialDisjunctus;
-    private static final int STANDARD_PURIFICATION_GAIN_MULTIPLIER = ValueEnum.PurificationGainMultiplier_PrimordialDisjunctus;
-    private static final int STANDARD_PURIFICATION_REDUCTION = ValueEnum.PurificationReduction_PrimordialDisjunctus;
-    private static final int STANDARD_BOOST_MULTIPLIER = ValueEnum.BoostMultiplier_PrimordialDisjunctus;
-    private static final int STANDARD_BOOST_GAIN_MULTIPLIER = ValueEnum.BoostGainMultiplier_PrimordialDisjunctus;
-    private static final int STANDARD_BOOST_REDUCTION = ValueEnum.BoostReduction_PrimordialDisjunctus;
     private final XSTR xstr = new XSTR();
 
     @Override
-    public UITexture[] getMachineModeIcons() {
-        return new UITexture[0];
-    }
-
-    @Override
     public @NotNull CheckRecipeResult checkProcessing() {
+        var cfg = settings();
         int parallel = (int) this.mParallel;
         if (parallel <= 0) {
             return CheckRecipeResultRegistry.NO_RECIPE;
@@ -270,12 +370,12 @@ public class TST_PrimordialDisjunctus extends GTCM_MultiMachineBase<TST_Primordi
         // 102.4/s 204.8/s 409.6/s 819.2/s
         // Output of each primal (boosted, overclocked UMV) [T1][T2][T3][T4]
         // 2560/s 5120/s 10240/s 20480/s
-        this.primalAspectsGenerated = (int) (parallel * STANDARD_PRIMAL_ASPECTS_PER_PARALLEL
-            * (1.0 + (this.nodeIncrease * STANDARD_BOOST_MULTIPLIER)));
+        this.primalAspectsGenerated = (int) ((double) parallel * cfg.primalAspectsPerParallel
+            * (1.0 + cfg.outputBoost(this.nodeIncrease)));
 
         OverclockCalculator calculator = new OverclockCalculator().setRecipeEUt(RECIPE_EUT)
             .setEUt(getMaxInputEu())
-            .setDuration(SECOND_IN_TICKS * STANDARD_RECIPE_DURATION)
+            .setDuration(SECOND_IN_TICKS * cfg.baseRecipeSeconds)
             .setDurationDecreasePerOC(2)
             .calculate();
 
@@ -326,7 +426,7 @@ public class TST_PrimordialDisjunctus extends GTCM_MultiMachineBase<TST_Primordi
             + " Primal Aspects";
         outInfo[inInfo.length + 1] = EnumChatFormatting.AQUA + "Boost: "
             + EnumChatFormatting.GOLD
-            + this.nodeIncrease * 100
+            + settings().boostPercent(this.nodeIncrease)
             + "%";
         outInfo[inInfo.length + 2] = EnumChatFormatting.AQUA + "Purification Efficiency: "
             + EnumChatFormatting.GOLD
@@ -340,7 +440,7 @@ public class TST_PrimordialDisjunctus extends GTCM_MultiMachineBase<TST_Primordi
     }
 
     protected void onEssentiaCellFound(int tier) {
-        this.mParallel += (STANDARD_DIFFUSION_CELL_PARALLEL << tier); // 1 << 0 = 1, 1 << 1 = 2, 1 << 2 = 4, 1 << 3 = 8
+        this.mParallel += settings().diffusionCellParallel << tier;
         this.pTier = Math.max(this.pTier, tier);
     }
 
@@ -382,10 +482,8 @@ public class TST_PrimordialDisjunctus extends GTCM_MultiMachineBase<TST_Primordi
     public void onPostTick(IGregTechTileEntity aBaseMetaTileEntity, long aTick) {
         super.onPostTick(aBaseMetaTileEntity, aTick);
 
-        // This happens 4 times per second
-        // Meaning we gain at most 12% per second of purification efficiency
-        // Meaning we gain at most 8% per second of boost
         if (aTick % 5 == 0 && this.mMachine) {
+            var cfg = settings();
             final World WORLD = this.getBaseMetaTileEntity()
                 .getWorld();
             int x = this.getBaseMetaTileEntity()
@@ -395,21 +493,15 @@ public class TST_PrimordialDisjunctus extends GTCM_MultiMachineBase<TST_Primordi
             int z = this.getBaseMetaTileEntity()
                 .getZCoord();
 
-            // Loses 5 every post tick, Gains 10 max every post tick
-            this.nodePurificationEfficiency = Math
-                .max(0, this.nodePurificationEfficiency - STANDARD_PURIFICATION_REDUCTION);
-            if (this.nodePurificationEfficiency < 100) {
-                this.nodePurificationEfficiency = Math.min(
-                    100,
-                    this.nodePurificationEfficiency
-                        + (int) (VisNetHandler.drainVis(WORLD, x, y, z, Aspect.ORDER, 200) * 0.02
-                            * STANDARD_PURIFICATION_GAIN_MULTIPLIER));
+            this.nodePurificationEfficiency = Math.max(0, this.nodePurificationEfficiency - cfg.purificationReduction);
+            if (this.nodePurificationEfficiency < 100 && cfg.purificationDrainLimitCV > 0) {
+                int orderCV = VisNetHandler.drainVis(WORLD, x, y, z, Aspect.ORDER, cfg.purificationDrainLimitCV);
+                this.nodePurificationEfficiency = cfg.applyPurificationGain(this.nodePurificationEfficiency, orderCV);
             }
 
-            this.nodeIncrease = Math.max(
-                0,
-                (int) (VisNetHandler.drainVis(WORLD, x, y, z, Aspect.ENTROPY, 640) * 0.025
-                    * STANDARD_BOOST_GAIN_MULTIPLIER));
+            int entropyCV = cfg.boostDrainLimitCV == 0 ? 0
+                : VisNetHandler.drainVis(WORLD, x, y, z, Aspect.ENTROPY, cfg.boostDrainLimitCV);
+            this.nodeIncrease = cfg.boostSteps(entropyCV);
         }
     }
 
@@ -553,7 +645,7 @@ public class TST_PrimordialDisjunctus extends GTCM_MultiMachineBase<TST_Primordi
         int z) {
         super.getWailaNBTData(player, tile, tag, world, x, y, z);
         tag.setInteger("primalAspectsPerCycle", this.primalAspectsGenerated);
-        tag.setInteger("boost", this.nodeIncrease * 100);
+        tag.setLong("boost", settings().boostPercent(this.nodeIncrease));
         tag.setInteger("purificationEfficiency", this.nodePurificationEfficiency);
     }
 
@@ -575,7 +667,7 @@ public class TST_PrimordialDisjunctus extends GTCM_MultiMachineBase<TST_Primordi
             currentTip.add(
                 EnumChatFormatting.AQUA + "Boost: "
                     + EnumChatFormatting.GOLD
-                    + tag.getInteger("boost")
+                    + tag.getLong("boost")
                     + "%"
                     + EnumChatFormatting.RESET);
         }
@@ -598,7 +690,7 @@ public class TST_PrimordialDisjunctus extends GTCM_MultiMachineBase<TST_Primordi
     public void saveNBTData(NBTTagCompound aNBT) {
         aNBT.setDouble("mParallel", this.mParallel);
         aNBT.setDouble("nodePurificationEfficiency", this.nodePurificationEfficiency);
-        aNBT.setDouble("nodeIncrease", this.nodeIncrease);
+        aNBT.setLong("nodeIncrease", this.nodeIncrease);
         Aspect[] aspectA = this.mOutputAspects.getAspects();
         NBTTagList nbtTagList = new NBTTagList();
         for (Aspect aspect : aspectA) {
@@ -628,7 +720,7 @@ public class TST_PrimordialDisjunctus extends GTCM_MultiMachineBase<TST_Primordi
     public void loadNBTData(NBTTagCompound aNBT) {
         this.mParallel = aNBT.getDouble("mParallel");
         this.nodePurificationEfficiency = aNBT.getInteger("nodePurificationEfficiency");
-        this.nodeIncrease = aNBT.getInteger("nodeIncrease");
+        this.nodeIncrease = aNBT.getLong("nodeIncrease");
         this.mOutputAspects.aspects.clear();
         NBTTagList tlist = aNBT.getTagList("Aspects", 10);
         for (int j = 0; j < tlist.tagCount(); ++j) {
@@ -678,69 +770,66 @@ public class TST_PrimordialDisjunctus extends GTCM_MultiMachineBase<TST_Primordi
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        final TSTMultiblockTooltipBuilder tt = new TSTMultiblockTooltipBuilder();
+        var cfg = settings();
         // spotless:off
-        // #tr tst.machine.PrimordialDisjunctus.tooltip.machine_type
-        // # Primal Essentia Extractor
-        // #zh_CN 原始源质提取机
-        tt.addMachineType(TSTUtils.tr("tst.machine.PrimordialDisjunctus.tooltip.machine_type"))
-            // #tr tst.machine.PrimordialDisjunctus.tooltip.info.01
+        return cfg.tooltip()
+            // #tr
+            // # Primal Essentia Extractor
+            // #zh_CN 原始源质提取机
+            .addMachineType()
+            // #tr
             // # Controller block for the Primordial Disjunctus
             // #zh_CN 初源解离机的控制器方块
-            .addInfo(TSTUtils.tr("tst.machine.PrimordialDisjunctus.tooltip.info.01"))
-            // #tr tst.machine.PrimordialDisjunctus.tooltip.info.02
+            .addInfo(1)
+            // #tr
             // # {\BLUE}At last, a day off for the crucible!
             // #zh_CN {\BLUE}这下坩埚总算能歇一歇了!
-            .addInfo(TSTUtils.tr("tst.machine.PrimordialDisjunctus.tooltip.info.02"))
+            .addInfo(2)
             .addInfo(textSpace)
-            // #tr tst.machine.PrimordialDisjunctus.tooltip.info.03
+            // #tr
             // # Uses EU to produce equal amounts of all six primal essentia.
             // #zh_CN 只需供电即可等量产出六种原始源质.
-            .addInfo(TSTUtils.tr("tst.machine.PrimordialDisjunctus.tooltip.info.03"))
-            // #tr tst.machine.PrimordialDisjunctus.tooltip.info.04
-            // # At §b1 A EV§7, each parallel yields §b16§7 of each primal every §b20 s§7.
-            // #zh_CN §b1 A EV§7 下每批耗时 §b20 秒§7, 每并行各产 §b16§7 点.
-            .addInfo(TSTUtils.tr("tst.machine.PrimordialDisjunctus.tooltip.info.04"))
-            // #tr tst.machine.PrimordialDisjunctus.tooltip.info.05
+            .addInfo(3)
+            // #tr
+            // # At §b1 A EV§7, each parallel yields §b%1$s§7 of each primal every §b%2$s s§7.
+            // #zh_CN §b1 A EV§7 下每批耗时 §b%2$s 秒§7, 每并行各产 §b%1$s§7 点.
+            .addInfo(4, cfg.primalAspectsPerParallel, cfg.baseRecipeSeconds)
+            // #tr
             // # Upgrade Essentia Diffusion Cells for more parallels. Mix tiers freely.
             // #zh_CN 升级源质扩散单元可提升并行数, 不同等级可混用.
-            .addInfo(TSTUtils.tr("tst.machine.PrimordialDisjunctus.tooltip.info.05"))
-            // #tr tst.machine.PrimordialDisjunctus.tooltip.info.06
+            .addInfo(5)
+            // #tr
             // # Perditio vis boosts output. Ordo vis suppresses Flux Gas.
             // #zh_CN 混沌魔力可提高产量, 秩序魔力可抑制咒波瓦斯.
-            .addInfo(TSTUtils.tr("tst.machine.PrimordialDisjunctus.tooltip.info.06"))
-            // #tr tst.machine.PrimordialDisjunctus.tooltip.info.07
+            .addInfo(6)
+            // #tr
             // # §cExcess essentia is lost if the output hatches fill up.
             // #zh_CN §c源质输出仓装不下的源质会丢失.
-            .addInfo(TSTUtils.tr("tst.machine.PrimordialDisjunctus.tooltip.info.07"))
+            .addInfo(7)
             .beginStructureBlock(true, shapePrimordialDisjunctus)
             .addController(textFrontBottom)
-            // #tr tst.machine.PrimordialDisjunctus.tooltip.structure.01
+            // #tr
             // # §bAny Magic Casing
             // #zh_CN §b任意魔法机械方块
-            .addEnergyHatch(TSTUtils.tr("tst.machine.PrimordialDisjunctus.tooltip.structure.01"))
-            .addOtherStructurePart(
-                TSTUtils.tr("tst.machine.SkypiercerTower.tooltip.structure.02"),
-                TSTUtils.tr("tst.machine.PrimordialDisjunctus.tooltip.structure.01"))
-            // #tr tst.machine.PrimordialDisjunctus.tooltip.structure.02
+            .addEnergyHatch(cfg.text.structure(1))
+            .addOtherStructurePart(cfg.text.tr("tst.machine.SkypiercerTower.tooltip.structure.02"),
+                cfg.text.structure(1))
+            // #tr
             // # §bIn a cross on the upper platform
             // #zh_CN §b上层平台的十字形区域
-            .addMufflerHatch(TSTUtils.tr("tst.machine.PrimordialDisjunctus.tooltip.structure.02"))
-            // #tr tst.machine.PrimordialDisjunctus.tooltip.structure.03
-            // # §bBetween the arms of the cross
-            // #zh_CN §b十字形消声仓的夹角内
-            .addOtherStructurePart(
-                TSTUtils.tr("tst.machine.IndustrialAlchemyTower.tooltip.info.18"),
-                TSTUtils.tr("tst.machine.PrimordialDisjunctus.tooltip.structure.03"))
-            // #tr tst.machine.PrimordialDisjunctus.tooltip.structure.04
-            // # §bOn both sides at the top, no ME connection needed
-            // #zh_CN §b顶层两侧, 无需接入 ME 网络
-            .addOtherStructurePart(
-                TSTUtils.tr("thaumicenergistics.block.essentia.provider.name"),
-                TSTUtils.tr("tst.machine.PrimordialDisjunctus.tooltip.structure.04"))
+            .addMufflerHatch(cfg.text.structure(2))
+            .addOtherStructurePart(cfg.text.tr("tst.machine.IndustrialAlchemyTower.tooltip.info.18"),
+                // #tr
+                // # §bBetween the arms of the cross
+                // #zh_CN §b十字形消声仓的夹角内
+                cfg.text.structure(3))
+            .addOtherStructurePart(cfg.text.tr("thaumicenergistics.block.essentia.provider.name"),
+                // #tr
+                // # §bOn both sides at the top, no ME connection needed
+                // #zh_CN §b顶层两侧, 无需接入 ME 网络
+                cfg.text.structure(4))
             .toolTipFinisher();
         // spotless:on
-        return tt;
     }
 
     @Override

@@ -16,25 +16,19 @@ import static tectech.thing.casing.TTCasingsContainer.sBlockCasingsTT;
 
 import java.util.List;
 
-import javax.annotation.Nonnull;
-
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraftforge.common.util.ForgeDirection;
 
-import org.jetbrains.annotations.NotNull;
-
 import com.Nxer.TwistSpaceTechnology.common.machine.MachineTexture.TSTControllerTextures;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.WirelessEnergyMultiMachineBase;
-import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.processingLogics.GTCM_ProcessingLogic;
-import com.Nxer.TwistSpaceTechnology.common.misc.OverclockType;
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.GTCMRecipe;
-import com.Nxer.TwistSpaceTechnology.config.Config;
+import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
-import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
-import com.cleanroommc.modularui.drawable.UITexture;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
@@ -47,26 +41,42 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity.SkipGenerateDescri
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
 import gregtech.api.recipe.RecipeMap;
-import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.structure.error.StructureError;
-import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.HatchElementBuilder;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.api.util.OverclockCalculator;
 import gregtech.common.blocks.BlockCasings8;
 
 @SkipGenerateDescription
 public class TST_DeployedNanoCore extends WirelessEnergyMultiMachineBase<TST_DeployedNanoCore> {
 
+    // #tr name
+    // # Deployed Nano Core
+    // #zh_CN 展开的纳米核心
+    public static final String MACHINE_ID = "DeployedNanoCore";
+
+    public static final class Settings extends MachineSettings {
+
+        public Settings(ConfigReader reader) {
+            super(reader, MACHINE_ID);
+            perfectOverclock(true);
+        }
+
+        public final int wirelessTicks = ticks("wirelessTicks", 128, 1, 65536, "Wireless processing cycle | 无线处理周期");
+    }
+
+    private static Settings settings() {
+        return TstConfig.machine(Settings.class);
+    }
+
     // region Class Constructor
-    public TST_DeployedNanoCore(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public TST_DeployedNanoCore(int id) {
+        super(id, settings().text);
         registerTooltipCredits(ID.NXER);
     }
 
     public TST_DeployedNanoCore(String aName) {
-        super(aName);
+        super(aName, settings().text);
     }
 
     @Override
@@ -367,57 +377,29 @@ public class TST_DeployedNanoCore extends WirelessEnergyMultiMachineBase<TST_Dep
     }
 
     @Override
-    public UITexture[] getMachineModeIcons() {
-        return new UITexture[0];
-    }
-
-    @Override
     public int getMaxParallelRecipes() {
         return Integer.MAX_VALUE;
     }
 
     @Override
-    protected boolean isEnablePerfectOverclock() {
-        return true;
-    }
-
-    @Override
     protected ProcessingLogic createProcessingLogic() {
-        return new GTCM_ProcessingLogic() {
-
-            @NotNull
-            @Override
-            public CheckRecipeResult process() {
-                setEuModifier(getEuModifier());
-                setSpeedBonus(getSpeedBonus());
-                setOverclockType(
-                    isEnablePerfectOverclock() ? OverclockType.PerfectOverclock : OverclockType.NormalOverclock);
-                return super.process();
-            }
-
-            @Nonnull
-            @Override
-            protected OverclockCalculator createOverclockCalculator(@Nonnull GTRecipe recipe) {
-                return wirelessMode ? OverclockCalculator.ofNoOverclock(recipe)
-                    : super.createOverclockCalculator(recipe);
-            }
-        }.setMaxParallel(Integer.MAX_VALUE);
+        return createWirelessProcessingLogic().setMaxParallel(Integer.MAX_VALUE);
     }
 
     public String[] getInfoData() {
-        if (!wirelessMode) return super.getInfoData();
-        String[] origin = super.getInfoData();
-        String[] ret = new String[origin.length + 1];
-        System.arraycopy(origin, 0, ret, 0, origin.length);
-        ret[origin.length] = "" + EnumChatFormatting.RED
-            + EnumChatFormatting.BOLD
-            + TSTSharedLocalization.MachineInfo.Info_Wireless_mode_enabled;
-        return ret;
+        return TSTUtils.buildInfoData(super.getInfoData(), info -> {
+            if (wirelessMode) {
+                info.add(
+                    "" + EnumChatFormatting.RED
+                        + EnumChatFormatting.BOLD
+                        + TSTSharedLocalization.MachineInfo.Info_Wireless_mode_enabled);
+            }
+        });
     }
 
     @Override
     public int getWirelessModeProcessingTime() {
-        return Config.TickPerProgressing_WirelessMode_DeployedNanoCore;
+        return settings().wirelessTicks;
     }
 
     @Override
@@ -452,35 +434,36 @@ public class TST_DeployedNanoCore extends WirelessEnergyMultiMachineBase<TST_Dep
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        final MultiblockTooltipBuilder tt = new TSTMultiblockTooltipBuilder();
-        // spotless:off
-        // #tr tst.machine.DeployedNanoCore.tooltip.machine_type
-        // # Nano Forge
-        // #zh_CN 纳米锻炉
-        tt.addMachineType(TSTUtils.tr("tst.machine.DeployedNanoCore.tooltip.machine_type"))
-            // #tr tst.machine.DeployedNanoCore.tooltip.controller
+        var cfg = settings();
+        return cfg.tooltip()
+            // spotless:off
+            // #tr
+            // # Nano Forge
+            // #zh_CN 纳米锻炉
+            .addMachineType()
+            // #tr
             // # Controller block for the Deployed Nano Core
             // #zh_CN 展开的纳米核心的控制器方块
-            .addInfo(TSTUtils.tr("tst.machine.DeployedNanoCore.tooltip.controller"))
-            // #tr tst.machine.DeployedNanoCore.tooltip.info.01
+            .addControllerInfo()
+            // #tr
             // # {\WHITE}{\ITALIC}If you shed tears when you miss the sun, you also miss the stars.
             // #zh_CN {\WHITE}{\ITALIC}如果你因错过太阳而流泪, 你也会错过繁星.
-            .addInfo(TSTUtils.tr("tst.machine.DeployedNanoCore.tooltip.info.01"))
-            // #tr tst.machine.DeployedNanoCore.tooltip.info.02
+            .addInfo(1)
+            // #tr
             // # It'll take care of itself.
             // #zh_CN 它们会打理好的.
-            .addInfo(TSTUtils.tr("tst.machine.DeployedNanoCore.tooltip.info.02"))
-            // #tr tst.machine.DeployedNanoCore.tooltip.info.03
-            // # With perfect overclock and {\AQUA}infinite parallel{\GRAY}.
-            // #zh_CN 以无损超频和无限并行.
-            .addInfo(TSTUtils.tr("tst.machine.DeployedNanoCore.tooltip.info.03"))
-            // #tr tst.machine.DeployedNanoCore.tooltip.info.04
+            .addInfo(2)
+            // #tr
+            // # With {\AQUA}infinite parallel{\GRAY}.
+            // #zh_CN 拥有无限并行.
+            .addInfo(3)
+            // #tr
             // # What are you worried about?
             // #zh_CN 你在担心什么?
-            .addInfo(TSTUtils.tr("tst.machine.DeployedNanoCore.tooltip.info.04"))
+            .addInfo(4)
+            .beginStructureBlock(81, 167, 81, false)
             .addStructureInfo(TSTSharedLocalization.MachineTooltip.Tooltips_JoinWirelessNetWithoutEnergyHatch)
             .addStructureInfo(TSTSharedLocalization.MachineTooltip.Tooltip_DoNotNeedMaintenance)
-            .beginStructureBlock(81, 167, 81, false)
             .addController(TSTSharedLocalization.Structure.textUseBlueprint)
             .addInputHatch(TSTSharedLocalization.Structure.textUseBlueprint, 1)
             .addOutputHatch(TSTSharedLocalization.Structure.textUseBlueprint, 1)
@@ -489,7 +472,6 @@ public class TST_DeployedNanoCore extends WirelessEnergyMultiMachineBase<TST_Dep
             .addEnergyHatch(TSTSharedLocalization.Structure.textUseBlueprint, 1)
             .toolTipFinisher();
         // spotless:on
-        return tt;
     }
 
     // endregion

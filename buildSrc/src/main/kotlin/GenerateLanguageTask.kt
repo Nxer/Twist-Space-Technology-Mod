@@ -3,8 +3,17 @@
 import org.gradle.api.DefaultTask
 import org.gradle.api.file.ConfigurableFileCollection
 import org.gradle.api.file.DirectoryProperty
+import org.gradle.api.file.ProjectLayout
+import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.tasks.*
+import java.io.File
+import javax.inject.Inject
 import kotlin.time.measureTime
+
+// matching "# [optional language code, English by default] <translation>"
+internal val translationMatcher = Regex("""//\s*#(?<lang>[a-z]{2}_[A-Z]{2})?\s+(?<data>.+)""")
+
+internal val implicitTranslation = Regex("""\s*//\s*#tr\s*""")
 
 private val COLORS =
     mapOf(
@@ -34,7 +43,13 @@ private val COLORS =
         "NULL" to "",
     )
 
-abstract class GenerateLanguageTask : DefaultTask() {
+abstract class GenerateLanguageTask @Inject constructor(layout: ProjectLayout) : DefaultTask() {
+    private val projectDir = layout.projectDirectory.asFile
+
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val languageIndex: RegularFileProperty
+
     @get:InputFiles
     @get:PathSensitive(PathSensitivity.RELATIVE)
     abstract val sources: ConfigurableFileCollection
@@ -92,30 +107,45 @@ abstract class GenerateLanguageTask : DefaultTask() {
         sortLanguageFiles(outputDirectory)
     }
 
-    private sealed interface MatchingState
-
-    private data object Idle : MatchingState
-
-    private data class TrMatched(
-        val key: String,
-    ) : MatchingState
-
     // matching "#tr <key> [optional English translation]"
     private val trHeadMatcher = Regex("""//\s*#tr\s+(?<key>[a-zA-Z0-9._-]+)\s*(?<data>.+)?\s*""")
 
-    // matching "# [optional language code, English by default] <translation>"
-    private val translationMatcher = Regex("""//\s*#(?<lang>[a-z]{2}_[A-Z]{2})?\s+(?<data>.+)""")
+    // Only numbered info/structure lines are shorthand for tooltip entries.
+    private val numberedTooltip = Regex("(info|structure)[.][0-9]+")
+    private val machineGroups = setOf("tooltip", "mode", "tier", "message", "waila", "result", "gui", "info", "structure")
 
-    // "searchSourceFiles"
+    private fun machineSuffix(raw: String): String? = when {
+        raw.startsWith('.') -> raw.drop(1)
+        numberedTooltip.matches(raw) -> "tooltip.$raw"
+        raw == "name" || raw.substringBefore('.') in machineGroups -> raw
+        else -> null
+    }
+
     private fun collectLanguageData(
         sources: ConfigurableFileCollection,
         englishMap: MutableMap<String, String>,
         languageMaps: MutableMap<String, MutableMap<String, String>>,
     ) {
-        // the state machine
-        var state: MatchingState = Idle
+        val machineIds = mutableMapOf<File, String>()
+        val inferredKeys = mutableMapOf<File, Map<Int, String>>()
+        val scannerLabels = mutableSetOf<String>()
+        languageIndex.get().asFile.forEachLine { entry ->
+            val fields = entry.split('\t')
+            val file = projectDir.resolve(fields[0])
+            machineIds[file] = fields[1]
+            val (scans, keys) = fields.drop(2).partition { it.startsWith("scan:") }
+            scans.mapTo(scannerLabels) { "tst.machine." + fields[1] + "." + it.substringAfter(':') }
+            inferredKeys[file] = keys.associate {
+                it.substringBefore(':').toInt() to it.substringAfter(':')
+            }
+        }
+        val declarations = mutableMapOf<String, String>()
+        val relativeKeys = mutableSetOf<String>()
 
         sources.forEach { source ->
+            var currentKey: String? = null
+            val machineId = machineIds[source]
+            val inferred = inferredKeys[source].orEmpty()
             // common logic for check key duplication and confliction
             fun MutableMap<String, String>.putTranslation(
                 key: String,
@@ -141,46 +171,54 @@ abstract class GenerateLanguageTask : DefaultTask() {
             val elapsedTime =
                 measureTime {
                     source.useLines(Charsets.UTF_8) { lines ->
-                        lines.forEach { line ->
-                            when (val s = state) {
-                                is TrMatched -> {
-                                    val matched = translationMatcher.find(line)
-                                    if (matched != null) {
-                                        val groups = matched.groups
-                                        val lang = groups["lang"]?.value
-                                        val data = groups["data"]?.value
-                                        // unreachable, Regex forces it to be non-null
-                                        checkNotNull(data) { "Regex error: didn't matched any data?!" }
-                                        // get the language map if specified, or fallback to the English map
-                                        val languageMap =
-                                            lang?.let { languageMaps.getOrPut(it) { mutableMapOf() } } ?: englishMap
-                                        languageMap.putTranslation(s.key, data.replaceColor())
-                                    } else {
-                                        state = Idle
-                                    }
+                        lines.forEachIndexed { index, line ->
+                            val header = trHeadMatcher.find(line)
+                            if (header != null || implicitTranslation.matches(line)) {
+                                val raw = requireNotNull(inferred[index + 1] ?: header?.groups?.get("key")?.value) {
+                                    "$source:${index + 1}: cannot infer #tr from this declaration or tooltip call. Specify the key explicitly."
                                 }
-
-                                is Idle -> {
-                                    val matched = trHeadMatcher.find(line)
-                                    if (matched != null) {
-                                        val groups = matched.groups
-                                        val key = groups["key"]?.value
-                                        val data = groups["data"]?.value
-                                        // unreachable, Regex forces it to be non-null
-                                        checkNotNull(key) { "Regex error: didn't matched key?!" }
-                                        // update state
-                                        state = TrMatched(key)
-                                        // store English translation if present
-                                        if (data != null) {
-                                            englishMap.putTranslation(key, data.replaceColor())
-                                        }
-                                    }
+                                val suffix = machineSuffix(raw)
+                                val key = if (suffix != null) {
+                                    require(machineId != null) { "$source: #tr $raw requires MACHINE_ID" }
+                                    require(suffix.isNotEmpty() && !suffix.startsWith('.') &&
+                                        !suffix.endsWith('.') && ".." !in suffix) { "$source: invalid #tr $raw" }
+                                    "tst.machine.$machineId.$suffix".also { relativeKeys.add(it) }
+                                } else {
+                                    raw
+                                }
+                                val location = "$source:${index + 1}"
+                                val previous = declarations.putIfAbsent(key, location)
+                                require(previous == null || key !in relativeKeys) {
+                                    "Duplicate machine translation $key in $previous and $location"
+                                }
+                                currentKey = key
+                                header?.groups?.get("data")?.value?.let { englishMap.putTranslation(key, it.replaceColor()) }
+                            } else if (currentKey != null) {
+                                val translation = translationMatcher.find(line)
+                                if (translation == null) {
+                                    currentKey = null
+                                } else {
+                                    val lang = translation.groups["lang"]?.value
+                                    val map = lang?.let { languageMaps.getOrPut(it) { mutableMapOf() } } ?: englishMap
+                                    val data = checkNotNull(translation.groups["data"]?.value)
+                                    map.putTranslation(checkNotNull(currentKey), data.replaceColor())
                                 }
                             }
                         }
                     }
                 }
             logger.info("{} elapsed for {}", elapsedTime, source.path)
+        }
+
+        // Chat resets formatting between components. Keep the color, label and separator in one literal.
+        for (key in scannerLabels) {
+            require(key in englishMap) { "Missing scanner label $key" }
+            for ((locale, map) in languageMaps) {
+                val label = map[key] ?: continue
+                val colon = map["tst.shared.structure.text_colon"] ?: englishMap.getValue("tst.shared.structure.text_colon")
+                val template = COLORS.getValue("AQUA") + label.replace("%", "%%") + colon + "%s"
+                require(map.putIfAbsent("$key.scan", template) == null) { "Duplicate scanner key $key.scan ($locale)" }
+            }
         }
     }
 

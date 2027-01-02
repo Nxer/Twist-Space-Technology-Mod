@@ -1,6 +1,5 @@
 package com.Nxer.TwistSpaceTechnology.common.machine;
 
-import static com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum.SpeedBonus_MultiplyPerTier_PhysicalFormSwitcher;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.transpose;
 import static goodgenerator.loader.Loaders.MAR_Casing;
@@ -25,19 +24,19 @@ import java.util.stream.Collectors;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.util.EnumChatFormatting;
-import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import org.jetbrains.annotations.NotNull;
 
 import com.Nxer.TwistSpaceTechnology.common.machine.MachineTexture.TSTControllerTextures;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_MultiMachineBase;
-import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.processingLogics.GTCM_ProcessingLogic;
-import com.Nxer.TwistSpaceTechnology.common.misc.OverclockType;
+import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
-import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineMessage;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
 import com.cleanroommc.modularui.drawable.UITexture;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
@@ -69,14 +68,50 @@ import gregtech.common.tileentities.machines.IDualInputInventoryWithPattern;
 @SkipGenerateDescription
 public class GT_TileEntity_PhysicalFormSwitcher extends GTCM_MultiMachineBase<GT_TileEntity_PhysicalFormSwitcher> {
 
+    // #tr name
+    // # Physical Form Switcher
+    // #zh_CN 物质形态转换器
+    public static final String MACHINE_ID = "PhysicalFormSwitcher";
+
+    public static final class Settings extends MachineSettings {
+
+        public Settings(ConfigReader reader) {
+            super(reader, MACHINE_ID);
+        }
+
+        public final float speedPerVoltageTier = speedPerVoltageTier(1f / 0.9f);
+    }
+
+    public enum Message implements MachineMessage {
+
+        // #tr
+        // # Glass Tier
+        // #zh_CN 玻璃等级
+        GLASS_TIER,
+
+        // #tr
+        // # Parallel
+        // #zh_CN 并行
+        PARALLEL,
+
+        // #tr
+        // # Recipe Time multiplier
+        // #zh_CN 配方耗时倍率
+        RECIPE_TIME_MULTIPLIER
+    }
+
+    private static Settings settings() {
+        return TstConfig.machine(Settings.class);
+    }
+
     // region Class Constructor
-    public GT_TileEntity_PhysicalFormSwitcher(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public GT_TileEntity_PhysicalFormSwitcher(int id) {
+        super(id, settings().text);
         registerTooltipCredits(ID.NXER);
     }
 
     public GT_TileEntity_PhysicalFormSwitcher(String aName) {
-        super(aName);
+        super(aName, settings().text);
     }
 
     @Override
@@ -169,7 +204,7 @@ public class GT_TileEntity_PhysicalFormSwitcher extends GTCM_MultiMachineBase<GT
             return;
         }
 
-        speedBonus = (float) Math.pow(SpeedBonus_MultiplyPerTier_PhysicalFormSwitcher, getTotalPowerTier());
+        speedBonus = (float) Math.pow(1f / settings().speedPerVoltageTier, getTotalPowerTier());
 
     }
     // endregion
@@ -177,8 +212,16 @@ public class GT_TileEntity_PhysicalFormSwitcher extends GTCM_MultiMachineBase<GT
     // region Processing Logic
     public int glassTier;
 
-    public static final UITexture[] tMachineModeIcons = new UITexture[] {
-        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_FORMING, GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_LPF_FLUID };
+    public static final UITexture[] tMachineModeIcons = {
+        // #tr mode.0
+        // # Mode: Fluid Solidifier
+        // #zh_CN 流体固化机模式
+        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_FORMING,
+
+        // #tr mode.1
+        // # Mode: Fluid Extractor
+        // #zh_CN 流体提取机模式
+        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_LPF_FLUID };
 
     @Override
     public RecipeMap<?> getRecipeMap() {
@@ -195,29 +238,8 @@ public class GT_TileEntity_PhysicalFormSwitcher extends GTCM_MultiMachineBase<GT
     }
 
     @Override
-    public int totalMachineMode() {
-        /*
-         * 0 - Fluid Solidifier
-         * 1 - Fluid Extractor
-         */
-        return 2;
-    }
-
-    @Override
     public UITexture[] getMachineModeIcons() {
         return tMachineModeIcons;
-    }
-
-    @Override
-    public String getMachineModeName() {
-        // #tr tst.machine.PhysicalFormSwitcher.mode.0
-        // # Mode: Fluid Solidifier
-        // #zh_CN 流体固化机模式
-
-        // #tr tst.machine.PhysicalFormSwitcher.mode.1
-        // # Mode: Fluid Extractor
-        // #zh_CN 流体提取机模式
-        return StatCollector.translateToLocal("tst.machine.PhysicalFormSwitcher.mode." + machineMode);
     }
 
     public int getMaxParallelRecipes() {
@@ -226,18 +248,7 @@ public class GT_TileEntity_PhysicalFormSwitcher extends GTCM_MultiMachineBase<GT
 
     @Override
     protected ProcessingLogic createProcessingLogic() {
-        return new GTCM_ProcessingLogic() {
-
-            @NotNull
-            @Override
-            public CheckRecipeResult process() {
-
-                setEuModifier(getEuModifier());
-                setSpeedBonus(getSpeedBonus());
-                setOverclockType(
-                    isEnablePerfectOverclock() ? OverclockType.PerfectOverclock : OverclockType.NormalOverclock);
-                return super.process();
-            }
+        return new MachineProcessingLogic() {
 
             @Override
             public boolean tryCachePossibleRecipesFromPattern(IDualInputInventoryWithPattern inv) {
@@ -281,17 +292,11 @@ public class GT_TileEntity_PhysicalFormSwitcher extends GTCM_MultiMachineBase<GT
     // Scanner Info
     @Override
     public String[] getInfoData() {
-        String[] origin = super.getInfoData();
-        String[] ret = new String[origin.length + 3];
-        System.arraycopy(origin, 0, ret, 0, origin.length);
-        ret[origin.length] = EnumChatFormatting.AQUA + "Glass Tier: " + EnumChatFormatting.GOLD + this.glassTier;
-        ret[origin.length + 1] = EnumChatFormatting.AQUA + "Parallel: "
-            + EnumChatFormatting.GOLD
-            + this.getMaxParallelRecipes();
-        ret[origin.length + 2] = EnumChatFormatting.AQUA + "Recipe Time multiplier: "
-            + EnumChatFormatting.GOLD
-            + this.getSpeedBonus();
-        return ret;
+        return TSTUtils.buildInfoData(super.getInfoData(), info -> {
+            info.add(Message.GLASS_TIER.scan(String.valueOf(glassTier)));
+            info.add(Message.PARALLEL.scan(String.valueOf(getMaxParallelRecipes())));
+            info.add(Message.RECIPE_TIME_MULTIPLIER.scan(String.valueOf(getSpeedBonus())));
+        });
     }
 
     // endregion
@@ -336,36 +341,37 @@ public class GT_TileEntity_PhysicalFormSwitcher extends GTCM_MultiMachineBase<GT
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        final TSTMultiblockTooltipBuilder tt = new TSTMultiblockTooltipBuilder();
+        var cfg = settings();
         // spotless:off
-        // #tr tst.machine.PhysicalFormSwitcher.tooltip.machine_type
-        // # Fluid Solidifier | Fluid Extractor
-        // #zh_CN 流体固化器 | 流体提取机
-        tt.addMachineType(TSTUtils.tr("tst.machine.PhysicalFormSwitcher.tooltip.machine_type"))
-            // #tr tst.machine.PhysicalFormSwitcher.tooltip.info.01
+        return cfg.tooltip()
+            // #tr
+            // # Fluid Solidifier | Fluid Extractor
+            // #zh_CN 流体固化器 | 流体提取机
+            .addMachineType()
+            // #tr
             // # Controller block for the Physical Form Switcher
             // #zh_CN 物质形态转换器的控制器方块
-            .addInfo(TSTUtils.tr("tst.machine.PhysicalFormSwitcher.tooltip.info.01"))
-            // #tr tst.machine.PhysicalFormSwitcher.tooltip.info.02
+            .addControllerInfo()
+            // #tr
             // # {\YELLOW}Forming Master !
             // #zh_CN {\YELLOW}体态多端！
-            .addInfo(TSTUtils.tr("tst.machine.PhysicalFormSwitcher.tooltip.info.02"))
-            // #tr tst.machine.PhysicalFormSwitcher.tooltip.info.03
+            .addInfo(1)
+            // #tr
             // # The ultimate method of melt operation.
             // #zh_CN 熔体操作的最终手段.
-            .addInfo(TSTUtils.tr("tst.machine.PhysicalFormSwitcher.tooltip.info.03"))
-            // #tr tst.machine.PhysicalFormSwitcher.tooltip.info.04
+            .addInfo(2)
+            // #tr
             // # Has parallel equivalent to Perfect Overclock.
             // #zh_CN 拥有与无损超频等效的并行(但有损超频).
-            .addInfo(TSTUtils.tr("tst.machine.PhysicalFormSwitcher.tooltip.info.04"))
-            // #tr tst.machine.PhysicalFormSwitcher.tooltip.info.05
-            // # Additional {\RED}10%{\GRAY} reduction in time per Voltage Tier, multiplication calculus.
-            // #zh_CN 电压每提高1级, 额外降低{\RED}10%{\GRAY}配方耗时, 叠乘计算.
-            .addInfo(TSTUtils.tr("tst.machine.PhysicalFormSwitcher.tooltip.info.05"))
-            // #tr tst.machine.PhysicalFormSwitcher.tooltip.info.06
+            .addInfo(3)
+            // #tr
+            // # Additional {\RED}%s{\GRAY} reduction in time per Voltage Tier, multiplication calculus.
+            // #zh_CN 电压每提高1级, 额外降低{\RED}%s{\GRAY}配方耗时, 叠乘计算.
+            .addInfo(4, MachineText.durationReduction(cfg.speedPerVoltageTier))
+            // #tr
             // # The Glass Tier limit the recipe voltage tier.
             // #zh_CN 玻璃等级限制可执行配方等级.
-            .addInfo(TSTUtils.tr("tst.machine.PhysicalFormSwitcher.tooltip.info.06"))
+            .addInfo(5)
             .beginStructureBlock(shape)
             .addInputHatch(TSTSharedLocalization.Structure.textAnyCasing, 1)
             .addOutputHatch(TSTSharedLocalization.Structure.textAnyCasing, 1)
@@ -374,7 +380,6 @@ public class GT_TileEntity_PhysicalFormSwitcher extends GTCM_MultiMachineBase<GT
             .addEnergyHatch(TSTSharedLocalization.Structure.textAnyCasing, 1)
             .toolTipFinisher();
         // spotless:on
-        return tt;
     }
 
     // endregion

@@ -1,12 +1,12 @@
 package com.Nxer.TwistSpaceTechnology.common.machine.singleBlock.hatch;
 
-import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.MachineTooltip.Mark_TwistSpaceTechnology_TecTech;
+import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.MachineTooltip.tecTechMark;
 
 import net.minecraftforge.common.util.ForgeDirection;
 
 import com.Nxer.TwistSpaceTechnology.system.WirelessDataNetWork.WirelessDataPacket;
-import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTTooltipCredit;
 
 import gregtech.api.interfaces.ITexture;
@@ -18,8 +18,14 @@ import tectech.thing.metaTileEntity.hatch.MTEHatchDataOutput;
 @SkipGenerateDescription
 public class GT_Hatch_WirelessData_output extends MTEHatchDataOutput implements TSTTooltipCredit {
 
-    public GT_Hatch_WirelessData_output(int aID, String aName, String aNameRegional, int aTier) {
-        super(aID, aName, aNameRegional, aTier);
+    // #tr name
+    // # Wireless Optical Master Connector
+    // #zh_CN 无线主光学接口
+    public static final String MACHINE_ID = "WirelessDataOutputHatch";
+    private static final MachineText TEXT = new MachineText(MACHINE_ID);
+
+    public GT_Hatch_WirelessData_output(int id, int tier) {
+        super(id, TEXT.registrationName(), TEXT.tr("name"), tier);
         registerTooltipCredits(ID.SHORDINGER);
 
     }
@@ -63,18 +69,13 @@ public class GT_Hatch_WirelessData_output extends MTEHatchDataOutput implements 
         }
     }
 
-    private static String[] tooltips;
-
     @Override
     public String[] getDescription() {
-        if (tooltips == null) {
-            tooltips = new String[] { Mark_TwistSpaceTechnology_TecTech,
-                // #tr tst.machine.WirelessDataOutputHatch.tooltip.info.01
-                // # Wireless Quantum Data Output for Multiblocks
-                // #zh_CN 多方块机器无线数据输出
-                TSTUtils.tr("tst.machine.WirelessDataOutputHatch.tooltip.info.01") };
-        }
-        return tooltips;
+        return new String[] { tecTechMark(),
+            // #tr
+            // # Wireless Quantum Data Output for Multiblocks
+            // #zh_CN 多方块机器无线数据输出
+            TEXT.info(1) };
     }
 
 }

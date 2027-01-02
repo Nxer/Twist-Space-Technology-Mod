@@ -40,11 +40,11 @@ import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_Mul
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.processingLogics.GTCM_ProcessingLogic;
 import com.Nxer.TwistSpaceTechnology.common.material.MaterialPool;
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.GTCMRecipe;
-import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
+import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
-import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
-import com.cleanroommc.modularui.drawable.UITexture;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
@@ -69,14 +69,30 @@ import tectech.thing.block.BlockGodforgeGlass;
 @SkipGenerateDescription
 public class TST_SuperWaterPurifier extends GTCM_MultiMachineBase<TST_SuperWaterPurifier> {
 
+    // #tr name
+    // # Super Water Purifier
+    // #zh_CN 超净水生成器
+    public static final String MACHINE_ID = "SuperWaterPurifier";
+
+    public static final class Settings extends MachineSettings {
+
+        public Settings(ConfigReader reader) {
+            super(reader, MACHINE_ID);
+        }
+    }
+
+    private static Settings settings() {
+        return TstConfig.machine(Settings.class);
+    }
+
     // region Class Constructor
-    public TST_SuperWaterPurifier(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public TST_SuperWaterPurifier(int id) {
+        super(id, settings().text);
         registerTooltipCredits(ID.EVGEN_WAR_GOLD);
     }
 
     public TST_SuperWaterPurifier(String aName) {
-        super(aName);
+        super(aName, settings().text);
     }
 
     @Override
@@ -180,11 +196,6 @@ public class TST_SuperWaterPurifier extends GTCM_MultiMachineBase<TST_SuperWater
     @Override
     public RecipeMap<?> getRecipeMap() {
         return GTCMRecipe.SuperWaterPurifierVisualRecipeMap;
-    }
-
-    @Override
-    public UITexture[] getMachineModeIcons() {
-        return new UITexture[0];
     }
 
     @Override
@@ -329,38 +340,38 @@ public class TST_SuperWaterPurifier extends GTCM_MultiMachineBase<TST_SuperWater
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        final TSTMultiblockTooltipBuilder tt = new TSTMultiblockTooltipBuilder();
-        // spotless:off
-        // #tr tst.machine.SuperWaterPurifier.tooltip.machine_type
-        // # Perfect Water Creator
-        // #zh_CN 完美水体制造器
-        tt.addMachineType(TSTUtils.tr("tst.machine.SuperWaterPurifier.tooltip.machine_type"))
-            // #tr tst.machine.SuperWaterPurifier.tooltip.info.01
+        var cfg = settings();
+        return cfg.tooltip()
+            // spotless:off
+            // #tr
+            // # Perfect Water Creator
+            // #zh_CN 完美水体制造器
+            .addMachineType()
+            // #tr
             // # Per cycle, it produces§4 3§7 or§4 6 (Concentrated UU) §7randomly selected liquids from the list,{\SPACE}
             // #zh_CN 每次运行从产出列表中抽§4 3 或 6(浓缩UU) §7份产物输出
-            .addInfo(TSTUtils.tr("tst.machine.SuperWaterPurifier.tooltip.info.01"))
-            // #tr tst.machine.SuperWaterPurifier.tooltip.info.02
+            .addInfo(1)
+            // #tr
             // # Water Grade has a§4 12% §7chance each
             // #zh_CN 每级水有 12% 概率
-            .addInfo(TSTUtils.tr("tst.machine.SuperWaterPurifier.tooltip.info.02"))
-            // #tr tst.machine.SuperWaterPurifier.tooltip.info.03
+            .addInfo(2)
+            // #tr
             // # Stable Baryonic Matter has a§4 4% §7chance
             // #zh_CN 稳定重子物质有 4% 概率
-            .addInfo(TSTUtils.tr("tst.machine.SuperWaterPurifier.tooltip.info.03"))
-            // #tr tst.machine.SuperWaterPurifier.tooltip.info.04
+            .addInfo(3)
+            // #tr
             // # Maximum of§b 2,000,000 §7parallels
             // #zh_CN 最大 2,000,000 并行
-            .addInfo(TSTUtils.tr("tst.machine.SuperWaterPurifier.tooltip.info.04"))
-            // #tr tst.machine.SuperWaterPurifier.tooltip.info.05
+            .addInfo(4)
+            // #tr
             // # Each parallel requires 1 UMV amp
             // #zh_CN 每并行耗电 1A UMV
-            .addInfo(TSTUtils.tr("tst.machine.SuperWaterPurifier.tooltip.info.05"))
+            .addInfo(5)
             .beginStructureBlock(shape)
             .addInputHatch(TSTSharedLocalization.Structure.textUseBlueprint, 1)
             .addDynamoHatch(TSTSharedLocalization.Structure.textUseBlueprint, 1)
             .toolTipFinisher();
         // spotless:on
-        return tt;
     }
 
     // endregion

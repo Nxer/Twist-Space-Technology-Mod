@@ -9,6 +9,7 @@ import static gregtech.api.metatileentity.BaseTileEntity.BUTTON_FEATURE_ENABLED_
 import net.minecraft.util.StatCollector;
 
 import com.Nxer.TwistSpaceTechnology.common.machine.GeneratorMultis.GTCM_LightningSpire;
+import com.Nxer.TwistSpaceTechnology.common.machine.GeneratorMultis.GTCM_LightningSpire.Message;
 import com.cleanroommc.modularui.api.drawable.IKey;
 import com.cleanroommc.modularui.api.widget.IWidget;
 import com.cleanroommc.modularui.drawable.UITexture;
@@ -113,41 +114,31 @@ public class TST_Gui_LightningSpire extends TST_Gui<GTCM_LightningSpire> {
         return new ToggleButton().value(enableLightningButtonSyncer)
             .overlay(POWER_PANEL_ICON)
             .tooltipBuilder(t -> {
-                t.addLine(IKey.lang("tst.machine.LightningSpire.gui.enable_lightning"));
+                t.addLine(IKey.dynamic(Message.LIGHTNING_SWITCH::tr));
                 t.addLine(
                     IKey.lang(
                         enableLightningButtonSyncer.getValue() ? BUTTON_FEATURE_ENABLED_TOOLTIP
                             : BUTTON_FEATURE_DISABLED_TOOLTIP));
             });
-        // #tr tst.machine.LightningSpire.gui.enable_lightning
-        // # Lightning animation switch
-        // #zh_CN 闪电动画特效开关
     }
 
     protected IWidget createOutputtingRodsButton(PanelSyncManager syncManager) {
         return new ToggleButton().value(syncManager.findSyncHandler("outputtingRodsButton", BooleanSyncValue.class))
             .overlay(GTGuiTextures.OVERLAY_BUTTON_INPUT_FROM_OUTPUT_SIDE)
-            .tooltipBuilder(t -> { t.addLine(IKey.lang("tst.machine.LightningSpire.gui.outputting_rods")); });
-        // #tr tst.machine.LightningSpire.gui.outputting_rods
-        // # Output all the Lightning Rods stored in machine
-        // #zh_CN 输出机器内全部避雷针
+            .tooltipBuilder(t -> { t.addLine(IKey.dynamic(Message.OUTPUTTING_RODS::tr)); });
     }
 
     @Override
     protected ListWidget<IWidget, ?> createTerminalTextWidget(PanelSyncManager syncManager, ModularPanel parent) {
 
         IntSyncValue getRodsSyncValue = syncManager.findSyncHandler("getRods", IntSyncValue.class);
-        // #tr tst.machine.LightningSpire.gui.lightning_rod_amount
-        // # Lightning Rod :
-        // #zh_CN 避雷针数量:
-        return super.createTerminalTextWidget(syncManager, parent)
-            .child(
-                IKey.lang("tst.machine.LightningSpire.gui.lightning_rod_amount")
-                    .color(Color.WHITE.main)
-                    .asWidget()
-                    .textAlign(Alignment.CenterLeft)
-                    .marginBottom(2)
-                    .fullWidth())
+        return super.createTerminalTextWidget(syncManager, parent).child(
+            IKey.dynamic(Message.LIGHTNING_ROD_AMOUNT::tr)
+                .color(Color.WHITE.main)
+                .asWidget()
+                .textAlign(Alignment.CenterLeft)
+                .marginBottom(2)
+                .fullWidth())
             .child(
                 IKey.dynamic(() -> String.valueOf(getRodsSyncValue.getValue()))
                     .color(Color.WHITE.main)

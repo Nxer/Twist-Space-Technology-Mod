@@ -8,7 +8,7 @@ import net.minecraft.item.ItemStack;
 import com.Nxer.TwistSpaceTechnology.common.item.ItemBottledChaosCredential;
 import com.Nxer.TwistSpaceTechnology.common.item.ItemBottledChaosMachineModule;
 import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.bottledChaos.machine.BottledChaosStructurePackaging;
-import com.Nxer.TwistSpaceTechnology.config.Config;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 import com.Nxer.TwistSpaceTechnology.recipe.machineRecipe.expanded.BottledChaosRecipes.BottledChaosCredentialRecipes;
 import com.Nxer.TwistSpaceTechnology.recipe.machineRecipe.expanded.BottledChaosRecipes.BottledChaosRecipeResources;
 import com.Nxer.TwistSpaceTechnology.recipe.machineRecipe.expanded.BottledChaosRecipes.BottledChaosRecipeResources.CredentialModel;
@@ -224,7 +224,8 @@ public final class BottledChaosCrafting {
                 }
                 hasCredential = true;
             } else {
-                sourceMask = Config.BottledChaosEasySkip ? BottledChaosRecipeResources.getRouteMaskForMarker(source)
+                sourceMask = TstConfig.recipes().bottledChaos.markerInjection
+                    ? BottledChaosRecipeResources.getRouteMaskForMarker(source)
                     : 0;
                 sourceWeight = 0;
                 if (sourceMask == 0 || targetRouteMask != 0 || hasCredential) {

@@ -6,10 +6,19 @@ import java.util.Collections;
 import net.minecraft.nbt.NBTTagCompound;
 
 import com.Nxer.TwistSpaceTechnology.common.misc.OverclockType;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.google.common.collect.ImmutableList;
 
 public abstract class MultiExecutionCoreMachineSupportAllModuleBase<T extends MultiExecutionCoreMachineSupportAllModuleBase<T>>
     extends MultiExecutionCoreMachineBase<T> implements IModularizedMachine.ISupportAllModularHatches {
+
+    protected MultiExecutionCoreMachineSupportAllModuleBase(int id, MachineText text) {
+        super(id, text);
+    }
+
+    protected MultiExecutionCoreMachineSupportAllModuleBase(String name, MachineText text) {
+        super(name, text);
+    }
 
     public MultiExecutionCoreMachineSupportAllModuleBase(int aID, String aName, String aNameRegional) {
         super(aID, aName, aNameRegional);

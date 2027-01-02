@@ -13,8 +13,8 @@ import net.minecraftforge.common.util.ForgeDirection;
 
 import com.Nxer.TwistSpaceTechnology.common.GTCMItemList;
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_MegaCraftingCenter;
-import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTTooltipCredit;
 import com.google.common.collect.ImmutableList;
 
@@ -50,28 +50,17 @@ import gregtech.api.render.TextureFactory;
 public class TST_PatternAccessHatch extends MTEHatch
     implements IGridProxyable, ICellContainer, IMEInventoryHandler<AEItemStack>, IPowerChannelState, TSTTooltipCredit {
 
+    // #tr name
+    // # Pattern Access Hatch
+    // #zh_CN 样板访问仓
+    public static final String MACHINE_ID = "PatternAccessHatch";
+    private static final MachineText TEXT = new MachineText(MACHINE_ID);
+
     private TST_MegaCraftingCenter controller;
     private AENetworkProxy gridProxy;
-    private static final String[] DESC = new String[] {
-        // #tr tst.machine.PatternAccessHatch.tooltip.info.01
-        // # Access Hatch for Extreme Crafting Center
-        // #zh_CN 梦魇工业合成中心的访问仓
-        TSTUtils.tr("tst.machine.PatternAccessHatch.tooltip.info.01"),
-        // #tr tst.machine.PatternAccessHatch.tooltip.info.02
-        // # Connect to ME net to access patterns stored in Extreme Crafting Center.
-        // #zh_CN 连接ME网络以访问梦魇工业合成中心存储的样板
-        TSTUtils.tr("tst.machine.PatternAccessHatch.tooltip.info.02"),
-        // #tr tst.machine.PatternAccessHatch.tooltip.info.03
-        // # Extreme Crafting Center can only accept 1 Pattern Access Hatch at maximum.
-        // #zh_CN 梦魇工业合成中心最多接受一个样板访问仓
-        TSTUtils.tr("tst.machine.PatternAccessHatch.tooltip.info.03"),
-        // #tr tst.machine.PatternAccessHatch.tooltip.info.04
-        // # Invalid items or duplicated patterns will be rejected.
-        // #zh_CN 错误或重复的样板不会由此输入
-        TSTUtils.tr("tst.machine.PatternAccessHatch.tooltip.info.04") };
 
-    public TST_PatternAccessHatch(int aID, String aName, String aNameRegional, int aTier) {
-        super(aID, aName, aNameRegional, aTier, 0, "");
+    public TST_PatternAccessHatch(int id, int tier) {
+        super(id, TEXT.registrationName(), TEXT.tr("name"), tier, 0, (String[]) null);
         registerTooltipCredits(ID.REOBF);
     }
 
@@ -80,8 +69,24 @@ public class TST_PatternAccessHatch extends MTEHatch
     }
 
     @Override
-    public synchronized String[] getDescription() {
-        return DESC;
+    public String[] getDescription() {
+        return new String[] {
+            // #tr
+            // # Access Hatch for Extreme Crafting Center
+            // #zh_CN 梦魇工业合成中心的访问仓
+            TEXT.info(1),
+            // #tr
+            // # Connect to ME net to access patterns stored in Extreme Crafting Center.
+            // #zh_CN 连接ME网络以访问梦魇工业合成中心存储的样板
+            TEXT.info(2),
+            // #tr
+            // # Extreme Crafting Center can only accept 1 Pattern Access Hatch at maximum.
+            // #zh_CN 梦魇工业合成中心最多接受一个样板访问仓
+            TEXT.info(3),
+            // #tr
+            // # Invalid items or duplicated patterns will be rejected.
+            // #zh_CN 错误或重复的样板不会由此输入
+            TEXT.info(4) };
     }
 
     public void bind(TST_MegaCraftingCenter controller) {

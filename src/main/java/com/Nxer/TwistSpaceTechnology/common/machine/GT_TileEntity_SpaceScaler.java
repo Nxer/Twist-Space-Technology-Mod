@@ -1,8 +1,5 @@
 package com.Nxer.TwistSpaceTechnology.common.machine;
 
-import static com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum.Multiplier_ExtraOutputsPerFieldTier_SpaceScaler;
-import static com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum.SpeedMultiplier_BeyondTier2Block_SpaceScaler;
-import static com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum.SpeedMultiplier_Tier1Block_SpaceScaler;
 import static com.Nxer.TwistSpaceTechnology.common.misc.StructureErrorDefs.SimpleStructureErrors.internal_structure_issue;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlocksTiered;
@@ -29,8 +26,6 @@ import java.util.List;
 import net.minecraft.block.Block;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.util.EnumChatFormatting;
-import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import org.apache.commons.lang3.tuple.Pair;
@@ -41,9 +36,12 @@ import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_Mul
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_MultiMachineBase.ModeFilter;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.processingLogics.GTCM_ProcessingLogic;
 import com.Nxer.TwistSpaceTechnology.common.misc.OverclockType;
+import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
-import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineMessage;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
 import com.cleanroommc.modularui.drawable.UITexture;
 import com.google.common.collect.ImmutableList;
@@ -75,14 +73,57 @@ import tectech.thing.block.BlockQuantumGlass;
 public class GT_TileEntity_SpaceScaler extends GTCM_MultiMachineBase<GT_TileEntity_SpaceScaler>
     implements IConstructable, ISurvivalConstructable, ModeFilter {
 
+    // #tr name
+    // # Space Scaler
+    // #zh_CN 空间缩放仪
+    public static final String MACHINE_ID = "SpaceScaler";
+
+    public static final class Settings extends MachineSettings {
+
+        public Settings(ConfigReader reader) {
+            super(reader, MACHINE_ID);
+        }
+
+        public final int extraOutputsPerFieldTier = integer(
+            "extraOutputsPerFieldTier",
+            4,
+            1,
+            64,
+            "Extra output multiplier per field tier | 每级力场额外产出倍率");
+        public final int tier1Speed = integer("tier1Speed", 1, 1, 64, "Tier 1 speed multiplier | 一级速度倍率");
+        public final int higherTierSpeed = integer(
+            "higherTierSpeed",
+            10,
+            1,
+            64,
+            "Higher tier speed multiplier | 高级速度倍率");
+    }
+
+    public enum Message implements MachineMessage {
+
+        // #tr
+        // # Mode
+        // #zh_CN 模式
+        MODE,
+
+        // #tr
+        // # Field generator tier
+        // #zh_CN 力场发生器等级
+        FIELD_GENERATOR_TIER
+    }
+
+    private static Settings settings() {
+        return TstConfig.machine(Settings.class);
+    }
+
     // region Class Constructor
-    public GT_TileEntity_SpaceScaler(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public GT_TileEntity_SpaceScaler(int id) {
+        super(id, settings().text);
         registerTooltipCredits(ID.NXER);
     }
 
     public GT_TileEntity_SpaceScaler(String aName) {
-        super(aName);
+        super(aName, settings().text);
     }
 
     @Override
@@ -216,7 +257,7 @@ public class GT_TileEntity_SpaceScaler extends GTCM_MultiMachineBase<GT_TileEnti
             errors.add(internal_structure_issue);
             return;
         }
-        multiplier = 1 + Multiplier_ExtraOutputsPerFieldTier_SpaceScaler * Math.max(0, fieldGeneratorTier - 3);
+        multiplier = 1 + settings().extraOutputsPerFieldTier * Math.max(0, fieldGeneratorTier - 3);
     }
     // endregion
 
@@ -224,9 +265,30 @@ public class GT_TileEntity_SpaceScaler extends GTCM_MultiMachineBase<GT_TileEnti
     private int fieldGeneratorTier = -1;
     private int multiplier = 1;
 
-    public static final UITexture[] tMachineModeIcons = new UITexture[] {
-        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_COMPRESSING, GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_LPF_FLUID,
-        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_SEPARATOR, GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_PACKAGER,
+    public static final UITexture[] tMachineModeIcons = {
+        // #tr mode.0
+        // # Mode: Compressor
+        // #zh_CN 压缩机模式
+        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_COMPRESSING,
+
+        // #tr mode.1
+        // # Mode: Extractor
+        // #zh_CN 提取机模式
+        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_LPF_FLUID,
+
+        // #tr mode.2
+        // # Mode: Particle Collider
+        // #zh_CN 粒子对撞机模式
+        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_SEPARATOR,
+
+        // #tr mode.3
+        // # Mode: Electric Implosion Compressor
+        // #zh_CN 电动聚爆压缩机模式
+        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_PACKAGER,
+
+        // #tr mode.4
+        // # Mode: Neutronium Compressor
+        // #zh_CN 中子压缩机模式
         GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_SINGULARITY };
 
     @Override
@@ -267,44 +329,8 @@ public class GT_TileEntity_SpaceScaler extends GTCM_MultiMachineBase<GT_TileEnti
     }
 
     @Override
-    public int totalMachineMode() {
-        /*
-         * 0 - Compressor
-         * 1 - Extractor
-         * 2 - Particle Collider
-         * 3 - Electric Implosion Compressor
-         * 4 - Neutronium Compressor
-         */
-        return 5;
-    }
-
-    @Override
     public UITexture[] getMachineModeIcons() {
         return tMachineModeIcons;
-    }
-
-    @Override
-    public String getMachineModeName() {
-        // #tr tst.machine.SpaceScaler.mode.0
-        // # Mode: Compressor
-        // #zh_CN 压缩机模式
-
-        // #tr tst.machine.SpaceScaler.mode.1
-        // # Mode: Extractor
-        // #zh_CN 提取机模式
-
-        // #tr tst.machine.SpaceScaler.mode.2
-        // # Mode: Particle Collider
-        // #zh_CN 粒子对撞机模式
-
-        // #tr tst.machine.SpaceScaler.mode.3
-        // # Mode: Electric Implosion Compressor
-        // #zh_CN 电动聚爆压缩机模式
-
-        // #tr tst.machine.SpaceScaler.mode.4
-        // # Mode: Neutronium Compressor
-        // #zh_CN 中子压缩机模式
-        return StatCollector.translateToLocal("tst.machine.SpaceScaler.mode." + machineMode);
     }
 
     public int getMaxParallelRecipes() {
@@ -312,8 +338,7 @@ public class GT_TileEntity_SpaceScaler extends GTCM_MultiMachineBase<GT_TileEnti
     }
 
     public float getSpeedBonus() {
-        return 1F / (this.fieldGeneratorTier < 2 ? SpeedMultiplier_Tier1Block_SpaceScaler
-            : SpeedMultiplier_BeyondTier2Block_SpaceScaler);
+        return 1F / (this.fieldGeneratorTier < 2 ? settings().tier1Speed : settings().higherTierSpeed);
     }
 
     @Override
@@ -379,14 +404,10 @@ public class GT_TileEntity_SpaceScaler extends GTCM_MultiMachineBase<GT_TileEnti
 
     @Override
     public String[] getInfoData() {
-        String[] origin = super.getInfoData();
-        String[] ret = new String[origin.length + 2];
-        System.arraycopy(origin, 0, ret, 0, origin.length);
-        ret[origin.length] = EnumChatFormatting.AQUA + "Mode: " + EnumChatFormatting.GOLD + machineMode;
-        ret[origin.length + 1] = EnumChatFormatting.AQUA + "fieldGeneratorTier: "
-            + EnumChatFormatting.GOLD
-            + this.fieldGeneratorTier;
-        return ret;
+        return TSTUtils.buildInfoData(super.getInfoData(), info -> {
+            info.add(Message.MODE.scan(String.valueOf(machineMode)));
+            info.add(Message.FIELD_GENERATOR_TIER.scan(String.valueOf(fieldGeneratorTier)));
+        });
     }
 
     // endregion
@@ -437,52 +458,53 @@ public class GT_TileEntity_SpaceScaler extends GTCM_MultiMachineBase<GT_TileEnti
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        final TSTMultiblockTooltipBuilder tt = new TSTMultiblockTooltipBuilder();
-        // spotless:off
-        // #tr tst.machine.SpaceScaler.tooltip.machine_type
-        // # Compressor | Extractor | Particle Collider | Electric Implosion Compressor | Neutronium Compressor
-        // #zh_CN 压缩机 | 提取机 | 粒子对撞机 | 电动聚爆压缩机 | 中子态素压缩机
-        tt.addMachineType(TSTUtils.tr("tst.machine.SpaceScaler.tooltip.machine_type"))
-            // #tr tst.machine.SpaceScaler.tooltip.info.01
+        var cfg = settings();
+        return cfg.tooltip()
+            // spotless:off
+            // #tr
+            // # Compressor | Extractor | Particle Collider | Electric Implosion Compressor | Neutronium Compressor
+            // #zh_CN 压缩机 | 提取机 | 粒子对撞机 | 电动聚爆压缩机 | 中子态素压缩机
+            .addMachineType()
+            // #tr
             // # Controller block for the Space Scaler
             // #zh_CN 空间缩放仪的控制器方块
-            .addInfo(TSTUtils.tr("tst.machine.SpaceScaler.tooltip.info.01"))
-            // #tr tst.machine.SpaceScaler.tooltip.info.02
+            .addControllerInfo()
+            // #tr
             // # {\AQUA} First Look Space Technology.
             // #zh_CN {\AQUA}初见空间科技.
-            .addInfo(TSTUtils.tr("tst.machine.SpaceScaler.tooltip.info.02"))
-            // #tr tst.machine.SpaceScaler.tooltip.info.03
+            .addInfo(1)
+            // #tr
             // # Another method to operate matter.
             // #zh_CN 操作物质的另一种方式.
-            .addInfo(TSTUtils.tr("tst.machine.SpaceScaler.tooltip.info.03"))
-            // #tr tst.machine.SpaceScaler.tooltip.info.04
+            .addInfo(2)
+            // #tr
             // # Only if the space is manageable...
             // #zh_CN 前提是空间是可控的 ...
-            .addInfo(TSTUtils.tr("tst.machine.SpaceScaler.tooltip.info.04"))
-            // #tr tst.machine.SpaceScaler.tooltip.info.05
-            // # Has parallel equivalent to Perfect Overclock.
-            // #zh_CN 拥有与无损超频等效的并行(但有损超频).
-            .addInfo(TSTUtils.tr("tst.machine.SpaceScaler.tooltip.info.05"))
-            // #tr tst.machine.SpaceScaler.tooltip.info.06
-            // # If use Ultimate Containment Field Generator, enable {\RED}10x{\GRAY} speed multiplier.
-            // #zh_CN 如果换装终极遏制场发生器, 获得{\RED}10x{\GRAY}倍速.
-            .addInfo(TSTUtils.tr("tst.machine.SpaceScaler.tooltip.info.06"))
-            // #tr tst.machine.SpaceScaler.tooltip.info.07
+            .addInfo(3)
+            // #tr
+            // # Unlimited parallel processing. T1 uses standard overclocking at {\RED}%sx{\GRAY} speed.
+            // #zh_CN 无限并行. T1 力场发生器使用普通超频, 速度为{\RED}%sx{\GRAY}.
+            .addInfo(4, cfg.tier1Speed)
+            // #tr
+            // # Ultimate Containment Field Generators (T2+) enable {\RED}perfect overclocking{\GRAY} at {\RED}%sx{\GRAY} speed.
+            // #zh_CN 终极遏制场发生器及以上 (T2+) 启用{\RED}无损超频{\GRAY}, 速度为{\RED}%sx{\GRAY}.
+            .addInfo(5, cfg.higherTierSpeed)
+            // #tr
             // # Crude Stabilisation Field Generator block+ allowed machine Particle Collider Mode.
             // #zh_CN 粗制稳定力场发生器等级+允许使用粒子对撞机模式.
-            .addInfo(TSTUtils.tr("tst.machine.SpaceScaler.tooltip.info.07"))
-            // #tr tst.machine.SpaceScaler.tooltip.info.08
+            .addInfo(6)
+            // #tr
             // # Gallifreyan Stabilisation Field Generator block enables Electric Implosion Compressor & Neutronium Compressor mode.
             // #zh_CN 鸿蒙稳定力场发生器等级允许使用电动聚爆压缩机模式和中子态素压缩机模式.
-            .addInfo(TSTUtils.tr("tst.machine.SpaceScaler.tooltip.info.08"))
-            // #tr tst.machine.SpaceScaler.tooltip.info.09
+            .addInfo(7)
+            // #tr
             // # In Particle Collider mode, higher tier has more output.
             // #zh_CN 粒子对撞机模式下, 高级方块带来额外产出.
-            .addInfo(TSTUtils.tr("tst.machine.SpaceScaler.tooltip.info.09"))
-            // #tr tst.machine.SpaceScaler.tooltip.info.10
+            .addInfo(8)
+            // #tr
             // # T2 block unlock HIP Unit limitation, T3 block unlock Stabilized Black Hole limitation.
             // #zh_CN 2级方块解锁HIP单元限制, 3级解锁稳定黑洞限制.
-            .addInfo(TSTUtils.tr("tst.machine.SpaceScaler.tooltip.info.10"))
+            .addInfo(9)
             .addInfo(TSTSharedLocalization.MachineTooltip.textScrewdriverChangeMode)
             .beginStructureBlock(shapeMain)
             .addInputHatch(TSTSharedLocalization.Structure.textUseBlueprint, 1)
@@ -492,7 +514,6 @@ public class GT_TileEntity_SpaceScaler extends GTCM_MultiMachineBase<GT_TileEnti
             .addEnergyHatch(TSTSharedLocalization.Structure.textUseBlueprint, 2)
             .toolTipFinisher();
         // spotless:on
-        return tt;
     }
 
     // endregion

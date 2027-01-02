@@ -1,6 +1,8 @@
 package com.Nxer.TwistSpaceTechnology.common.machine.singleBlock.hatch;
 
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_DATA_ACCESS;
+import static gregtech.api.enums.VoltageIndex.IV;
+import static gregtech.api.enums.VoltageIndex.UV;
 
 import java.util.HashSet;
 
@@ -9,9 +11,9 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraftforge.common.util.ForgeDirection;
 
-import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.rewrites.TST_ItemID;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTTooltipCredit;
 import com.gtnewhorizons.modularui.api.screen.ModularWindow;
 import com.gtnewhorizons.modularui.api.screen.UIBuildContext;
@@ -30,39 +32,60 @@ import gregtech.api.render.TextureFactory;
 @SkipGenerateDescription
 public class TST_CircuitImprintHatch extends MTEHatch implements IAddUIWidgets, TSTTooltipCredit {
 
+    public static final String MACHINE_ID = "CircuitImprintHatch";
+    private static final MachineText TEXT = new MachineText(MACHINE_ID);
+
+    // #tr tier.1.name
+    // # Imprint Circuit Hatch T1
+    // #zh_CN 压印电路仓T1
+
+    // #tr tier.2.name
+    // # Imprint Circuit Hatch T2
+    // #zh_CN 压印电路仓T2
+
     private int timeout = 4;
     public HashSet<TST_ItemID> circuitType = new HashSet<>();
 
-    public TST_CircuitImprintHatch(int aID, String aName, String aNameRegional, int aTier) {
-        super(
-            aID,
-            aName,
-            aNameRegional,
-            aTier,
-            aTier > 5 ? 16 : 4,
-            // spotless:off
-            // #tr tst.machine.CircuitImprintHatch.tooltip.info.01
-            // # Extra imprint circuit input for TST Advanced Circuit Assembly Line
-            // #zh_CN TST进阶电路装配线的额外压印电路输入
+    private static int imprintTier(int tier) {
+        return switch (tier) {
+            case IV -> 1;
+            case UV -> 2;
+            default -> throw new IllegalArgumentException("Unsupported circuit imprint hatch tier " + tier);
+        };
+    }
 
-            // #tr tst.machine.CircuitImprintHatch.tooltip.info.02
-            // # Adds
-            // #zh_CN 为压印电路增加
+    private static int slotCount(int tier) {
+        return tier > IV ? 16 : 4;
+    }
 
-            // #tr tst.machine.CircuitImprintHatch.tooltip.info.03
-            // # extra slots for imprint circuits
-            // #zh_CN 个额外插槽
-            // spotless:on
-            new String[] { TSTUtils.tr("tst.machine.CircuitImprintHatch.tooltip.info.01"),
-                TSTUtils.tr("tst.machine.CircuitImprintHatch.tooltip.info.02") + " "
-                    + (aTier > 5 ? 16 : 4)
-                    + " "
-                    + TSTUtils.tr("tst.machine.CircuitImprintHatch.tooltip.info.03") });
+    public TST_CircuitImprintHatch(int id, int tier) {
+        this(id, tier, imprintTier(tier), slotCount(tier));
+    }
+
+    private TST_CircuitImprintHatch(int id, int tier, int number, int slots) {
+        super(id, TEXT.registrationName() + "T" + number, TEXT.tierName(number), tier, slots, (String[]) null);
         registerTooltipCredits(ID.GODERIUM);
     }
 
     public TST_CircuitImprintHatch(String aName, int aTier, String[] aDescription, ITexture[][][] aTextures) {
-        super(aName, aTier, aTier > 5 ? 16 : 4, aDescription, aTextures);
+        super(aName, aTier, slotCount(aTier), aDescription, aTextures);
+    }
+
+    @Override
+    public String[] getDescription() {
+        return new String[] {
+            // #tr
+            // # Extra imprint circuit input for TST Advanced Circuit Assembly Line
+            // #zh_CN TST进阶电路装配线的额外压印电路输入
+            TEXT.info(1),
+            // #tr
+            // # Adds
+            // #zh_CN 为压印电路增加
+            TEXT.info(2) + " " + mInventory.length + " "
+            // #tr
+            // # extra slots for imprint circuits
+            // #zh_CN 个额外插槽
+                + TEXT.info(3) };
     }
 
     @Override
@@ -104,13 +127,13 @@ public class TST_CircuitImprintHatch extends MTEHatch implements IAddUIWidgets, 
     @Override
     public boolean allowPullStack(IGregTechTileEntity aBaseMetaTileEntity, int aIndex, ForgeDirection side,
         ItemStack aStack) {
-        return mTier >= 8 && !aBaseMetaTileEntity.isActive();
+        return mTier >= UV && !aBaseMetaTileEntity.isActive();
     }
 
     @Override
     public boolean allowPutStack(IGregTechTileEntity aBaseMetaTileEntity, int aIndex, ForgeDirection side,
         ItemStack aStack) {
-        return mTier >= 8 && !aBaseMetaTileEntity.isActive();
+        return mTier >= UV && !aBaseMetaTileEntity.isActive();
     }
 
     @Override
@@ -173,7 +196,7 @@ public class TST_CircuitImprintHatch extends MTEHatch implements IAddUIWidgets, 
 
     @Override
     public void addUIWidgets(ModularWindow.Builder builder, UIBuildContext buildContext) {
-        if (mTier > 5) {
+        if (mTier > IV) {
             getBaseMetaTileEntity()
                 .add4by4Slots(builder, getGUITextureSet().getItemSlot(), GTUITextures.OVERLAY_SLOT_CIRCUIT);
         } else {

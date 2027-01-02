@@ -1,9 +1,6 @@
 package com.Nxer.TwistSpaceTechnology.common.machine;
 
 import static com.Nxer.TwistSpaceTechnology.common.init.TstBlocks.MetaBlockCasing01;
-import static com.Nxer.TwistSpaceTechnology.config.Config.WirelessModeExtraEuCost_BallLightning;
-import static com.Nxer.TwistSpaceTechnology.config.Config.WirelessModeTickEveryProcess_BallLightning;
-import static com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_MAX;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.General.Text_SeparatingLine;
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
@@ -22,6 +19,7 @@ import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_DTPF_OFF_GLOW;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_DTPF_ON;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FUSION1_GLOW;
 import static gregtech.api.enums.Textures.BlockIcons.casingTexturePages;
+import static gregtech.api.enums.TierEU.RECIPE_MAX;
 import static gregtech.api.util.GTStructureUtility.chainAllGlasses;
 import static gregtech.api.util.GTStructureUtility.ofCoil;
 import static gregtech.api.util.GTStructureUtility.ofFrame;
@@ -45,7 +43,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumChatFormatting;
-import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
@@ -57,12 +54,13 @@ import com.Nxer.TwistSpaceTechnology.common.init.TstBlocks;
 import com.Nxer.TwistSpaceTechnology.common.machine.MachineTexture.TSTControllerTextures;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_MultiMachineBase;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_MultiMachineBase.ModeFilter;
-import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.processingLogics.GTCM_ProcessingLogic;
-import com.Nxer.TwistSpaceTechnology.common.misc.OverclockType;
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.GTCMRecipe;
+import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
-import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineMessage;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
 import com.cleanroommc.modularui.drawable.UITexture;
 import com.google.common.collect.ImmutableList;
@@ -97,14 +95,101 @@ import mcp.mobius.waila.api.IWailaDataAccessor;
 @SkipGenerateDescription
 public class TST_BallLightning extends GTCM_MultiMachineBase<TST_BallLightning> implements ModeFilter {
 
+    // #tr name
+    // # BallLightning
+    // #zh_CN 球状闪电
+    public static final String MACHINE_ID = "BallLightning";
+
+    public static final class Settings extends MachineSettings {
+
+        public Settings(ConfigReader reader) {
+            super(reader, MACHINE_ID);
+        }
+
+        public final int wirelessTicks = ticks(
+            "wirelessTicks",
+            64,
+            1,
+            Integer.MAX_VALUE - 1,
+            "Wireless processing cycle | 无线处理周期");
+        public final int wirelessEuMultiplier = integer(
+            "wirelessEuMultiplier",
+            64,
+            1,
+            Integer.MAX_VALUE - 1,
+            "Wireless EU cost multiplier | 无线模式耗能倍率");
+    }
+
+    public enum Message implements MachineMessage {
+
+        // #tr
+        // # INCOMPLETE STRUCTURE!
+        // #zh_CN 结构不完整!
+        INCOMPLETE_STRUCTURE,
+
+        // #tr
+        // # Max Fusion Eu Cost
+        // #zh_CN 聚变功耗上限
+        MAX_FUSION_EU_COST,
+
+        // #tr
+        // # Wireless Mode
+        // #zh_CN 无线模式
+        WIRELESS_MODE,
+
+        // #tr
+        // # Current EU cost
+        // #zh_CN 当前EU消耗
+        CURRENT_EU_COST,
+
+        // #tr
+        // # Extra EU cost multiplier
+        // #zh_CN 额外EU消耗倍率
+        EXTRA_EU_COST_MULTIPLIER,
+
+        // #tr
+        // # Machine Mode
+        // #zh_CN 机器模式
+        MACHINE_MODE,
+
+        // #tr
+        // # Machine Tier
+        // #zh_CN 机器等级
+        MACHINE_TIER,
+
+        // #tr
+        // # Field Generator Tier
+        // #zh_CN 力场发生器等级
+        FIELD_GENERATOR_TIER,
+
+        // #tr
+        // # Compact Fusion Coil Tier
+        // #zh_CN 压缩聚变线圈等级
+        COMPACT_FUSION_COIL_TIER,
+
+        // #tr
+        // # Glass Tier
+        // #zh_CN 玻璃等级
+        GLASS_TIER,
+
+        // #tr
+        // # Coil Tier
+        // #zh_CN 线圈等级
+        COIL_TIER
+    }
+
+    private static Settings settings() {
+        return TstConfig.machine(Settings.class);
+    }
+
     // region Class Constructor
-    public TST_BallLightning(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public TST_BallLightning(int id) {
+        super(id, settings().text);
         registerTooltipCredits(ID.GODERIUM);
     }
 
     public TST_BallLightning(String aName) {
-        super(aName);
+        super(aName, settings().text);
     }
 
     @Override
@@ -380,9 +465,26 @@ public class TST_BallLightning extends GTCM_MultiMachineBase<TST_BallLightning> 
     public static final BigInteger NEGATIVE_ONE = BigInteger.valueOf(-1);
     public HeatingCoilLevel coilLevel;
 
-    public static final UITexture[] tMachineModeIcons = new UITexture[] {
-        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_STEAM, GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_STEAM,
-        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_BENDING, GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_SINGULARITY };
+    public static final UITexture[] tMachineModeIcons = {
+        // #tr mode.0
+        // # Electric Arc Furnace
+        // #zh_CN 电弧炉
+        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_STEAM,
+
+        // #tr mode.1
+        // # Electric Arc Furnace (Old Plasma Arc Furnace)
+        // #zh_CN 电弧炉 (旧等离子电弧炉)
+        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_STEAM,
+
+        // #tr mode.2
+        // # Fusion Reactor
+        // #zh_CN 聚变反应堆
+        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_BENDING,
+
+        // #tr mode.3
+        // # Star Kernel Generator
+        // #zh_CN 星核发生器
+        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_SINGULARITY };
 
     private static ItemStack GravitationalLens;
     private static ItemStack BallLightningUpgradeChip;
@@ -413,39 +515,8 @@ public class TST_BallLightning extends GTCM_MultiMachineBase<TST_BallLightning> 
     }
 
     @Override
-    public int totalMachineMode() {
-        /*
-         * 0 - Arc Furnace
-         * 1 - Arc Furnace
-         * 2 - Fusion
-         * 3 - Ball Lightning
-         */
-        return 4;
-    }
-
-    @Override
     public UITexture[] getMachineModeIcons() {
         return tMachineModeIcons;
-    }
-
-    @Override
-    public String getMachineModeName() {
-        // #tr tst.machine.BallLightning.mode.0
-        // # Electric Arc Furnace
-        // #zh_CN 电弧炉
-
-        // #tr tst.machine.BallLightning.mode.1
-        // # Electric Arc Furnace (Old Plasma Arc Furnace)
-        // #zh_CN 电弧炉 (旧等离子电弧炉)
-
-        // #tr tst.machine.BallLightning.mode.2
-        // # Fusion Reactor
-        // #zh_CN 聚变反应堆
-
-        // #tr tst.machine.BallLightning.mode.3
-        // # Star Kernel Generator
-        // #zh_CN 星核发生器
-        return StatCollector.translateToLocal("tst.machine.BallLightning.mode." + machineMode);
     }
 
     @Override
@@ -476,17 +547,7 @@ public class TST_BallLightning extends GTCM_MultiMachineBase<TST_BallLightning> 
 
     @Override
     protected ProcessingLogic createProcessingLogic() {
-        return new GTCM_ProcessingLogic() {
-
-            @NotNull
-            @Override
-            public CheckRecipeResult process() {
-                setSpeedBonus(getSpeedBonus());
-                setEuModifier(getEuModifier());
-                setOverclockType(
-                    isEnablePerfectOverclock() ? OverclockType.PerfectOverclock : OverclockType.NormalOverclock);
-                return super.process();
-            }
+        return new MachineProcessingLogic() {
 
             @Override
             protected @NotNull CheckRecipeResult validateRecipe(@NotNull GTRecipe recipe) {
@@ -547,8 +608,8 @@ public class TST_BallLightning extends GTCM_MultiMachineBase<TST_BallLightning> 
         if (isWirelessMode) {
             lEUt = 0;
             flushOverclockParameter();
-            mMaxProgresstime = getProgressTime(WirelessModeTickEveryProcess_BallLightning);
-            extraEuCostMultiplier = (int) (WirelessModeExtraEuCost_BallLightning
+            mMaxProgresstime = getProgressTime(settings().wirelessTicks);
+            extraEuCostMultiplier = (int) (settings().wirelessEuMultiplier
                 * Math.pow(getOverclockEUCostMultiplier(), 2));
 
             BigInteger costingWirelessEUTemp = BigInteger.valueOf(processingLogic.getCalculatedEut())
@@ -641,10 +702,7 @@ public class TST_BallLightning extends GTCM_MultiMachineBase<TST_BallLightning> 
         ItemStack tool) {
         if (getBaseMetaTileEntity().isServerSide() && mMachineTier != 0) {
             if (!checkStructure(true, getBaseMetaTileEntity())) {
-                // #tr tst.machine.BallLightning.mode.incomplete_structure
-                // # INCOMPLETE STRUCTURE!
-                // #zh_CN 结构不完整!
-                GTUtility.sendChatTrans(aPlayer, "tst.machine.BallLightning.mode.incomplete_structure");
+                GTUtility.sendChatTrans(aPlayer, Message.INCOMPLETE_STRUCTURE.key());
                 return;
             }
         }
@@ -704,49 +762,14 @@ public class TST_BallLightning extends GTCM_MultiMachineBase<TST_BallLightning> 
         super.getWailaBody(itemStack, currentTip, accessor, config);
         final NBTTagCompound tag = accessor.getNBTData();
         if (tag.getInteger("modeTST") == 2) {
-            currentTip.add(
-                // spotless:off
-                // #tr tst.machine.BallLightning.waila.max_fusion_eu_cost
-                // # Max Fusion Eu Cost
-                // #zh_CN 聚变功耗上限
-                (EnumChatFormatting.AQUA + TSTUtils.tr("tst.machine.BallLightning.waila.max_fusion_eu_cost")
-                    + EnumChatFormatting.RESET
-                    + ": "
-                    + EnumChatFormatting.GOLD
-                    + tag.getString("FusionMaxEut")
-                    + EnumChatFormatting.RESET
-                    + " EU/t"));
+            currentTip.add(Message.MAX_FUSION_EU_COST.waila(tag.getString("FusionMaxEut") + " EU/t"));
         }
         if (tag.getBoolean("isWirelessMode")) {
-            // #tr tst.machine.BallLightning.waila.wireless_mode
-            // # Wireless Mode
-            // #zh_CN 无线模式
-            currentTip.add(EnumChatFormatting.LIGHT_PURPLE + TSTUtils.tr("tst.machine.BallLightning.waila.wireless_mode"));
-            currentTip.add(
-                // #tr tst.shared.waila.current_eu_consumption
-                // # Current EU cost
-                // #zh_CN 当前EU消耗
-                EnumChatFormatting.AQUA + TSTUtils.tr("tst.shared.waila.current_eu_consumption")
-                    + EnumChatFormatting.RESET
-                    + ": "
-                    + EnumChatFormatting.GOLD
-                    + tag.getString("costingWirelessEU")
-                    + EnumChatFormatting.RESET
-                    + " EU");
-
+            currentTip.add(EnumChatFormatting.LIGHT_PURPLE + Message.WIRELESS_MODE.tr());
+            currentTip.add(Message.CURRENT_EU_COST.waila(tag.getString("costingWirelessEU") + " EU"));
             if (1 != tag.getInteger("EuCostMultiplier")) {
-                currentTip.add("" + EnumChatFormatting.BLUE + EnumChatFormatting.BOLD
-                // #tr tst.machine.BallLightning.waila.extra_eu_cost_multiplier
-                // # Extra EU cost multiplier
-                // #zh_CN 额外EU消耗倍率
-                    + TSTUtils.tr("tst.machine.BallLightning.waila.extra_eu_cost_multiplier")
-                    + EnumChatFormatting.RESET
-                    + ": "
-                    + EnumChatFormatting.GOLD
-                    + EnumChatFormatting.BOLD
-                    + tag.getInteger("extraEuCostMultiplier")
-                    + EnumChatFormatting.RESET);
-                // spotless:on
+                currentTip.add(
+                    Message.EXTRA_EU_COST_MULTIPLIER.waila(Integer.toString(tag.getInteger("extraEuCostMultiplier"))));
             }
         }
     }
@@ -766,34 +789,14 @@ public class TST_BallLightning extends GTCM_MultiMachineBase<TST_BallLightning> 
 
     @Override
     public String[] getInfoData() {
-        String[] origin = super.getInfoData();
-        String[] ret = new String[origin.length + 6];
-        System.arraycopy(origin, 0, ret, 0, origin.length);
-        ret[origin.length] = EnumChatFormatting.AQUA + TSTSharedLocalization.MachineInfo.MachineMode
-            + " : "
-            + EnumChatFormatting.GOLD
-            + (this.machineMode + 1);
-        ret[origin.length + 1] = EnumChatFormatting.AQUA + TSTSharedLocalization.MachineInfo.MachineTier
-            + " : "
-            + EnumChatFormatting.GOLD
-            + this.mMachineTier;
-        ret[origin.length + 2] = EnumChatFormatting.AQUA + TSTSharedLocalization.MachineInfo.FieldGeneratorTier
-            + " : "
-            + EnumChatFormatting.GOLD
-            + this.fieldGeneratorTier;
-        ret[origin.length + 3] = EnumChatFormatting.AQUA + TSTSharedLocalization.MachineInfo.CompactFusionCoilTier
-            + " : "
-            + EnumChatFormatting.GOLD
-            + this.compactFusionCoilTier;
-        ret[origin.length + 4] = EnumChatFormatting.AQUA + TSTSharedLocalization.MachineInfo.GlassTier
-            + " : "
-            + EnumChatFormatting.GOLD
-            + this.glassTier;
-        ret[origin.length + 5] = EnumChatFormatting.AQUA + TSTSharedLocalization.MachineInfo.CoilTier
-            + " : "
-            + EnumChatFormatting.GOLD
-            + (this.coilLevel != null ? this.coilLevel.getTier() : 0);
-        return ret;
+        return TSTUtils.buildInfoData(super.getInfoData(), info -> {
+            info.add(Message.MACHINE_MODE.scan(Integer.toString(machineMode + 1)));
+            info.add(Message.MACHINE_TIER.scan(Integer.toString(mMachineTier)));
+            info.add(Message.FIELD_GENERATOR_TIER.scan(Integer.toString(fieldGeneratorTier)));
+            info.add(Message.COMPACT_FUSION_COIL_TIER.scan(Integer.toString(compactFusionCoilTier)));
+            info.add(Message.GLASS_TIER.scan(Integer.toString(glassTier)));
+            info.add(Message.COIL_TIER.scan(Integer.toString(coilLevel != null ? coilLevel.getTier() : 0)));
+        });
     }
 
     // endregion
@@ -854,211 +857,211 @@ public class TST_BallLightning extends GTCM_MultiMachineBase<TST_BallLightning> 
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        final TSTMultiblockTooltipBuilder tt = new TSTMultiblockTooltipBuilder();
-        // spotless:off
-        // #tr tst.machine.BallLightning.tooltip.machine_type
-        // # (Plasma / Electric) Arc Furnace / Fusion Reactor / Star Kernel Generator
-        // #zh_CN 电弧炉 | 等离子电弧炉 | 聚变反应堆 | 星核发生器
-        tt.addMachineType(TSTUtils.tr("tst.machine.BallLightning.tooltip.machine_type"))
-            // #tr tst.machine.BallLightning.tooltip.controller
+        var cfg = settings();
+        return cfg.tooltip()
+            // spotless:off
+            // #tr
+            // # (Plasma / Electric) Arc Furnace / Fusion Reactor / Star Kernel Generator
+            // #zh_CN 电弧炉 | 等离子电弧炉 | 聚变反应堆 | 星核发生器
+            .addMachineType()
+            // #tr
             // # Controller block for the Ball Lightning
             // #zh_CN 球状闪电的的控制方块
-            .addInfo(TSTUtils.tr("tst.machine.BallLightning.tooltip.controller"))
-            // #tr tst.machine.BallLightning.tooltip.info.01
+            .addControllerInfo()
+            // #tr
             // # {\SPACE}
             // #zh_CN {\SPACE}
-            .addInfo(TSTUtils.tr("tst.machine.BallLightning.tooltip.info.01"))
-            // #tr tst.machine.BallLightning.tooltip.info.02
+            .addInfo(1)
+            // #tr
             // # {\ITALIC} " I closed my eyes and opened them again. "
             // #zh_CN {\ITALIC} " 我闭上眼睛又睁开. "
-            .addInfo(TSTUtils.tr("tst.machine.BallLightning.tooltip.info.02"))
-            // #tr tst.machine.BallLightning.tooltip.info.03
+            .addInfo(2)
+            // #tr
             // # {\ITALIC} " The rose didn't reappear, "
             // #zh_CN {\ITALIC} " 玫瑰没有再出现, "
-            .addInfo(TSTUtils.tr("tst.machine.BallLightning.tooltip.info.03"))
-            // #tr tst.machine.BallLightning.tooltip.info.04
+            .addInfo(3)
+            // #tr
             // # {\ITALIC} " but I knew it was there,"
             // #zh_CN {\ITALIC} " 但我知道它就在那里, "
-            .addInfo(TSTUtils.tr("tst.machine.BallLightning.tooltip.info.04"))
-            // #tr tst.machine.BallLightning.tooltip.info.05
+            .addInfo(4)
+            // #tr
             // # {\ITALIC} " nestled in the amethyst vase."
             // #zh_CN {\ITALIC} " 就插在紫水晶花瓶上. "
-            .addInfo(TSTUtils.tr("tst.machine.BallLightning.tooltip.info.05"))
-            // #tr tst.machine.BallLightning.tooltip.info.06
+            .addInfo(5)
+            // #tr
             // # {\SPACE}
             // #zh_CN {\SPACE}
-            .addInfo(TSTUtils.tr("tst.machine.BallLightning.tooltip.info.06"))
-            // #tr tst.machine.BallLightning.tooltip.info.07
+            .addInfo(6)
+            // #tr
             // # {\ITALIC}{\WHITE}The most elemental and ultimate utilization of energy.
             // #zh_CN {\ITALIC}{\WHITE}对能源最基础也是最终极的运用.
-            .addInfo(TSTUtils.tr("tst.machine.BallLightning.tooltip.info.07"))
-            // #tr tst.machine.BallLightning.tooltip.info.08
+            .addInfo(7)
+            // #tr
             // # The structure requires at least Infinity Coil.
             // #zh_CN 至少需要无尽线圈才可成型
-            .addInfo(TSTUtils.tr("tst.machine.BallLightning.tooltip.info.08"))
-            // #tr tst.machine.BallLightning.tooltip.info.09
+            .addInfo(8)
+            // #tr
             // # Comprises four machine levels, Tier3 and Tier4 each unlocking a next mode.
             // #zh_CN 机器拥有4个等级, 3级4级依次解锁聚变模式和星核发生器模式,
-            .addInfo(TSTUtils.tr("tst.machine.BallLightning.tooltip.info.09"))
-            // #tr tst.machine.BallLightning.tooltip.info.10
+            .addInfo(9)
+            // #tr
             // # With each machine tier upgrade, the lower-tier modes benefit from a 4x speed multiplier.
             // #zh_CN 每升级一次机器等级, 更低级的机器模式获得4倍速.
-            .addInfo(TSTUtils.tr("tst.machine.BallLightning.tooltip.info.10"))
-            // #tr tst.machine.BallLightning.tooltip.info.11
+            .addInfo(10)
+            // #tr
             // # {\GOLD}=== Machine Tier ===
             // #zh_CN {\GOLD}=== 机器等级 ===
-            .addInfo(TSTUtils.tr("tst.machine.BallLightning.tooltip.info.11"))
-            // #tr tst.machine.BallLightning.tooltip.info.12
+            .addInfo(11)
+            // #tr
             // # The base structure is Tier 1
             // #zh_CN 基础结构为等级1
-            .addInfo(TSTUtils.tr("tst.machine.BallLightning.tooltip.info.12"))
-            // #tr tst.machine.BallLightning.tooltip.info.13
+            .addInfo(12)
+            // #tr
             // # Gravitational Lens in the control slot unlocks Tier 2
             // #zh_CN 在主机内放入引力透镜解锁等级2
-            .addInfo(TSTUtils.tr("tst.machine.BallLightning.tooltip.info.13"))
-            // #tr tst.machine.BallLightning.tooltip.info.14
+            .addInfo(13)
+            // #tr
             // # Upgrade Chip in the control slot and utilizing Tier 2 structure unlocks Tier 3
             // #zh_CN 在主机内放入升级芯片且使用2级结构解锁等级3
-            .addInfo(TSTUtils.tr("tst.machine.BallLightning.tooltip.info.14"))
-            // #tr tst.machine.BallLightning.tooltip.info.15
+            .addInfo(14)
+            // #tr
             // # Utilizing Advanced High Power Coil and then utilizing Teleportation Casing replacing Dimensional Bridge unlock Tier 4
             // #zh_CN 使用进阶高能线圈, 并使用传输机械方块替换维度桥接方块解锁等级4
-            .addInfo(TSTUtils.tr("tst.machine.BallLightning.tooltip.info.15"))
-            // #tr tst.machine.BallLightning.tooltip.info.16
+            .addInfo(15)
+            // #tr
             // # {\GOLD}=== Machine Mode ===
             // #zh_CN {\GOLD}=== 机器模式 ===
-            .addInfo(TSTUtils.tr("tst.machine.BallLightning.tooltip.info.16"))
-            // #tr tst.machine.BallLightning.tooltip.info.17
+            .addInfo(16)
+            // #tr
             // # {\YELLOW} (Plasma / Electric) Arc Furnace
             // #zh_CN {\YELLOW} 电弧炉 | 等离子电弧炉
-            .addInfo(TSTUtils.tr("tst.machine.BallLightning.tooltip.info.17"))
-            // #tr tst.machine.BallLightning.tooltip.info.18
+            .addInfo(17)
+            // #tr
             // # Parallel number = 2 ^ (Compact Fusion Coil Tier * (Coil Tier - 10))
             // #zh_CN 并行数 = 2 ^ (聚变线圈等级 * (线圈等级 - 10))
-            .addInfo(TSTUtils.tr("tst.machine.BallLightning.tooltip.info.18"))
-            // #tr tst.machine.BallLightning.tooltip.info.19
+            .addInfo(18)
+            // #tr
             // # Tiers above Crude Stabilisation Field Generator block enables perfect overclocks
             // #zh_CN 粗制稳定力场发生器等级+ 解锁无损超频
-            .addInfo(TSTUtils.tr("tst.machine.BallLightning.tooltip.info.19"))
-            // #tr tst.machine.BallLightning.tooltip.info.20
+            .addInfo(19)
+            // #tr
             // # {\YELLOW} Fusion Reactor
             // #zh_CN {\YELLOW} 聚变反应堆
-            .addInfo(TSTUtils.tr("tst.machine.BallLightning.tooltip.info.20"))
-            // #tr tst.machine.BallLightning.tooltip.info.21
+            .addInfo(20)
+            // #tr
             // # The maximum Eu consumption is limited at 4 ^ (Compact Fusion Coil Tier - 2) * 1.8 ^ (Field Generator Tier - 1) MAX/t
             // #zh_CN 最高运行功耗为 4 ^ (聚变线圈等级 - 2) * 1.8 ^ (力场发生器等级 - 1) A MAX
-            .addInfo(TSTUtils.tr("tst.machine.BallLightning.tooltip.info.21"))
-            // #tr tst.machine.BallLightning.tooltip.info.22
+            .addInfo(21)
+            // #tr
             // # 65536x parallel | Perfect overclocks
             // #zh_CN 65536 并行, 无损超频
-            .addInfo(TSTUtils.tr("tst.machine.BallLightning.tooltip.info.22"))
-            // #tr tst.machine.BallLightning.tooltip.info.23
+            .addInfo(22)
+            // #tr
             // # The max recipe tier is limited by the Compact Fusion Coil Tier
             // #zh_CN 聚变线圈等级决定配方等级
-            .addInfo(TSTUtils.tr("tst.machine.BallLightning.tooltip.info.23"))
-            // #tr tst.machine.BallLightning.tooltip.info.24
+            .addInfo(23)
+            // #tr
             // # {\YELLOW} Star Kernel Generator
             // #zh_CN {\YELLOW} 星核发生器
-            .addInfo(TSTUtils.tr("tst.machine.BallLightning.tooltip.info.24"))
-            // #tr tst.machine.BallLightning.tooltip.info.25
+            .addInfo(24)
+            // #tr
             // # Almost infinite parallel | Upgrade the Field Generator for faster speeds
             // #zh_CN 几乎无限的并行, 升级力场发生器以获得更高的速度
-            .addInfo(TSTUtils.tr("tst.machine.BallLightning.tooltip.info.25"))
-            // #tr tst.machine.BallLightning.tooltip.info.26
+            .addInfo(25)
+            // #tr
             // # Eu Modifier = 1 - 9.9% * (Field Generator Tier - 1)
             // #zh_CN 每升级一次力场发生器, 降低9.9%功耗
-            .addInfo(TSTUtils.tr("tst.machine.BallLightning.tooltip.info.26"))
+            .addInfo(26)
             .beginStructureBlock(shapeMK1, shapeMK2)
-            // #tr tst.machine.BallLightning.tooltip.structure.01
+            // #tr
             // # {\LIGHT_PURPLE}Wireless Mode :
             // #zh_CN {\LIGHT_PURPLE}无线模式 :
-            .addStructureInfo(TSTUtils.tr("tst.machine.BallLightning.tooltip.structure.01"))
-            // #tr tst.machine.BallLightning.tooltip.structure.02
+            .addStructureInfo(1)
+            // #tr
             // # Joining the wireless EU network when machine tier is 4 AND when no energy hatch is installed
             // #zh_CN 机器等级为4且未安装能源仓时进入无线模式
-            .addStructureInfo(TSTUtils.tr("tst.machine.BallLightning.tooltip.structure.02"))
-            // #tr tst.machine.BallLightning.tooltip.structure.03
-            // # The Progressing Time will be fixed at 3.2s, and EU cost increase to {\RED}64{\GRAY}x
-            // #zh_CN 处理时间固定为3.2s, 同时耗能提高到{\RED}64{\GRAY}倍
-            .addStructureInfo(TSTUtils.tr("tst.machine.BallLightning.tooltip.structure.03"))
-            // #tr tst.machine.BallLightning.tooltip.structure.04
+            .addStructureInfo(2)
+            // #tr
+            // # The Progressing Time will be fixed at %s ticks, and EU cost increase to {\RED}%s{\GRAY}x
+            // #zh_CN 处理时间固定为%s tick, 同时耗能提高到{\RED}%s{\GRAY}倍
+            .addStructureInfo(3, cfg.wirelessTicks, cfg.wirelessEuMultiplier)
+            // #tr
             // # Put More Upgrade Chip into the controller block to decrease processing time interval and increase Eu Cost
             // #zh_CN 在控制器方块内安装更多升级芯片以减少处理时间间隔, 同时耗能也会增加
-            .addStructureInfo(TSTUtils.tr("tst.machine.BallLightning.tooltip.structure.04"))
-            // #tr tst.machine.BallLightning.tooltip.structure.05
+            .addStructureInfo(4)
+            // #tr
             // #  Actual processing time = default / Upgrade Chip Stack Size
             // #zh_CN 实际处理时间 = 默认耗时 / 升级芯片数量
-            .addStructureInfo(TSTUtils.tr("tst.machine.BallLightning.tooltip.structure.05"))
-            // #tr tst.machine.BallLightning.tooltip.structure.06
-            // # Actual EU cost = recipe value * Upgrade Chip Stack Size ^ 2 * 64
-            // #zh_CN 实际消耗EU = 默认耗能 * 升级芯片数量 ^ 2 * 64
-            .addStructureInfo(TSTUtils.tr("tst.machine.BallLightning.tooltip.structure.06"))
+            .addStructureInfo(5)
+            // #tr
+            // # Actual EU cost = recipe value * Upgrade Chip Stack Size ^ 2 * %s
+            // #zh_CN 实际消耗EU = 默认耗能 * 升级芯片数量 ^ 2 * %s
+            .addStructureInfo(6, cfg.wirelessEuMultiplier)
             .addStructureInfo(Text_SeparatingLine)
-            // #tr tst.machine.BallLightning.tooltip.structure.07
+            // #tr
             // # {\BLUE}Base Multi (Tier{\DARK_PURPLE}1{\BLUE}):
             // #zh_CN {\BLUE}基础结构({\DARK_PURPLE}1{\BLUE}级):
-            .addStructureInfo(TSTUtils.tr("tst.machine.BallLightning.tooltip.structure.07"))
-            // #tr tst.machine.BallLightning.tooltip.structure.08
+            .addStructureInfo(7)
+            // #tr
             // # {\GOLD}NEI {\GRAY}preview for details
             // #zh_CN {\GRAY}详见{\GOLD}NEI{\GRAY}预览
-            .addStructureInfo(TSTUtils.tr("tst.machine.BallLightning.tooltip.structure.08"))
-            // #tr tst.machine.BallLightning.tooltip.structure.09
+            .addStructureInfo(8)
+            // #tr
             // # {\BLUE}Tier §52 {\BLUE}(Adds To §51{\BLUE}):
             // #zh_CN {\DARK_PURPLE}2{\BLUE}级(在{\DARK_PURPLE}1{\BLUE}级基础上添加):
-            .addStructureInfo(TSTUtils.tr("tst.machine.BallLightning.tooltip.structure.09"))
-            // #tr tst.machine.BallLightning.tooltip.structure.10
+            .addStructureInfo(9)
+            // #tr
             // # {\GOLD}818 {\GRAY}xBorosilicate Glass
             // #zh_CN {\GOLD}818 {\GRAY}x硼玻璃
-            .addStructureInfo(TSTUtils.tr("tst.machine.BallLightning.tooltip.structure.10"))
-            // #tr tst.machine.BallLightning.tooltip.structure.11
+            .addStructureInfo(10)
+            // #tr
             // # {\GOLD}4144 {\GRAY}xCompact Fusion Coil
             // #zh_CN {\GOLD}4144 {\GRAY}x压缩聚变线圈方块
-            .addStructureInfo(TSTUtils.tr("tst.machine.BallLightning.tooltip.structure.11"))
-            // #tr tst.machine.BallLightning.tooltip.structure.12
+            .addStructureInfo(11)
+            // #tr
             // # {\GOLD}1047 {\GRAY}xEuropium Reinforced Radiation Proof Machine Casing
             // #zh_CN {\GOLD}1047 {\GRAY}x铕强化防辐射机械方块
-            .addStructureInfo(TSTUtils.tr("tst.machine.BallLightning.tooltip.structure.12"))
-            // #tr tst.machine.BallLightning.tooltip.structure.13
+            .addStructureInfo(12)
+            // #tr
             // # {\GOLD}4631 {\GRAY}xHigh Power Radiation Proof Casing
             // #zh_CN {\GOLD}4631 {\GRAY}x高能防辐射机械方块
-            .addStructureInfo(TSTUtils.tr("tst.machine.BallLightning.tooltip.structure.13"))
-            // #tr tst.machine.BallLightning.tooltip.structure.14
+            .addStructureInfo(13)
+            // #tr
             // # {\GOLD}133 {\GRAY}xIntergral Framework V
             // #zh_CN {\GOLD}133 {\GRAY}x基本外壳V
-            .addStructureInfo(TSTUtils.tr("tst.machine.BallLightning.tooltip.structure.14"))
-            // #tr tst.machine.BallLightning.tooltip.structure.15
+            .addStructureInfo(14)
+            // #tr
             // # {\GOLD}1616 {\GRAY}xDyson Swarm Energy Receiver Dish Block
             // #zh_CN {\GOLD}1616 {\GRAY}x戴森球能量接收天线方块
-            .addStructureInfo(TSTUtils.tr("tst.machine.BallLightning.tooltip.structure.15"))
-            // #tr tst.machine.BallLightning.tooltip.structure.16
+            .addStructureInfo(15)
+            // #tr
             // # {\GOLD}481 {\GRAY}xDyson Swarm Control Center Toroid Casing
             // #zh_CN {\GOLD}481 {\GRAY}x戴森球控制中心环形机械方块
-            .addStructureInfo(TSTUtils.tr("tst.machine.BallLightning.tooltip.structure.16"))
-            // #tr tst.machine.BallLightning.tooltip.structure.17
+            .addStructureInfo(16)
+            // #tr
             // # {\GOLD}156 {\GRAY}xDyson Swarm Energy Receiver Base Casing
             // #zh_CN {\GOLD}156 {\GRAY}x戴森球能量接收基座机械方块
-            .addStructureInfo(TSTUtils.tr("tst.machine.BallLightning.tooltip.structure.17"))
-            // #tr tst.machine.BallLightning.tooltip.structure.18
+            .addStructureInfo(17)
+            // #tr
             // # {\GOLD}66 {\GRAY}xDyson Swarm Control Center Base Casing
             // #zh_CN {\GOLD}66 {\GRAY}x戴森球控制中心基座机械方块
-            .addStructureInfo(TSTUtils.tr("tst.machine.BallLightning.tooltip.structure.18"))
-            // #tr tst.machine.BallLightning.tooltip.structure.19
+            .addStructureInfo(18)
+            // #tr
             // # {\GOLD}162 {\GRAY}xTeleportation Casing (T4) or Dimensional Bridge (T3)
             // #zh_CN {\GOLD}162 {\GRAY}x传输机械方块(T4)或维度桥接方块(T3)
-            .addStructureInfo(TSTUtils.tr("tst.machine.BallLightning.tooltip.structure.19"))
-            // #tr tst.machine.BallLightning.tooltip.structure.20
+            .addStructureInfo(19)
+            // #tr
             // # {\GOLD}360 {\GRAY}xSuperconductor Base UIV Frame Box
             // #zh_CN {\GOLD}360 {\GRAY}xUIV超导粗胚框架
-            .addStructureInfo(TSTUtils.tr("tst.machine.BallLightning.tooltip.structure.20"))
-            // #tr tst.machine.BallLightning.tooltip.structure.21
+            .addStructureInfo(20)
+            // #tr
             // # {\GOLD}538 {\GRAY}xNeutronium Frame Box
             // #zh_CN {\GOLD}538 {\GRAY}x中子框架
-            .addStructureInfo(TSTUtils.tr("tst.machine.BallLightning.tooltip.structure.21"))
+            .addStructureInfo(21)
             .addStructureInfo(Text_SeparatingLine)
             .addStructureInfo(TSTSharedLocalization.MachineTooltip.Tooltip_DoNotNeedMaintenance)
             .toolTipFinisher();
         // spotless:on
-        return tt;
     }
 
     // endregion

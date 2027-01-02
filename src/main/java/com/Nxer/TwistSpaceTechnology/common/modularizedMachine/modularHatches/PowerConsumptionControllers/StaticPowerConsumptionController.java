@@ -1,7 +1,8 @@
 package com.Nxer.TwistSpaceTechnology.common.modularizedMachine.modularHatches.PowerConsumptionControllers;
 
-import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
@@ -11,11 +12,45 @@ import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 @SkipGenerateDescription
 public class StaticPowerConsumptionController extends StaticPowerConsumptionControllerBase {
 
-    public StaticPowerConsumptionController(int aID, String aName, String aNameRegional, int aTier,
-        float powerConsumptionMultiplier) {
-        super(aID, aName, aNameRegional, aTier);
+    public static final String MACHINE_ID = "StaticPowerConsumptionController";
+    private static final MachineText TEXT = new MachineText(MACHINE_ID);
+
+    // #tr tier.1.name
+    // # Static Power Consumption Controller Module T1
+    // #zh_CN 静态耗能控制器模块T1
+
+    // #tr tier.2.name
+    // # Static Power Consumption Controller Module T2
+    // #zh_CN 静态耗能控制器模块T2
+
+    // #tr tier.3.name
+    // # Static Power Consumption Controller Module T3
+    // #zh_CN 静态耗能控制器模块T3
+
+    // #tr tier.4.name
+    // # Static Power Consumption Controller Module T4
+    // #zh_CN 静态耗能控制器模块T4
+
+    // #tr tier.5.name
+    // # Static Power Consumption Controller Module T5
+    // #zh_CN 静态耗能控制器模块T5
+
+    // #tr tier.6.name
+    // # Static Power Consumption Controller Module T6
+    // #zh_CN 静态耗能控制器模块T6
+
+    // #tr tier.7.name
+    // # Static Power Consumption Controller Module T7
+    // #zh_CN 静态耗能控制器模块T7
+
+    // #tr tier.8.name
+    // # Static Power Consumption Controller Module T8
+    // #zh_CN 静态耗能控制器模块T8
+
+    public StaticPowerConsumptionController(int id, int tier) {
+        super(id, tier, TEXT);
         registerTooltipCredits(ID.NXER);
-        this.powerConsumptionMultiplier = powerConsumptionMultiplier;
+        powerConsumptionMultiplier = (float) TstConfig.machines().controllers.powerForTier(tier);
     }
 
     public StaticPowerConsumptionController(String aName, int aTier, float powerConsumptionMultiplier,
@@ -44,25 +79,18 @@ public class StaticPowerConsumptionController extends StaticPowerConsumptionCont
     // region General
 
     // spotless:off
-    protected String[] description;
-
     @Override
     public String[] getDescription() {
-        if (description == null || description.length == 0) {
-            String value = (int) (getPowerConsumptionMultiplier() * 100) + "%";
-            description =
-                new String[] {
-                    // #tr tst.machine.StaticPowerConsumptionController.tooltip.info.01
-                    // # Parallel controller module with a fixed parameter.
-                    // #zh_CN 固定参数的耗能控制器模块.
-                    TSTUtils.tr("tst.machine.StaticPowerConsumptionController.tooltip.info.01"),
-                    // #tr tst.machine.StaticPowerConsumptionController.tooltip.info.02
-                    // # The actual power consumption is multiplied by
-                    // #zh_CN 机器实际耗电量乘以
-                    TSTUtils.tr("tst.machine.StaticPowerConsumptionController.tooltip.info.02") + value,
-                };
-        }
-        return description;
+        String value = (int) (getPowerConsumptionMultiplier() * 100) + "%";
+        return new String[] {
+            // #tr
+            // # Parallel controller module with a fixed parameter.
+            // #zh_CN 固定参数的耗能控制器模块.
+            TEXT.info(1),
+            // #tr
+            // # The actual power consumption is multiplied by
+            // #zh_CN 机器实际耗电量乘以
+            TEXT.info(2) + value };
     }
     // spotless:on
 

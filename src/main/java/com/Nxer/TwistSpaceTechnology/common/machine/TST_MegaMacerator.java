@@ -1,9 +1,5 @@
 package com.Nxer.TwistSpaceTechnology.common.machine;
 
-import static com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum.BlockTier1Parallel_MegaMacerator;
-import static com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum.BlockTier2Parallel_MegaMacerator;
-import static com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum.EnablePerfectOverclock_MegaMacerator;
-import static com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum.SpeedBonus_MegaMacerator;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.General.Text_SeparatingLine;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.Structure.textFrontBottom;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.Structure.textUseBlueprint;
@@ -27,7 +23,6 @@ import java.util.List;
 
 import net.minecraft.block.Block;
 import net.minecraft.item.ItemStack;
-import net.minecraft.util.EnumChatFormatting;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import org.apache.commons.lang3.tuple.Pair;
@@ -36,10 +31,14 @@ import org.jetbrains.annotations.NotNull;
 import com.Nxer.TwistSpaceTechnology.common.machine.MachineTexture.TSTControllerTextures;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_MultiMachineBase;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.processingLogics.GTCM_ProcessingLogic;
+import com.Nxer.TwistSpaceTechnology.common.misc.OverclockType;
+import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
-import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
-import com.cleanroommc.modularui.drawable.UITexture;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineMessage;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.google.common.collect.ImmutableList;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
@@ -68,14 +67,61 @@ import gregtech.common.blocks.BlockCasings8;
 @SkipGenerateDescription
 public class TST_MegaMacerator extends GTCM_MultiMachineBase<TST_MegaMacerator> {
 
+    // #tr name
+    // # "Mini" Household Cell Fragmentizer
+    // #zh_CN "小型"家用破壁机
+    public static final String MACHINE_ID = "MegaMacerator";
+
+    public static final class Settings extends MachineSettings {
+
+        public Settings(ConfigReader reader) {
+            super(reader, MACHINE_ID);
+        }
+
+        public final int tier1Parallel = parallel("tier1Parallel", 128, Integer.MAX_VALUE - 1);
+        public final int tier2Parallel = parallel("tier2Parallel", 32768, Integer.MAX_VALUE - 1);
+        public final float speedMultiplier = speedValue(8f);
+        public final boolean perfectOverclock = perfectOverclock(false);
+
+        public int parallel(int tier) {
+            return switch (tier) {
+                case 1 -> tier1Parallel;
+                case 2 -> tier2Parallel;
+                case 3 -> Integer.MAX_VALUE;
+                default -> -1;
+            };
+        }
+
+        public float durationMultiplier(int glassTier, int recipeTier) {
+            return glassTier >= 12 || glassTier > recipeTier ? 1f / speedMultiplier : 1f;
+        }
+    }
+
+    public enum Message implements MachineMessage {
+
+        // #tr
+        // # Glass Tier
+        // #zh_CN 玻璃等级
+        GLASS_TIER,
+
+        // #tr
+        // # Block Level
+        // #zh_CN 方块等级
+        BLOCK_LEVEL
+    }
+
+    private static Settings settings() {
+        return TstConfig.machine(Settings.class);
+    }
+
     // region Class Constructor
-    public TST_MegaMacerator(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public TST_MegaMacerator(int id) {
+        super(id, settings().text);
         registerTooltipCredits(ID.GODERIUM);
     }
 
     public TST_MegaMacerator(String aName) {
-        super(aName);
+        super(aName, settings().text);
     }
 
     @Override
@@ -246,32 +292,13 @@ public class TST_MegaMacerator extends GTCM_MultiMachineBase<TST_MegaMacerator> 
     }
 
     @Override
-    public UITexture[] getMachineModeIcons() {
-        return new UITexture[0];
-    }
-
-    @Override
     public int getMaxParallelRecipes() {
-        switch (mBlockTier) {
-            case (1):
-                return BlockTier1Parallel_MegaMacerator;
-            case (2):
-                return BlockTier2Parallel_MegaMacerator;
-            case (3):
-                return Integer.MAX_VALUE;
-            default:
-                return -1;
-        }
+        return settings().parallel(mBlockTier);
     }
 
     @Override
     protected float getSpeedBonus() {
-        return (((glassTier >= 12) || (glassTier > mRecipeTier)) ? SpeedBonus_MegaMacerator : 1);
-    }
-
-    @Override
-    protected boolean isEnablePerfectOverclock() {
-        return EnablePerfectOverclock_MegaMacerator;
+        return settings().durationMultiplier(glassTier, mRecipeTier);
     }
 
     @Override
@@ -286,10 +313,12 @@ public class TST_MegaMacerator extends GTCM_MultiMachineBase<TST_MegaMacerator> 
             @Override
             protected CheckRecipeResult validateRecipe(@NotNull GTRecipe recipe) {
                 mRecipeTier = GTUtility.getTier(recipe.mEUt);
-                setSpeedBonus(getSpeedBonus());
                 if (glassTier < 12 && glassTier < mRecipeTier) {
                     return CheckRecipeResultRegistry.insufficientMachineTier(mRecipeTier);
                 }
+                setSpeedBonus(getSpeedBonus());
+                setOverclockType(
+                    isEnablePerfectOverclock() ? OverclockType.PerfectOverclock : OverclockType.NormalOverclock);
                 return CheckRecipeResultRegistry.SUCCESSFUL;
             }
 
@@ -315,13 +344,10 @@ public class TST_MegaMacerator extends GTCM_MultiMachineBase<TST_MegaMacerator> 
     // Scanner Info
     @Override
     public String[] getInfoData() {
-        String[] origin = super.getInfoData();
-        String[] ret = new String[origin.length + 3];
-        System.arraycopy(origin, 0, ret, 0, origin.length);
-        ret[origin.length] = EnumChatFormatting.AQUA + "Glass Tier: " + EnumChatFormatting.GOLD + this.glassTier;
-        ret[origin.length + 1] = EnumChatFormatting.AQUA + "Block Level: " + EnumChatFormatting.GOLD + this.mBlockTier;
-        // ret[origin.length + 2] = EnumChatFormatting.AQUA + "Eu Tier: " + EnumChatFormatting.GOLD + this.mRecipeTier;
-        return ret;
+        return TSTUtils.buildInfoData(super.getInfoData(), info -> {
+            info.add(Message.GLASS_TIER.scan(String.valueOf(glassTier)));
+            info.add(Message.BLOCK_LEVEL.scan(String.valueOf(mBlockTier)));
+        });
     }
 
     // endregion
@@ -348,40 +374,41 @@ public class TST_MegaMacerator extends GTCM_MultiMachineBase<TST_MegaMacerator> 
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        final TSTMultiblockTooltipBuilder tt = new TSTMultiblockTooltipBuilder();
-        // spotless:off
-        // #tr tst.machine.MegaMacerator.tooltip.machine_type
-        // # Macerator
-        // #zh_CN Macerator
-        tt.addMachineType(TSTUtils.tr("tst.machine.MegaMacerator.tooltip.machine_type"))
-            // #tr tst.machine.MegaMacerator.tooltip.controller
+        var cfg = settings();
+        return cfg.tooltip()
+            // spotless:off
+            // #tr
+            // # Macerator
+            // #zh_CN Macerator
+            .addMachineType()
+            // #tr
             // # Controller block for the "Mini" Household Cell Fragmentizer
             // #zh_CN "小型"家用破壁机的控制方块
-            .addInfo(TSTUtils.tr("tst.machine.MegaMacerator.tooltip.controller"))
-            // #tr tst.machine.MegaMacerator.tooltip.info.01
+            .addControllerInfo()
+            // #tr
             // # Squeezed Collision of Material.
             // #zh_CN {\GOLD}物质的挤压碰撞
-            .addInfo(TSTUtils.tr("tst.machine.MegaMacerator.tooltip.info.01"))
-            // #tr tst.machine.MegaMacerator.tooltip.info.02
+            .addInfo(1)
+            // #tr
             // # This is way better than a forge hammer.
             // #zh_CN 这玩意可比锻造锤好用多了
-            .addInfo(TSTUtils.tr("tst.machine.MegaMacerator.tooltip.info.02"))
-            // #tr tst.machine.MegaMacerator.tooltip.info.03
-            // # Can parallel up to {\AQUA}2 ^ (2 ^ (Tier + 2) - 1){\GRAY}.
-            // #zh_CN 最大并行：{\AQUA}2 ^ (2 ^ (等级 + 2) - 1){\GRAY}
-            .addInfo(TSTUtils.tr("tst.machine.MegaMacerator.tooltip.info.03"))
-            // #tr tst.machine.MegaMacerator.tooltip.info.04
-            // # Tier is determined by cotainment block: Damascus Steel, Neutronium, Universium.
+            .addInfo(2)
+            // #tr
+            // # Max parallels: {\AQUA}%s / %s / %s{\GRAY}.
+            // #zh_CN 最大并行: {\AQUA}%s / %s / %s{\GRAY}.
+            .addInfo(3, cfg.tier1Parallel, cfg.tier2Parallel, Integer.MAX_VALUE)
+            // #tr
+            // # Tier is determined by containment block: Damascus Steel, Neutronium, Universium.
             // #zh_CN 取决于可选方块:大马士革钢、中子、宇宙素
-            .addInfo(TSTUtils.tr("tst.machine.MegaMacerator.tooltip.info.04"))
-            // #tr tst.machine.MegaMacerator.tooltip.info.05
+            .addInfo(4)
+            // #tr
             // # The max voltage tier is limited by the glass tier.
             // #zh_CN 玻璃等级限制可执行配方等级
-            .addInfo(TSTUtils.tr("tst.machine.MegaMacerator.tooltip.info.05"))
-            // #tr tst.machine.MegaMacerator.tooltip.info.06
-            // # Enable {\RED}8x{\GRAY} speed multiplier when glass tier > recipe tier.
-            // #zh_CN 当玻璃等级高于配方等级时获得{\RED}8x{\GRAY}倍速
-            .addInfo(TSTUtils.tr("tst.machine.MegaMacerator.tooltip.info.06"))
+            .addInfo(5)
+            // #tr
+            // # Speed: {\RED}%s{\GRAY} when glass tier > recipe tier or glass tier >= 12.
+            // #zh_CN 玻璃等级高于配方等级或达到 12 级时, 运行速度为{\RED}%s{\GRAY}.
+            .addInfo(6, MachineText.percent(cfg.speedMultiplier))
             .beginStructureBlock(shape)
             .addController(textFrontBottom)
             .addInputBus(textUseBlueprint, 2)
@@ -391,7 +418,6 @@ public class TST_MegaMacerator extends GTCM_MultiMachineBase<TST_MegaMacerator> 
             .addStructureInfo(Text_SeparatingLine)
             .toolTipFinisher();
         // spotless:on
-        return tt;
     }
 
     // endregion

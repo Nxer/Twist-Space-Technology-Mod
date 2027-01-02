@@ -1,6 +1,5 @@
 package com.Nxer.TwistSpaceTechnology.common.machine;
 
-import static com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum.SpeedBonus_MultiplyPerTier_MagneticMixer;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.transpose;
 import static gregtech.api.enums.HatchElement.Energy;
@@ -18,7 +17,6 @@ import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_ASSEMBLY_LINE
 import java.util.List;
 
 import net.minecraft.item.ItemStack;
-import net.minecraft.util.EnumChatFormatting;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import org.jetbrains.annotations.NotNull;
@@ -26,11 +24,14 @@ import org.jetbrains.annotations.NotNull;
 import com.Nxer.TwistSpaceTechnology.common.machine.MachineTexture.TSTControllerTextures;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_MultiMachineBase;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.processingLogics.GTCM_ProcessingLogic;
+import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
-import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineMessage;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
-import com.cleanroommc.modularui.drawable.UITexture;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
@@ -55,14 +56,45 @@ import gtPlusPlus.core.block.ModBlocks;
 @SkipGenerateDescription
 public class GT_TileEntity_MagneticMixer extends GTCM_MultiMachineBase<GT_TileEntity_MagneticMixer> {
 
+    // #tr name
+    // # "Mini" Magnetic Mixer
+    // #zh_CN "小型"磁力搅拌机
+    public static final String MACHINE_ID = "MagneticMixer";
+
+    public static final class Settings extends MachineSettings {
+
+        public Settings(ConfigReader reader) {
+            super(reader, MACHINE_ID);
+        }
+
+        public final float speedPerVoltageTier = speedPerVoltageTier(1.25f);
+    }
+
+    public enum Message implements MachineMessage {
+
+        // #tr
+        // # Parallel
+        // #zh_CN 并行
+        PARALLEL,
+
+        // #tr
+        // # Recipe Time multiplier
+        // #zh_CN 配方耗时倍率
+        RECIPE_TIME_MULTIPLIER
+    }
+
+    private static Settings settings() {
+        return TstConfig.machine(Settings.class);
+    }
+
     // region Class Constructor
-    public GT_TileEntity_MagneticMixer(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public GT_TileEntity_MagneticMixer(int id) {
+        super(id, settings().text);
         registerTooltipCredits(ID.NXER);
     }
 
     public GT_TileEntity_MagneticMixer(String aName) {
-        super(aName);
+        super(aName, settings().text);
     }
 
     @Override
@@ -165,7 +197,7 @@ public class GT_TileEntity_MagneticMixer extends GTCM_MultiMachineBase<GT_TileEn
     public void checkMachine(IGregTechTileEntity aBaseMetaTileEntity, ItemStack aStack, List<StructureError> errors) {
         repairMachine();
         if (!checkPiece(STRUCTURE_PIECE_MAIN, horizontalOffSet, verticalOffSet, depthOffSet, errors)) return;
-        speedBonus = (float) Math.pow(SpeedBonus_MultiplyPerTier_MagneticMixer, getTotalPowerTier());
+        speedBonus = (float) Math.pow(1f / settings().speedPerVoltageTier, getTotalPowerTier());
     }
     // endregion
 
@@ -174,11 +206,6 @@ public class GT_TileEntity_MagneticMixer extends GTCM_MultiMachineBase<GT_TileEn
     @Override
     public RecipeMap<?> getRecipeMap() {
         return RecipeMaps.mixerNonCellRecipes;
-    }
-
-    @Override
-    public UITexture[] getMachineModeIcons() {
-        return new UITexture[0];
     }
 
     public int getMaxParallelRecipes() {
@@ -205,16 +232,10 @@ public class GT_TileEntity_MagneticMixer extends GTCM_MultiMachineBase<GT_TileEn
 
     @Override
     public String[] getInfoData() {
-        String[] origin = super.getInfoData();
-        String[] ret = new String[origin.length + 2];
-        System.arraycopy(origin, 0, ret, 0, origin.length);
-        ret[origin.length] = EnumChatFormatting.AQUA + "Parallel: "
-            + EnumChatFormatting.GOLD
-            + this.getMaxParallelRecipes();
-        ret[origin.length + 1] = EnumChatFormatting.AQUA + "Recipe Time multiplier: "
-            + EnumChatFormatting.GOLD
-            + this.getSpeedBonus();
-        return ret;
+        return TSTUtils.buildInfoData(super.getInfoData(), info -> {
+            info.add(Message.PARALLEL.scan(String.valueOf(getMaxParallelRecipes())));
+            info.add(Message.RECIPE_TIME_MULTIPLIER.scan(String.valueOf(getSpeedBonus())));
+        });
     }
 
     // endregion
@@ -241,32 +262,33 @@ public class GT_TileEntity_MagneticMixer extends GTCM_MultiMachineBase<GT_TileEn
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        final TSTMultiblockTooltipBuilder tt = new TSTMultiblockTooltipBuilder();
+        var cfg = settings();
         // spotless:off
-        // #tr tst.machine.MagneticMixer.tooltip.machine_type
-        // # Mixer
-        // #zh_CN 搅拌机
-        tt.addMachineType(TSTUtils.tr("tst.machine.MagneticMixer.tooltip.machine_type"))
-            // #tr tst.machine.MagneticMixer.tooltip.info.01
+        return cfg.tooltip()
+            // #tr
+            // # Mixer
+            // #zh_CN 搅拌机
+            .addMachineType()
+            // #tr
             // # Controller block for the "Mini" Magnetic Mixer
             // #zh_CN "小型"磁力搅拌机的控制器方块
-            .addInfo(TSTUtils.tr("tst.machine.MagneticMixer.tooltip.info.01"))
-            // #tr tst.machine.MagneticMixer.tooltip.info.02
+            .addControllerInfo()
+            // #tr
             // # {\RED}Watch out for the Bumps !
             // #zh_CN {\RED}我叫磁力棒！
-            .addInfo(TSTUtils.tr("tst.machine.MagneticMixer.tooltip.info.02"))
-            // #tr tst.machine.MagneticMixer.tooltip.info.03
+            .addInfo(1)
+            // #tr
             // # Looks more like a tumble washing machine.
             // #zh_CN 看起来更像一个滚筒洗衣机.
-            .addInfo(TSTUtils.tr("tst.machine.MagneticMixer.tooltip.info.03"))
-            // #tr tst.machine.MagneticMixer.tooltip.info.04
+            .addInfo(2)
+            // #tr
             // # Has parallel equivalent to Perfect Overclock.
             // #zh_CN 拥有与无损超频等效的并行(但有损超频).
-            .addInfo(TSTUtils.tr("tst.machine.MagneticMixer.tooltip.info.04"))
-            // #tr tst.machine.MagneticMixer.tooltip.info.05
-            // # Additional {\RED}20%{\GRAY} reduction in time per Voltage Tier, multiplication calculus.
-            // #zh_CN 电压每提高1级, 额外降低{\RED}20%{\GRAY}配方耗时, 叠乘计算.
-            .addInfo(TSTUtils.tr("tst.machine.MagneticMixer.tooltip.info.05"))
+            .addInfo(3)
+            // #tr
+            // # Additional {\RED}%s{\GRAY} reduction in time per Voltage Tier, multiplication calculus.
+            // #zh_CN 电压每提高1级, 额外降低{\RED}%s{\GRAY}配方耗时, 叠乘计算.
+            .addInfo(4, MachineText.durationReduction(cfg.speedPerVoltageTier))
             .beginStructureBlock(shape)
             .addInputHatch(TSTSharedLocalization.Structure.textUseBlueprint, 1)
             .addOutputHatch(TSTSharedLocalization.Structure.textUseBlueprint, 1)
@@ -275,7 +297,6 @@ public class GT_TileEntity_MagneticMixer extends GTCM_MultiMachineBase<GT_TileEn
             .addEnergyHatch(TSTSharedLocalization.Structure.textUseBlueprint, 2)
             .toolTipFinisher();
         // spotless:on
-        return tt;
     }
 
     // endregion

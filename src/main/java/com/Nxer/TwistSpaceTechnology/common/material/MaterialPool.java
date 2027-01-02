@@ -4,7 +4,7 @@ import static bartworks.util.BWUtil.subscriptNumbers;
 
 import org.apache.commons.lang3.tuple.Pair;
 
-import com.Nxer.TwistSpaceTechnology.config.Config;
+import com.Nxer.TwistSpaceTechnology.config.system.SystemConfig;
 
 import bartworks.system.material.Werkstoff;
 import gregtech.api.enums.Materials;
@@ -175,7 +175,7 @@ public class MaterialPool implements Runnable {
         TextureSet.SET_FLUID);
 
     static {
-        if (Config.activateMegaSpaceStation) {
+        if (SystemConfig.SPACE_STATION) {
             // #tr Material.eventhorizondiffusers
             // # Event Horizon Diffusers
             // #zh_CN Event Horizon Diffusers

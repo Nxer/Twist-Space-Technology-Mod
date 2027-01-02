@@ -46,6 +46,9 @@ import tectech.thing.casing.TTCasingsContainer;
 public class TST_MegaUniversalSpaceStation extends GT_TileEntity_MultiStructureMachine<TST_MegaUniversalSpaceStation> {
 
     // region Class Constructor
+    // #tr tst.machine.MegaUniversalSpaceStation.name
+    // # Mega Universal Space Station
+    // #zh_CN {\RED}寰 {\AQUA}宇 {\GOLD}空 {\BLUE}间 {\DARK_GRAY}站
     public TST_MegaUniversalSpaceStation(int aID, String mName, String aNameRegional) {
         super(aID, mName, aNameRegional);
         turnOffMaintenance();

@@ -30,7 +30,6 @@ import com.Nxer.TwistSpaceTechnology.common.block.meta.BottledChaosCapacityBlock
 import com.Nxer.TwistSpaceTechnology.common.init.TstBlocks;
 import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.MM_BottledChaos;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
-import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
 import com.google.common.collect.ImmutableList;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
@@ -320,12 +319,13 @@ public final class BottledChaosStandardStructure extends BottledChaosStructure {
     @Override
     public MultiblockTooltipBuilder getTooltip() {
         if (tooltip == null) {
+            var cfg = MM_BottledChaos.settings();
             // spotless:off
-            tooltip = new TSTMultiblockTooltipBuilder()
+            tooltip = cfg.tooltip()
                 // #tr tst.machine.BottledChaos.tooltip.machine_type
                 // # {\WHITE}Modularized Machine {\GRAY}- {\YELLOW}Production Chain Processor
                 // #zh_CN {\WHITE}模块化机械 {\GRAY}- {\YELLOW}生产链处理器
-                .addMachineType(TSTUtils.tr("tst.machine.BottledChaos.tooltip.machine_type"))
+                .addMachineType()
                 // #tr tst.machine.BottledChaos.tooltip.info.1
                 // # Controller block for Bottled Chaos
                 // #zh_CN 瓶中混沌的控制方块

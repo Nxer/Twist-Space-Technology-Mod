@@ -1,6 +1,6 @@
 package com.Nxer.TwistSpaceTechnology.recipe.machineRecipe.original;
 
-import static com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_UHV;
+import static gregtech.api.enums.TierEU.RECIPE_UHV;
 import static gregtech.api.util.GTRecipeConstants.QFT_CATALYST;
 
 import bartworks.system.material.WerkstoffLoader;

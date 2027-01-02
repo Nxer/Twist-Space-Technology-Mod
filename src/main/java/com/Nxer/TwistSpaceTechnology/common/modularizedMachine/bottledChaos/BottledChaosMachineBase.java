@@ -75,6 +75,7 @@ import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.modularHatches.Mo
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.GTCMRecipe;
 import com.Nxer.TwistSpaceTechnology.recipe.machineRecipe.expanded.BottledChaosRecipes.BottledChaosRecipeProcessor;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.cleanroommc.modularui.drawable.UITexture;
 import com.cleanroommc.modularui.utils.item.ItemStackHandler;
 import com.google.common.collect.ImmutableList;
@@ -264,14 +265,14 @@ public abstract class BottledChaosMachineBase<T extends BottledChaosMachineBase<
     private boolean powerAllocationPending = true;
     private int credentialHatchLimit;
 
-    protected BottledChaosMachineBase(int id, String name, String nameRegional) {
-        super(id, name, nameRegional);
+    protected BottledChaosMachineBase(int id, MachineText text) {
+        super(id, text);
         registerTooltipCredits(ID.GODERIUM);
         initializeThreads();
     }
 
-    protected BottledChaosMachineBase(String name) {
-        super(name);
+    protected BottledChaosMachineBase(String name, MachineText text) {
+        super(name, text);
         initializeThreads();
     }
 
@@ -2075,12 +2076,7 @@ public abstract class BottledChaosMachineBase<T extends BottledChaosMachineBase<
 
     @SideOnly(Side.CLIENT)
     public static String getCredentialHatchBoundInputs(int peers) {
-        // #tr tst.machine.BottledChaosRecipeTokenHatch.gui.bound_inputs
-        // # Bound to %s
-        // #zh_CN 与%s绑定
-        return StatCollector.translateToLocalFormatted(
-            "tst.machine.BottledChaosRecipeTokenHatch.gui.bound_inputs",
-            formatProcessingGroups(peers));
+        return TST_BottledChaosRecipeTokenHatch.TEXT.tr("gui.bound_inputs", formatProcessingGroups(peers));
     }
 
     @SideOnly(Side.CLIENT)
@@ -2111,21 +2107,13 @@ public abstract class BottledChaosMachineBase<T extends BottledChaosMachineBase<
         }
         int duration = data.getInteger("duration");
         if (!data.getBoolean("connected")) {
-            // #tr tst.machine.BottledChaosRecipeTokenHatch.info.disconnected
-            // # Not connected to a formed Bottled Chaos controller.
-            // #zh_CN 未连接到成型的瓶中混沌主机.
-            currentTip.add(
-                EnumChatFormatting.YELLOW
-                    + StatCollector.translateToLocal("tst.machine.BottledChaosRecipeTokenHatch.info.disconnected"));
+            currentTip.add(EnumChatFormatting.YELLOW + TST_BottledChaosRecipeTokenHatch.TEXT.tr("info.disconnected"));
             if (!showCache) return;
         } else {
             String blockedRoute = getBlockedRouteText(data);
             if (!blockedRoute.isEmpty()) currentTip.add(blockedRoute);
             BigInteger eut = processingGroupPower(data);
             byte energyTier = (byte) data.getLong("energyTier");
-            // #tr tst.machine.BottledChaosRecipeTokenHatch.gui.power_share
-            // # Power share: %s%%
-            // #zh_CN 电力份额: %s%%
             currentTip.add(
                 EnumChatFormatting.WHITE
                     + (energyTier > 0
@@ -2141,22 +2129,17 @@ public abstract class BottledChaosMachineBase<T extends BottledChaosMachineBase<
                     + EnumChatFormatting.WHITE
                     + " | "
                     + EnumChatFormatting.AQUA
-                    + StatCollector.translateToLocalFormatted(
-                        "tst.machine.BottledChaosRecipeTokenHatch.gui.power_share",
-                        String.format(Locale.ROOT, "%.2f", data.getDouble("powerRatio") * 100)));
+                    + TST_BottledChaosRecipeTokenHatch.TEXT
+                        .tr("gui.power_share", String.format(Locale.ROOT, "%.2f", data.getDouble("powerRatio") * 100)));
             if (duration > 0) {
                 currentTip.add(GTWaila.getMachineProgressString(duration, data.getInteger("progress")));
             }
         }
         NBTTagCompound outputs = showCache ? data.getCompoundTag("cache") : data.getCompoundTag("outputs");
         if (showCache) {
-            // #tr tst.machine.BottledChaosRecipeTokenHatch.gui.cached_materials
-            // # Cached materials (%s types):
-            // #zh_CN 缓存材料(%s种):
             currentTip.add(
-                EnumChatFormatting.GOLD + StatCollector.translateToLocalFormatted(
-                    "tst.machine.BottledChaosRecipeTokenHatch.gui.cached_materials",
-                    formatNumber(outputs.getInteger("total"))));
+                EnumChatFormatting.GOLD + TST_BottledChaosRecipeTokenHatch.TEXT
+                    .tr("gui.cached_materials", formatNumber(outputs.getInteger("total"))));
             currentTip.addAll(getMaterialSummaryLines(outputs, true));
         } else {
             appendMaterialSummary(currentTip, getProcessingGroupOutputTitle(data), outputs);

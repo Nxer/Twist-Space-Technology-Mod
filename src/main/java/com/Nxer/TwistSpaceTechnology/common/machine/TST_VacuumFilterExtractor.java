@@ -1,6 +1,5 @@
 package com.Nxer.TwistSpaceTechnology.common.machine;
 
-import static com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum.EuModifier_VacuumFilterExtractor;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.transpose;
 import static gregtech.api.enums.HatchElement.Energy;
@@ -23,16 +22,17 @@ import java.util.List;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import org.jetbrains.annotations.NotNull;
 
 import com.Nxer.TwistSpaceTechnology.common.machine.MachineTexture.TSTControllerTextures;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_MultiMachineBase;
-import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
+import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
-import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
 import com.cleanroommc.modularui.drawable.UITexture;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
@@ -59,14 +59,32 @@ import tectech.thing.block.BlockQuantumGlass;
 @SkipGenerateDescription
 public class TST_VacuumFilterExtractor extends GTCM_MultiMachineBase<TST_VacuumFilterExtractor> {
 
+    // #tr name
+    // # Vacuum Filter Extractor
+    // #zh_CN 真空抽滤器
+    public static final String MACHINE_ID = "VacuumFilterExtractor";
+
+    public static final class Settings extends MachineSettings {
+
+        public Settings(ConfigReader reader) {
+            super(reader, MACHINE_ID);
+        }
+
+        public final double euMultiplier = decimalPower(0.5f);
+    }
+
+    private static Settings settings() {
+        return TstConfig.machine(Settings.class);
+    }
+
     // region Class Constructor
-    public TST_VacuumFilterExtractor(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public TST_VacuumFilterExtractor(int id) {
+        super(id, settings().text);
         registerTooltipCredits(ID.NXER);
     }
 
     public TST_VacuumFilterExtractor(String aName) {
-        super(aName);
+        super(aName, settings().text);
     }
 
     @Override
@@ -176,8 +194,16 @@ public class TST_VacuumFilterExtractor extends GTCM_MultiMachineBase<TST_VacuumF
      */
     private int coefficientMultiplier = 1;
 
-    public static final UITexture[] tMachineModeIcons = new UITexture[] {
-        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_STEAM, GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_LPF_FLUID };
+    public static final UITexture[] tMachineModeIcons = {
+        // #tr mode.0
+        // # Mode: Distillation Tower
+        // #zh_CN 蒸馏塔模式
+        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_STEAM,
+
+        // #tr mode.1
+        // # Mode: Distillery
+        // #zh_CN 蒸馏室模式
+        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_LPF_FLUID };
 
     @Override
     public RecipeMap<?> getRecipeMap() {
@@ -194,39 +220,13 @@ public class TST_VacuumFilterExtractor extends GTCM_MultiMachineBase<TST_VacuumF
     }
 
     @Override
-    public int totalMachineMode() {
-        /*
-         * 0 - Distillation Tower
-         * 1 - Distillery
-         */
-        return 2;
-    }
-
-    @Override
     public UITexture[] getMachineModeIcons() {
         return tMachineModeIcons;
     }
 
     @Override
-    public String getMachineModeName() {
-        // #tr tst.machine.VacuumFilterExtractor.mode.0
-        // # Mode: Distillation Tower
-        // #zh_CN 蒸馏塔模式
-
-        // #tr tst.machine.VacuumFilterExtractor.mode.1
-        // # Mode: Distillery
-        // #zh_CN 蒸馏室模式
-        return StatCollector.translateToLocal("tst.machine.VacuumFilterExtractor.mode." + machineMode);
-    }
-
-    @Override
     public int getMaxParallelRecipes() {
         return Integer.MAX_VALUE;
-    }
-
-    @Override
-    protected float getEuModifier() {
-        return EuModifier_VacuumFilterExtractor;
     }
 
     @Override
@@ -282,41 +282,42 @@ public class TST_VacuumFilterExtractor extends GTCM_MultiMachineBase<TST_VacuumF
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        final TSTMultiblockTooltipBuilder tt = new TSTMultiblockTooltipBuilder();
-        // spotless:off
-        // #tr tst.machine.VacuumFilterExtractor.tooltip.machine_type
-        // # Distillation Tower | Distillery
-        // #zh_CN 蒸馏塔 | 蒸馏室
-        tt.addMachineType(TSTUtils.tr("tst.machine.VacuumFilterExtractor.tooltip.machine_type"))
-            // #tr tst.machine.VacuumFilterExtractor.tooltip.controller
+        var cfg = settings();
+        return cfg.tooltip()
+            // spotless:off
+            // #tr
+            // # Distillation Tower | Distillery
+            // #zh_CN 蒸馏塔 | 蒸馏室
+            .addMachineType()
+            // #tr
             // # Controller block for the Vacuum Filter Extractor
             // #zh_CN 真空抽滤器的控制器方块
-            .addInfo(TSTUtils.tr("tst.machine.VacuumFilterExtractor.tooltip.controller"))
-            // #tr tst.machine.VacuumFilterExtractor.tooltip.info.01
+            .addControllerInfo()
+            // #tr
             // # {\ITALIC}Engineers think something isn't broken because it has too few features.
             // #zh_CN {\ITALIC}工程师认为东西没坏是它功能太少.
-            .addInfo(TSTUtils.tr("tst.machine.VacuumFilterExtractor.tooltip.info.01"))
-            // #tr tst.machine.VacuumFilterExtractor.tooltip.info.02
+            .addInfo(1)
+            // #tr
             // # By manipulating space in order to achieve separation of matter
             // #zh_CN 通过操控空间以实现分离物质,
-            .addInfo(TSTUtils.tr("tst.machine.VacuumFilterExtractor.tooltip.info.02"))
-            // #tr tst.machine.VacuumFilterExtractor.tooltip.info.03
+            .addInfo(2)
+            // #tr
             // # rather than direct manipulation of matter.
             // #zh_CN 而非直接操控物质.
-            .addInfo(TSTUtils.tr("tst.machine.VacuumFilterExtractor.tooltip.info.03"))
-            // #tr tst.machine.VacuumFilterExtractor.tooltip.info.04
-            // # Recipe voltage is only {\RED}50%{\GRAY} of normal.
-            // #zh_CN 只需要正常配方电压的{\RED}50%{\GRAY}.
-            .addInfo(TSTUtils.tr("tst.machine.VacuumFilterExtractor.tooltip.info.04"))
-            // #tr tst.machine.VacuumFilterExtractor.tooltip.info.05
+            .addInfo(3)
+            // #tr
+            // # Power consumption: {\RED}%s{\GRAY}.
+            // #zh_CN 功耗倍率: {\RED}%s{\GRAY}.
+            .addInfo(4, MachineText.percent(cfg.euMultiplier))
+            // #tr
             // # Increasing the energy input will result in more speed boosts.
             // #zh_CN 提高能量输入将提供更多的速度提升.
-            .addInfo(TSTUtils.tr("tst.machine.VacuumFilterExtractor.tooltip.info.05"))
+            .addInfo(5)
             .addInfo(TSTSharedLocalization.MachineTooltip.textScrewdriverChangeMode)
-            // #tr tst.machine.VacuumFilterExtractor.tooltip.info.06
+            // #tr
             // # In distillery mode, machine will enable {\AQUA}Perfect Overclock{\GRAY}.
             // #zh_CN 蒸馏室模式将启用{\AQUA}无损超频{\GRAY}.
-            .addInfo(TSTUtils.tr("tst.machine.VacuumFilterExtractor.tooltip.info.06"))
+            .addInfo(6)
             .beginStructureBlock(SHAPE)
             .addStructureInfo(TSTSharedLocalization.MachineTooltip.Tooltip_DoNotNeedMaintenance)
 
@@ -328,7 +329,6 @@ public class TST_VacuumFilterExtractor extends GTCM_MultiMachineBase<TST_VacuumF
             .addEnergyHatch(TSTSharedLocalization.Structure.textUseBlueprint, 2)
             .toolTipFinisher();
         // spotless:on
-        return tt;
     }
 
     // endregion

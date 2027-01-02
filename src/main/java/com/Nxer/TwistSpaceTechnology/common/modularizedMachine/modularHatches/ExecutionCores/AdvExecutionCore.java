@@ -10,6 +10,7 @@ import net.minecraft.client.renderer.texture.IIconRegister;
 import com.Nxer.TwistSpaceTechnology.TwistSpaceTechnology;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
@@ -25,8 +26,14 @@ import gregtech.api.render.TextureFactory;
 @SkipGenerateDescription
 public class AdvExecutionCore extends ExecutionCoreBase {
 
-    public AdvExecutionCore(int aID, String aName, String aNameRegional, int aTier) {
-        super(aID, aName, aNameRegional, aTier);
+    // #tr name
+    // # Advanced Execution Core Module
+    // #zh_CN 高级执行核心模块
+    public static final String MACHINE_ID = "AdvancedExecutionCore";
+    private static final MachineText TEXT = new MachineText(MACHINE_ID);
+
+    public AdvExecutionCore(int id, int tier) {
+        super(id, tier, TEXT);
         registerTooltipCredits(ID.NXER);
     }
 
@@ -77,36 +84,29 @@ public class AdvExecutionCore extends ExecutionCoreBase {
     // region General
 
     // spotless:off
-    protected String[] description;
-
     @Override
     public String[] getDescription() {
-        if (description == null || description.length == 0) {
-            description =
-                new String[]{
-                    // #tr tst.machine.AdvancedExecutionCore.tooltip.info.01
-                    // # Add an execution core to your modularized machine that uses direct wireless EU energy.
-                    // #zh_CN 为你的模块化机器添加一颗直接使用无线EU能源的执行核心.
-                    TSTUtils.tr("tst.machine.AdvancedExecutionCore.tooltip.info.01"),
-                    // #tr tst.machine.AdvancedExecutionCore.tooltip.info.02
-                    // # This execution core uses the machine's mechanical and energy parameters for recipe matching and execution.
-                    // #zh_CN 此执行核心使用机器的机制和能源参数进行配方匹配和执行.
-                    TSTUtils.tr("tst.machine.AdvancedExecutionCore.tooltip.info.02"),
-                    // #tr tst.machine.AdvancedExecutionCore.tooltip.info.03
-                    // # Use the machine's voltage parameters to perform overclocking and timing calculations. Similar to normal machines.
-                    // #zh_CN 使用机器的电压参数进行超频和耗时计算. 与一般机器类似.
-                    TSTUtils.tr("tst.machine.AdvancedExecutionCore.tooltip.info.03"),
-                    // #tr tst.machine.AdvancedExecutionCore.tooltip.info.04
-                    // # But it does not consume the energy of the machine, but directly uses the wireless EU energy.
-                    // #zh_CN 但不消耗机器的能源, 而是直接使用无线EU能源.
-                    TSTUtils.tr("tst.machine.AdvancedExecutionCore.tooltip.info.04"),
-                    // #tr tst.machine.AdvancedExecutionCore.tooltip.info.05
-                    // # It also accepts boost from machine to speed up the process.
-                    // #zh_CN 同时也接受机器的速度增幅用以加快进程.
-                    TSTUtils.tr("tst.machine.AdvancedExecutionCore.tooltip.info.05"),
-                };
-        }
-        return description;
+        return new String[] {
+            // #tr
+            // # Add an execution core to your modularized machine that uses direct wireless EU energy.
+            // #zh_CN 为你的模块化机器添加一颗直接使用无线EU能源的执行核心.
+            TEXT.info(1),
+            // #tr
+            // # This execution core uses the machine's mechanical and energy parameters for recipe matching and execution.
+            // #zh_CN 此执行核心使用机器的机制和能源参数进行配方匹配和执行.
+            TEXT.info(2),
+            // #tr
+            // # Use the machine's voltage parameters to perform overclocking and timing calculations. Similar to normal machines.
+            // #zh_CN 使用机器的电压参数进行超频和耗时计算. 与一般机器类似.
+            TEXT.info(3),
+            // #tr
+            // # But it does not consume the energy of the machine, but directly uses the wireless EU energy.
+            // #zh_CN 但不消耗机器的能源, 而是直接使用无线EU能源.
+            TEXT.info(4),
+            // #tr
+            // # It also accepts boost from machine to speed up the process.
+            // #zh_CN 同时也接受机器的速度增幅用以加快进程.
+            TEXT.info(5) };
     }
     // spotless:on
 

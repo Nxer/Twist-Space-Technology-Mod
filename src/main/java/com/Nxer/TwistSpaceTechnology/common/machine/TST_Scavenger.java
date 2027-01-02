@@ -1,8 +1,5 @@
 package com.Nxer.TwistSpaceTechnology.common.machine;
 
-import static com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum.EnablePerfectOverclock_Scavenger;
-import static com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum.EuModifier_Scavenger;
-import static com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum.SpeedBonus_MultiplyPerTier_Scavenger;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.General.Text_SeparatingLine;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.MachineTooltip.Tooltip_DoNotNeedMaintenance;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.Structure.textFrontBottom;
@@ -29,10 +26,11 @@ import net.minecraftforge.common.util.ForgeDirection;
 
 import com.Nxer.TwistSpaceTechnology.common.machine.MachineTexture.TSTControllerTextures;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_MultiMachineBase;
-import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
+import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
-import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
-import com.cleanroommc.modularui.drawable.UITexture;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
@@ -55,14 +53,34 @@ import gregtech.common.blocks.BlockCasings8;
 @SkipGenerateDescription
 public class TST_Scavenger extends GTCM_MultiMachineBase<TST_Scavenger> {
 
+    // #tr name
+    // # Scavenger
+    // #zh_CN 拾荒者
+    public static final String MACHINE_ID = "Scavenger";
+
+    public static final class Settings extends MachineSettings {
+
+        public Settings(ConfigReader reader) {
+            super(reader, MACHINE_ID);
+        }
+
+        public final double euMultiplier = decimalPower(0.6f);
+        public final boolean perfectOverclock = perfectOverclock(false);
+        public final float speedPerVoltageTier = speedPerVoltageTier(1.25f);
+    }
+
+    private static Settings settings() {
+        return TstConfig.machine(Settings.class);
+    }
+
     // region Class Constructor
-    public TST_Scavenger(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public TST_Scavenger(int id) {
+        super(id, settings().text);
         registerTooltipCredits(ID.NXER);
     }
 
     public TST_Scavenger(String aName) {
-        super(aName);
+        super(aName, settings().text);
     }
 
     @Override
@@ -153,7 +171,7 @@ public class TST_Scavenger extends GTCM_MultiMachineBase<TST_Scavenger> {
     public void checkMachine(IGregTechTileEntity aBaseMetaTileEntity, ItemStack aStack, List<StructureError> errors) {
         repairMachine();
         if (!checkPiece(STRUCTURE_PIECE_MAIN, horizontalOffSet, verticalOffSet, depthOffSet, errors)) return;
-        this.speedBonus = (float) Math.pow(SpeedBonus_MultiplyPerTier_Scavenger, getTotalPowerTier());
+        this.speedBonus = (float) Math.pow(1d / settings().speedPerVoltageTier, getTotalPowerTier());
     }
     // endregion
 
@@ -165,23 +183,8 @@ public class TST_Scavenger extends GTCM_MultiMachineBase<TST_Scavenger> {
     }
 
     @Override
-    public UITexture[] getMachineModeIcons() {
-        return new UITexture[0];
-    }
-
-    @Override
     public int getMaxParallelRecipes() {
         return Integer.MAX_VALUE;
-    }
-
-    @Override
-    protected float getEuModifier() {
-        return EuModifier_Scavenger;
-    }
-
-    @Override
-    protected boolean isEnablePerfectOverclock() {
-        return EnablePerfectOverclock_Scavenger;
     }
 
     @Override
@@ -213,32 +216,33 @@ public class TST_Scavenger extends GTCM_MultiMachineBase<TST_Scavenger> {
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        final TSTMultiblockTooltipBuilder tt = new TSTMultiblockTooltipBuilder();
-        // spotless:off
-        // #tr tst.machine.Scavenger.tooltip.machine_type
-        // # Sifter
-        // #zh_CN 筛选机
-        tt.addMachineType(TSTUtils.tr("tst.machine.Scavenger.tooltip.machine_type"))
-            // #tr tst.machine.Scavenger.tooltip.controller
+        var cfg = settings();
+        return cfg.tooltip()
+            // spotless:off
+            // #tr
+            // # Sifter
+            // #zh_CN 筛选机
+            .addMachineType()
+            // #tr
             // # Controller block for the Scavenger
             // #zh_CN 拾荒者的控制器方块
-            .addInfo(TSTUtils.tr("tst.machine.Scavenger.tooltip.controller"))
-            // #tr tst.machine.Scavenger.tooltip.info.01
+            .addControllerInfo()
+            // #tr
             // # {\BOLD}I like pigs. Dogs look up to us. Cats look down on us. Pigs treat us as equals.
             // #zh_CN {\BOLD}我喜欢猪. 狗崇拜人类. 猫鄙视人类. 猪对我们一视同仁.
-            .addInfo(TSTUtils.tr("tst.machine.Scavenger.tooltip.info.01"))
-            // #tr tst.machine.Scavenger.tooltip.info.02
+            .addInfo(1)
+            // #tr
             // # Has parallel equivalent to Perfect Overclock.
-            // #zh_CN 拥有与无损超频等效的并行(但有损超频).
-            .addInfo(TSTUtils.tr("tst.machine.Scavenger.tooltip.info.02"))
-            // #tr tst.machine.Scavenger.tooltip.info.03
-            // # Only uses {\RED}60%{\GRAY} of the EU/t normally required.
-            // #zh_CN 只需要使用配方要求功率的{\RED}60%{\GRAY} .
-            .addInfo(TSTUtils.tr("tst.machine.Scavenger.tooltip.info.03"))
-            // #tr tst.machine.Scavenger.tooltip.info.04
-            // # Additional {\RED}20%{\GRAY} reduction in time per Voltage Tier, multiplication calculus.
-            // #zh_CN 电压每提高1级, 额外降低{\RED}20%{\GRAY}配方耗时, 叠乘计算.
-            .addInfo(TSTUtils.tr("tst.machine.Scavenger.tooltip.info.04"))
+            // #zh_CN 拥有与无损超频等效的并行.
+            .addInfo(2)
+            // #tr
+            // # Only uses {\RED}%s{\GRAY} of the EU/t normally required.
+            // #zh_CN 只需要使用配方要求功率的{\RED}%s{\GRAY} .
+            .addInfo(3, MachineText.percent(cfg.euMultiplier))
+            // #tr
+            // # Additional {\RED}%s{\GRAY} reduction in time per Voltage Tier, multiplication calculus.
+            // #zh_CN 电压每提高1级, 额外降低{\RED}%s{\GRAY}配方耗时, 叠乘计算.
+            .addInfo(4, MachineText.durationReduction(cfg.speedPerVoltageTier))
             .beginStructureBlock(shapeMain)
             .addController(textFrontBottom)
             .addInputHatch(textUseBlueprint, 1)
@@ -250,7 +254,6 @@ public class TST_Scavenger extends GTCM_MultiMachineBase<TST_Scavenger> {
             .addStructureInfo(Tooltip_DoNotNeedMaintenance)
             .toolTipFinisher();
         // spotless:on
-        return tt;
     }
 
     // endregion

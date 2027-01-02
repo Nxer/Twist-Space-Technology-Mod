@@ -2,17 +2,16 @@ package com.Nxer.TwistSpaceTechnology.system.DysonSphereProgram.machines;
 
 import static com.Nxer.TwistSpaceTechnology.common.GTCMItemList.CriticalPhoton;
 import static com.Nxer.TwistSpaceTechnology.common.GTCMItemList.GravitationalLens;
-import static com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum.SPACE_ELEVATOR_BASE_CASING_INDEX;
-import static com.Nxer.TwistSpaceTechnology.system.DysonSphereProgram.logic.DSP_Values.EUPerCriticalPhoton;
+import static com.Nxer.TwistSpaceTechnology.common.machine.MachineTexture.TSTControllerTextures.SPACE_ELEVATOR_BASE_CASING_INDEX;
 import static com.Nxer.TwistSpaceTechnology.util.TSTUtils.tr;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.DysonSphere.DSPName;
-import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.DysonSphere.Tooltip_DSPInfo_00;
-import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.DysonSphere.Tooltip_DSPInfo_01;
-import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.DysonSphere.Tooltip_DSPInfo_02;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.DysonSphere.Tooltip_DSPInfo_03;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.DysonSphere.Tooltip_DSPInfo_04;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.DysonSphere.Tooltip_DSPInfo_05;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.DysonSphere.Tooltip_DSPInfo_06;
+import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.DysonSphere.solarSailPower;
+import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.DysonSphere.solarSailReserve;
+import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.DysonSphere.solarSailsPerNode;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.MachineTooltip.Tooltip_Details;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.MachineTooltip.Tooltip_DoNotNeedMaintenance;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.Structure.textUseBlueprint;
@@ -37,6 +36,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 
+import com.gtnewhorizon.gtnhlib.util.numberformatting.options.FormatOptions;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
@@ -52,17 +52,19 @@ import com.Nxer.TwistSpaceTechnology.TwistSpaceTechnology;
 import com.Nxer.TwistSpaceTechnology.common.machine.MachineTexture.TSTControllerTextures;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_MultiMachineBase;
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.GTCMRecipe;
-import com.Nxer.TwistSpaceTechnology.config.Config;
+import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.config.machine.DysonSphereMachineSettings;
 import com.Nxer.TwistSpaceTechnology.system.DysonSphereProgram.logic.DSP_DataCell;
 import com.Nxer.TwistSpaceTechnology.system.DysonSphereProgram.logic.DSP_Galaxy;
 import com.Nxer.TwistSpaceTechnology.system.DysonSphereProgram.logic.DSP_Planet;
-import com.Nxer.TwistSpaceTechnology.system.DysonSphereProgram.logic.DSP_Values;
 import com.Nxer.TwistSpaceTechnology.system.DysonSphereProgram.logic.IDSP_IO;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
 import com.Nxer.TwistSpaceTechnology.util.text.Style;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
 import com.cleanroommc.modularui.drawable.UITexture;
+import com.github.bsideup.jabel.Desugar;
 import com.gtnewhorizon.structurelib.alignment.constructable.IConstructable;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
@@ -93,14 +95,55 @@ import tectech.thing.block.BlockQuantumGlass;
 public class TST_DSPReceiver extends GTCM_MultiMachineBase<TST_DSPReceiver>
     implements IConstructable, ISurvivalConstructable, IDSP_IO {
 
+    // #tr name
+    // # Dyson Sphere Ray Receiving Station
+    // #zh_CN 戴森球射线接收站
+    public static final String MACHINE_ID = "DSPReceiver";
+
+    public static final class Settings extends DysonSphereMachineSettings {
+
+        public Settings(ConfigReader reader) {
+            super(reader, MACHINE_ID);
+        }
+
+        public final long maxPowerPointPerReceiver = longValue(
+            "maxPowerPointPerReceiver",
+            1024L * Integer.MAX_VALUE,
+            1,
+            Long.MAX_VALUE,
+            "Power point limit | 产能点数上限");
+        public final long euPerCriticalPhoton = longValue(
+            "EUPerCriticalPhoton",
+            Integer.MAX_VALUE,
+            1,
+            Long.MAX_VALUE,
+            "Energy per critical photon | 每个临界光子所需能量 (EU)");
+
+        {
+            section("Gravitational lens | 引力透镜");
+        }
+
+        public final int lensSeconds = seconds(
+            "lensSeconds",
+            600,
+            0,
+            Integer.MAX_VALUE,
+            "Boost time per lens | 每个引力透镜提供的增强时间");
+        public final double lensMultiplier = positiveDecimal("lensMultiplier", 4, "Generation multiplier | 发电倍率");
+    }
+
+    private static Settings settings() {
+        return TstConfig.machine(Settings.class);
+    }
+
     // region Class Constructor
-    public TST_DSPReceiver(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public TST_DSPReceiver(int id) {
+        super(id, settings().text);
         registerTooltipCredits(ID.NXER);
     }
 
     public TST_DSPReceiver(String aName) {
-        super(aName);
+        super(aName, settings().text);
     }
 
     @Override
@@ -237,7 +280,6 @@ public class TST_DSPReceiver extends GTCM_MultiMachineBase<TST_DSPReceiver>
     // endregion
 
     // region Processing Logic
-    protected static double CRITICAL_PHOTON_MULTIPLE;
     protected static ItemStack ASTRAL_ARRAY_FABRICATOR;
     protected static ItemStack CRITICAL_PHOTON;
     protected String ownerName;
@@ -339,49 +381,51 @@ public class TST_DSPReceiver extends GTCM_MultiMachineBase<TST_DSPReceiver>
         checkGravitationalLensInput();
         this.syncDSPData();
 
-        if (machineMode == 0) {
-            if (wirelessMode) {
-                // Generate EU directly
-                if (this.storageEU > 0 || storageEUMAX > 0) {
-                    BigInteger eu = BigInteger.valueOf(storageEUMAX)
-                        .multiply(TSTUtils.INTEGER_MAX_VALUE)
-                        .add(BigInteger.valueOf(storageEU));
-                    addEUToGlobalEnergyMap(ownerUUID, eu);
-                    this.storageEU = 0;
-                    this.storageEUMAX = 0;
+        if ((storageEU > 0 || storageEUMAX > 0) && (machineMode == 1 || wirelessMode)) {
+            BigInteger stored = BigInteger.valueOf(storageEUMAX)
+                .multiply(TSTUtils.INTEGER_MAX_VALUE)
+                .add(BigInteger.valueOf(storageEU));
+            if (machineMode == 0) {
+                if (addEUToGlobalEnergyMap(ownerUUID, stored)) {
+                    storageEU = 0;
+                    storageEUMAX = 0;
                 }
-            }
-        } else if (machineMode == 1) {
-            // Generate Photon per int.MAX EU
-            if (storageEUMAX > 0 || storageEU >= EUPerCriticalPhoton) {
-                long amount = storageEU / EUPerCriticalPhoton;
-                storageEU -= EUPerCriticalPhoton * amount;
-                double cfgMultiple = amount += (long) ((double) storageEUMAX
-                    * (Integer.MAX_VALUE / EUPerCriticalPhoton));
-                storageEUMAX = 0;
-                if (amount > Integer.MAX_VALUE) {
+            } else if (machineMode == 1) {
+                var batch = PhotonBatch.convert(stored, settings().euPerCriticalPhoton);
+                if (batch.count > 0) {
                     List<ItemStack> output = new ArrayList<>();
-                    while (amount > Integer.MAX_VALUE) {
-                        output.add(GTUtility.copyAmountUnsafe(Integer.MAX_VALUE, CRITICAL_PHOTON));
-                        amount -= Integer.MAX_VALUE;
-                    }
-                    if (amount > 0) {
-                        output.add(GTUtility.copyAmountUnsafe((int) amount, CRITICAL_PHOTON));
-                    }
+                    TSTUtils.addStacksToList(output, CRITICAL_PHOTON, batch.count);
                     mOutputItems = output.toArray(new ItemStack[0]);
-                } else {
-                    mOutputItems = new ItemStack[] { GTUtility.copyAmountUnsafe((int) amount, CRITICAL_PHOTON) };
                 }
-
+                storageEUMAX = batch.energyBlocks;
+                storageEU = batch.energyRemainder;
             }
         }
         mMaxProgresstime = 128;
         return CheckRecipeResultRegistry.GENERATING;
     }
 
+    @Desugar
+    record PhotonBatch(long count, long energyBlocks, long energyRemainder) {
+
+        // Limit allocations for very cheap photons. Unconverted energy stays in the receiver.
+        private static final BigInteger MAX_BATCH = BigInteger.valueOf(4096L * Integer.MAX_VALUE);
+
+        static PhotonBatch convert(BigInteger stored, long euPerPhoton) {
+            BigInteger cost = BigInteger.valueOf(euPerPhoton);
+            BigInteger count = stored.divide(cost)
+                .min(MAX_BATCH);
+            BigInteger[] remaining = stored.subtract(count.multiply(cost))
+                .divideAndRemainder(BigInteger.valueOf(Integer.MAX_VALUE));
+            return new PhotonBatch(
+                count.longValueExact(),
+                remaining[0].longValueExact(),
+                remaining[1].longValueExact());
+        }
+    }
+
     public static void initStatics() {
         if (ASTRAL_ARRAY_FABRICATOR == null) {
-            CRITICAL_PHOTON_MULTIPLE = (double) Integer.MAX_VALUE / Config.EUPerCriticalPhoton;
             ASTRAL_ARRAY_FABRICATOR = astralArrayFabricator.get(1);
             CRITICAL_PHOTON = CriticalPhoton.get(1);
         }
@@ -512,8 +556,6 @@ public class TST_DSPReceiver extends GTCM_MultiMachineBase<TST_DSPReceiver>
     /**
      * Get how many DSP power points this machine use.
      * Limited by putting integrated circuit in controller block slot.
-     *
-     * @return The amount, MAX 1024 * Integer.MAX_VALUE.
      */
     protected long getPowerPoint() {
         if (dspDataCell == null) return 0;
@@ -521,11 +563,12 @@ public class TST_DSPReceiver extends GTCM_MultiMachineBase<TST_DSPReceiver>
         ItemStack controllerStack = getControllerSlot();
         long maxPowerPointLimit = dspDataCell.getMaxDSPPowerPoint();
         long canUse = dspDataCell.getDSPPowerPointCanUse();
+        long limit = settings().maxPowerPointPerReceiver;
 
         if (controllerStack == null) {
             // normal
             astralArrayOverloadMultiplier = 1;
-            return Math.min(DSP_Values.maxPowerPointPerReceiver, canUse);
+            return Math.min(limit, canUse);
         }
 
         if (controllerStack.getItem() instanceof ItemIntegratedCircuit) {
@@ -534,23 +577,24 @@ public class TST_DSPReceiver extends GTCM_MultiMachineBase<TST_DSPReceiver>
                 .min(1, ((double) controllerStack.getItemDamage()) / ((double) controllerStack.stackSize));
             long limited = (long) (multiplier * maxPowerPointLimit);
             astralArrayOverloadMultiplier = 1;
-            return Math.min(DSP_Values.maxPowerPointPerReceiver, Math.min(limited, canUse));
+            return Math.min(limit, Math.min(limited, canUse));
         }
 
         if (GTUtility.areStacksEqual(controllerStack, ASTRAL_ARRAY_FABRICATOR) && controllerStack.stackSize >= 1) {
             // use Astral Array Fabricator to overload over max input limitation
             astralArrayOverloadMultiplier = calculateAstralArrayOverloadMultiplier(controllerStack.stackSize);
-            return Math.min(DSP_Values.maxPowerPointPerReceiver * astralArrayOverloadMultiplier, canUse);
+            if (limit > Long.MAX_VALUE / astralArrayOverloadMultiplier) return canUse;
+            return Math.min(limit * astralArrayOverloadMultiplier, canUse);
         }
 
         // other invalid item, ignore
         astralArrayOverloadMultiplier = 1;
-        return Math.min(DSP_Values.maxPowerPointPerReceiver, canUse);
+        return Math.min(limit, canUse);
     }
 
     protected static int calculateAstralArrayOverloadMultiplier(int astralArrayAmount) {
         if (astralArrayAmount < 1) return 1;
-        return astralArrayAmount * astralArrayAmount * 2;
+        return (int) Math.min(Integer.MAX_VALUE, 2L * astralArrayAmount * astralArrayAmount);
     }
 
     /**
@@ -610,7 +654,7 @@ public class TST_DSPReceiver extends GTCM_MultiMachineBase<TST_DSPReceiver>
     }
 
     protected double getGLensSpeedMultiplier() {
-        return gravitationalLensTime > 0 ? DSP_Values.gravitationalLensSpeedMultiplier : 1;
+        return gravitationalLensTime > 0 ? settings().lensMultiplier : 1;
     }
 
     protected long generateTickEU() {
@@ -648,9 +692,7 @@ public class TST_DSPReceiver extends GTCM_MultiMachineBase<TST_DSPReceiver>
         if (storedInputs.isEmpty()) return;
         for (ItemStack items : storedInputs) {
             if (GTUtility.areStacksEqual(items, GravitationalLens.get(1))) {
-                gravitationalLensTime += 20L * items.stackSize
-                    * DSP_Values.secondsOfEveryGravitationalLensProvideToIntensifyTime;
-                items.stackSize = 0;
+                gravitationalLensTime = IDSP_IO.consumeTimedItems(gravitationalLensTime, settings().lensSeconds, items);
             }
         }
         updateSlots();
@@ -732,89 +774,90 @@ public class TST_DSPReceiver extends GTCM_MultiMachineBase<TST_DSPReceiver>
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        final TSTMultiblockTooltipBuilder tt = new TSTMultiblockTooltipBuilder();
+        var cfg = settings();
+        final TSTMultiblockTooltipBuilder tt = cfg.tooltip();
         // spotless:off
-        // #tr tst.machine.DSPReceiver.tooltip.machine_type
+        // #tr
         // # Dyson Sphere Program: Ray Receiving Station
         // #zh_CN 戴森球计划: 射线接收站
-        tt.addMachineType(TSTUtils.tr("tst.machine.DSPReceiver.tooltip.machine_type"))
-            // #tr tst.machine.DSPReceiver.tooltip.info.01
+        tt.addMachineType()
+            // #tr
             // # Controller block for the Dyson Sphere Ray Receiving Station.
             // #zh_CN 戴森球射线接收站的控制器方块.
-            .addInfo(TSTUtils.tr("tst.machine.DSPReceiver.tooltip.info.01"))
-            // #tr tst.machine.DSPReceiver.tooltip.info.02
+            .addInfo(1)
+            // #tr
             // # {\DARK_PURPLE}{\BOLD}You hold in your hands the true power of Master Nebula ...
             // #zh_CN {\DARK_PURPLE}{\BOLD}你的手中掌握着星云法师真正的力量 ...
-            .addInfo(TSTUtils.tr("tst.machine.DSPReceiver.tooltip.info.02"))
-            // #tr tst.machine.DSPReceiver.tooltip.info.03
+            .addInfo(2)
+            // #tr
             // # Receive high-energy rays transmitted back from the Dyson Cloud or the Dyson Sphere.
             // #zh_CN 接收从戴森云或戴森球上传输回来的高能射线.
-            .addInfo(TSTUtils.tr("tst.machine.DSPReceiver.tooltip.info.03"))
-            // #tr tst.machine.DSPReceiver.tooltip.info.04
+            .addInfo(3)
+            // #tr
             // # The received energy can be exported directly to the Wireless EU Net or Dynamo Hatches or stored as Critical Photons.
             // #zh_CN 可以将接收到的能量直接输出到无线EU电网或动力仓, 或者存储为临界状态的光子.
-            .addInfo(TSTUtils.tr("tst.machine.DSPReceiver.tooltip.info.04"))
-            // #tr tst.machine.DSPReceiver.tooltip.info.05
+            .addInfo(4)
+            // #tr
             // # Ratio of the requesting from Dyson Sphere power point can be limited by putting Integrated Circuit into controller block.
             // #zh_CN 在控制器方块内放置编程电路可以限制请求功率的比率.
-            .addInfo(TSTUtils.tr("tst.machine.DSPReceiver.tooltip.info.05"))
-            // #tr tst.machine.DSPReceiver.tooltip.info.06
-            // # At the same time, the maximum requested power point is {\GOLD}1024{\GRAY}A Max (default).
-            // #zh_CN 同时, 最大请求功率 {\GOLD}1024{\GRAY}A Max (默认).
-            .addInfo(TSTUtils.tr("tst.machine.DSPReceiver.tooltip.info.06"))
-            // #tr tst.machine.DSPReceiver.tooltip.info.07
+            .addInfo(5)
+            // #tr
+            // # Base power point limit: {\GOLD}%s{\GRAY}.
+            // #zh_CN 基础产能点数上限为 {\GOLD}%s{\GRAY}.
+            .addInfo(6, formatNumber(cfg.maxPowerPointPerReceiver, new FormatOptions().disableExponentialFormatting()))
+            // #tr
             // # Actual output power is affected by stellar and planetary coefficients.
             // #zh_CN 实际输出功率受恒星系数和行星系数影响.
-            .addInfo(TSTUtils.tr("tst.machine.DSPReceiver.tooltip.info.07"))
-            // #tr tst.machine.DSPReceiver.tooltip.info.08
+            .addInfo(7)
+            // #tr
             // # Inputting Gravitational Lens will enable intensify mode. Increase actual output power.
             // #zh_CN 输入引力透镜将启用增强模式. 提高实际输出功率.
-            .addInfo(TSTUtils.tr("tst.machine.DSPReceiver.tooltip.info.08"))
-            // #tr tst.machine.DSPReceiver.tooltip.info.09
+            .addInfo(8)
+            // #tr
             // # Joining the wireless EU network when without installing a dynamo hatch.
             // #zh_CN 未安装动力仓时自动进入无线电力网络模式.
-            .addInfo(TSTUtils.tr("tst.machine.DSPReceiver.tooltip.info.09"))
+            .addInfo(9)
             .beginStructureBlock(shapeMain)
             .addStructureInfo(Tooltip_Details)
-            // #tr tst.machine.DSPReceiver.tooltip.structure.01
+            // #tr
             // # Requesting ratio = Integrated Circuit Number / Stack Size
             // #zh_CN 请求比率 = 编程电路编号 / 堆叠数量
-            .addStructureInfo(TSTUtils.tr("tst.machine.DSPReceiver.tooltip.structure.01"))
-            // #tr tst.machine.DSPReceiver.tooltip.structure.02
-            // # Actual Generating EU = used power point * stellar coefficient * planet coefficient * 1 or 2 in intensify mode
-            // #zh_CN 实际产生EU = 已占用产能点数 * 恒星系数 * 行星系数 * 1 或 4 在增强模式时
-            .addStructureInfo(TSTUtils.tr("tst.machine.DSPReceiver.tooltip.structure.02"))
-            // #tr tst.machine.DSPReceiver.tooltip.structure.03
+            .addStructureInfo(1)
+            // #tr
+            // # EU/t = used power points * stellar coefficient * planet coefficient (* %s when boosted)
+            // #zh_CN 实际功率 = 已占用产能点数 * 恒星系数 * 行星系数 (增强时再乘以 %s)
+            .addStructureInfo(2, cfg.lensMultiplier)
+            // #tr
             // # Personal Dimension was been classified as Overworld(Earth).
             // #zh_CN 私人维度归类于主世界(地球).
-            .addStructureInfo(TSTUtils.tr("tst.machine.DSPReceiver.tooltip.structure.03"))
-            // #tr tst.machine.DSPReceiver.tooltip.structure.04
-            // # Every Gravitational Lens will provide (default) 10 minutes of intensify mode.
-            // #zh_CN 每个引力透镜可以提供 (默认) 10 分钟的增强模式.
-            .addStructureInfo(TSTUtils.tr("tst.machine.DSPReceiver.tooltip.structure.04"))
-            // #tr tst.machine.DSPReceiver.tooltip.structure.05
+            .addStructureInfo(3)
+            // #tr
+            // # Each gravitational lens provides %s s of boosted generation.
+            // #zh_CN 每个引力透镜提供 %s 秒增强时间.
+            .addStructureInfo(4, cfg.lensSeconds)
+            // #tr
             // # Input Gravitational Lens will be consumed immediately.
             // #zh_CN 输入的引力透镜会立刻被消耗.
-            .addStructureInfo(TSTUtils.tr("tst.machine.DSPReceiver.tooltip.structure.05"))
-            // #tr tst.machine.DSPReceiver.tooltip.structure.06
+            .addStructureInfo(5)
+            // #tr
             // # Converted to remaining time of intensify mode.
             // #zh_CN 转换成剩余的增强模式时间.
-            .addStructureInfo(TSTUtils.tr("tst.machine.DSPReceiver.tooltip.structure.06"))
-            // #tr tst.machine.DSPReceiver.tooltip.structure.07
-            // # Put §b§l§oAstral Array Fabricator§7 into controller slot then this machine can request over 1024A Max power point.
-            // #zh_CN 在控制器内放入 {\AQUA}{\BOLD}{\ITALIC}星阵{\GRAY} 可以使此机器请求超过1024A Max的能量点数.
-            .addStructureInfo(TSTUtils.tr("tst.machine.DSPReceiver.tooltip.structure.07"))
-            // #tr tst.machine.DSPReceiver.tooltip.structure.08
-            // # Final requesting power point limit = Astral Array Fabricator amount^2 * 2048A Max
-            // #zh_CN 最终请求能量点数上限 = 星阵数量^2 * 2048A Max
-            .addStructureInfo(TSTUtils.tr("tst.machine.DSPReceiver.tooltip.structure.08"))
+            .addStructureInfo(6)
+            // #tr
+            // # Place an §b§l§oAstral Array Fabricator§7 in the controller to raise the limit.
+            // #zh_CN 在控制器内放入 {\AQUA}{\BOLD}{\ITALIC}星阵{\GRAY} 可以提高产能点数上限.
+            .addStructureInfo(7)
+            // #tr
+            // # Power point limit = base limit * 2 * number of Astral Array Fabricators^2
+            // #zh_CN 最终产能点数上限 = 基础上限 * 2 * 星阵数量^2
+            .addStructureInfo(8)
             .addStructureInfo(EnumChatFormatting.GOLD + "-----------------------------------------")
             .addStructureInfo(DSPName + ":")
             .addStructureInfo(TSTUtils.tr("tst.machine.DSPLauncher.tooltip.launch.01"))
             .addStructureInfo(TSTUtils.tr("tst.machine.DSPLauncher.tooltip.launch.02"))
-            .addStructureInfo(Tooltip_DSPInfo_00)
-            .addStructureInfo(Tooltip_DSPInfo_01)
-            .addStructureInfo(Tooltip_DSPInfo_02)
+            .addStructureInfo(solarSailPower())
+            .addStructureInfo(solarSailsPerNode())
+            .addStructureInfo(solarSailReserve())
             .addStructureInfo(Tooltip_DSPInfo_03)
             .addStructureInfo(Tooltip_DSPInfo_04)
             .addStructureInfo(Tooltip_DSPInfo_05)

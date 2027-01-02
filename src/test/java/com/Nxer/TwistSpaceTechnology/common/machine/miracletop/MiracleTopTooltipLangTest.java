@@ -11,6 +11,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.LinkedHashMap;
+import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -32,10 +33,9 @@ class MiracleTopTooltipLangTest {
     private static final Path LANG_DIRECTORY = Paths.get("src/main/resources/assets/gtnhcommunitymod/lang");
     private static final Path MACHINE_SOURCE = Paths
         .get("src/main/java/com/Nxer/TwistSpaceTechnology/common/machine/GT_TileEntity_MiracleTop.java");
-    /** A tooltip line asked for in the controller's source, with its key in quotes. */
-    private static final Pattern ASKED = Pattern
-        .compile("TSTUtils\\.tr\\(\"(" + Pattern.quote(KEY_PREFIX) + "[a-z_.0-9]+)\"");
-    /** A placeholder of a template, counted once the escaped percent signs are taken out. */
+    private static final Pattern ASKED = Pattern.compile(
+        "\\.(addInfo|addStructureInfo|info|structure)\\((\\d+)|\\.(addMachineType|addControllerInfo)\\(\\)|\\.text\\.tr\\(\"tooltip\\.([a-z_]+)\"");
+
     private static final Pattern PLACEHOLDER = Pattern.compile("%(?:\\d+\\$)?s");
 
     @Test
@@ -45,11 +45,7 @@ class MiracleTopTooltipLangTest {
 
         for (String language : LANGUAGES) {
             Map<String, String> lines = linesOf(language);
-            for (String key : asked.keySet()) {
-                assertTrue(
-                    lines.containsKey(key),
-                    key + " is asked for by the controller, but " + language + ".lang has no entry for it");
-            }
+            assertEquals(asked.keySet(), lines.keySet(), language);
         }
     }
 
@@ -86,10 +82,6 @@ class MiracleTopTooltipLangTest {
     @Test
     void chineseLinesWriteACommaAsACommaAndASpace() throws IOException {
         for (Map.Entry<String, String> line : linesOf("zh_CN").entrySet()) {
-            if (!line.getKey()
-                .startsWith(KEY_PREFIX)) {
-                continue;
-            }
             String text = line.getValue();
             for (int i = 0; i < text.length(); i++) {
                 assertFalse(text.charAt(i) == '，', line.getKey() + " holds a full-width comma: " + text);
@@ -121,8 +113,20 @@ class MiracleTopTooltipLangTest {
         Map<String, Integer> arguments = new LinkedHashMap<>();
         Matcher asked = ASKED.matcher(source);
         while (asked.find()) {
-            String key = asked.group(1);
-            int count = argumentsOfCall(source, asked.end());
+            String key;
+            int count = 0;
+            if (asked.group(1) != null) {
+                String method = asked.group(1);
+                String group = method.equals("addInfo") || method.equals("info") ? "info" : "structure";
+                key = KEY_PREFIX + group + "." + String.format(Locale.ROOT, "%02d", Integer.parseInt(asked.group(2)));
+                count = argumentsOfCall(source, asked.end());
+            } else if (asked.group(3) != null) {
+                key = KEY_PREFIX + (asked.group(3)
+                    .equals("addMachineType") ? "machine_type" : "controller");
+            } else {
+                key = KEY_PREFIX + asked.group(4);
+                count = argumentsOfCall(source, asked.end());
+            }
             Integer before = arguments.get(key);
             if (before != null && before.intValue() != count) {
                 fail(key + " is asked for with " + before + " and with " + count + " arguments");
@@ -133,7 +137,7 @@ class MiracleTopTooltipLangTest {
     }
 
     /**
-     * Arguments the call passes after its key, the closing quote of the key being just before {@code afterKey}: the
+     * Arguments after the key or line number at {@code afterKey}. The
      * list opened before the key. Top-level commas are counted, those inside brackets or strings are not.
      */
     private static int argumentsOfCall(String source, int afterKey) {
@@ -157,7 +161,7 @@ class MiracleTopTooltipLangTest {
                 commas++;
             }
         }
-        fail("the parameter list of TSTUtils.tr at offset " + afterKey + " never closes");
+        fail("the tooltip argument list at offset " + afterKey + " never closes");
         return -1;
     }
 
@@ -166,7 +170,7 @@ class MiracleTopTooltipLangTest {
         Map<String, String> lines = new LinkedHashMap<>();
         Path file = LANG_DIRECTORY.resolve(language + ".lang");
         for (String line : Files.readAllLines(file, StandardCharsets.UTF_8)) {
-            if (line.isEmpty() || line.startsWith("#") || !line.contains("=")) continue;
+            if (!line.startsWith(KEY_PREFIX) || !line.contains("=")) continue;
             int separator = line.indexOf('=');
             lines.put(line.substring(0, separator), line.substring(separator + 1));
         }

@@ -23,10 +23,11 @@ import org.jetbrains.annotations.NotNull;
 import com.Nxer.TwistSpaceTechnology.common.machine.MachineTexture.ElvenWorkshopTexture;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_MultiMachineBase;
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.GTCMRecipe;
-import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
+import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.config.machine.ThaumcraftMachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
 import com.Nxer.TwistSpaceTechnology.util.text.Style;
-import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
 import com.cleanroommc.modularui.drawable.UITexture;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
@@ -52,14 +53,31 @@ import vazkii.botania.common.block.ModBlocks;
 @SkipGenerateDescription
 public class GTCM_ElvenWorkshop extends GTCM_MultiMachineBase<GTCM_ElvenWorkshop> {
 
+    // #tr name
+    // # ElvenWorkshop
+    // #zh_CN 精灵工坊
+    public static final String MACHINE_ID = "ElvenWorkshop";
+
+    public static final class Settings extends ThaumcraftMachineSettings {
+
+        public Settings(ConfigReader reader) {
+            super(reader, MACHINE_ID);
+            perfectOverclock(true);
+        }
+    }
+
+    private static Settings settings() {
+        return TstConfig.machine(Settings.class);
+    }
+
     // region Class Constructor
-    public GTCM_ElvenWorkshop(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public GTCM_ElvenWorkshop(int id) {
+        super(id, settings().text);
         registerTooltipCredits(ID.THE__FLAMES);
     }
 
     public GTCM_ElvenWorkshop(String aName) {
-        super(aName);
+        super(aName, settings().text);
     }
 
     @Override
@@ -129,7 +147,6 @@ public class GTCM_ElvenWorkshop extends GTCM_MultiMachineBase<GTCM_ElvenWorkshop
     @Override
     public void checkMachine(IGregTechTileEntity aBaseMetaTileEntity, ItemStack aStack, List<StructureError> errors) {
         repairMachine();
-        enablePerfectOverclock = true;
         checkPiece(STRUCTURE_PIECE_MAIN, horizontalOffSet, verticalOffSet, depthOffSet, errors);
     }
     // endregion
@@ -222,18 +239,18 @@ public class GTCM_ElvenWorkshop extends GTCM_MultiMachineBase<GTCM_ElvenWorkshop
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        final TSTMultiblockTooltipBuilder tt = new TSTMultiblockTooltipBuilder();
-        // spotless:off
-        // #tr tst.machine.ElvenWorkshop.tooltip.machine_type
-        // # Mana Infuser/Rune Engraver
-        // #zh_CN 魔力灌注/符文雕刻
-        tt.addMachineType(TSTUtils.tr("tst.machine.ElvenWorkshop.tooltip.machine_type"))
+        var cfg = settings();
+        return cfg.tooltip()
+            // spotless:off
+            // #tr
+            // # Mana Infuser/Rune Engraver
+            // #zh_CN 魔力灌注/符文雕刻
+            .addMachineType()
             .addSeparator()
-            .addInfo(
-                // #tr tst.machine.ElvenWorkshop.tooltip.info.01
-                // # For its unique structure, you may need to use Blueprint to build the machine.
-                // #zh_CN 由于该机器独特的结构，你可能需要在建成之后重新摆放主机以通过结构检测。
-                TSTUtils.tr("tst.machine.ElvenWorkshop.tooltip.info.01"))
+            // #tr
+            // # For its unique structure, you may need to use Blueprint to build the machine.
+            // #zh_CN 由于该机器独特的结构，你可能需要在建成之后重新摆放主机以通过结构检测。
+            .addInfo(1)
             .beginStructureBlock(shape)
             .addInputHatch(TSTSharedLocalization.Structure.textUseBlueprint, 1)
             .addInputBus(TSTSharedLocalization.Structure.textUseBlueprint, 1)
@@ -241,7 +258,6 @@ public class GTCM_ElvenWorkshop extends GTCM_MultiMachineBase<GTCM_ElvenWorkshop
             .addEnergyHatch(TSTSharedLocalization.Structure.textUseBlueprint, 1)
             .toolTipFinisher();
         // spotless:on
-        return tt;
     }
 
     @Override

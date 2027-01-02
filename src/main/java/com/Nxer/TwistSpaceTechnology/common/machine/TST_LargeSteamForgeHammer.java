@@ -12,9 +12,10 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.TST_SteamMultiMachineBase;
-import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
+import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
-import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
@@ -39,9 +40,36 @@ import gregtech.api.util.MultiblockTooltipBuilder;
 public class TST_LargeSteamForgeHammer extends TST_SteamMultiMachineBase<TST_LargeSteamForgeHammer>
     implements ISurvivalConstructable {
 
+    // #tr name
+    // # Large Steam Forge Hammer
+    // #zh_CN 大型蒸汽锻造锤
+    public static final String MACHINE_ID = "LargeSteamForgeHammer";
+
+    public static final class Settings extends MachineSettings {
+
+        public Settings(ConfigReader reader) {
+            super(reader, MACHINE_ID);
+        }
+
+        public final int parallelPerTier = integer(
+            "parallelPerTier",
+            16,
+            1,
+            Integer.MAX_VALUE,
+            "Parallel recipes per steam casing tier | 每级蒸汽机械方块的并行数");
+
+        public int parallelForTier(int tier) {
+            return tier <= 0 ? 1 : (int) Math.min(Integer.MAX_VALUE, (long) parallelPerTier * tier);
+        }
+    }
+
+    private static Settings settings() {
+        return TstConfig.machine(Settings.class);
+    }
+
     // region Class Constructor
-    public TST_LargeSteamForgeHammer(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public TST_LargeSteamForgeHammer(int id) {
+        super(id, settings().text);
         registerTooltipCredits(ID.NXER);
     }
 
@@ -115,7 +143,7 @@ public class TST_LargeSteamForgeHammer extends TST_SteamMultiMachineBase<TST_Lar
             return;
         }
         updateHatchTexture();
-        parallel = 16 * steamCasingTier;
+        parallel = settings().parallelForTier(steamCasingTier);
     }
     // endregion
 
@@ -218,14 +246,13 @@ public class TST_LargeSteamForgeHammer extends TST_SteamMultiMachineBase<TST_Lar
     public void saveNBTData(NBTTagCompound aNBT) {
         super.saveNBTData(aNBT);
         aNBT.setInteger("steamCasingTier", steamCasingTier);
-        aNBT.setInteger("parallel", parallel);
     }
 
     @Override
     public void loadNBTData(NBTTagCompound aNBT) {
         super.loadNBTData(aNBT);
         steamCasingTier = aNBT.getInteger("steamCasingTier");
-        parallel = aNBT.getInteger("parallel");
+        parallel = settings().parallelForTier(steamCasingTier);
     }
 
     // endregion
@@ -258,27 +285,34 @@ public class TST_LargeSteamForgeHammer extends TST_SteamMultiMachineBase<TST_Lar
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        final TSTMultiblockTooltipBuilder tt = new TSTMultiblockTooltipBuilder();
-        // spotless:off
-        // #tr tst.machine.LargeSteamForgeHammer.tooltip.machine_type
-        // # Forge Hammer
-        // #zh_CN 锻造锤
-        tt.addMachineType(TSTUtils.tr("tst.machine.LargeSteamForgeHammer.tooltip.machine_type"))
-            // #tr tst.machine.LargeSteamForgeHammer.tooltip.controller
+        var cfg = settings();
+        return cfg.tooltip()
+            // spotless:off
+            // #tr
+            // # Forge Hammer
+            // #zh_CN 锻造锤
+            .addMachineType()
+            // #tr
             // # Controller block for the Large Steam Forge Hammer
             // #zh_CN 大型蒸汽锻造锤的控制器方块
-            .addInfo(TSTUtils.tr("tst.machine.LargeSteamForgeHammer.tooltip.controller"))
-            // #tr tst.machine.LargeSteamForgeHammer.tooltip.info.01
+            .addControllerInfo()
+            // #tr
             // # He has a hammer. Who has the Sickle?
             // #zh_CN 他有一柄锤子. 谁有镰刀?
-            .addInfo(TSTUtils.tr("tst.machine.LargeSteamForgeHammer.tooltip.info.01"))
+            .addInfo(1)
+            .addInfo(TSTSharedLocalization.Structure.textSpace)
+            // #tr
+            // # T1 / T2 steam casings support {\GOLD}%1$s / %2$s{\GRAY} parallels.
+            // #zh_CN T1 / T2 蒸汽机械方块的并行上限为{\GOLD}%1$s / %2$s{\GRAY}.
+            .addInfo(2, cfg.parallelForTier(1), cfg.parallelForTier(2))
+            .addStaticSteamEffInfo(cfg.processing.powerOr(1F))
             .beginStructureBlock(true, SHAPE_MAIN)
             .addController(TSTSharedLocalization.Structure.textFrontCenter)
-            .addInputBus(TSTSharedLocalization.Structure.textAnyCasing, 2)
-            .addOutputBus(TSTSharedLocalization.Structure.textAnyCasing, 2)
+            .addSteamHatch("1", TSTSharedLocalization.Structure.textAnyCasing, 1)
+            .addSteamInputBus("1+", TSTSharedLocalization.Structure.textAnyCasing, 1)
+            .addSteamOutputBus("1+", TSTSharedLocalization.Structure.textAnyCasing, 1)
             .toolTipFinisher();
         // spotless:on
-        return tt;
     }
 
     // endregion

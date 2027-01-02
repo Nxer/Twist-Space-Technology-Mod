@@ -7,21 +7,21 @@ import static com.Nxer.TwistSpaceTechnology.common.GTCMItemList.PacketInformatio
 import static com.Nxer.TwistSpaceTechnology.common.GTCMItemList.ParticleTrapTimeSpaceShield;
 import static com.Nxer.TwistSpaceTechnology.common.GTCMItemList.SeedsSpaceTime;
 import static com.Nxer.TwistSpaceTechnology.common.GTCMItemList.SpaceTimeSuperconductingInlaidMotherboard;
+import static com.Nxer.TwistSpaceTechnology.common.api.ModItemHandler.ModItem.getModItem;
 import static com.Nxer.TwistSpaceTechnology.common.machine.MiscHelper.scanningLV;
-import static com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_UEV;
-import static com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_UIV;
-import static com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_UMV;
-import static com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_UXV;
 import static gregtech.api.enums.ItemList.Circuit_CosmicAssembly;
 import static gregtech.api.enums.ItemList.Circuit_CosmicComputer;
 import static gregtech.api.enums.ItemList.Circuit_CosmicProcessor;
 import static gregtech.api.enums.Materials.RadoxPolymer;
+import static gregtech.api.enums.TierEU.RECIPE_UEV;
+import static gregtech.api.enums.TierEU.RECIPE_UIV;
+import static gregtech.api.enums.TierEU.RECIPE_UMV;
+import static gregtech.api.enums.TierEU.RECIPE_UXV;
 import static gregtech.api.util.GTRecipeBuilder.HOURS;
 import static gregtech.api.util.GTRecipeConstants.PCB_NANITE_MATERIAL;
 import static gregtech.api.util.GTRecipeConstants.RESEARCH_ITEM;
 import static gregtech.api.util.GTRecipeConstants.SCANNING;
 import static gregtech.api.util.GTUtility.copyAmount;
-import static gtPlusPlus.core.material.MaterialMisc.MUTATED_LIVING_SOLDER;
 import static gtPlusPlus.core.material.MaterialsElements.STANDALONE.CELESTIAL_TUNGSTEN;
 import static gtPlusPlus.core.material.MaterialsElements.STANDALONE.HYPOGEN;
 import static gtPlusPlus.xmod.gregtech.api.enums.GregtechItemList.Laser_Lens_Special;
@@ -42,10 +42,8 @@ import gregtech.api.enums.GTValues;
 import gregtech.api.enums.ItemList;
 import gregtech.api.enums.Materials;
 import gregtech.api.enums.OrePrefixes;
-import gregtech.api.enums.TierEU;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.recipe.metadata.PCBFactoryTierKey;
-import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTOreDictUnificator;
 import gregtech.api.util.GTRecipeConstants;
 import gregtech.api.util.GTUtility;
@@ -53,8 +51,6 @@ import gregtech.api.util.GTUtility;
 public class CosmicProcessorCircuitRecipes {
 
     public static void loadRecipes() {
-        final ItemStack eternal_singularity = GTModHandler.getModItem("eternalsingularity", "eternal_singularity", 1);
-
         // Silicon Neutron to UHV circuits
         GTValues.RA.stdBuilder()
             .itemInputs(
@@ -379,91 +375,62 @@ public class CosmicProcessorCircuitRecipes {
             .duration(20 * 2400)
             .addTo(GTCMRecipe.MiracleTopRecipeMap);
 
-        // Seed of Space and Time
-        TST_RecipeBuilder.builder()
-            .itemInputs(
-                GTUtility.getIntegratedCircuit(24),
-                GTOreDictUnificator.get(OrePrefixes.itemCasing, Materials.SpaceTime, 1),
-                Laser_Lens_Special.get(1),
-                eternal_singularity.copy(),
-                MaterialType.Singularity.stack(1),
-                GGMaterial.shirabon.get(OrePrefixes.stick, 2))
-            .fluidInputs(Materials.DTR.getFluid(500))
-            .itemOutputs(SeedsSpaceTime.get(1))
-            .eut(RECIPE_UMV)
-            .duration(20 * 60)
-            .addTo(GTCMRecipe.MicroSpaceTimeFabricatorioRecipeMap);
+        final ItemStack eternalSingularity = getModItem("eternalsingularity", "eternal_singularity", 1);
+        if (!GTCMItemList.TestItem0.equal(eternalSingularity)) {
+            // Seed of Space and Time
+            TST_RecipeBuilder.builder()
+                .itemInputs(
+                    GTUtility.getIntegratedCircuit(24),
+                    GTOreDictUnificator.get(OrePrefixes.itemCasing, Materials.SpaceTime, 1),
+                    Laser_Lens_Special.get(1),
+                    eternalSingularity.copy(),
+                    MaterialType.Singularity.stack(1),
+                    GGMaterial.shirabon.get(OrePrefixes.stick, 2))
+                .fluidInputs(Materials.DTR.getFluid(500))
+                .itemOutputs(SeedsSpaceTime.get(1))
+                .eut(RECIPE_UMV)
+                .duration(20 * 60)
+                .addTo(GTCMRecipe.MicroSpaceTimeFabricatorioRecipeMap);
 
-        // Encapsulated Micro SpaceTime Unit
-        TST_RecipeBuilder.builder()
-            .itemInputs(
-                GTUtility.getIntegratedCircuit(1),
-                SpaceTimeSuperconductingInlaidMotherboard.get(1),
-                InformationHorizonInterventionShell.get(1),
-                EnergyFluctuationSelfHarmonizer.get(1),
-                eternal_singularity.copy(),
-                GTOreDictUnificator.get(OrePrefixes.itemCasing, Materials.TranscendentMetal, 3))
-            .fluidInputs(Materials.DTR.getFluid(200))
-            .itemOutputs(EncapsulatedMicroSpaceTimeUnit.get(1), eternal_singularity.copy())
-            .outputChances(10000, 4500)
-            .eut(RECIPE_UMV)
-            .duration(20 * 30)
-            .addTo(GTCMRecipe.MicroSpaceTimeFabricatorioRecipeMap);
+            // Encapsulated Micro SpaceTime Unit
+            TST_RecipeBuilder.builder()
+                .itemInputs(
+                    GTUtility.getIntegratedCircuit(1),
+                    SpaceTimeSuperconductingInlaidMotherboard.get(1),
+                    InformationHorizonInterventionShell.get(1),
+                    EnergyFluctuationSelfHarmonizer.get(1),
+                    eternalSingularity.copy(),
+                    GTOreDictUnificator.get(OrePrefixes.itemCasing, Materials.TranscendentMetal, 3))
+                .fluidInputs(Materials.DTR.getFluid(200))
+                .itemOutputs(EncapsulatedMicroSpaceTimeUnit.get(1), eternalSingularity.copy())
+                .outputChances(10000, 4500)
+                .eut(RECIPE_UMV)
+                .duration(20 * 30)
+                .addTo(GTCMRecipe.MicroSpaceTimeFabricatorioRecipeMap);
 
-        TST_RecipeBuilder.builder()
-            .itemInputs(
-                GTUtility.getIntegratedCircuit(2),
-                SpaceTimeSuperconductingInlaidMotherboard.get(3),
-                InformationHorizonInterventionShell.get(3),
-                EnergyFluctuationSelfHarmonizer.get(3),
-                copyAmount(2, eternal_singularity),
-                GTOreDictUnificator.get(OrePrefixes.itemCasing, Materials.TranscendentMetal, 9))
-            .fluidInputs(Materials.DTR.getFluid(200))
-            .itemOutputs(EncapsulatedMicroSpaceTimeUnit.get(4))
-            .eut(RECIPE_UMV)
-            .duration(20 * 90)
-            .addTo(GTCMRecipe.MicroSpaceTimeFabricatorioRecipeMap);
+            TST_RecipeBuilder.builder()
+                .itemInputs(
+                    GTUtility.getIntegratedCircuit(2),
+                    SpaceTimeSuperconductingInlaidMotherboard.get(3),
+                    InformationHorizonInterventionShell.get(3),
+                    EnergyFluctuationSelfHarmonizer.get(3),
+                    copyAmount(2, eternalSingularity),
+                    GTOreDictUnificator.get(OrePrefixes.itemCasing, Materials.TranscendentMetal, 9))
+                .fluidInputs(Materials.DTR.getFluid(200))
+                .itemOutputs(EncapsulatedMicroSpaceTimeUnit.get(4))
+                .eut(RECIPE_UMV)
+                .duration(20 * 90)
+                .addTo(GTCMRecipe.MicroSpaceTimeFabricatorioRecipeMap);
 
-        // MicroSpaceTimeFabricatorio
-        GTValues.RA.stdBuilder()
-            .metadata(RESEARCH_ITEM, GTOreDictUnificator.get(OrePrefixes.itemCasing, Materials.TranscendentMetal, 1))
-            .metadata(SCANNING, scanningLV(24 * HOURS))
-            .itemInputs(
-                GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.TranscendentMetal, 16),
-                GTCMItemList.SpaceWarper.get(16),
-                GTCMItemList.GravitationalLens.get(16),
-                GTOreDictUnificator.get(OrePrefixes.circuit, Materials.UMV, 16),
-
-                EnergyFluctuationSelfHarmonizer.get(16),
-                PacketInformationTranslationArray.get(16),
-                GTUtility.copyAmountUnsafe(16, eternal_singularity),
-                ItemList.EnergisedTesseract.get(16),
-
-                ItemList.Field_Generator_UIV.get(16),
-                ItemList.Emitter_UIV.get(16),
-                ItemList.Sensor_UIV.get(16),
-                NHItemList.HighEnergyFlowCircuit.get(16),
-
-                GTOreDictUnificator.get(OrePrefixes.itemCasing, Materials.TranscendentMetal, 64),
-                GTOreDictUnificator.get(OrePrefixes.wireGt16, Materials.SuperconductorUIV, 48))
-            .fluidInputs(
-                MUTATED_LIVING_SOLDER.getFluidStack(144 * 128),
-                Materials.Hydrogen.getPlasma(1000 * 64),
-                Materials.UUMatter.getFluid(1000 * 64),
-                Materials.Quantium.getMolten(144 * 128))
-            .itemOutputs(GTCMItemList.MicroSpaceTimeFabricatorio.get(1))
-            .eut(RECIPE_UMV)
-            .duration(20 * 900)
-            .addTo(GTRecipeConstants.AssemblyLine);
-
-        // AE Singularity
-        GTValues.RA.stdBuilder()
-            .itemInputs(Laser_Lens_Special.get(1), eternal_singularity.copy())
-            .itemOutputs(MaterialType.Singularity.stack(16), MaterialType.Singularity.stack(16))
-            .outputChances(5000, 5000)
-            .eut(RECIPE_UXV)
-            .duration(20 * 100)
-            .addTo(BartWorksRecipeMaps.electricImplosionCompressorRecipes);
+            // AE Singularity
+            GTValues.RA.stdBuilder()
+                .itemInputs(Laser_Lens_Special.get(1), eternalSingularity.copy())
+                .itemOutputs(MaterialType.Singularity.stack(16), MaterialType.Singularity.stack(16))
+                .outputChances(5000, 5000)
+                .eut(RECIPE_UXV)
+                .duration(20 * 100)
+                .addTo(BartWorksRecipeMaps.electricImplosionCompressorRecipes);
+        }
 
         // ParticleTrapTimeSpaceShield advanced recipe
         GTValues.RA.stdBuilder()
@@ -478,7 +445,7 @@ public class CosmicProcessorCircuitRecipes {
                 Materials.SpaceTime.getMolten(144 * 2))
             .itemOutputs(GTCMItemList.ParticleTrapTimeSpaceShield.get(64))
             .fluidOutputs(Materials.DTR.getFluid(2500))
-            .eut(TierEU.RECIPE_UMV)
+            .eut(RECIPE_UMV)
             .duration(20 * 64)
             .addTo(GTCMRecipe.MiracleTopRecipeMap);
 

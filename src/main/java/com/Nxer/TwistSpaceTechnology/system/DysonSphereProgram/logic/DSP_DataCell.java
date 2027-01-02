@@ -1,8 +1,5 @@
 package com.Nxer.TwistSpaceTechnology.system.DysonSphereProgram.logic;
 
-import static com.Nxer.TwistSpaceTechnology.system.DysonSphereProgram.logic.DSP_Values.solarSailCanHoldDefault;
-import static com.Nxer.TwistSpaceTechnology.system.DysonSphereProgram.logic.DSP_Values.solarSailCanHoldPerNode;
-import static com.Nxer.TwistSpaceTechnology.system.DysonSphereProgram.logic.DSP_Values.solarSailPowerPoint;
 import static com.Nxer.TwistSpaceTechnology.system.DysonSphereProgram.logic.DSP_WorldSavedData.markDataDirty;
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 
@@ -12,10 +9,13 @@ import java.math.BigInteger;
 import net.minecraft.util.EnumChatFormatting;
 
 import com.Nxer.TwistSpaceTechnology.TwistSpaceTechnology;
-import com.Nxer.TwistSpaceTechnology.config.Config;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 
 // spotless:off
 public class DSP_DataCell implements Serializable {
+
+    // Existing worlds serialize data cells directly in DSP_WorldSavedData.
+    private static final long serialVersionUID = 7367092941338958973L;
 
     // region Variables
     private String ownerName;
@@ -65,8 +65,12 @@ public class DSP_DataCell implements Serializable {
 
     // region Methods
 
-    public long getSolarSailToDelete(){
-        return Math.max(0, this.amountDSPSolarSail - this.amountDSPNode * solarSailCanHoldPerNode - solarSailCanHoldDefault );
+    public long getRemainingSolarSailCapacity() {
+        return TstConfig.systems().dysonSphere.solarSailCapacity(amountDSPNode) - amountDSPSolarSail;
+    }
+
+    public long getSolarSailToDelete() {
+        return Math.max(0, -getRemainingSolarSailCapacity());
     }
 
     /**
@@ -206,24 +210,26 @@ public class DSP_DataCell implements Serializable {
     public DSP_DataCell flushMaxDSPPowerPointNormal() {
         this.setMaxDSPPowerPoint(
             (long) (
-                solarSailPowerPoint
+                TstConfig.systems().dysonSphere.solarSailPowerPoint
                     * this.amountDSPSolarSail
-                    * Math.pow(this.amountDSPNode + 1, 0.8)));
+                    * Math.pow(this.amountDSPNode + 1d, 0.8)));
         return this;
     }
 
     public DSP_DataCell flushMaxDSPPowerPointBigInteger() {
         this.setMaxDSPPowerPoint(
             BigInteger.valueOf(amountDSPSolarSail)
-                .multiply(Config.solarSailPowerPoint_BigInteger)
-                .multiply(BigInteger.valueOf((long) Math.ceil(Math.pow(this.amountDSPNode + 1, 0.8))))
+                .multiply(TstConfig.systems().dysonSphere.solarSailPowerPointBig)
+                .multiply(BigInteger.valueOf((long) Math.ceil(Math.pow(this.amountDSPNode + 1d, 0.8))))
         );
         return this;
     }
 
     public boolean shouldUseBigInteger() {
-        if (amountDSPSolarSail < 1 || amountDSPNode < 1) return false;
-        return Long.MAX_VALUE / solarSailPowerPoint / amountDSPSolarSail - 1 <= Math.pow(this.amountDSPNode + 1, 0.8);
+        if (amountDSPSolarSail < 1) return false;
+        long maxSails = Long.MAX_VALUE / TstConfig.systems().dysonSphere.solarSailPowerPoint;
+        if (amountDSPNode < 1) return amountDSPSolarSail > maxSails;
+        return maxSails / amountDSPSolarSail - 1 <= Math.pow(amountDSPNode + 1d, 0.8);
     }
 
     public long getMaxDSPPowerPoint() {

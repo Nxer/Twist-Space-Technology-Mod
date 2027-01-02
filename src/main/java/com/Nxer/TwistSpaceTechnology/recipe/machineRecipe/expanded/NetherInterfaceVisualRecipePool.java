@@ -4,14 +4,14 @@ import static com.Nxer.TwistSpaceTechnology.common.recipeMap.GTCMRecipe.NetherIn
 import static com.Nxer.TwistSpaceTechnology.util.TSTUtils.setStackSize;
 import static gregtech.api.enums.Mods.EtFuturumRequiem;
 import static gregtech.api.enums.Mods.ThaumicTinkerer;
-import static gregtech.api.enums.TierEU.RECIPE_LuV;
 import static gregtech.api.util.GTModHandler.getModItem;
 
 import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
 
 import com.Nxer.TwistSpaceTechnology.common.machine.MiscHelper;
-import com.Nxer.TwistSpaceTechnology.config.Config;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_NetherInterface;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 
 import gregtech.api.enums.GTValues;
 import gregtech.api.enums.ItemList;
@@ -20,10 +20,11 @@ import gregtech.api.enums.Materials;
 public class NetherInterfaceVisualRecipePool {
 
     public static void loadRecipes() {
+        var cfg = TstConfig.machine(TST_NetherInterface.Settings.class);
         GTValues.RA.stdBuilder()
-            .fluidInputs(setStackSize(MiscHelper.distilledWater.copy(), Config.BasicDistilledWaterCost_NetherInterface))
+            .fluidInputs(setStackSize(MiscHelper.distilledWater.copy(), cfg.waterPerParallel))
             .fluidOutputs(
-                Materials.PoorNetherWaste.getFluid(Config.BasicDistilledWaterCost_NetherInterface),
+                Materials.PoorNetherWaste.getFluid(cfg.waterPerParallel),
                 Materials.HellishMetal.getMolten(288L))
             .itemOutputs(
                 getModItem(
@@ -41,8 +42,8 @@ public class NetherInterfaceVisualRecipePool {
                     6,
                     new ItemStack(Blocks.fire).setStackDisplayName("ThaumicTinkerer:kamiResource:6")))
             .outputChances(100, 4900, 3000, 1000, 1000)
-            .eut(RECIPE_LuV)
-            .duration(20 * 60)
+            .eut(cfg.energyPerParallel)
+            .duration(cfg.cycleTicks)
             .addTo(NetherInterfaceVisualRecipeMap);
     }
 }

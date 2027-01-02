@@ -26,6 +26,14 @@ test {
     useJUnitPlatform()
 }
 
+def machineConfigs = tasks.register("generateMachineConfigs", GenerateMachineConfigs) {
+    javaSources = layout.projectDirectory.dir("src/main/java")
+    outputDirectory = layout.buildDirectory.dir("generated/sources/machineConfigs/java")
+    languageIndex = layout.buildDirectory.file("generated/machineConfigs/language-index.txt")
+}
+
+sourceSets.main.java.srcDir(machineConfigs.flatMap { it.outputDirectory })
+
 // JOML only reaches main as a compile-only transitive of Angelica, so unit tests of matrix math need it explicitly.
 // Its POM drags in a Kotlin stdlib that is irrelevant here and only cached with a running proxy, hence non-transitive.
 dependencies {
@@ -33,6 +41,7 @@ dependencies {
 }
 
 tasks.register("preprocessLangInJavaFiles", GenerateLanguageTask) {
+    languageIndex = machineConfigs.flatMap { it.languageIndex }
     dependsOn(sourcesJar)
 
     sources = sourceSets.main.allSource

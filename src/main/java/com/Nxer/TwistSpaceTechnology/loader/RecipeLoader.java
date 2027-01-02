@@ -1,10 +1,13 @@
 package com.Nxer.TwistSpaceTechnology.loader;
 
+import static com.Nxer.TwistSpaceTechnology.loader.FeatureRegistration.PLAN;
+
 import com.Nxer.TwistSpaceTechnology.TwistSpaceTechnology;
 import com.Nxer.TwistSpaceTechnology.common.machine.EcoSphere.Mode.Handler.DirectedMobClonerRecipeCache;
-import com.Nxer.TwistSpaceTechnology.common.machine.GT_TileEntity_MegaBrickedBlastFurnace;
 import com.Nxer.TwistSpaceTechnology.common.material.BECCondensates;
-import com.Nxer.TwistSpaceTechnology.config.Config;
+import com.Nxer.TwistSpaceTechnology.common.recipeMap.GTCMRecipe;
+import com.Nxer.TwistSpaceTechnology.config.system.SystemConfig;
+import com.Nxer.TwistSpaceTechnology.loader.RegistrationPlan.Phase;
 import com.Nxer.TwistSpaceTechnology.recipe.commonRecipe.ShapedCraftRecipePool;
 import com.Nxer.TwistSpaceTechnology.recipe.commonRecipe.SimpleFurnaceFuelPool;
 import com.Nxer.TwistSpaceTechnology.recipe.craftRecipe.item.CardiganRecipes;
@@ -12,12 +15,18 @@ import com.Nxer.TwistSpaceTechnology.recipe.craftRecipe.item.CosmicProcessorCirc
 import com.Nxer.TwistSpaceTechnology.recipe.craftRecipe.item.EnergySustainmentMatrixRecipes;
 import com.Nxer.TwistSpaceTechnology.recipe.craftRecipe.item.InfiniteFluidStorageCellRecipes;
 import com.Nxer.TwistSpaceTechnology.recipe.craftRecipe.item.LapotronChipRecipes;
+import com.Nxer.TwistSpaceTechnology.recipe.craftRecipe.item.LaserMeteorMinerComponentRecipes;
+import com.Nxer.TwistSpaceTechnology.recipe.craftRecipe.item.MiracleTopComponentRecipes;
 import com.Nxer.TwistSpaceTechnology.recipe.craftRecipe.item.MolecularCasingRecipes;
+import com.Nxer.TwistSpaceTechnology.recipe.craftRecipe.item.MultiUseCoreRecipes;
+import com.Nxer.TwistSpaceTechnology.recipe.craftRecipe.item.ParallelismCasingRecipes;
+import com.Nxer.TwistSpaceTechnology.recipe.craftRecipe.item.PhotonControllerUpgradeRecipes;
 import com.Nxer.TwistSpaceTechnology.recipe.craftRecipe.item.SingleBlockRecipes;
 import com.Nxer.TwistSpaceTechnology.recipe.craftRecipe.item.SingleItemRecipes;
 import com.Nxer.TwistSpaceTechnology.recipe.craftRecipe.item.StabilisationFieldGeneratorRecipes;
 import com.Nxer.TwistSpaceTechnology.recipe.craftRecipe.machine.BottledChaosCraftingRecipes;
-import com.Nxer.TwistSpaceTechnology.recipe.craftRecipe.machine.GTCMMachineRecipes;
+import com.Nxer.TwistSpaceTechnology.recipe.craftRecipe.machine.EnergyTransmissionRecipes;
+import com.Nxer.TwistSpaceTechnology.recipe.craftRecipe.machine.MachineHatchRecipes;
 import com.Nxer.TwistSpaceTechnology.recipe.craftRecipe.machine.ModularHatchesRecipes;
 import com.Nxer.TwistSpaceTechnology.recipe.craftRecipe.machine.SingleMachineRecipes;
 import com.Nxer.TwistSpaceTechnology.recipe.craftRecipe.machine.TSTBufferedEnergyHatchRecipes;
@@ -53,6 +62,8 @@ import com.Nxer.TwistSpaceTechnology.recipe.machineRecipe.expanded.RapidHeatExch
 import com.Nxer.TwistSpaceTechnology.recipe.machineRecipe.expanded.StarKernelForgeRecipePool;
 import com.Nxer.TwistSpaceTechnology.recipe.machineRecipe.expanded.StellarForgeRecipePool;
 import com.Nxer.TwistSpaceTechnology.recipe.machineRecipe.expanded.StellarMaterialSiphonRecipePool;
+import com.Nxer.TwistSpaceTechnology.recipe.machineRecipe.original.AlloyBlastSmelterRecipePool;
+import com.Nxer.TwistSpaceTechnology.recipe.machineRecipe.original.AssemblerRecipePool;
 import com.Nxer.TwistSpaceTechnology.recipe.machineRecipe.original.BeamCrafterRecipePool;
 import com.Nxer.TwistSpaceTechnology.recipe.machineRecipe.original.ChemicalPlantRecipePool;
 import com.Nxer.TwistSpaceTechnology.recipe.machineRecipe.original.ChemicalReactorRecipePool;
@@ -64,6 +75,7 @@ import com.Nxer.TwistSpaceTechnology.recipe.machineRecipe.original.ExtractorReci
 import com.Nxer.TwistSpaceTechnology.recipe.machineRecipe.original.FluidHeaterRecipePool;
 import com.Nxer.TwistSpaceTechnology.recipe.machineRecipe.original.FluidSolidifierRecipePool;
 import com.Nxer.TwistSpaceTechnology.recipe.machineRecipe.original.FusionReactorRecipePool;
+import com.Nxer.TwistSpaceTechnology.recipe.machineRecipe.original.MassFabricatorRecipePool;
 import com.Nxer.TwistSpaceTechnology.recipe.machineRecipe.original.MixerRecipePool;
 import com.Nxer.TwistSpaceTechnology.recipe.machineRecipe.original.NACRecipePool;
 import com.Nxer.TwistSpaceTechnology.recipe.machineRecipe.original.NanoForgeRecipePool;
@@ -72,11 +84,7 @@ import com.Nxer.TwistSpaceTechnology.recipe.machineRecipe.original.SpaceAssemble
 import com.Nxer.TwistSpaceTechnology.recipe.processingLineRecipe.DragonBloodRecipe;
 import com.Nxer.TwistSpaceTechnology.recipe.processingLineRecipe.LanthanidesRecipePool;
 import com.Nxer.TwistSpaceTechnology.recipe.specialRecipes.CropsMutationRecipes;
-import com.Nxer.TwistSpaceTechnology.recipe.tempRecipe.ElvenWorkshopTransitionRecipes;
 import com.Nxer.TwistSpaceTechnology.recipe.tempRecipe.SoulFragmentRecipes;
-import com.Nxer.TwistSpaceTechnology.recipe.tempRecipe.StarThatNeverWasTransitionRecipes;
-import com.Nxer.TwistSpaceTechnology.recipe.tempRecipe.SwelegfyrTransitionRecipes;
-import com.Nxer.TwistSpaceTechnology.system.CircuitConverter.logic.StaticMiscs;
 import com.Nxer.TwistSpaceTechnology.system.ExtremeCrafting.ExtremeCraftRecipeHandler;
 import com.Nxer.TwistSpaceTechnology.system.OreProcess.logic.OP_Logic;
 import com.Nxer.TwistSpaceTechnology.system.Thaumcraft.TCRecipePool;
@@ -90,32 +98,40 @@ public class RecipeLoader {
 
         BECCondensates.loadRecipes();
 
-        // TODO Split GTCMMachineRecipes
         // Item Recipes
         SingleItemRecipes.loadRecipes();
         InfiniteFluidStorageCellRecipes.loadRecipes();
         SingleBlockRecipes.loadRecipes();
         MolecularCasingRecipes.loadRecipes();
-        BottledChaosCraftingRecipes.loadRecipes();
+        PhotonControllerUpgradeRecipes.loadRecipes();
+        ParallelismCasingRecipes.loadRecipes();
+        MultiUseCoreRecipes.loadRecipes();
+        LaserMeteorMinerComponentRecipes.loadRecipes();
+        MiracleTopComponentRecipes.loadRecipes();
         CosmicProcessorCircuitRecipes.loadRecipes();
         LapotronChipRecipes.loadRecipes();
         StabilisationFieldGeneratorRecipes.loadRecipes();
         EnergySustainmentMatrixRecipes.loadRecipes();
 
-        // Machine Recipes
-        SingleMachineRecipes.loadRecipes();
+        // Hatches and energy transmission
         TSTBufferedEnergyHatchRecipes.loadRecipes();
         ModularHatchesRecipes.loadRecipes();
-
         TSTSolidifierHatchRecipes.loadRecipes();
-        GTCMMachineRecipes.loadRecipes();
+        MachineHatchRecipes.loadRecipes();
+        EnergyTransmissionRecipes.loadRecipes();
+
+        // Controllers
+        SingleMachineRecipes.loadRecipes();
+        BottledChaosCraftingRecipes.loadRecipes();
+
+        PLAN.run(Phase.CRAFTING);
         CardiganRecipes.loadRecipes();
-        ElvenWorkshopTransitionRecipes.loadRecipes();
-        SwelegfyrTransitionRecipes.loadRecipes();
-        StarThatNeverWasTransitionRecipes.loadRecipes();
+        PLAN.run(Phase.TRANSITIONS);
         SoulFragmentRecipes.loadRecipes();
 
         // Original GTNH RecipeMap
+        AlloyBlastSmelterRecipePool.loadRecipes();
+        AssemblerRecipePool.loadRecipes();
         BeamCrafterRecipePool.loadRecipes();
         ChemicalPlantRecipePool.loadRecipes();
         ChemicalReactorRecipePool.loadRecipes();
@@ -132,6 +148,7 @@ public class RecipeLoader {
         FusionReactorRecipePool.loadRecipes();
         SpaceAssemblerRecipePool.loadRecipes();
         TCRecipePool.loadRecipes();
+        PLAN.run(Phase.THAUMCRAFT_RECIPES);
         FluidSolidifierRecipePool.loadRecipes();
         NACRecipePool.loadRecipes();
         DragonBloodRecipe.loadRecipes();
@@ -141,8 +158,10 @@ public class RecipeLoader {
         PreciseHighEnergyPhotonicQuantumMasterRecipePool.loadRecipes();
         CrystallineInfinitierRecipePool.loadRecipes();
         DSPRecipePool.loadRecipes();
-        MegaUniversalSpaceStationRecipePool.loadRecipes();
-        StellarMaterialSiphonRecipePool.loadRecipes();
+        if (SystemConfig.SPACE_STATION) {
+            MegaUniversalSpaceStationRecipePool.loadRecipes();
+            StellarMaterialSiphonRecipePool.loadRecipes();
+        }
         AssemblyLineWithoutResearchRecipePool.loadRecipes();
         BOTRecipePool.loadRecipes();
         StarKernelForgeRecipePool.loadRecipes();
@@ -163,17 +182,15 @@ public class RecipeLoader {
         DeployedNanoCoreRecipePool.loadRecipes();
         SimpleFurnaceFuelPool.loadRecipes();
         TCResearches.register();
+        PLAN.run(Phase.THAUMCRAFT_RESEARCH);
         CrystalEssentiaRecipePool.loadRecipes();
         MegaSolarPanelFactoryRecipePool.loadRecipes();
 
-        StaticMiscs.init();
-        GT_TileEntity_MegaBrickedBlastFurnace.initStatics();
+        LazyStaticsInitLoader.initStaticsOnRecipeLoad();
 
         OP_Logic.initialize();
 
-        if (Config.Enable_MegaCraftingCenter) {
-            new ExtremeCraftRecipeHandler().initECRecipe();
-        }
+        new ExtremeCraftRecipeHandler().initECRecipe();
 
         CropsMutationRecipes.loadRecipes();
 
@@ -182,7 +199,8 @@ public class RecipeLoader {
     }
 
     public static void loadRecipesPostInit() {
-        IntensifyChemicalDistorterRecipePool.loadRecipePostInit();
+        MassFabricatorRecipePool.loadRecipes();
+        GTCMRecipe.initStatics();
     }
 
     public static boolean hasLoadedRecipesServerStarted = false;
@@ -199,9 +217,7 @@ public class RecipeLoader {
         BottledChaosRecipeRegistration.resolveLateSources();
         TreeGrowthSimulatorWithoutToolFakeRecipe.loadRecipes();
         MiracleTopRecipePool.loadRecipes();
-        if (Config.Enable_IndustrialMagicMatrix) {
-            new IndustrialMagicMatrixRecipePool().loadRecipes();
-        }
+        new IndustrialMagicMatrixRecipePool().loadRecipes();
         if (Mods.MobsInfo.isModLoaded()) DirectedMobClonerRecipeCache.registerFakeRecipes();
     }
 

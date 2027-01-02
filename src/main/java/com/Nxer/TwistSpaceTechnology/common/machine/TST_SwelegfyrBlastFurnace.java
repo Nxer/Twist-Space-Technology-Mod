@@ -2,12 +2,14 @@ package com.Nxer.TwistSpaceTechnology.common.machine;
 
 import static com.Nxer.TwistSpaceTechnology.common.init.TstBlocks.MetaBlockCasing01;
 import static com.Nxer.TwistSpaceTechnology.common.misc.StructureErrorDefs.SimpleStructureErrors.special_hatch_amount_wrong;
+import static com.Nxer.TwistSpaceTechnology.config.ConfigText.NORMAL;
+import static com.Nxer.TwistSpaceTechnology.config.ConfigText.PASSIVE;
 import static com.Nxer.TwistSpaceTechnology.util.MathUtils.numericalApproximation;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.General.Kelvin;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.General.Text_SeparatingLine;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.MachineTooltip.Tooltip_DoNotNeedMaintenance;
+import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.MachineTooltip.upgraded;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.Structure.getBlueprintWithDot;
-import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.Structure.textColon;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.Structure.textFrontBottom;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.Structure.textSpace;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.isAir;
@@ -57,10 +59,12 @@ import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_Mul
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.processingLogics.GTCM_ProcessingLogic;
 import com.Nxer.TwistSpaceTechnology.common.misc.CheckRecipeResults.CheckRecipeResults;
 import com.Nxer.TwistSpaceTechnology.common.misc.CheckRecipeResults.SimpleResultWithText;
-import com.Nxer.TwistSpaceTechnology.config.Config;
+import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
-import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineMessage;
 import com.cleanroommc.modularui.drawable.UITexture;
 import com.gtnewhorizon.structurelib.alignment.IAlignmentLimits;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
@@ -103,14 +107,76 @@ import mcp.mobius.waila.api.IWailaDataAccessor;
 @SkipGenerateDescription
 public class TST_SwelegfyrBlastFurnace extends GTCM_MultiMachineBase<TST_SwelegfyrBlastFurnace> {
 
+    // #tr name
+    // # Swelegfyr Blast Furnace
+    // #zh_CN 熯焱高炉
+    public static final String MACHINE_ID = "SwelegfyrBlastFurnace";
+
+    public static final class Settings extends MachineSettings {
+
+        public Settings(ConfigReader reader) {
+            super(reader, MACHINE_ID);
+        }
+
+        public final Mode normal = mode(NORMAL, 4096, 3.9f);
+        public final Mode passive = mode(PASSIVE, 256, 3.9f);
+    }
+
+    public enum Message implements MachineMessage {
+
+        // #tr
+        // # Fill Pyrotheum
+        // #zh_CN 填充炽焱
+        FILL_BLAZE,
+
+        // #tr
+        // # Clear Pyrotheum
+        // #zh_CN 清除炽焱
+        CLEAR_BLAZE,
+
+        // #tr
+        // # Rapid Thermal Boost
+        // #zh_CN 快速热增强模式
+        ENABLE_RAPID_HEATING,
+
+        // #tr
+        // # Thermal Retention Standby
+        // #zh_CN 热保持待机模式
+        ENABLE_HOLDING_HEAT,
+
+        // #tr
+        // # Recipe Heat
+        // #zh_CN 配方炉温限制
+        RECIPE_HEAT,
+
+        // #tr
+        // # Current Heat
+        // #zh_CN 当前炉温
+        CURRENT_HEAT,
+
+        // #tr
+        // # Max Heat
+        // #zh_CN 最高炉温
+        MAX_HEAT,
+
+        // #tr
+        // # Current Blazing Pyrotheum Cost
+        // #zh_CN 当前炽焰消耗
+        BLAZING_PYROTHEUM_CONSUMPTION
+    }
+
+    private static Settings settings() {
+        return TstConfig.machine(Settings.class);
+    }
+
     // region Class Constructor
-    public TST_SwelegfyrBlastFurnace(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public TST_SwelegfyrBlastFurnace(int id) {
+        super(id, settings().text);
         registerTooltipCredits(ID.GODERIUM);
     }
 
     public TST_SwelegfyrBlastFurnace(String aName) {
-        super(aName);
+        super(aName, settings().text);
     }
 
     @Override
@@ -425,11 +491,6 @@ public class TST_SwelegfyrBlastFurnace extends GTCM_MultiMachineBase<TST_Swelegf
     }
 
     @Override
-    public int totalMachineMode() {
-        return 2;
-    }
-
-    @Override
     public void setMachineMode(int index) {
         super.setMachineMode(index);
         isPassiveMode = index != 0;
@@ -457,39 +518,24 @@ public class TST_SwelegfyrBlastFurnace extends GTCM_MultiMachineBase<TST_Swelegf
 
     private String getMachineModeName(boolean isActive, boolean isPassiveMode, boolean inPassiveMode,
         boolean inRapidHeating, boolean isHoldingHeat) {
-        // #tr tst.machine.SwelegfyrBlastFurnace.mode.0
+        // #tr mode.0
         // # Normal Mode
         // #zh_CN 普通模式
 
-        // #tr tst.machine.SwelegfyrBlastFurnace.mode.1
+        // #tr mode.1
         // # Passive Mode
         // #zh_CN 被动模式
         boolean passive = isActive ? inPassiveMode : isPassiveMode;
-        String suffixKey = null;
-        if (passive) {
-            if (isActive && inRapidHeating)
-                suffixKey = "tst.machine.SwelegfyrBlastFurnace.message.enable_rapid_heating";
-            else if (!isActive && isHoldingHeat)
-                suffixKey = "tst.machine.SwelegfyrBlastFurnace.message.enable_holding_heat";
-        }
-
-        String base = StatCollector.translateToLocal("tst.machine.SwelegfyrBlastFurnace.mode." + (passive ? 1 : 0));
-        if (suffixKey != null) {
-            return base + "-" + StatCollector.translateToLocal(suffixKey);
-        }
+        String base = settings().text.tr("mode." + (passive ? 1 : 0));
+        if (passive && isActive && inRapidHeating) return base + "-" + Message.ENABLE_RAPID_HEATING.tr();
+        if (passive && !isActive && isHoldingHeat) return base + "-" + Message.ENABLE_HOLDING_HEAT.tr();
         return base;
     }
 
     @Override
-    public int getMaxParallelRecipes() {
-        return isPassiveMode ? Config.Parallel_PassiveMode_SwelegfyrBlastFurnace
-            : Config.Parallel_NormalMode_SwelegfyrBlastFurnace;
-    }
-
-    @Override
-    protected float getSpeedBonus() {
-        return 1f / (isPassiveMode ? Config.SpeedMultiplier_PassiveMode_SwelegfyrBlastFurnace
-            : Config.SpeedMultiplier_NormalMode_SwelegfyrBlastFurnace);
+    protected int getProcessingModeIndex() {
+        // The passive flag is saved independently of the GUI's selected mode.
+        return isPassiveMode ? 1 : 0;
     }
 
     @Override
@@ -960,7 +1006,6 @@ public class TST_SwelegfyrBlastFurnace extends GTCM_MultiMachineBase<TST_Swelegf
             tag.setBoolean("inPassiveMode", inPassiveMode);
             tag.setBoolean("inRapidHeating", inRapidHeating);
             tag.setBoolean("isHoldingHeat", isHoldingHeat);
-            tag.setBoolean("machineUpdated", controllerTier == 2);
         }
     }
 
@@ -975,7 +1020,6 @@ public class TST_SwelegfyrBlastFurnace extends GTCM_MultiMachineBase<TST_Swelegf
         boolean InRapidHeating = tag.getBoolean("inRapidHeating");
         boolean IsHoldingHeat = tag.getBoolean("isHoldingHeat");
         boolean IsActive = tag.getBoolean("isActive");
-        boolean updated = tag.getBoolean("machineUpdated");
         int rapidHeatingStep = tag.getInteger("pendingRapidHeatingStep");
         String heatChangeSuffix = getHeatChangeSuffix(
             IsActive,
@@ -997,50 +1041,12 @@ public class TST_SwelegfyrBlastFurnace extends GTCM_MultiMachineBase<TST_Swelegf
                 + getMachineModeName(IsActive, IsPassiveMode, InPassiveMode, InRapidHeating, IsHoldingHeat)
                 + EnumChatFormatting.RESET);
 
-        currentTip.add(
-            // spotless:off
-            // #tr tst.machine.SwelegfyrBlastFurnace.waila.recipe_heat
-            // # Recipe Heat
-            // #zh_CN 配方炉温限制
-            (EnumChatFormatting.YELLOW + TSTUtils.tr("tst.machine.SwelegfyrBlastFurnace.waila.recipe_heat")
-                + textColon
-                + EnumChatFormatting.WHITE
-                + tag.getInteger("recipeHeatLimitation")) + Kelvin);
-        currentTip.add(
-            // #tr tst.machine.SwelegfyrBlastFurnace.waila.current_heat
-            // # Current Heat
-            // #zh_CN 当前炉温
-            (EnumChatFormatting.YELLOW + TSTUtils.tr("tst.machine.SwelegfyrBlastFurnace.waila.current_heat")
-                + textColon
-                + EnumChatFormatting.WHITE
-                + tag.getInteger("mHeatingCapacity")
-                + Kelvin
-                + heatChangeSuffix));
-        if ((IsActive && InPassiveMode) || (!IsActive && IsPassiveMode)) {
-            currentTip.add(
-                // #tr tst.machine.SwelegfyrBlastFurnace.waila.max_heat
-                // # Max Heat
-                // #zh_CN 最高炉温
-                (EnumChatFormatting.YELLOW + TSTUtils.tr("tst.machine.SwelegfyrBlastFurnace.waila.max_heat")
-                    + textColon
-                    + EnumChatFormatting.WHITE
-                    + tag.getInteger("maxHeatingCapacity")) + Kelvin);
+        currentTip.add(Message.RECIPE_HEAT.waila(tag.getInteger("recipeHeatLimitation") + Kelvin));
+        currentTip.add(Message.CURRENT_HEAT.waila(tag.getInteger("mHeatingCapacity") + Kelvin + heatChangeSuffix));
+        if (IsActive ? InPassiveMode : IsPassiveMode) {
+            currentTip.add(Message.MAX_HEAT.waila(tag.getInteger("maxHeatingCapacity") + Kelvin));
         }
-        currentTip.add(
-            // #tr tst.machine.SwelegfyrBlastFurnace.waila.blazing_pyrotheum_consumption
-            // # Current Blazing Pyrotheum Cost
-            // #zh_CN 当前炽焰消耗
-            (EnumChatFormatting.YELLOW + TSTUtils.tr(
-                "tst.machine.SwelegfyrBlastFurnace.waila.blazing_pyrotheum_consumption") + textColon + EnumChatFormatting.WHITE + tag.getInteger("correctBlazeCost") + " L/s"));
-
-        if (updated) {
-            // #tr tst.machine.SwelegfyrBlastFurnace.waila.upgraded
-            // # {\GOLD}Machine Updated
-            // #zh_CN {\GOLD}已升级至二级
-            currentTip.add(TSTUtils.tr("tst.machine.SwelegfyrBlastFurnace.waila.upgraded"));
-            // spotless:on
-        }
-
+        currentTip.add(Message.BLAZING_PYROTHEUM_CONSUMPTION.waila(tag.getInteger("correctBlazeCost") + " L/s"));
     }
 
     private static String getHeatChangeSuffix(boolean isActive, boolean isPassiveMode, boolean inPassiveMode,
@@ -1051,20 +1057,18 @@ public class TST_SwelegfyrBlastFurnace extends GTCM_MultiMachineBase<TST_Swelegf
         if (inRapidHeating && rapidHeatingStep > 0) {
             return formatHeatChange(true, rapidHeatingStep);
         }
-        if (isActive && isCurrentlyPassive) {
-            int passiveHeatingStep = Math.min(5, Math.max(maxHeat - currentHeat, 0));
-            return passiveHeatingStep > 0 ? formatHeatChange(true, passiveHeatingStep) : "";
+        if (isCurrentlyPassive) {
+            if (isActive) {
+                int passiveHeatingStep = Math.min(5, Math.max(maxHeat - currentHeat, 0));
+                return passiveHeatingStep > 0 ? formatHeatChange(true, passiveHeatingStep) : "";
+            }
+            if (isHoldingHeat) return formatHeatChange(false, 0);
         }
-        if (!isActive && isCurrentlyPassive && isHoldingHeat) {
-            return formatHeatChange(false, 0);
-        }
-        if (!isCurrentlyPassive || (!isActive && !isHoldingHeat)) {
-            int heatDifference = currentHeat - coilHeat;
-            if (heatDifference == 0) return "";
-            double lossRatio = isActive && !isCurrentlyPassive ? 0.1 : 0.2;
-            return formatHeatChange(heatDifference < 0, Math.max((int) (Math.abs(heatDifference) * lossRatio), 1));
-        }
-        return "";
+
+        int heatDifference = currentHeat - coilHeat;
+        if (heatDifference == 0) return "";
+        double lossRatio = isActive ? 0.1 : 0.2;
+        return formatHeatChange(heatDifference < 0, Math.max((int) (Math.abs(heatDifference) * lossRatio), 1));
     }
 
     private static String formatHeatChange(boolean increasing, int heatChange) {
@@ -1081,32 +1085,21 @@ public class TST_SwelegfyrBlastFurnace extends GTCM_MultiMachineBase<TST_Swelegf
 
     @Override
     public String[] getInfoData() {
-        String[] origin = super.getInfoData();
-        String[] ret = new String[origin.length + 2];
-        System.arraycopy(origin, 0, ret, 0, origin.length);
-        ret[origin.length] = EnumChatFormatting.AQUA
-            + TSTUtils.tr("tst.machine.SwelegfyrBlastFurnace.waila.recipe_heat")
-            + textColon
-            + EnumChatFormatting.GOLD
-            + recipeHeatLimitation
-            + Kelvin;
-        ret[origin.length + 1] = EnumChatFormatting.AQUA
-            + TSTUtils.tr("tst.machine.SwelegfyrBlastFurnace.waila.current_heat")
-            + textColon
-            + EnumChatFormatting.GOLD
-            + mHeatingCapacity
-            + Kelvin
-            + getHeatChangeSuffix(
-                getBaseMetaTileEntity().isActive(),
-                isPassiveMode,
-                inPassiveMode,
-                inRapidHeating,
-                isHoldingHeat,
-                mHeatingCapacity,
-                maxHeatingCapacity,
-                getCoilHeat(),
-                pendingRapidHeatingStep);
-        return ret;
+        IGregTechTileEntity base = getBaseMetaTileEntity();
+        String heatChangeSuffix = getHeatChangeSuffix(
+            base != null && base.isActive(),
+            isPassiveMode,
+            inPassiveMode,
+            inRapidHeating,
+            isHoldingHeat,
+            mHeatingCapacity,
+            maxHeatingCapacity,
+            getCoilHeat(),
+            pendingRapidHeatingStep);
+        return TSTUtils.buildInfoData(super.getInfoData(), info -> {
+            info.add(Message.RECIPE_HEAT.scan(recipeHeatLimitation + Kelvin));
+            info.add(Message.CURRENT_HEAT.scan(mHeatingCapacity + Kelvin + heatChangeSuffix));
+        });
     }
 
     // endregion
@@ -1164,20 +1157,6 @@ public class TST_SwelegfyrBlastFurnace extends GTCM_MultiMachineBase<TST_Swelegf
         if (controllerTier > 1) aNBT.setByte("mTier", controllerTier);
     }
 
-    @Override
-    public void addAdditionalTooltipInformation(ItemStack stack, List<String> tooltip) {
-        super.addAdditionalTooltipInformation(stack, tooltip);
-        // The description lines are added before this hook, so index 1 is right below the machine type line, as
-        // with GT's Industrial Macerator.
-        if (stack.hasTagCompound() && stack.getTagCompound()
-            .hasKey("mTier")) {
-            // #tr tst.machine.SwelegfyrBlastFurnace.tooltip.upgraded
-            // # {\AQUA}Upgraded to Tier 2
-            // #zh_CN {\AQUA}已升级至二级
-            tooltip.add(1, TSTUtils.tr("tst.machine.SwelegfyrBlastFurnace.tooltip.upgraded"));
-        }
-    }
-
     // endregion
 
     // region Textures
@@ -1201,117 +1180,127 @@ public class TST_SwelegfyrBlastFurnace extends GTCM_MultiMachineBase<TST_Swelegf
     // region Tooltip
 
     @Override
+    public void addAdditionalTooltipInformation(ItemStack stack, List<String> tooltip) {
+        super.addAdditionalTooltipInformation(stack, tooltip);
+        NBTTagCompound tag = stack.getTagCompound();
+        if (tag != null && tag.getByte("mTier") > 1) {
+            tooltip.add(1, EnumChatFormatting.AQUA + upgraded());
+        }
+    }
+
+    @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        final TSTMultiblockTooltipBuilder tt = new TSTMultiblockTooltipBuilder();
-        // spotless:off
-        // #tr tst.machine.SwelegfyrBlastFurnace.tooltip.machine_type
-        // # Blast Furnace
-        // #zh_CN 工业高炉
-        tt.addMachineType(TSTUtils.tr("tst.machine.SwelegfyrBlastFurnace.tooltip.machine_type"))
-            // #tr tst.machine.SwelegfyrBlastFurnace.tooltip.controller
+        var cfg = settings();
+        return cfg.tooltip()
+            // spotless:off
+            // #tr
+            // # Blast Furnace
+            // #zh_CN 工业高炉
+            .addMachineType()
+            // #tr
             // # Controller block for the Swelegfyr Blast Furnace
             // #zh_CN 熯焱高炉的控制方块
-            .addInfo(TSTUtils.tr("tst.machine.SwelegfyrBlastFurnace.tooltip.controller"))
-            // #tr tst.machine.SwelegfyrBlastFurnace.tooltip.info.01
+            .addControllerInfo()
+            // #tr
             // # {\ITALIC}{\GOLD}Blaze Pyrotheum feeds celestial forges. Soulsteel wrought, flame-bound cosmic rite.
             // #zh_CN {\ITALIC}{\GOLD}炽焱为薪, 焚天作工. 铸形炼魄, 器道同烽.
-            .addInfo(TSTUtils.tr("tst.machine.SwelegfyrBlastFurnace.tooltip.info.01"))
-            // #tr tst.machine.SwelegfyrBlastFurnace.tooltip.info.02
+            .addInfo(1)
+            // #tr
             // # Excels at continuous processing, but also handles conventional recipes.
             // #zh_CN 专精持续加工, 也可处理常规配方.
-            .addInfo(TSTUtils.tr("tst.machine.SwelegfyrBlastFurnace.tooltip.info.02"))
-            // #tr tst.machine.SwelegfyrBlastFurnace.tooltip.info.03
+            .addInfo(2)
+            // #tr
             // # Blast furnace temp gradually increases in Passive Mode.
             // #zh_CN 当处于被动模式时炉温会缓慢升高.
-            .addInfo(TSTUtils.tr("tst.machine.SwelegfyrBlastFurnace.tooltip.info.03"))
-            // #tr tst.machine.SwelegfyrBlastFurnace.tooltip.info.04
+            .addInfo(3)
+            // #tr
             // # Recipe changes recalculate extra heat based on structure tier.
             // #zh_CN 切换配方会按结构等级重算额外炉温.
-            .addInfo(TSTUtils.tr("tst.machine.SwelegfyrBlastFurnace.tooltip.info.04"))
-            // #tr tst.machine.SwelegfyrBlastFurnace.tooltip.info.05
+            .addInfo(4)
+            // #tr
             // # Power consumption decreases by 10% per 900K above recipe temperature threshold.
             // #zh_CN 炉温每高出配方900K, 耗电减少10%.
-            .addInfo(TSTUtils.tr("tst.machine.SwelegfyrBlastFurnace.tooltip.info.05"))
-            // #tr tst.machine.SwelegfyrBlastFurnace.tooltip.info.06
-            // # Max parallels: 4096x in Normal Mode; 256x in Passive Mode.
-            // #zh_CN 最大并行: 普通模式4096x, 被动模式256x.
-            .addInfo(TSTUtils.tr("tst.machine.SwelegfyrBlastFurnace.tooltip.info.06"))
-            // #tr tst.machine.SwelegfyrBlastFurnace.tooltip.info.07
-            // # Processes recipes at 390% speed; Glass tier restricts Energy Hatch tier.
-            // #zh_CN 配方处理速度为390%, 玻璃等级限制能源仓等级.
-            .addInfo(TSTUtils.tr("tst.machine.SwelegfyrBlastFurnace.tooltip.info.07"))
-            // #tr tst.machine.SwelegfyrBlastFurnace.tooltip.info.08
+            .addInfo(5)
+            // #tr
+            // # Max parallels: %sx in Normal Mode; %sx in Passive Mode.
+            // #zh_CN 最大并行: 普通模式%sx, 被动模式%sx.
+            .addInfo(6, cfg.normal.parallel, cfg.passive.parallel)
+            // #tr
+            // # Processes recipes at %s speed; Glass tier restricts Energy Hatch tier.
+            // #zh_CN 配方处理速度为%s, 玻璃等级限制能源仓等级.
+            .addInfo(7, cfg.text.speed(cfg.normal, cfg.passive))
+            // #tr
             // # Upgrade machine and build additional structure to unlock additional functions.
             // #zh_CN 升级机器并搭建附加结构以解锁更多功能.
-            .addInfo(TSTUtils.tr("tst.machine.SwelegfyrBlastFurnace.tooltip.info.08"))
+            .addInfo(8)
             .addInfo(textSpace)
-            // #tr tst.machine.SwelegfyrBlastFurnace.tooltip.info.09
+            // #tr
             // # {\YELLOW}Do not open the cabin door while the machine is running!
             // #zh_CN {\YELLOW}禁止在机器运行时打开舱门!
-            .addInfo(TSTUtils.tr("tst.machine.SwelegfyrBlastFurnace.tooltip.info.09"))
+            .addInfo(9)
             .beginStructureBlock(shapeMainT1, shapeMainT2)
             .addStructureInfo(Text_SeparatingLine)
-            // #tr tst.machine.SwelegfyrBlastFurnace.tooltip.structure.01
+            // #tr
             // # {\GOLD}Heat {\WHITE}Upper Limit:
             // #zh_CN {\GOLD}炉温{\WHITE}上限:
-            .addStructureInfo(TSTUtils.tr("tst.machine.SwelegfyrBlastFurnace.tooltip.structure.01"))
-            // #tr tst.machine.SwelegfyrBlastFurnace.tooltip.structure.02
+            .addStructureInfo(1)
+            // #tr
             // # {\SPACE}{\SPACE}{\SPACE}{\WHITE}Normal Mode: {\AQUA}Coil Heat
             // #zh_CN {\SPACE}{\SPACE}{\SPACE}{\WHITE}普通模式: {\AQUA}线圈炉温
-            .addStructureInfo(TSTUtils.tr("tst.machine.SwelegfyrBlastFurnace.tooltip.structure.02"))
-            // #tr tst.machine.SwelegfyrBlastFurnace.tooltip.structure.03
+            .addStructureInfo(2)
+            // #tr
             // # {\SPACE}{\SPACE}{\SPACE}{\WHITE}Passive Mode: {\AQUA}Coil Heat {\WHITE}^ {\GOLD}1.08
             // #zh_CN {\SPACE}{\SPACE}{\SPACE}{\WHITE}被动模式: {\AQUA}线圈炉温 {\WHITE}^ {\GOLD}1.08
-            .addStructureInfo(TSTUtils.tr("tst.machine.SwelegfyrBlastFurnace.tooltip.structure.03"))
-            // #tr tst.machine.SwelegfyrBlastFurnace.tooltip.structure.04
+            .addStructureInfo(3)
+            // #tr
             // # {\GOLD}Blaze Pyrotheum {\WHITE}Consumption:
             // #zh_CN {\GOLD}炽焱{\WHITE}消耗:
-            .addStructureInfo(TSTUtils.tr("tst.machine.SwelegfyrBlastFurnace.tooltip.structure.04"))
-            // #tr tst.machine.SwelegfyrBlastFurnace.tooltip.structure.05
+            .addStructureInfo(4)
+            // #tr
             // # {\SPACE}{\SPACE}{\SPACE}{\WHITE}Normal Mode: {\GOLD}1000 {\WHITE}L/s
             // #zh_CN {\SPACE}{\SPACE}{\SPACE}{\WHITE}普通模式: {\GOLD}1000 {\WHITE}L/s
-            .addStructureInfo(TSTUtils.tr("tst.machine.SwelegfyrBlastFurnace.tooltip.structure.05"))
-            // #tr tst.machine.SwelegfyrBlastFurnace.tooltip.structure.06
+            .addStructureInfo(5)
+            // #tr
             // # {\SPACE}{\SPACE}{\SPACE}{\WHITE}Passive Mode: {\AQUA}Current Heat {\WHITE}/ {\GOLD}5 {\WHITE}L/s
             // #zh_CN {\SPACE}{\SPACE}{\SPACE}{\WHITE}被动模式: {\AQUA}当前炉温 {\WHITE}/ {\GOLD}5 {\WHITE}L/s
-            .addStructureInfo(TSTUtils.tr("tst.machine.SwelegfyrBlastFurnace.tooltip.structure.06"))
-            // #tr tst.machine.SwelegfyrBlastFurnace.tooltip.structure.07
+            .addStructureInfo(6)
+            // #tr
             // # {\SPACE}{\SPACE}{\SPACE}{\WHITE}Rapid Heating Mode: {\AQUA}Current Heat {\WHITE}x {\AQUA}Max Heat {\WHITE}/ {\AQUA}Input Voltage Tier {\WHITE}^ {\GOLD}3 {\WHITE}(affected by remaining heat)
             // #zh_CN {\SPACE}{\SPACE}{\SPACE}{\WHITE}升温模式: {\AQUA}当前炉温 {\WHITE}x {\AQUA}最高炉温 {\WHITE}/ {\AQUA}输入电压等级 {\WHITE}^ {\GOLD}3 {\WHITE}(受剩余温差影响)
-            .addStructureInfo(TSTUtils.tr("tst.machine.SwelegfyrBlastFurnace.tooltip.structure.07"))
-            // #tr tst.machine.SwelegfyrBlastFurnace.tooltip.structure.08
+            .addStructureInfo(7)
+            // #tr
             // # {\SPACE}{\SPACE}{\SPACE}{\WHITE}Thermal Retention Mode: {\AQUA}Current Heat {\WHITE}/ {\GOLD}20 {\WHITE}L/s
             // #zh_CN {\SPACE}{\SPACE}{\SPACE}{\WHITE}保温模式: {\AQUA}当前炉温 {\WHITE}/ {\GOLD}20 {\WHITE}L/s
-            .addStructureInfo(TSTUtils.tr("tst.machine.SwelegfyrBlastFurnace.tooltip.structure.08"))
-            // #tr tst.machine.SwelegfyrBlastFurnace.tooltip.structure.09
+            .addStructureInfo(8)
+            // #tr
             // # {\GOLD}Heat Capacity {\WHITE}Change:
             // #zh_CN {\GOLD}炉温{\WHITE}改变:
-            .addStructureInfo(TSTUtils.tr("tst.machine.SwelegfyrBlastFurnace.tooltip.structure.09"))
-            // #tr tst.machine.SwelegfyrBlastFurnace.tooltip.structure.10
+            .addStructureInfo(9)
+            // #tr
             // # {\SPACE}{\SPACE}{\SPACE}{\WHITE}Passive Mode: {\GOLD}5 {\WHITE}K/s [{\RED}Increasing{\WHITE}]
             // #zh_CN {\SPACE}{\SPACE}{\SPACE}{\WHITE}被动模式: {\GOLD}5 {\WHITE}K/s [{\RED}升温{\WHITE}]
-            .addStructureInfo(TSTUtils.tr("tst.machine.SwelegfyrBlastFurnace.tooltip.structure.10"))
-            // #tr tst.machine.SwelegfyrBlastFurnace.tooltip.structure.11
+            .addStructureInfo(10)
+            // #tr
             // # {\SPACE}{\SPACE}{\SPACE}{\WHITE}Rapid Heating Mode: (Max Heat - Current Heat) x 20% K/s (affected by input voltage) [{\RED}Increasing{\WHITE}]
             // #zh_CN {\SPACE}{\SPACE}{\SPACE}{\WHITE}升温模式: (最高炉温 - 当前炉温) x 20% K/s (受输入电压影响) [{\RED}升温{\WHITE}]
-            .addStructureInfo(TSTUtils.tr("tst.machine.SwelegfyrBlastFurnace.tooltip.structure.11"))
-            // #tr tst.machine.SwelegfyrBlastFurnace.tooltip.structure.12
+            .addStructureInfo(11)
+            // #tr
             // # {\SPACE}{\SPACE}{\SPACE}{\WHITE}Normal Mode: {\AQUA}Current Heat {\WHITE}x {\GOLD}10% {\WHITE}K/s [{\BLUE}Decreasing{\WHITE}] (Minimum: Coil Heat)
             // #zh_CN {\SPACE}{\SPACE}{\SPACE}{\WHITE}普通模式: {\AQUA}当前炉温 {\WHITE}x {\GOLD}10% {\WHITE}K/s [{\BLUE}降温{\WHITE}], 不低于线圈炉温
-            .addStructureInfo(TSTUtils.tr("tst.machine.SwelegfyrBlastFurnace.tooltip.structure.12"))
-            // #tr tst.machine.SwelegfyrBlastFurnace.tooltip.structure.13
+            .addStructureInfo(12)
+            // #tr
             // # {\SPACE}{\SPACE}{\SPACE}{\WHITE}Shutdown: {\AQUA}Current Heat {\WHITE}x {\GOLD}20% {\WHITE}K/s [{\BLUE}Decreasing{\WHITE}] (Minimum: Coil Heat)
             // #zh_CN {\SPACE}{\SPACE}{\SPACE}{\WHITE}关机状态: {\AQUA}当前炉温 {\WHITE}x {\GOLD}20% {\WHITE}K/s [{\BLUE}降温{\WHITE}], 不低于线圈炉温
-            .addStructureInfo(TSTUtils.tr("tst.machine.SwelegfyrBlastFurnace.tooltip.structure.13"))
-            // #tr tst.machine.SwelegfyrBlastFurnace.tooltip.structure.14
+            .addStructureInfo(13)
+            // #tr
             // # {\SPACE}{\SPACE}{\SPACE}{\WHITE}Recipe Change: Tier I {\GOLD}0%{\WHITE}, Tier II {\GOLD}25%-75% {\WHITE}(scaled by recipe voltage) [{\BLUE}Decreasing{\WHITE}]
             // #zh_CN {\SPACE}{\SPACE}{\SPACE}{\WHITE}切换配方: 一级结构 {\GOLD}0%{\WHITE}, 二级结构 {\GOLD}25%-75% {\WHITE}(按配方电压折算) [{\BLUE}降温{\WHITE}]
-            .addStructureInfo(TSTUtils.tr("tst.machine.SwelegfyrBlastFurnace.tooltip.structure.14"))
+            .addStructureInfo(14)
             .addStructureInfo(Text_SeparatingLine)
-            // #tr tst.machine.SwelegfyrBlastFurnace.tooltip.structure.15
+            // #tr
             // # Attention: Pyrotheum's dedicated input hatch location will be changed when upgrade machine.
             // #zh_CN 注意: 升级结构后炽焱专用的输入仓位置会发生变化.
-            .addStructureInfo(TSTUtils.tr("tst.machine.SwelegfyrBlastFurnace.tooltip.structure.15"))
+            .addStructureInfo(15)
             .addStructureInfo(Tooltip_DoNotNeedMaintenance)
             .addController(textFrontBottom)
             .addInputHatch(getBlueprintWithDot(1), 1)
@@ -1319,13 +1308,12 @@ public class TST_SwelegfyrBlastFurnace extends GTCM_MultiMachineBase<TST_Swelegf
             .addInputBus(getBlueprintWithDot(1), 1)
             .addOutputBus(getBlueprintWithDot(1), 1)
             .addEnergyHatch(getBlueprintWithDot(2), 2)
-            // #tr tst.machine.SwelegfyrBlastFurnace.tooltip.structure.16
+            // #tr
             // # Pyrotheum's dedicated input hatch
             // #zh_CN 炽焱专用的输入仓
-            .addOtherStructurePart(TSTUtils.tr("tst.machine.SwelegfyrBlastFurnace.tooltip.structure.16"), getBlueprintWithDot(3), 3)
+            .addOtherStructurePart(cfg.text.structure(16), getBlueprintWithDot(3), 3)
             .toolTipFinisher();
         // spotless:on
-        return tt;
     }
 
     // endregion

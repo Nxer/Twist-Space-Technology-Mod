@@ -1,6 +1,7 @@
 package com.Nxer.TwistSpaceTechnology.recipe.craftRecipe.machine;
 
 import static com.Nxer.TwistSpaceTechnology.common.api.ModItemHandler.ModItem.getModItem;
+import static com.Nxer.TwistSpaceTechnology.config.TstConfig.isCraftingEnabled;
 import static gregtech.api.util.GTModHandler.addShapelessCraftingRecipe;
 import static gregtech.api.util.GTRecipeConstants.NANITE_TIERS;
 import static gregtech.api.util.GTRecipeConstants.RESEARCH_ITEM;
@@ -8,7 +9,7 @@ import static gregtech.api.util.GTRecipeConstants.SCANNING;
 
 import com.Nxer.TwistSpaceTechnology.common.GTCMItemList;
 import com.Nxer.TwistSpaceTechnology.common.item.ItemBottledChaosCredential;
-import com.Nxer.TwistSpaceTechnology.config.Config;
+import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.MM_BottledChaos;
 import com.dreammaster.item.NHItemList;
 
 import bartworks.system.material.WerkstoffLoader;
@@ -37,20 +38,20 @@ import tectech.thing.CustomItemList;
 public final class BottledChaosCraftingRecipes {
 
     public static void loadRecipes() {
-        if (Config.EnableModularizedMachineSystem) {
-            GTValues.RA.stdBuilder()
-                .itemInputs(
-                    ItemList.Tool_DataStick.get(1),
-                    new Object[] { OrePrefixes.circuit.get(Materials.ZPM), 1 },
-                    ItemList.Circuit_Chip_Ram.get(4),
-                    GTOreDictUnificator.get(OrePrefixes.plate, Materials.Polybenzimidazole, 2))
-                .circuit(1)
-                .fluidInputs(MaterialsAlloy.INDALLOY_140.getFluidStack(144))
-                .itemOutputs(GTCMItemList.BottledChaosEarlyAccess.get(1))
-                .duration(20 * 30)
-                .eut(TierEU.RECIPE_ZPM)
-                .addTo(RecipeMaps.assemblerRecipes);
+        GTValues.RA.stdBuilder()
+            .itemInputs(
+                ItemList.Tool_DataStick.get(1),
+                new Object[] { OrePrefixes.circuit.get(Materials.ZPM), 1 },
+                ItemList.Circuit_Chip_Ram.get(4),
+                GTOreDictUnificator.get(OrePrefixes.plate, Materials.Polybenzimidazole, 2))
+            .circuit(1)
+            .fluidInputs(MaterialsAlloy.INDALLOY_140.getFluidStack(144))
+            .itemOutputs(GTCMItemList.BottledChaosEarlyAccess.get(1))
+            .duration(20 * 30)
+            .eut(TierEU.RECIPE_ZPM)
+            .addTo(RecipeMaps.assemblerRecipes);
 
+        if (isCraftingEnabled(MM_BottledChaos.class)) {
             // Controller: UV assembly, reachable with two ZPM energy hatches.
             GTValues.RA.stdBuilder()
                 .metadata(RESEARCH_ITEM, getModItem(Mods.AppliedEnergistics2.ID, "tile.BlockCraftingMonitor", 1))

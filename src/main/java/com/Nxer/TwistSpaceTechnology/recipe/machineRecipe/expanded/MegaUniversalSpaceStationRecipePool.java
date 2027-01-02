@@ -1,8 +1,8 @@
 package com.Nxer.TwistSpaceTechnology.recipe.machineRecipe.expanded;
 
 import static com.Nxer.TwistSpaceTechnology.common.GTCMItemList.MiracleTop;
-import static com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_MAX;
-import static com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_UMV;
+import static gregtech.api.enums.TierEU.RECIPE_MAX;
+import static gregtech.api.enums.TierEU.RECIPE_UMV;
 import static gregtech.api.enums.TierEU.RECIPE_UXV;
 
 import net.minecraft.item.ItemStack;
@@ -10,7 +10,6 @@ import net.minecraft.item.ItemStack;
 import com.Nxer.TwistSpaceTechnology.common.GTCMItemList;
 import com.Nxer.TwistSpaceTechnology.common.material.MaterialPool;
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.GTCMRecipe;
-import com.Nxer.TwistSpaceTechnology.config.Config;
 import com.dreammaster.item.NHItemList;
 
 import bartworks.system.material.Werkstoff;
@@ -95,35 +94,29 @@ public class MegaUniversalSpaceStationRecipePool {
     // endregion
 
     public static void loadRecipes() {
-        if (Config.activateMegaSpaceStation) {
-            spaceStationStructureBlock = new ItemStack[] { GTCMItemList.spaceStationStructureBlockLV.get(1),
-                GTCMItemList.spaceStationStructureBlockMV.get(1), GTCMItemList.spaceStationStructureBlockHV.get(1),
-                GTCMItemList.spaceStationStructureBlockEV.get(1), GTCMItemList.spaceStationStructureBlockIV.get(1),
-                GTCMItemList.spaceStationStructureBlockLuV.get(1), GTCMItemList.spaceStationStructureBlockZPM.get(1),
-                GTCMItemList.spaceStationStructureBlockUV.get(1), GTCMItemList.spaceStationStructureBlockUHV.get(1),
-                GTCMItemList.spaceStationStructureBlockUEV.get(1), GTCMItemList.spaceStationStructureBlockUIV.get(1),
-                GTCMItemList.spaceStationStructureBlockUMV.get(1), GTCMItemList.spaceStationStructureBlockUXV.get(1),
-                GTCMItemList.spaceStationStructureBlockMAX.get(1) };
-            SpaceStationAntiGravityBlock = new ItemStack[] { GTCMItemList.SpaceStationAntiGravityBlockLV.get(1),
-                GTCMItemList.SpaceStationAntiGravityBlockMV.get(1), GTCMItemList.SpaceStationAntiGravityBlockHV.get(1),
-                GTCMItemList.SpaceStationAntiGravityBlockEV.get(1), GTCMItemList.SpaceStationAntiGravityBlockIV.get(1),
-                GTCMItemList.SpaceStationAntiGravityBlockLuV.get(1),
-                GTCMItemList.SpaceStationAntiGravityBlockZPM.get(1), GTCMItemList.SpaceStationAntiGravityBlockUV.get(1),
-                GTCMItemList.SpaceStationAntiGravityBlockUHV.get(1),
-                GTCMItemList.SpaceStationAntiGravityBlockUEV.get(1),
-                GTCMItemList.SpaceStationAntiGravityBlockUIV.get(1),
-                GTCMItemList.SpaceStationAntiGravityBlockUMV.get(1),
-                GTCMItemList.SpaceStationAntiGravityBlockUXV.get(1),
-                GTCMItemList.SpaceStationAntiGravityBlockMAX.get(1) };
-            highDimensionalItem = new ItemStack[] { GTCMItemList.HighDimensionalCapacitor.get(64),
-                GTCMItemList.HighDimensionalInterface.get(64), GTCMItemList.HighDimensionalDiode.get(64),
-                GTCMItemList.HighDimensionalResistor.get(64), GTCMItemList.HighDimensionalTransistor.get(64) };
-            maxMaterials = new Werkstoff[] { MaterialPool.eventHorizonDiffusers, MaterialPool.entropyReductionProcess,
-                MaterialPool.realSingularity, };
-            loadOriginalRecipeForConstruct();
-            loadCircuitRecipe();
-        }
-
+        spaceStationStructureBlock = new ItemStack[] { GTCMItemList.spaceStationStructureBlockLV.get(1),
+            GTCMItemList.spaceStationStructureBlockMV.get(1), GTCMItemList.spaceStationStructureBlockHV.get(1),
+            GTCMItemList.spaceStationStructureBlockEV.get(1), GTCMItemList.spaceStationStructureBlockIV.get(1),
+            GTCMItemList.spaceStationStructureBlockLuV.get(1), GTCMItemList.spaceStationStructureBlockZPM.get(1),
+            GTCMItemList.spaceStationStructureBlockUV.get(1), GTCMItemList.spaceStationStructureBlockUHV.get(1),
+            GTCMItemList.spaceStationStructureBlockUEV.get(1), GTCMItemList.spaceStationStructureBlockUIV.get(1),
+            GTCMItemList.spaceStationStructureBlockUMV.get(1), GTCMItemList.spaceStationStructureBlockUXV.get(1),
+            GTCMItemList.spaceStationStructureBlockMAX.get(1) };
+        SpaceStationAntiGravityBlock = new ItemStack[] { GTCMItemList.SpaceStationAntiGravityBlockLV.get(1),
+            GTCMItemList.SpaceStationAntiGravityBlockMV.get(1), GTCMItemList.SpaceStationAntiGravityBlockHV.get(1),
+            GTCMItemList.SpaceStationAntiGravityBlockEV.get(1), GTCMItemList.SpaceStationAntiGravityBlockIV.get(1),
+            GTCMItemList.SpaceStationAntiGravityBlockLuV.get(1), GTCMItemList.SpaceStationAntiGravityBlockZPM.get(1),
+            GTCMItemList.SpaceStationAntiGravityBlockUV.get(1), GTCMItemList.SpaceStationAntiGravityBlockUHV.get(1),
+            GTCMItemList.SpaceStationAntiGravityBlockUEV.get(1), GTCMItemList.SpaceStationAntiGravityBlockUIV.get(1),
+            GTCMItemList.SpaceStationAntiGravityBlockUMV.get(1), GTCMItemList.SpaceStationAntiGravityBlockUXV.get(1),
+            GTCMItemList.SpaceStationAntiGravityBlockMAX.get(1) };
+        highDimensionalItem = new ItemStack[] { GTCMItemList.HighDimensionalCapacitor.get(64),
+            GTCMItemList.HighDimensionalInterface.get(64), GTCMItemList.HighDimensionalDiode.get(64),
+            GTCMItemList.HighDimensionalResistor.get(64), GTCMItemList.HighDimensionalTransistor.get(64) };
+        maxMaterials = new Werkstoff[] { MaterialPool.eventHorizonDiffusers, MaterialPool.entropyReductionProcess,
+            MaterialPool.realSingularity, };
+        loadOriginalRecipeForConstruct();
+        loadCircuitRecipe();
     }
 
     public static void loadCircuitRecipe() {

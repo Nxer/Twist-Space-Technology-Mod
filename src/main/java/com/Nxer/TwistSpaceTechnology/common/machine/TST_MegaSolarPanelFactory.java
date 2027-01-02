@@ -1,7 +1,6 @@
 package com.Nxer.TwistSpaceTechnology.common.machine;
 
 import static com.Nxer.TwistSpaceTechnology.common.init.TstBlocks.MetaBlockCasing02;
-import static com.Nxer.TwistSpaceTechnology.util.TSTUtils.tr;
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlocksTiered;
@@ -38,11 +37,12 @@ import com.Nxer.TwistSpaceTechnology.common.init.TstBlocks;
 import com.Nxer.TwistSpaceTechnology.common.machine.MachineTexture.TSTControllerTextures;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_MultiMachineBase;
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.GTCMRecipe;
+import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
-import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
-import com.cleanroommc.modularui.drawable.UITexture;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
@@ -54,7 +54,6 @@ import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity.SkipGenerateDescription;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.logic.ProcessingLogic;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.util.GTUtility;
@@ -66,14 +65,31 @@ import mcp.mobius.waila.api.IWailaDataAccessor;
 @SkipGenerateDescription
 public class TST_MegaSolarPanelFactory extends GTCM_MultiMachineBase<TST_MegaSolarPanelFactory> {
 
+    // #tr name
+    // # Mega Solar Panel Factory
+    // #zh_CN 巨型太阳能板工厂
+    public static final String MACHINE_ID = "MegaSolarPanelFactory";
+
+    public static final class Settings extends MachineSettings {
+
+        public Settings(ConfigReader reader) {
+            super(reader, MACHINE_ID);
+            perfectOverclock(true);
+        }
+    }
+
+    private static Settings settings() {
+        return TstConfig.machine(Settings.class);
+    }
+
     // region Class Constructor
-    public TST_MegaSolarPanelFactory(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public TST_MegaSolarPanelFactory(int id) {
+        super(id, settings().text);
         registerTooltipCredits(ID.LONEI);
     }
 
     public TST_MegaSolarPanelFactory(String aName) {
-        super(aName);
+        super(aName, settings().text);
     }
 
     @Override
@@ -183,28 +199,13 @@ public class TST_MegaSolarPanelFactory extends GTCM_MultiMachineBase<TST_MegaSol
     }
 
     @Override
-    public UITexture[] getMachineModeIcons() {
-        return new UITexture[0];
-    }
-
-    @Override
     public int getMaxParallelRecipes() {
         return MAX_VALUE;
     }
 
     @Override
-    protected boolean isEnablePerfectOverclock() {
-        return true;
-    }
-
-    @Override
     public boolean supportsBatchMode() {
         return true;
-    }
-
-    @Override
-    protected ProcessingLogic createProcessingLogic() {
-        return super.createProcessingLogic();
     }
 
     @Override
@@ -315,24 +316,21 @@ public class TST_MegaSolarPanelFactory extends GTCM_MultiMachineBase<TST_MegaSol
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        final TSTMultiblockTooltipBuilder tttt = new TSTMultiblockTooltipBuilder();
-        // spotless:off
-        // #tr tst.machine.MegaSolarPanelFactory.tooltip.machine_type
-        // # Solar Factory
-        // #zh_CN 太阳能板制造厂
-        tttt.addMachineType(tr("tst.machine.MegaSolarPanelFactory.tooltip.machine_type"))
-            // #tr tst.machine.MegaSolarPanelFactory.tooltip.info.01
+        var cfg = settings();
+        return cfg.tooltip()
+            // spotless:off
+            // #tr
+            // # Solar Factory
+            // #zh_CN 太阳能板制造厂
+            .addMachineType()
+            // #tr
             // # {\BOLD}bigger is better!
             // #zh_CN {\BOLD}大就是好！
-            .addInfo(tr("tst.machine.MegaSolarPanelFactory.tooltip.info.01"))
-            // #tr tst.machine.MegaSolarPanelFactory.tooltip.info.02
-            // # {\LIGHT_PURPLE}Perfect overclocking{\GRAY}.
-            // #zh_CN 执行{\LIGHT_PURPLE}无损超频{\GRAY}.
-            .addInfo(tr("tst.machine.MegaSolarPanelFactory.tooltip.info.02"))
-            // #tr tst.machine.MegaSolarPanelFactory.tooltip.info.03
+            .addInfo(1)
+            // #tr
             // # Recipe Time Multiplier = 100% / Component Casing Tier.
             // #zh_CN 耗时倍率 = 100% / 部件装配线外壳等级.
-            .addInfo(tr("tst.machine.MegaSolarPanelFactory.tooltip.info.03"))
+            .addInfo(3)
             .beginStructureBlock(shape)
             .addInputHatch(TSTSharedLocalization.Structure.textUseBlueprint, 1)
             .addInputBus(TSTSharedLocalization.Structure.textUseBlueprint, 1)
@@ -340,7 +338,6 @@ public class TST_MegaSolarPanelFactory extends GTCM_MultiMachineBase<TST_MegaSol
             .addEnergyHatch(TSTSharedLocalization.Structure.textUseBlueprint, 1)
             .toolTipFinisher();
         // spotless:on
-        return tttt;
     }
 
     // endregion

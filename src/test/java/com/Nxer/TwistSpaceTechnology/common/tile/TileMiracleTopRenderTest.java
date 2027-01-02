@@ -1,11 +1,5 @@
 package com.Nxer.TwistSpaceTechnology.common.tile;
 
-import static com.Nxer.TwistSpaceTechnology.config.Config.BarrierMembrane_RenderDefault_MiracleTop;
-import static com.Nxer.TwistSpaceTechnology.config.Config.BarrierOpacity_RenderDefault_MiracleTop;
-import static com.Nxer.TwistSpaceTechnology.config.Config.BarrierScale_RenderDefault_MiracleTop;
-import static com.Nxer.TwistSpaceTechnology.config.Config.BarrierSpeed_RenderDefault_MiracleTop;
-import static com.Nxer.TwistSpaceTechnology.config.Config.RingSpeed_RenderDefault_MiracleTop;
-import static com.Nxer.TwistSpaceTechnology.config.Config.RingsAlternateDirection_RenderDefault_MiracleTop;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -16,6 +10,8 @@ import net.minecraft.tileentity.TileEntity;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+import com.Nxer.TwistSpaceTechnology.common.machine.GT_TileEntity_MiracleTop.Settings;
+import com.Nxer.TwistSpaceTechnology.config.TestMachineConfig;
 import com.gtnewhorizon.structurelib.alignment.enumerable.ExtendedFacing;
 
 /**
@@ -65,7 +61,7 @@ class TileMiracleTopRenderTest {
 
     @Test
     void thePlaceOfTheControllerSurvivesBeingSavedAndLoaded() {
-        TileMiracleTopRender told = new TileMiracleTopRender();
+        TileMiracleTopRender told = new TileMiracleTopRender(DEFAULTS);
         told.setHost(HOST_X, HOST_Y, HOST_Z);
 
         TileMiracleTopRender loaded = savedAndLoaded(told);
@@ -78,9 +74,9 @@ class TileMiracleTopRenderTest {
 
     @Test
     void aCarrierTheMachineHasNotSpokenToHasNoController() {
-        assertFalse(new TileMiracleTopRender().hasHost());
+        assertFalse(new TileMiracleTopRender(DEFAULTS).hasHost());
         // A carrier saved before the machine named itself to it loads just as nameless, and does not point anywhere.
-        assertFalse(savedAndLoaded(new TileMiracleTopRender()).hasHost());
+        assertFalse(savedAndLoaded(new TileMiracleTopRender(DEFAULTS)).hasHost());
     }
 
     @Test
@@ -122,32 +118,20 @@ class TileMiracleTopRenderTest {
 
     @Test
     void aNewCarrierStartsTheFirstShapeAsTheConfigGivesIt() {
-        ConfigOfTheFirstShape asFound = new ConfigOfTheFirstShape();
-        letTheConfigGiveTheFirstShape();
-        try {
-            assertTheFirstShapeAsTheConfigGivesIt(new TileMiracleTopRender());
-        } finally {
-            asFound.restore();
-        }
+        assertTheFirstShapeAsTheConfigGivesIt(new TileMiracleTopRender(CUSTOM));
     }
 
     @Test
     void aCarrierSavedWithoutTheSettingsOfTheFirstShapeTakesThemFromTheConfig() {
-        ConfigOfTheFirstShape asFound = new ConfigOfTheFirstShape();
-        letTheConfigGiveTheFirstShape();
-        try {
-            // What a carrier was saved with before the rings had any setting: none of them in it.
-            TileMiracleTopRender loaded = new TileMiracleTopRender();
-            loaded.readFromNBT(new NBTTagCompound());
-            assertTheFirstShapeAsTheConfigGivesIt(loaded);
-        } finally {
-            asFound.restore();
-        }
+        // What a carrier was saved with before the rings had any setting: none of them in it.
+        TileMiracleTopRender loaded = new TileMiracleTopRender(CUSTOM);
+        loaded.readFromNBT(new NBTTagCompound());
+        assertTheFirstShapeAsTheConfigGivesIt(loaded);
     }
 
     @Test
     void theSettingsOfTheFirstShapeACarrierWasSavedWithGoBeforeTheConfig() {
-        TileMiracleTopRender saved = new TileMiracleTopRender();
+        TileMiracleTopRender saved = new TileMiracleTopRender(DEFAULTS);
         saved.setRenderParameters(
             3,
             FACING,
@@ -161,22 +145,16 @@ class TileMiracleTopRenderTest {
         NBTTagCompound withItsSettings = new NBTTagCompound();
         saved.writeToNBT(withItsSettings);
 
-        ConfigOfTheFirstShape asFound = new ConfigOfTheFirstShape();
-        letTheConfigGiveTheFirstShape();
-        try {
-            TileMiracleTopRender loaded = new TileMiracleTopRender();
-            loaded.readFromNBT(withItsSettings);
+        TileMiracleTopRender loaded = new TileMiracleTopRender(CUSTOM);
+        loaded.readFromNBT(withItsSettings);
 
-            assertEquals(ODD_SPEED, loaded.getOddRingSpeed());
-            assertEquals(EVEN_SPEED, loaded.getEvenRingSpeed());
-            assertTrue(loaded.isAlternateDirection());
-            assertEquals(SAVED_BARRIER_SPEED, loaded.getBarrierSpeed());
-            assertEquals(SAVED_OPACITY, loaded.getBarrierOpacity());
-            assertEquals(SAVED_SCALE, loaded.getBarrierScale());
-            assertEquals(SAVED_MEMBRANE, loaded.getBarrierMembrane());
-        } finally {
-            asFound.restore();
-        }
+        assertEquals(ODD_SPEED, loaded.getOddRingSpeed());
+        assertEquals(EVEN_SPEED, loaded.getEvenRingSpeed());
+        assertTrue(loaded.isAlternateDirection());
+        assertEquals(SAVED_BARRIER_SPEED, loaded.getBarrierSpeed());
+        assertEquals(SAVED_OPACITY, loaded.getBarrierOpacity());
+        assertEquals(SAVED_SCALE, loaded.getBarrierScale());
+        assertEquals(SAVED_MEMBRANE, loaded.getBarrierMembrane());
     }
 
     private static void assertTheFirstShapeAsTheConfigGivesIt(TileMiracleTopRender carrier) {
@@ -190,37 +168,20 @@ class TileMiracleTopRenderTest {
         assertEquals(CONFIG_MEMBRANE / 100F, carrier.getBarrierMembrane());
     }
 
-    private static void letTheConfigGiveTheFirstShape() {
-        RingSpeed_RenderDefault_MiracleTop = CONFIG_RING_SPEED;
-        RingsAlternateDirection_RenderDefault_MiracleTop = false;
-        BarrierSpeed_RenderDefault_MiracleTop = CONFIG_BARRIER_SPEED;
-        BarrierOpacity_RenderDefault_MiracleTop = CONFIG_OPACITY;
-        BarrierScale_RenderDefault_MiracleTop = CONFIG_SCALE;
-        BarrierMembrane_RenderDefault_MiracleTop = CONFIG_MEMBRANE;
-    }
-
-    /** The entries of the config for the first shape as they were, for a test to put back whatever it changed. */
-    private static final class ConfigOfTheFirstShape {
-
-        private final double ringSpeed = RingSpeed_RenderDefault_MiracleTop;
-        private final boolean alternate = RingsAlternateDirection_RenderDefault_MiracleTop;
-        private final double barrierSpeed = BarrierSpeed_RenderDefault_MiracleTop;
-        private final int opacity = BarrierOpacity_RenderDefault_MiracleTop;
-        private final int scale = BarrierScale_RenderDefault_MiracleTop;
-        private final int membrane = BarrierMembrane_RenderDefault_MiracleTop;
-
-        void restore() {
-            RingSpeed_RenderDefault_MiracleTop = ringSpeed;
-            RingsAlternateDirection_RenderDefault_MiracleTop = alternate;
-            BarrierSpeed_RenderDefault_MiracleTop = barrierSpeed;
-            BarrierOpacity_RenderDefault_MiracleTop = opacity;
-            BarrierScale_RenderDefault_MiracleTop = scale;
-            BarrierMembrane_RenderDefault_MiracleTop = membrane;
-        }
-    }
+    private static final Settings DEFAULTS = TestMachineConfig.read(file -> {})
+        .get(Settings.class);
+    private static final Settings CUSTOM = TestMachineConfig.read(file -> {
+        file.get("miracletop", "ringSpeed", CONFIG_RING_SPEED);
+        file.get("miracletop", "ringsAlternateDirection", false);
+        file.get("miracletop", "barrierSpeed", CONFIG_BARRIER_SPEED);
+        file.get("miracletop", "barrierOpacity", CONFIG_OPACITY);
+        file.get("miracletop", "barrierScale", CONFIG_SCALE);
+        file.get("miracletop", "barrierMembrane", CONFIG_MEMBRANE);
+    })
+        .get(Settings.class);
 
     private static TileMiracleTopRender carrierOfTheSecondShape() {
-        TileMiracleTopRender carrier = new TileMiracleTopRender();
+        TileMiracleTopRender carrier = new TileMiracleTopRender(DEFAULTS);
         carrier.setSecondFormParameters(
             FACING,
             SPHERE_SPEED,
@@ -247,7 +208,7 @@ class TileMiracleTopRenderTest {
     private static TileMiracleTopRender savedAndLoaded(TileMiracleTopRender carrier) {
         NBTTagCompound saved = new NBTTagCompound();
         carrier.writeToNBT(saved);
-        TileMiracleTopRender loaded = new TileMiracleTopRender();
+        TileMiracleTopRender loaded = new TileMiracleTopRender(DEFAULTS);
         loaded.readFromNBT(saved);
         return loaded;
     }

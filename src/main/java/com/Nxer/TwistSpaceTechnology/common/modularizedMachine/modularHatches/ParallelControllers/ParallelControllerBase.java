@@ -13,6 +13,7 @@ import net.minecraft.world.World;
 import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.ModularizedMachineLogic.ModularHatchTypes;
 import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.modularHatches.ModularHatchBase;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
@@ -27,8 +28,8 @@ import mcp.mobius.waila.api.IWailaDataAccessor;
 public abstract class ParallelControllerBase extends ModularHatchBase {
 
     // region Class Constructor
-    public ParallelControllerBase(int aID, String aName, String aNameRegional, int aTier, String[] aDescription) {
-        super(aID, aName, aNameRegional, aTier, 0, aDescription);
+    protected ParallelControllerBase(int id, int tier, MachineText text) {
+        super(id, tier, text);
     }
 
     public ParallelControllerBase(String aName, int aTier, String[] aDescription, ITexture[][][] aTextures) {

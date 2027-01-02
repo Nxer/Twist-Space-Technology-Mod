@@ -22,7 +22,6 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
@@ -31,13 +30,15 @@ import org.jetbrains.annotations.NotNull;
 import com.Nxer.TwistSpaceTechnology.common.machine.MachineTexture.TSTControllerTextures;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_MultiMachineBase;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.processingLogics.GTCM_ProcessingLogic;
+import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.system.ProcessingArrayBackend.PAHelper;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.rewrites.TST_ItemID;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
-import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineMessage;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
-import com.cleanroommc.modularui.drawable.UITexture;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
@@ -72,14 +73,38 @@ import mcp.mobius.waila.api.IWailaDataAccessor;
 @SkipGenerateDescription
 public class TST_ProcessingArray extends GTCM_MultiMachineBase<TST_ProcessingArray> {
 
+    // #tr name
+    // # TST Processing Array
+    // #zh_CN TST处理阵列
+    public static final String MACHINE_ID = "ProcessingArray";
+
+    public static final class Settings extends MachineSettings {
+
+        public Settings(ConfigReader reader) {
+            super(reader, MACHINE_ID);
+        }
+    }
+
+    public enum Message implements MachineMessage {
+
+        // #tr
+        // # Machine
+        // #zh_CN 机器类型
+        MACHINE
+    }
+
+    private static Settings settings() {
+        return TstConfig.machine(Settings.class);
+    }
+
     // region Class Constructor
-    public TST_ProcessingArray(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public TST_ProcessingArray(int id) {
+        super(id, settings().text);
         registerTooltipCredits(ID.NXER);
     }
 
     public TST_ProcessingArray(String aName) {
-        super(aName);
+        super(aName, settings().text);
     }
 
     @Override
@@ -165,11 +190,6 @@ public class TST_ProcessingArray extends GTCM_MultiMachineBase<TST_ProcessingArr
     @Override
     public Collection<RecipeMap<?>> getAvailableRecipeMaps() {
         return Collections.emptyList();
-    }
-
-    @Override
-    public UITexture[] getMachineModeIcons() {
-        return new UITexture[0];
     }
 
     @Override
@@ -304,13 +324,7 @@ public class TST_ProcessingArray extends GTCM_MultiMachineBase<TST_ProcessingArr
         super.getWailaBody(itemStack, currentTip, accessor, config);
         final NBTTagCompound tag = accessor.getNBTData();
         if (tag.hasKey("recipeMap")) {
-            // #tr tst.machine.ProcessingArray.waila.machine
-            // # Machine
-            // #zh_CN 机器类型
-            currentTip.add(
-                TSTUtils.tr("tst.machine.ProcessingArray.waila.machine") + " : "
-                    + EnumChatFormatting.YELLOW
-                    + TSTUtils.tr(tag.getString("recipeMap")));
+            currentTip.add(Message.MACHINE.waila(TSTUtils.tr(tag.getString("recipeMap"))));
         }
     }
 
@@ -338,33 +352,38 @@ public class TST_ProcessingArray extends GTCM_MultiMachineBase<TST_ProcessingArr
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        TSTMultiblockTooltipBuilder tooltips = new TSTMultiblockTooltipBuilder();
-        // spotless:off
-        // #tr tst.machine.ProcessingArray.tooltip.machine_type
-        // # Processing Array
-        // #zh_CN 处理阵列
-        tooltips.addMachineType(TSTUtils.tr("tst.machine.ProcessingArray.tooltip.machine_type"))
+        var cfg = settings();
+        return cfg.tooltip()
+            // spotless:off
+            // #tr
+            // # Processing Array
+            // #zh_CN 处理阵列
+            .addMachineType()
+            // #tr
+            // # Controller block for the TST Processing Array
+            // #zh_CN TST处理阵列的控制器方块
+            .addControllerInfo()
             .addInfo(TSTSharedLocalization.General.Machine_of_TwistSpaceTechnology)
-            // #tr tst.machine.ProcessingArray.tooltip.info.01
+            // #tr
             // # Runs supplied machines as if placed in the world
             // #zh_CN 让其中的机器如同放置在世界中一样运行
-            .addInfo(TSTUtils.tr("tst.machine.ProcessingArray.tooltip.info.01"))
-            // #tr tst.machine.ProcessingArray.tooltip.info.02
+            .addInfo(1)
+            // #tr
             // # Place up to 64 singleblock GT machines into the controller
             // #zh_CN 在控制器GUI中放置至多64个GT单方块机器
-            .addInfo(TSTUtils.tr("tst.machine.ProcessingArray.tooltip.info.02"))
-            // #tr tst.machine.ProcessingArray.tooltip.info.03
+            .addInfo(2)
+            // #tr
             // # Note that you still need to supply power to them all
             // #zh_CN 请保证电力充足
-            .addInfo(TSTUtils.tr("tst.machine.ProcessingArray.tooltip.info.03"))
-            // #tr tst.machine.ProcessingArray.tooltip.info.04
+            .addInfo(3)
+            // #tr
             // # Do general overclock
             // #zh_CN 执行有损超频
-            .addInfo(TSTUtils.tr("tst.machine.ProcessingArray.tooltip.info.04"))
-            // #tr tst.machine.ProcessingArray.tooltip.info.05
+            .addInfo(4)
+            // #tr
             // # Centrifuge, Electrolyzer, Mixer do their multiblock machine recipe
             // #zh_CN 离心机,电解机,搅拌机执行其对应多方块机器配方
-            .addInfo(TSTUtils.tr("tst.machine.ProcessingArray.tooltip.info.05"))
+            .addInfo(5)
             .beginStructureBlock(true, SHAPE_MAIN)
             .addController(TSTSharedLocalization.Structure.textFrontCenter)
             .addEnergyHatch(TSTSharedLocalization.Structure.textAnyCasing, 1)
@@ -374,7 +393,6 @@ public class TST_ProcessingArray extends GTCM_MultiMachineBase<TST_ProcessingArr
             .addOutputHatch(TSTSharedLocalization.Structure.textAnyCasing, 1)
             .toolTipFinisher();
         // spotless:on
-        return tooltips;
     }
 
     // endregion

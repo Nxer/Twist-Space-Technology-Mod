@@ -1,7 +1,10 @@
 package com.Nxer.TwistSpaceTechnology.common.misc.CheckRecipeResults;
 
+import static com.Nxer.TwistSpaceTechnology.common.machine.TST_SwelegfyrBlastFurnace.MACHINE_ID;
+
 import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.bottledChaos.result.BottledChaosMissingCategoriesResult;
 import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.bottledChaos.result.BottledChaosPoolFailure;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
@@ -44,17 +47,17 @@ public final class CheckRecipeResults {
     public static final CheckRecipeResult NoCorrectFluidInput = SimpleResultWithText
         .ofFailurePersistOnShutdown("tst.shared.result.no_correct_fluid_input");
 
-    // #tr tst.machine.SwelegfyrBlastFurnace.result.rapid_heating
+    // #tr result.rapid_heating
     // # Rapid Thermal Boosting
     // #zh_CN 快速升温中
     public static final CheckRecipeResult RapidHeating = SimpleResultWithText
-        .ofSuccess("tst.machine.SwelegfyrBlastFurnace.result.rapid_heating");
+        .ofSuccess(MachineText.key(MACHINE_ID, "result.rapid_heating"));
 
-    // #tr tst.machine.SwelegfyrBlastFurnace.result.rapid_heat_finish
+    // #tr result.rapid_heat_finish
     // # Heating Complete: Thermal Retention Activated
     // #zh_CN 升温完成：已自动执行热保持操作
     public static final CheckRecipeResult RapidHeatFinish = SimpleResultWithText
-        .ofSuccess("tst.machine.SwelegfyrBlastFurnace.result.rapid_heat_finish");
+        .ofSuccess(MachineText.key(MACHINE_ID, "result.rapid_heat_finish"));
 
     // #tr tst.shared.result.no_seed_in_controller
     // # No valid seed input detected

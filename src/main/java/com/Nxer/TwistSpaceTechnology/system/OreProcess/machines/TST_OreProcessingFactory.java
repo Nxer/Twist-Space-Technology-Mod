@@ -47,12 +47,13 @@ import com.Nxer.TwistSpaceTechnology.common.machine.MachineTexture.TSTController
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_MultiMachineBase;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.processingLogics.GTCM_ProcessingLogic;
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.GTCMRecipe;
+import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.system.OreProcess.logic.OP_Logic;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
-import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
-import com.cleanroommc.modularui.drawable.UITexture;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 
@@ -78,14 +79,30 @@ import mcp.mobius.waila.api.IWailaDataAccessor;
 @SkipGenerateDescription
 public class TST_OreProcessingFactory extends GTCM_MultiMachineBase<TST_OreProcessingFactory> {
 
+    // #tr name
+    // # General Ore Processing Factory TST
+    // #zh_CN 通用矿物处理厂TST
+    public static final String MACHINE_ID = "OreProcessingFactory";
+
+    public static final class Settings extends MachineSettings {
+
+        public Settings(ConfigReader reader) {
+            super(reader, MACHINE_ID);
+        }
+    }
+
+    private static Settings settings() {
+        return TstConfig.machine(Settings.class);
+    }
+
     // region Class Constructor
-    public TST_OreProcessingFactory(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public TST_OreProcessingFactory(int id) {
+        super(id, settings().text);
         registerTooltipCredits(ID.NXER);
     }
 
     public TST_OreProcessingFactory(String aName) {
-        super(aName);
+        super(aName, settings().text);
     }
 
     @Override
@@ -212,11 +229,6 @@ public class TST_OreProcessingFactory extends GTCM_MultiMachineBase<TST_OreProce
     @Override
     public RecipeMap<?> getRecipeMap() {
         return GTCMRecipe.OreProcessingVisualRecipeMap;
-    }
-
-    @Override
-    public UITexture[] getMachineModeIcons() {
-        return new UITexture[0];
     }
 
     @Override
@@ -521,41 +533,42 @@ public class TST_OreProcessingFactory extends GTCM_MultiMachineBase<TST_OreProce
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        final TSTMultiblockTooltipBuilder tt = new TSTMultiblockTooltipBuilder();
-        // spotless:off
-        // #tr tst.machine.OreProcessingFactory.tooltip.machine_type
-        // # Ore Processor
-        // #zh_CN 矿石处理厂
-        tt.addMachineType(TSTUtils.tr("tst.machine.OreProcessingFactory.tooltip.machine_type"))
-            // #tr tst.machine.OreProcessingFactory.tooltip.controller
+        var cfg = settings();
+        return cfg.tooltip()
+            // spotless:off
+            // #tr
+            // # Ore Processor
+            // #zh_CN 矿石处理厂
+            .addMachineType()
+            // #tr
             // # Controller block for the General Ore Processing Factory TST
             // #zh_CN 通用矿物处理厂TST的控制器方块
-            .addInfo(TSTUtils.tr("tst.machine.OreProcessingFactory.tooltip.controller"))
-            // #tr tst.machine.OreProcessingFactory.tooltip.info.01
+            .addControllerInfo()
+            // #tr
             // # {\WHITE}Engineering is the art of directing the great sources of power in nature for the use and convenience of man.
             // #zh_CN {\WHITE}所谓工程, 就是一门将大自然中绝佳的能量源用于惠世济民的艺术.
-            .addInfo(TSTUtils.tr("tst.machine.OreProcessingFactory.tooltip.info.01"))
-            // #tr tst.machine.OreProcessingFactory.tooltip.info.02
+            .addInfo(1)
+            // #tr
             // # The ores will line up and go in through the entrance and out through the exit.
             // #zh_CN 矿石们将排好队从入口进去, 再从出口出来.
-            .addInfo(TSTUtils.tr("tst.machine.OreProcessingFactory.tooltip.info.02"))
-            // #tr tst.machine.OreProcessingFactory.tooltip.info.03
+            .addInfo(2)
+            // #tr
             // # This machine will not do overclock. Progress time is always {\GOLD}6.4s{\GRAY} (default).
             // #zh_CN 机器不会进行超频. 处理时间固定为 {\GOLD}6.4s{\GRAY} (默认) .
-            .addInfo(TSTUtils.tr("tst.machine.OreProcessingFactory.tooltip.info.03"))
-            // #tr tst.machine.OreProcessingFactory.tooltip.info.04
+            .addInfo(3)
+            // #tr
             // # It will process as many inputs as possible at once, if power allow.
             // #zh_CN 将尽可能一次处理全部输入的原料, 供电允许的话.
-            .addInfo(TSTUtils.tr("tst.machine.OreProcessingFactory.tooltip.info.04"))
-            // #tr tst.machine.OreProcessingFactory.tooltip.info.05
+            .addInfo(4)
+            // #tr
             // # Consume {\GOLD}3200L{\GRAY} Lubricant every {\GOLD}12.8s{\GRAY} (default).
             // #zh_CN 每{\GOLD}12.8s{\GRAY} 消耗 {\GOLD}3200L{\GRAY} 润滑油(默认) .
-            .addInfo(TSTUtils.tr("tst.machine.OreProcessingFactory.tooltip.info.05"))
+            .addInfo(5)
             .addInfo(Tooltips_JoinWirelessNetWithoutEnergyHatch)
-            // #tr tst.machine.OreProcessingFactory.tooltip.info.06
+            // #tr
             // # Non-ore inputs will be transferred to the output bus.
             // #zh_CN 非矿石输入物将被转移到输出总线.
-            .addInfo(TSTUtils.tr("tst.machine.OreProcessingFactory.tooltip.info.06"))
+            .addInfo(6)
             .beginStructureBlock(shapeMain)
             .addInputHatch(TSTSharedLocalization.Structure.textUseBlueprint, 1)
             .addInputBus(TSTSharedLocalization.Structure.textUseBlueprint, 3)
@@ -563,7 +576,6 @@ public class TST_OreProcessingFactory extends GTCM_MultiMachineBase<TST_OreProce
             .addEnergyHatch(TSTSharedLocalization.Structure.textUseBlueprint, 2)
             .toolTipFinisher();
         // spotless:on
-        return tt;
     }
 
     // endregion

@@ -3,8 +3,6 @@ package com.Nxer.TwistSpaceTechnology.common.machine;
 import static com.Nxer.TwistSpaceTechnology.common.init.TstBlocks.LaserBeaconRender;
 import static com.Nxer.TwistSpaceTechnology.common.misc.StructureErrorDefs.SimpleStructureErrors.mixed_energy_hatches;
 import static com.Nxer.TwistSpaceTechnology.common.misc.StructureErrorDefs.SimpleStructureErrors.special_block_structure_issue;
-import static com.Nxer.TwistSpaceTechnology.config.Config.StandardRecipeDuration_Tick_LaserMeteorMiner;
-import static com.Nxer.TwistSpaceTechnology.util.TSTUtils.tr;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.lazy;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlockUnlocalizedName;
@@ -52,9 +50,12 @@ import com.Nxer.TwistSpaceTechnology.common.machine.starthatneverwas.StarControl
 import com.Nxer.TwistSpaceTechnology.common.machine.starthatneverwas.StarStructure;
 import com.Nxer.TwistSpaceTechnology.common.misc.OverclockType;
 import com.Nxer.TwistSpaceTechnology.common.tile.TileStarContainment;
+import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
-import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineMessage;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTTooltipCredit;
 import com.github.bsideup.jabel.Desugar;
 import com.gtnewhorizon.structurelib.StructureLibAPI;
@@ -107,7 +108,112 @@ import mcp.mobius.waila.api.IWailaDataAccessor;
 public class TST_LaserMeteorMiner extends MTEExtendedPowerMultiBlockBase<TST_LaserMeteorMiner>
     implements ISurvivalConstructable, TSTTooltipCredit {
 
+    // #tr name
+    // # Laser Meteor Miner
+    // #zh_CN 激光陨星采矿场
+    public static final String MACHINE_ID = "MeteorMiner";
+
+    public static final class Settings extends MachineSettings {
+
+        public Settings(ConfigReader reader) {
+            super(reader, MACHINE_ID);
+        }
+
+        public final int cycleTicks = ticks("cycleTicks", 40, 1, 1280, "Base mining cycle | 基础采矿周期");
+    }
+
+    public enum Message implements MachineMessage {
+
+        // #tr
+        // # Rendering off
+        // #zh_CN 渲染特效关闭
+        RENDER_OFF,
+
+        // #tr
+        // # Rendering on
+        // #zh_CN 渲染特效开启
+        RENDER_ON,
+
+        // #tr
+        // # Extraction unit
+        // #zh_CN 开采单元
+        UNIT,
+
+        // #tr
+        // # Reset machine
+        // #zh_CN 重启机器
+        RESET,
+
+        // #tr
+        // # Radius: {\WHITE}%s
+        // #zh_CN 当前半径: {\WHITE}%s
+        RADIUS,
+
+        // #tr
+        // # Progress: {\WHITE}%s {\GRAY}(ETA: %s)
+        // #zh_CN 进度: {\WHITE}%s {\GRAY}(预计剩余: %s)
+        PROGRESS,
+
+        // #tr
+        // # Mining speed: {\WHITE}%s blocks/s
+        // #zh_CN 开采速度: {\WHITE}%s 方块/秒
+        BLOCKS_PER_SECOND,
+
+        // #tr
+        // # Mined since the last meteor arrived:
+        // #zh_CN 本次陨星开采产出:
+        METEOR_OUTPUTS,
+
+        // #tr
+        // # calculating...
+        // #zh_CN 计算中...
+        ETA_UNKNOWN,
+
+        // #tr
+        // # Incomplete Structure
+        // #zh_CN 结构未成型
+        TIER_0,
+
+        // #tr
+        // # Current Tier: {\WHITE}%s
+        // #zh_CN 当前等级: {\WHITE}%s
+        CURRENT_TIER,
+
+        // #tr
+        // # Augment: {\WHITE}No Augment Applied
+        // #zh_CN 增强效果: 无增强
+        FORTUNE_0,
+
+        // #tr
+        // # Augment: {\WHITE}Fortune I
+        // #zh_CN 增强效果: 时运I
+        FORTUNE_1,
+
+        // #tr
+        // # Augment: {\WHITE}Fortune II
+        // #zh_CN 增强效果: 时运II
+        FORTUNE_2,
+
+        // #tr
+        // # Augment: {\WHITE}Fortune III
+        // #zh_CN 增强效果: 时运III
+        FORTUNE_3,
+
+        // #tr
+        // # Augment: {\WHITE}Fortune IV
+        // #zh_CN 增强效果: 时运IV
+        FORTUNE_4
+    }
+
+    private static Settings settings() {
+        return TstConfig.machine(Settings.class);
+    }
+
     // region Class Constructor
+    public TST_LaserMeteorMiner(int id) {
+        this(id, settings().text.registrationName(), settings().text.tr("name"));
+    }
+
     public TST_LaserMeteorMiner(int aID, String aName, String aNameRegional) {
         super(aID, aName, aNameRegional);
         registerTooltipCredits(ID.TOTTO);
@@ -628,31 +734,23 @@ public class TST_LaserMeteorMiner extends MTEExtendedPowerMultiBlockBase<TST_Las
             linkedStar = null;
             updateLaser(false, 0);
             markDirty();
-            // #tr tst.star.miner.mode.world
+            // #tr mode.0
             // # Meteor miner: world mining mode
             // #zh_CN 坠星矿机: 世界开采模式
 
-            // #tr tst.star.miner.mode.link
+            // #tr mode.1
             // # Meteor miner: extraction unit mode
             // #zh_CN 坠星矿机: 开采单元模式
-            GTUtility
-                .sendChatToPlayer(aPlayer, tr(starMode ? "tst.star.miner.mode.link" : "tst.star.miner.mode.world"));
+            GTUtility.sendChatToPlayer(aPlayer, settings().text.modeName(starMode ? 1 : 0));
             return;
         }
         stopAllRendering = !stopAllRendering;
-        // #tr tst.machine.MeteorMiner.message.render.off
-        // # Rendering off
-        // #zh_CN 渲染特效关闭
-
-        // #tr tst.machine.MeteorMiner.message.render.on
-        // # Rendering on
-        // #zh_CN 渲染特效开启
         if (stopAllRendering) {
-            TSTUtils.sendMessageKeyToPlayer(aPlayer, "tst.machine.MeteorMiner.message.render.off");
+            TSTUtils.sendMessageKeyToPlayer(aPlayer, Message.RENDER_OFF.key());
             updateLaser(false, 0);
         } else {
             // the laser comes back on the next mining cycle
-            TSTUtils.sendMessageKeyToPlayer(aPlayer, "tst.machine.MeteorMiner.message.render.on");
+            TSTUtils.sendMessageKeyToPlayer(aPlayer, Message.RENDER_ON.key());
         }
     }
 
@@ -1013,7 +1111,7 @@ public class TST_LaserMeteorMiner extends MTEExtendedPowerMultiBlockBase<TST_Las
     /** Shared tier-specific OC, rounded up to whole ticks and capped at the first one-tick cycle. */
     public static OverclockCalculator calculateMiningOverclock(int miningTier, long voltage, long amperage,
         boolean amperageOC) {
-        int duration = StandardRecipeDuration_Tick_LaserMeteorMiner;
+        int duration = settings().cycleTicks;
         double timeDivisor = switch (miningTier) {
             case 1 -> OverclockType.PerfectOverclock.timeReduction;
             case 2 -> OverclockType.NormalOverclock.timeReduction;
@@ -1247,44 +1345,27 @@ public class TST_LaserMeteorMiner extends MTEExtendedPowerMultiBlockBase<TST_Las
         super.getWailaBody(itemStack, currentTip, accessor, config);
         final NBTTagCompound tag = accessor.getNBTData();
         // spotless:off
-        // #tr tst.machine.MeteorMiner.waila.tier.0
-        // # Incomplete Structure
-        // #zh_CN 结构未成型
-
-        // #tr tst.machine.MeteorMiner.waila.tier.1
-        // # Current Tier: {\WHITE}1
-        // #zh_CN 当前等级: {\WHITE}1
-
-        // #tr tst.machine.MeteorMiner.waila.tier.2
-        // # Current Tier: {\WHITE}2
-        // #zh_CN 当前等级: {\WHITE}2
-
-        // #tr tst.machine.MeteorMiner.waila.fortune.0
-        // # Augment: {\WHITE}No Augment Applied
-        // #zh_CN 增强效果: 无增强
-
-        // #tr tst.machine.MeteorMiner.waila.fortune.1
-        // # Augment: {\WHITE}Fortune I
-        // #zh_CN 增强效果: 时运I
-
-        // #tr tst.machine.MeteorMiner.waila.fortune.2
-        // # Augment: {\WHITE}Fortune II
-        // #zh_CN 增强效果: 时运II
-
-        // #tr tst.machine.MeteorMiner.waila.fortune.3
-        // # Augment: {\WHITE}Fortune III
-        // #zh_CN 增强效果: 时运III
-
-        // #tr tst.machine.MeteorMiner.waila.fortune.4
-        // # Augment: {\WHITE}Fortune IV
-        // #zh_CN 增强效果: 时运IV
-        currentTip.add(tr("tst.machine.MeteorMiner.waila.tier." + tag.getInteger("tier")) + EnumChatFormatting.RESET);
+        currentTip.add(tierText(tag.getInteger("tier")) + EnumChatFormatting.RESET);
         // spotless:on
-        currentTip
-            .add(tr("tst.machine.MeteorMiner.waila.fortune." + tag.getInteger("fortune")) + EnumChatFormatting.RESET);
+        currentTip.add(fortuneText(tag.getInteger("fortune")) + EnumChatFormatting.RESET);
     }
 
     // endregion
+
+    public static String tierText(int tier) {
+        return tier == 0 ? Message.TIER_0.tr() : Message.CURRENT_TIER.tr(tier);
+    }
+
+    public static String fortuneText(int fortune) {
+        return switch (fortune) {
+            case 0 -> Message.FORTUNE_0.tr();
+            case 1 -> Message.FORTUNE_1.tr();
+            case 2 -> Message.FORTUNE_2.tr();
+            case 3 -> Message.FORTUNE_3.tr();
+            case 4 -> Message.FORTUNE_4.tr();
+            default -> Integer.toString(fortune);
+        };
+    }
 
     // region Star Mining Unit
     private boolean starMode;
@@ -1634,106 +1715,106 @@ public class TST_LaserMeteorMiner extends MTEExtendedPowerMultiBlockBase<TST_Las
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        TSTMultiblockTooltipBuilder tt = new TSTMultiblockTooltipBuilder();
-        // spotless:off
-        // #tr tst.machine.MeteorMiner.tooltip.machine_type
-        // # Meteor Miner
-        // #zh_CN 陨星采矿机
-        tt.addMachineType(tr("tst.machine.MeteorMiner.tooltip.machine_type"))
-            // #tr tst.machine.MeteorMiner.tooltip.info.08
+        var cfg = settings();
+        return cfg.tooltip()
+            // spotless:off
+            // #tr
+            // # Meteor Miner
+            // #zh_CN 陨星采矿机
+            .addMachineType()
+            // #tr
             // # Controller Block for the Laser Meteor Miner!
             // #zh_CN 激光陨星采矿场的控制器方块！
-            .addInfo(tr("tst.machine.MeteorMiner.tooltip.info.08"))
-            // #tr tst.machine.MeteorMiner.tooltip.info.09
+            .addControllerInfo()
+            // #tr
             // # To work properly the center of the meteor has to be 48 blocks above the highest block of the multi.
             // #zh_CN 陨星的中心必须位于机器最高点上方48个方块的位置, 机器方可正常工作.
-            .addInfo(tr("tst.machine.MeteorMiner.tooltip.info.09"))
-            // #tr tst.machine.MeteorMiner.tooltip.info.10
+            .addInfo(1)
+            // #tr
             // # The laser will mine in a radius of up to 40 blocks in each direction from the center of the meteor.
             // #zh_CN 激光将在陨星中心半径40方块内进行采矿作业.
-            .addInfo(tr("tst.machine.MeteorMiner.tooltip.info.10"))
-            // #tr tst.machine.MeteorMiner.tooltip.info.11
+            .addInfo(2)
+            // #tr
             // # All the chunks involved must be chunkloaded.
             // #zh_CN 所涉及区块都必须保证加载.
-            .addInfo(tr("tst.machine.MeteorMiner.tooltip.info.11"))
-            // #tr tst.machine.MeteorMiner.tooltip.info.12
+            .addInfo(3)
+            // #tr
             // # The laser will automatically set its radius based on the meteorite,
             // #zh_CN 激光将根据陨石自动设置其运行半径.
-            .addInfo(tr("tst.machine.MeteorMiner.tooltip.info.12"))
-            // #tr tst.machine.MeteorMiner.tooltip.info.13
+            .addInfo(4)
+            // #tr
             // # if it doesn't find any it will wait for a meteor to spawn,
             // #zh_CN 没有找到陨星时机器会等待陨星生成.
-            .addInfo(tr("tst.machine.MeteorMiner.tooltip.info.13"))
-            // #tr tst.machine.MeteorMiner.tooltip.info.14
+            .addInfo(5)
+            // #tr
             // # considering the block right above the center of the meteor (like Warded Glass).
             // #zh_CN 顾及了中心正上方的方块(比如守卫者玻璃).
-            .addInfo(tr("tst.machine.MeteorMiner.tooltip.info.14"))
-            // #tr tst.machine.MeteorMiner.tooltip.info.hologram
+            .addInfo(6)
+            // #tr
             // # Use the Hologram Projector on the controller to see where the Warded Glass (center of the meteor) and the Master Ritual Stone go.
             // #zh_CN 对控制器使用全息投影仪, 可显示守卫者玻璃(陨星中心)与主仪式石的放置位置.
-            .addInfo(tr("tst.machine.MeteorMiner.tooltip.info.hologram"))
-            // #tr tst.machine.MeteorMiner.tooltip.info.15
+            .addInfo(7)
+            // #tr
             // # The reset button will restart the machine without optimizing the radius.
             // #zh_CN 点击重启按钮将重启机器, 并且不进行半径适配优化.
-            .addInfo(tr("tst.machine.MeteorMiner.tooltip.info.15"))
-            // #tr tst.machine.MeteorMiner.tooltip.info.16
+            .addInfo(8)
+            // #tr
             // # Insert the matching schematic in the controller slot. See the schematic for details.
             // #zh_CN 将对应等级的设计图放入控制器槽. 详细信息见图纸.
-            .addInfo(tr("tst.machine.MeteorMiner.tooltip.info.16"))
-            // #tr tst.machine.MeteorMiner.tooltip.info.energy_hatches
+            .addInfo(9)
+            // #tr
             // # Accepts normal energy hatches or TecTech multi Amp / laser energy hatches, but not mixed.
             // #zh_CN 可使用普通能源仓, 或TecTech高电流/激光能源仓, 但不可混用.
-            .addInfo(tr("tst.machine.MeteorMiner.tooltip.info.energy_hatches"))
-            // #tr tst.machine.MeteorMiner.tooltip.info.28
+            .addInfo(10)
+            // #tr
             // # {\BLUE}{\BOLD}Finally some good Meteors!
             // #zh_CN {\BLUE}{\BOLD}终是好陨星! (Finally some good Meteors!)
-            .addInfo(tr("tst.machine.MeteorMiner.tooltip.info.28"))
+            .addInfo(11)
             .beginStructureBlock(shape_T1, shape_T2, shape_T3)
-            // #tr tst.machine.MeteorMiner.tooltip.structure.01
+            // #tr
             // # {\GOLD}{\BOLD}TIER I
             // #zh_CN {\GOLD}{\BOLD}等级 I
-            .addStructureInfo(tr("tst.machine.MeteorMiner.tooltip.structure.01"))
-            // #tr tst.machine.MeteorMiner.tooltip.structure.02
+            .addStructureInfo(1)
+            // #tr
             // # Center of the second layer above the ritual
             // #zh_CN 仪式上方第二层的中心
-            .addController(tr("tst.machine.MeteorMiner.tooltip.structure.02"))
-            // #tr tst.machine.MeteorMiner.tooltip.structure.03
+            .addController(cfg.text.structure(2))
+            // #tr
             // # Any Structural Solar Casing around the controller
             // #zh_CN 控制器周边的太阳能塔机械方块
-            .addOutputBus(tr("tst.machine.MeteorMiner.tooltip.structure.03"), 1)
-            .addEnergyHatch(tr("tst.machine.MeteorMiner.tooltip.structure.03"), 1)
-            .addMaintenanceHatch(tr("tst.machine.MeteorMiner.tooltip.structure.03"), 1)
-            // #tr tst.machine.MeteorMiner.tooltip.structure.04
+            .addOutputBus(cfg.text.structure(3), 1)
+            .addEnergyHatch(cfg.text.structure(3), 1)
+            .addMaintenanceHatch(cfg.text.structure(3), 1)
+            // #tr
             // # ULV only, below the controller
             // #zh_CN 仅限ULV, 控制器下侧
-            .addInputBus(tr("tst.machine.MeteorMiner.tooltip.structure.04"), 2)
-            // #tr tst.machine.MeteorMiner.tooltip.structure.05
+            .addInputBus(cfg.text.structure(4), 2)
+            // #tr
             // # {\GOLD}{\BOLD}TIER II
             // #zh_CN {\GOLD}{\BOLD}等级 II
-            .addStructureInfo(tr("tst.machine.MeteorMiner.tooltip.structure.05"))
-            // #tr tst.machine.MeteorMiner.tooltip.structure.06
+            .addStructureInfo(cfg.text.structure(5))
+            // #tr
             // # Highest layer of the ritual
             // #zh_CN 仪式最上层
-            .addController(tr("tst.machine.MeteorMiner.tooltip.structure.06"))
-            // #tr tst.machine.MeteorMiner.tooltip.structure.07
+            .addController(cfg.text.structure(6))
+            // #tr
             // # Any Neutronium Casing below the controller
             // #zh_CN 控制器下方的中子采矿机械方块
-            .addOutputBus(tr("tst.machine.MeteorMiner.tooltip.structure.07"), 3)
-            .addEnergyHatch(tr("tst.machine.MeteorMiner.tooltip.structure.07"), 3)
-            .addMaintenanceHatch(tr("tst.machine.MeteorMiner.tooltip.structure.07"), 3)
-            // #tr tst.machine.MeteorMiner.tooltip.structure.08
+            .addOutputBus(cfg.text.structure(7), 3)
+            .addEnergyHatch(cfg.text.structure(7), 3)
+            .addMaintenanceHatch(cfg.text.structure(7), 3)
+            // #tr
             // # {\GOLD}{\BOLD}TIER III
             // #zh_CN {\GOLD}{\BOLD}等级 III
-            .addStructureInfo(tr("tst.machine.MeteorMiner.tooltip.structure.08"))
-            // #tr tst.machine.MeteorMiner.tooltip.structure.09
+            .addStructureInfo(cfg.text.structure(8))
+            // #tr
             // # Lower Neutronium Support Casings
             // #zh_CN 下部的中子承载机械方块
-            .addOutputBus(tr("tst.machine.MeteorMiner.tooltip.structure.09"), 4)
-            .addEnergyHatch(tr("tst.machine.MeteorMiner.tooltip.structure.09"), 4)
-            .addMaintenanceHatch(tr("tst.machine.MeteorMiner.tooltip.structure.09"), 4)
+            .addOutputBus(cfg.text.structure(9), 4)
+            .addEnergyHatch(cfg.text.structure(9), 4)
+            .addMaintenanceHatch(cfg.text.structure(9), 4)
             .toolTipFinisher();
         // spotless:on
-        return tt;
     }
 
     // endregion

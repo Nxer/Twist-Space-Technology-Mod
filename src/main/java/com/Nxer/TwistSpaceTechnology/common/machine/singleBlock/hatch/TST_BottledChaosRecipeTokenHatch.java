@@ -9,15 +9,14 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.ChatComponentTranslation;
-import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 
 import com.Nxer.TwistSpaceTechnology.common.item.ItemBottledChaosCredential;
 import com.Nxer.TwistSpaceTechnology.common.machine.UI.MUI2.BottledChaosHatchControls;
 import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.bottledChaos.BottledChaosMachineBase;
 import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.bottledChaos.material.BottledChaosMaterialCache;
-import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTTextLayout;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTTooltipCredit;
 import com.cleanroommc.modularui.api.drawable.IKey;
@@ -47,6 +46,12 @@ import mcp.mobius.waila.api.IWailaDataAccessor;
 @IMetaTileEntity.SkipGenerateDescription
 public class TST_BottledChaosRecipeTokenHatch extends TST_BottledChaosAuthorizationHatch implements TSTTooltipCredit {
 
+    // #tr name
+    // # Bottled Chaos Credential Hatch
+    // #zh_CN 瓶中混沌凭证仓
+    public static final String MACHINE_ID = "BottledChaosRecipeTokenHatch";
+    public static final MachineText TEXT = new MachineText(MACHINE_ID);
+
     private static final String EXECUTION_ENABLED_NBT = "bottledChaosExecutionEnabled";
     private static final String INFORMATION_NBT = "bottledChaosHatchInformation";
     private static final String MATERIAL_CACHE_NBT = "bottledChaosMaterialCache";
@@ -58,31 +63,34 @@ public class TST_BottledChaosRecipeTokenHatch extends TST_BottledChaosAuthorizat
     private BottledChaosMachineBase<?> controller;
     private int processingGroup = -1;
 
-    private static final String[] DESCRIPTION = {
-        // #tr tst.machine.BottledChaosRecipeTokenHatch.tooltip.info.1
-        // # Provides one Bottled Chaos processing group with a single credential slot.
-        // #zh_CN 为瓶中混沌提供一个加工组, 每仓容纳一个凭证.
-        TSTUtils.tr("tst.machine.BottledChaosRecipeTokenHatch.tooltip.info.1"),
-        // #tr tst.machine.BottledChaosRecipeTokenHatch.tooltip.info.2
-        // # The two positions below each credential hatch are dedicated inputs for its processing group.
-        // #zh_CN 凭证仓下方两格为本组专用输入位.
-        TSTUtils.tr("tst.machine.BottledChaosRecipeTokenHatch.tooltip.info.2"),
-        // #tr tst.machine.BottledChaosRecipeTokenHatch.tooltip.info.3
-        // # Intermediate products are cached here, separately from other processing groups.
-        // #zh_CN 中间产物缓存在本仓, 不与其他加工组共享.
-        TSTUtils.tr("tst.machine.BottledChaosRecipeTokenHatch.tooltip.info.3"),
-        // #tr tst.machine.BottledChaosRecipeTokenHatch.tooltip.info.4
-        // # The parallel controller module sets the credential hatch limit.
-        // #zh_CN 可安装数量由并行控制器模块决定.
-        TSTUtils.tr("tst.machine.BottledChaosRecipeTokenHatch.tooltip.info.4") };
-
-    public TST_BottledChaosRecipeTokenHatch(int id, String name, String nameRegional, int tier) {
-        super(id, name, nameRegional, tier, DESCRIPTION);
+    public TST_BottledChaosRecipeTokenHatch(int id, int tier) {
+        super(id, tier, TEXT);
         registerTooltipCredits(ID.GODERIUM);
     }
 
     public TST_BottledChaosRecipeTokenHatch(String name, int tier, String[] description, ITexture[][][] textures) {
         super(name, tier, description, textures);
+    }
+
+    @Override
+    public String[] getDescription() {
+        return new String[] {
+            // #tr
+            // # Provides one Bottled Chaos processing group with a single credential slot.
+            // #zh_CN 为瓶中混沌提供一个加工组, 每仓容纳一个凭证.
+            TEXT.info(1),
+            // #tr
+            // # The two positions below each credential hatch are dedicated inputs for its processing group.
+            // #zh_CN 凭证仓下方两格为本组专用输入位.
+            TEXT.info(2),
+            // #tr
+            // # Intermediate products are cached here, separately from other processing groups.
+            // #zh_CN 中间产物缓存在本仓, 不与其他加工组共享.
+            TEXT.info(3),
+            // #tr
+            // # The parallel controller module sets the credential hatch limit.
+            // #zh_CN 可安装数量由并行控制器模块决定.
+            TEXT.info(4) };
     }
 
     @Override
@@ -156,11 +164,10 @@ public class TST_BottledChaosRecipeTokenHatch extends TST_BottledChaosAuthorizat
         ItemStack credential = getStackInSlot(0);
         if (ItemBottledChaosCredential.getCapacity(credential) == 0) return;
         if (player.inventory.getFirstEmptyStack() < 0) {
-            // #tr tst.machine.BottledChaosRecipeTokenHatch.message.inventory_full
+            // #tr message.inventory_full
             // # No free inventory slot. The credential remains in its hatch.
             // #zh_CN 背包没有空位, 凭证保留在仓内.
-            player.addChatMessage(
-                new ChatComponentTranslation("tst.machine.BottledChaosRecipeTokenHatch.message.inventory_full"));
+            player.addChatMessage(new ChatComponentTranslation(TEXT.key("message.inventory_full")));
             return;
         }
         if (!player.inventory.addItemStackToInventory(credential.copy())) return;
@@ -212,6 +219,21 @@ public class TST_BottledChaosRecipeTokenHatch extends TST_BottledChaosAuthorizat
         tag.setTag(INFORMATION_NBT, getInformation(true));
     }
 
+    // #tr gui.bound_inputs
+    // # Bound to %s
+    // #zh_CN 与%s绑定
+
+    // #tr info.disconnected
+    // # Not connected to a formed Bottled Chaos controller.
+    // #zh_CN 未连接到成型的瓶中混沌主机.
+
+    // #tr gui.power_share
+    // # Power share: %s%%
+    // #zh_CN 电力份额: %s%%
+
+    // #tr gui.cached_materials
+    // # Cached materials (%s types):
+    // #zh_CN 缓存材料(%s种):
     @Override
     @SideOnly(Side.CLIENT)
     public void getWailaBody(ItemStack itemStack, List<String> currentTip, IWailaDataAccessor accessor,
@@ -259,6 +281,41 @@ public class TST_BottledChaosRecipeTokenHatch extends TST_BottledChaosAuthorizat
         return true;
     }
 
+    // #tr gui.take_button
+    // # Take
+    // #zh_CN 取出凭证
+
+    // #tr gui.pause_button
+    // # Pause
+    // #zh_CN 暂停
+
+    // #tr gui.resume_button
+    // # Resume
+    // #zh_CN 恢复
+
+    // #tr gui.export_button
+    // # Export cache
+    // #zh_CN 排出缓存
+
+    // #tr gui.clear_button
+    // # Clear
+    // #zh_CN 清空
+
+    // #tr gui.clear
+    // # Clear this processing group's current job and cached materials.
+    // #zh_CN 清空此加工组的当前运行状态和缓存材料.
+
+    // #tr gui.cache_limit
+    // # Cache limit
+    // #zh_CN 缓存上限
+
+    // #tr gui.cache_limit.range
+    // # Range: %s - %s
+    // #zh_CN 范围: %s - %s
+
+    // #tr gui.cache_limit.info
+    // # Each item or fluid has this limit. Excess is sent to normal outputs.
+    // #zh_CN 每种物品或流体分别使用此上限, 超出部分正常输出.
     @Override
     public ModularPanel buildUI(PosGuiData guiData, PanelSyncManager syncManager, UISettings uiSettings) {
         GenericSyncValue<NBTTagCompound, ?> information = GenericSyncValue.builder(NBTTagCompound.class)
@@ -301,8 +358,7 @@ public class TST_BottledChaosRecipeTokenHatch extends TST_BottledChaosAuthorizat
                             information.getValue() != null && information.getValue()
                                 .getBoolean("connected")
                                     ? BottledChaosMachineBase.getCredentialHatchTitle(information.getValue())
-                                    : StatCollector.translateToLocal(
-                                        "tst.machine.BottledChaosRecipeTokenHatch.info.disconnected")))
+                                    : TEXT.tr("info.disconnected")))
                     .tooltipAutoUpdate(true)
                     .pos(14, 8)
                     .size(148, 18));

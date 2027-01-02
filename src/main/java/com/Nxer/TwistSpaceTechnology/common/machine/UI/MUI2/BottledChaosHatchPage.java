@@ -191,9 +191,8 @@ final class BottledChaosHatchPage {
                     + StatCollector.translateToLocalFormatted("tst.machine.BottledChaos.info.input_share", share)
                     + (peers == 0 ? ""
                         : EnumChatFormatting.GRAY + " | "
-                            + StatCollector.translateToLocalFormatted(
-                                "tst.machine.BottledChaosRecipeTokenHatch.gui.bound_inputs",
-                                BottledChaosMachineBase.formatProcessingGroups(peers))),
+                            + TST_BottledChaosRecipeTokenHatch.TEXT
+                                .tr("gui.bound_inputs", BottledChaosMachineBase.formatProcessingGroups(peers))),
                 418);
         }, 418).pos(7, 161)
             .setEnabledIf(

@@ -221,7 +221,8 @@ public final class BottledChaosMachineConfiguration {
     /** A running job retains its selected source, rather than the query page's parent pool. */
     public static String sourceName(int slot) {
         RecipeMap<?> source = pool(slot);
-        if (source == GTCMRecipe.StellarForgeRecipeMap || source == GTCMRecipe.StellarForgeAlloySmelterRecipeMap)
+        if (GTCMItemList.MiracleDoor.hasBeenSet()
+            && (source == GTCMRecipe.StellarForgeRecipeMap || source == GTCMRecipe.StellarForgeAlloySmelterRecipeMap))
             return GTCMItemList.MiracleDoor.get(1)
                 .getDisplayName();
         return poolName(slot);

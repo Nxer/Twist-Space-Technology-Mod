@@ -6,11 +6,9 @@ import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.fo
 import java.util.List;
 import java.util.Locale;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.util.StatCollector;
 
 import org.jetbrains.annotations.NotNull;
-import org.lwjgl.opengl.GL11;
 
 import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.bottledChaos.machine.BottledChaosMachineConfiguration;
 import com.gtnewhorizons.modularui.api.math.Pos2d;
@@ -129,18 +127,5 @@ public class TST_BottledChaosFrontend extends TST_GeneralFrontend {
                     BottledChaosMachineConfiguration.poolName(process.map()),
                     formatNumber(process.durationTicks() / 20.0)));
         }
-    }
-
-    private static void drawFittedText(RecipeDisplayInfo recipeInfo, String text) {
-        int width = Minecraft.getMinecraft().fontRenderer.getStringWidth(text);
-        if (width <= 160) {
-            recipeInfo.drawText(text);
-            return;
-        }
-        float scale = 160.0f / width;
-        GL11.glPushMatrix();
-        GL11.glScalef(scale, 1.0f, 1.0f);
-        recipeInfo.drawText(text, Math.round(5.0f / scale), 10);
-        GL11.glPopMatrix();
     }
 }

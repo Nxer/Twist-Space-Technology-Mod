@@ -3,8 +3,8 @@ package com.Nxer.TwistSpaceTechnology.common.modularizedMachine.modularHatches.O
 import net.minecraft.client.renderer.texture.IIconRegister;
 
 import com.Nxer.TwistSpaceTechnology.common.misc.OverclockType;
-import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
@@ -19,11 +19,31 @@ import gregtech.api.render.TextureFactory;
 @SkipGenerateDescription
 public class StaticOverclockController extends StaticOverclockControllerBase {
 
-    public StaticOverclockController(int aID, String aName, String aNameRegional, int aTier, int timeReduction,
-        int powerIncrease) {
-        super(aID, aName, aNameRegional, aTier);
+    public static final String MACHINE_ID = "StaticOverclockController";
+    private static final MachineText TEXT = new MachineText(MACHINE_ID);
+
+    public StaticOverclockController(int id, int tier, OverclockType type) {
+        this(id, tier, type, switch (type) {
+            // #tr tst.machine.LowSpeedPerfectOverclockController.name
+            // # Low Speed Perfect Overclock Controller Module
+            // #zh_CN 低速无损超频控制器模块
+            case LowSpeedPerfectOverclock -> new MachineText("LowSpeedPerfectOverclockController");
+            // #tr tst.machine.PerfectOverclockController.name
+            // # Perfect Overclock Controller Module
+            // #zh_CN 无损超频控制器模块
+            case PerfectOverclock -> new MachineText("PerfectOverclockController");
+            // #tr tst.machine.SingularityPerfectOverclockController.name
+            // # Singularity Perfect Overclock Controller Module
+            // #zh_CN 奇点无损超频控制器模块
+            case SingularityPerfectOverclock -> new MachineText("SingularityPerfectOverclockController");
+            default -> throw new IllegalArgumentException("Unsupported overclock controller " + type);
+        });
+    }
+
+    private StaticOverclockController(int id, int tier, OverclockType type, MachineText name) {
+        super(id, name.registrationName(), name.tr("name"), tier);
         registerTooltipCredits(ID.NXER);
-        this.overclockType = OverclockType.checkOverclockType(timeReduction, powerIncrease);
+        overclockType = type;
     }
 
     public StaticOverclockController(String aName, int aTier, OverclockType overclockType, String[] aDescription,
@@ -52,25 +72,18 @@ public class StaticOverclockController extends StaticOverclockControllerBase {
     // region General
 
     // spotless:off
-    protected String[] description;
-
     @Override
     public String[] getDescription() {
-        if (description == null || description.length == 0) {
-            description =
-                new String[]{
-                    // #tr tst.machine.StaticOverclockController.tooltip.info.01
-                    // # The overclock controller module determines the machine overclocking efficiency.
-                    // #zh_CN 决定机器超频效率的超频控制器模块.
-                    TSTUtils.tr("tst.machine.StaticOverclockController.tooltip.info.01"),
-                    getOverclockType().getDescription(),
-                    // #tr tst.machine.StaticOverclockController.tooltip.info.02
-                    // # Each machine can only install one overclock controller.
-                    // #zh_CN 每台机器只可安装一个超频控制器.
-                    TSTUtils.tr("tst.machine.StaticOverclockController.tooltip.info.02"),
-                };
-        }
-        return description;
+        return new String[] {
+            // #tr
+            // # The overclock controller module determines the machine overclocking efficiency.
+            // #zh_CN 决定机器超频效率的超频控制器模块.
+            TEXT.info(1),
+            getOverclockType().getDescription(),
+            // #tr
+            // # Each machine can only install one overclock controller.
+            // #zh_CN 每台机器只可安装一个超频控制器.
+            TEXT.info(2) };
     }
     // spotless:on
 

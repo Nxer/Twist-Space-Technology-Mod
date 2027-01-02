@@ -31,8 +31,20 @@ Of course, the game still needs to remain GTNH-style balanced.
   - `GregTech` mod need version 5.09.44.03+
 
 ## Update this mod
-While updating this mod, you need to:
-* Reset the GT lang file `GregTech.lang`.
-* Reset the config file `TwistSpaceTechnology.cfg`.
+When updating TST, reset `GregTech.lang` and the configuration files under `config/TwistSpaceTechnology/`.
 
-### Most parameters can be modified directly in the configuration file.
+### Configuration
+
+| File under `config/TwistSpaceTechnology/` | Settings |
+| --- | --- |
+| `Machines.cfg` | Shared defaults and standard machines |
+| `ModularMachines.cfg` | Modular machines and controllers |
+| `DysonSphere.cfg` | Dyson Sphere system and machines |
+| `Thaumcraft.cfg` | Thaumcraft machines, research and recipes |
+| `Recipes.cfg` | Optional production lines and recipe shortcuts |
+| `General.cfg` | General settings, compatibility, audio and diagnostics |
+| `Config.cfg` | Automatic reset switch (off by default) |
+
+Setting `enabled` to `false` disables crafting of the controller and its dedicated hatches. Existing machines keep working.
+
+When `Auto_Reset_Config_Files` is enabled, every startup resets all other TST configuration files. The switch stays on until you turn it off.

@@ -16,9 +16,10 @@ import net.minecraftforge.common.util.ForgeDirection;
 
 import com.Nxer.TwistSpaceTechnology.common.machine.MachineTexture.TSTControllerTextures;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.TST_SteamMultiMachineBase;
-import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
+import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
-import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
@@ -43,13 +44,31 @@ import gregtech.api.util.MultiblockTooltipBuilder;
 public class TST_LargeSteamAlloySmelter extends TST_SteamMultiMachineBase<TST_LargeSteamAlloySmelter>
     implements ISurvivalConstructable {
 
+    // #tr name
+    // # Large Steam Alloy Smelter
+    // #zh_CN 大型蒸汽合金炉
+    public static final String MACHINE_ID = "LargeSteamAlloySmelter";
+
+    public static final class Settings extends MachineSettings {
+
+        public Settings(ConfigReader reader) {
+            super(reader, MACHINE_ID);
+        }
+
+        public final int parallel = parallel(48, Integer.MAX_VALUE);
+    }
+
+    private static Settings settings() {
+        return TstConfig.machine(Settings.class);
+    }
+
     // region Class Constructor
     public TST_LargeSteamAlloySmelter(String aName) {
         super(aName);
     }
 
-    public TST_LargeSteamAlloySmelter(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public TST_LargeSteamAlloySmelter(int id) {
+        super(id, settings().text);
         registerTooltipCredits(ID.NXER);
     }
 
@@ -115,11 +134,6 @@ public class TST_LargeSteamAlloySmelter extends TST_SteamMultiMachineBase<TST_La
     @Override
     public RecipeMap<?> getRecipeMap() {
         return RecipeMaps.alloySmelterRecipes;
-    }
-
-    @Override
-    public int getMaxParallelRecipes() {
-        return 48;
     }
 
     /**
@@ -198,27 +212,31 @@ public class TST_LargeSteamAlloySmelter extends TST_SteamMultiMachineBase<TST_La
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        final TSTMultiblockTooltipBuilder tt = new TSTMultiblockTooltipBuilder();
-        // spotless:off
-        // #tr tst.machine.LargeSteamAlloySmelter.tooltip.machine_type
-        // # Alloy Smelter
-        // #zh_CN 合金炉
-        tt.addMachineType(TSTUtils.tr("tst.machine.LargeSteamAlloySmelter.tooltip.machine_type"))
-            // #tr tst.machine.LargeSteamAlloySmelter.tooltip.controller
+        var cfg = settings();
+        return cfg.tooltip()
+            // spotless:off
+            // #tr
+            // # Alloy Smelter
+            // #zh_CN 合金炉
+            .addMachineType()
+            // #tr
             // # Controller block for the Large Steam Alloy Smelter
             // #zh_CN 大型蒸汽合金炉的控制器方块
-            .addInfo(TSTUtils.tr("tst.machine.LargeSteamAlloySmelter.tooltip.controller"))
-            // #tr tst.machine.LargeSteamAlloySmelter.tooltip.info.01
+            .addControllerInfo()
+            // #tr
             // # Steam Tech Operational
             // #zh_CN 蒸汽科技，启动！
-            .addInfo(TSTUtils.tr("tst.machine.LargeSteamAlloySmelter.tooltip.info.01"))
+            .addInfo(1)
+            .addInfo(TSTSharedLocalization.Structure.textSpace)
+            .addStaticParallelInfo(cfg.parallel)
+            .addStaticSteamEffInfo(cfg.processing.powerOr(1F))
             .beginStructureBlock(SHAPE_MAIN)
             .addController(TSTSharedLocalization.Structure.textFrontCenter)
-            .addInputBus(TSTSharedLocalization.Structure.textAnyCasing, 2)
-            .addOutputBus(TSTSharedLocalization.Structure.textAnyCasing, 2)
+            .addSteamHatch("1", TSTSharedLocalization.Structure.textAnyCasing, 1)
+            .addSteamInputBus("1+", TSTSharedLocalization.Structure.textAnyCasing, 1)
+            .addSteamOutputBus("1+", TSTSharedLocalization.Structure.textAnyCasing, 1)
             .toolTipFinisher();
         // spotless:on
-        return tt;
     }
 
     // endregion

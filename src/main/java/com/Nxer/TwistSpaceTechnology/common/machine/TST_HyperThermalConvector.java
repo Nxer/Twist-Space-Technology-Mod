@@ -37,9 +37,11 @@ import com.Nxer.TwistSpaceTechnology.common.machine.MachineTexture.TSTController
 import com.Nxer.TwistSpaceTechnology.common.machine.MachineTexture.UITextures;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_MultiMachineBase;
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.GTCMRecipe;
+import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
-import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
 import com.cleanroommc.modularui.drawable.UITexture;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
@@ -72,14 +74,30 @@ import gtPlusPlus.core.material.MaterialsAlloy;
 @SkipGenerateDescription
 public class TST_HyperThermalConvector extends GTCM_MultiMachineBase<TST_HyperThermalConvector> {
 
+    // #tr name
+    // # Hyper Thermal Convector
+    // #zh_CN 高能态热对流器
+    public static final String MACHINE_ID = "HyperThermalConvector";
+
+    public static final class Settings extends MachineSettings {
+
+        public Settings(ConfigReader reader) {
+            super(reader, MACHINE_ID);
+        }
+    }
+
+    private static Settings settings() {
+        return TstConfig.machine(Settings.class);
+    }
+
     // region Class Constructor
-    public TST_HyperThermalConvector(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public TST_HyperThermalConvector(int id) {
+        super(id, settings().text);
         registerTooltipCredits(ID.GODERIUM);
     }
 
     public TST_HyperThermalConvector(String aName) {
-        super(aName);
+        super(aName, settings().text);
     }
 
     @Override
@@ -497,53 +515,53 @@ public class TST_HyperThermalConvector extends GTCM_MultiMachineBase<TST_HyperTh
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        final TSTMultiblockTooltipBuilder tt = new TSTMultiblockTooltipBuilder();
-        // spotless:off
-        // #tr tst.machine.HyperThermalConvector.tooltip.machine_type
-        // # Heat Exchanger | Heat Cooler
-        // #zh_CN 热交换机 | 热冷却机
-        tt.addMachineType(TSTUtils.tr("tst.machine.HyperThermalConvector.tooltip.machine_type"))
-            // #tr tst.machine.HyperThermalConvector.tooltip.controller
+        var cfg = settings();
+        return cfg.tooltip()
+            // spotless:off
+            // #tr
+            // # Heat Exchanger | Heat Cooler
+            // #zh_CN 热交换机 | 热冷却机
+            .addMachineType()
+            // #tr
             // # Controller block for the Hyper Thermal Convector
             // #zh_CN 高能态热对流器的控制方块
-            .addInfo(TSTUtils.tr("tst.machine.HyperThermalConvector.tooltip.controller"))
-            // #tr tst.machine.HyperThermalConvector.tooltip.info.01
+            .addControllerInfo()
+            // #tr
             // # {\AQUA}Where did all the heat go?
             // #zh_CN {\AQUA}热量都到哪去了？
-            .addInfo(TSTUtils.tr("tst.machine.HyperThermalConvector.tooltip.info.01"))
-            // #tr tst.machine.HyperThermalConvector.tooltip.info.02
+            .addInfo(1)
+            // #tr
             // # The fastest and most efficient heat exchange device ever made.
             // #zh_CN 有史以来最快最充分的热交换装置
-            .addInfo(TSTUtils.tr("tst.machine.HyperThermalConvector.tooltip.info.02"))
-            // #tr tst.machine.HyperThermalConvector.tooltip.info.03
+            .addInfo(2)
+            // #tr
             // # Processes the input thermal fluid as thoroughly as possible in a single pass.
             // #zh_CN 尽可能一次性处理完全输入的热流体
-            .addInfo(TSTUtils.tr("tst.machine.HyperThermalConvector.tooltip.info.03"))
-            // #tr tst.machine.HyperThermalConvector.tooltip.info.04
+            .addInfo(3)
+            // #tr
             // # This device complies with {\YELLOW}GB/T 28712{\RESET} standards and will not explode!
             // #zh_CN 本设备符合GB/T 28712标准，不会爆炸！
-            .addInfo(TSTUtils.tr("tst.machine.HyperThermalConvector.tooltip.info.04"))
+            .addInfo(4)
             .beginStructureBlock(shapeMain)
-            // #tr tst.machine.HyperThermalConvector.tooltip.structure.01
+            // #tr
             // # Hot fluid input hatch
             // #zh_CN 热流体输入仓
-            .addOtherStructurePart(TSTUtils.tr("tst.machine.HyperThermalConvector.tooltip.structure.01"), getBlueprintWithDot(1), 1)
-            // #tr tst.machine.HyperThermalConvector.tooltip.structure.02
+            .addOtherStructurePart(cfg.text.structure(1), getBlueprintWithDot(1), 1)
+            // #tr
             // # Cold fluid output hatch
             // #zh_CN 冷流体输出仓
-            .addOtherStructurePart(TSTUtils.tr("tst.machine.HyperThermalConvector.tooltip.structure.02"), getBlueprintWithDot(2), 2)
-            // #tr tst.machine.HyperThermalConvector.tooltip.structure.03
+            .addOtherStructurePart(cfg.text.structure(2), getBlueprintWithDot(2), 2)
+            // #tr
             // # Steam output hatch
             // #zh_CN 蒸汽输出仓
-            .addOtherStructurePart(TSTUtils.tr("tst.machine.HyperThermalConvector.tooltip.structure.03"), getBlueprintWithDot(3), 3)
-            // #tr tst.machine.HyperThermalConvector.tooltip.structure.04
+            .addOtherStructurePart(cfg.text.structure(3), getBlueprintWithDot(3), 3)
+            // #tr
             // # Distilled water input hatch
             // #zh_CN 蒸馏水输入仓
-            .addOtherStructurePart(TSTUtils.tr("tst.machine.HyperThermalConvector.tooltip.structure.04"), getBlueprintWithDot(4), 4)
+            .addOtherStructurePart(cfg.text.structure(4), getBlueprintWithDot(4), 4)
             .addStructureInfo(Text_SeparatingLine)
             .toolTipFinisher();
         // spotless:on
-        return tt;
     }
 
     // endregion

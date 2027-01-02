@@ -1,6 +1,8 @@
 package com.Nxer.TwistSpaceTechnology.recipe.machineRecipe.original;
 
-import static com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_UIV;
+import static gregtech.api.enums.TierEU.RECIPE_UEV;
+import static gregtech.api.enums.TierEU.RECIPE_UHV;
+import static gregtech.api.enums.TierEU.RECIPE_UIV;
 import static gregtech.api.recipe.RecipeMaps.fusionRecipes;
 import static gregtech.api.util.GTRecipeConstants.FUSION_THRESHOLD;
 
@@ -11,7 +13,6 @@ import com.Nxer.TwistSpaceTechnology.common.material.MaterialsTST;
 
 import gregtech.api.enums.GTValues;
 import gregtech.api.enums.Materials;
-import gregtech.api.enums.TierEU;
 import gregtech.api.recipe.RecipeMaps;
 import gtPlusPlus.core.material.MaterialsElements;
 
@@ -54,7 +55,7 @@ public class FusionReactorRecipePool {
         GTValues.RA.stdBuilder()
             .fluidInputs(MaterialsTST.AxonisAlloy.getMolten(144), Materials.Protomatter.getFluid(1000))
             .fluidOutputs(MaterialsTST.Axonium.getMolten(144))
-            .eut(TierEU.RECIPE_UEV)
+            .eut(RECIPE_UEV)
             .duration(64)
             .metadata(FUSION_THRESHOLD, 6_000_000_000L)
             .addTo(RecipeMaps.fusionRecipes);
@@ -66,7 +67,7 @@ public class FusionReactorRecipePool {
                 new FluidStack(MaterialsElements.getInstance().CALIFORNIUM.getPlasma(), 72),
                 Materials.Calcium.getPlasma(72))
             .fluidOutputs(MaterialsTST.Dubnium.getMolten(72))
-            .eut(TierEU.RECIPE_UHV)
+            .eut(RECIPE_UHV)
             .duration(20 * 6)
             .metadata(FUSION_THRESHOLD, 2_000_000_000L)
             .addTo(RecipeMaps.fusionRecipes);
@@ -76,7 +77,7 @@ public class FusionReactorRecipePool {
         GTValues.RA.stdBuilder()
             .fluidInputs(Materials.UUMatter.getFluid(1000000), MaterialsTST.Axonium.getMolten(36))
             .fluidOutputs(MaterialPool.ConcentratedUUMatter.getFluidOrGas(1))
-            .eut(TierEU.RECIPE_UEV)
+            .eut(RECIPE_UEV)
             .duration(20 * 30)
             .metadata(FUSION_THRESHOLD, 2_000_000_000L)
             .addTo(RecipeMaps.fusionRecipes);
@@ -84,7 +85,7 @@ public class FusionReactorRecipePool {
         GTValues.RA.stdBuilder()
             .fluidInputs(Materials.UUMatter.getFluid(1000000), MaterialsTST.Axonium.getPlasma(9))
             .fluidOutputs(MaterialPool.ConcentratedUUMatter.getFluidOrGas(1))
-            .eut(TierEU.RECIPE_UEV)
+            .eut(RECIPE_UEV)
             .duration(20 * 5)
             .metadata(FUSION_THRESHOLD, 2_000_000_000L)
             .addTo(RecipeMaps.fusionRecipes);

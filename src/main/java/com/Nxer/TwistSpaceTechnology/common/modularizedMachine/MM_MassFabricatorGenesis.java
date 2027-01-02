@@ -21,15 +21,14 @@ import net.minecraft.item.ItemStack;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import com.Nxer.TwistSpaceTechnology.common.machine.MachineTexture.TSTControllerTextures;
-import com.Nxer.TwistSpaceTechnology.common.misc.OverclockType;
 import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.ModularizedMachineLogic.ModularHatchTypes;
 import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.ModularizedMachineLogic.ModularizedMachineSupportAllModuleBase;
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.GTCMRecipe;
-import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
+import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.config.machine.ModularMachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
-import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
-import com.cleanroommc.modularui.drawable.UITexture;
 import com.google.common.collect.ImmutableList;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
@@ -49,14 +48,31 @@ import tectech.thing.block.BlockQuantumGlass;
 @SkipGenerateDescription
 public class MM_MassFabricatorGenesis extends ModularizedMachineSupportAllModuleBase<MM_MassFabricatorGenesis> {
 
+    // #tr name
+    // # Mass Fabricator : Genesis
+    // #zh_CN 质量发生器 : 创世纪
+    public static final String MACHINE_ID = "MassFabricatorGenesis";
+
+    public static final class Settings extends ModularMachineSettings {
+
+        public Settings(ConfigReader reader) {
+            super(reader, MACHINE_ID);
+            perfectOverclock(true);
+        }
+    }
+
+    private static Settings settings() {
+        return TstConfig.machine(Settings.class);
+    }
+
     // region Class Constructor
-    public MM_MassFabricatorGenesis(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public MM_MassFabricatorGenesis(int id) {
+        super(id, settings().text);
         registerTooltipCredits(ID.NXER);
     }
 
     public MM_MassFabricatorGenesis(String aName) {
-        super(aName);
+        super(aName, settings().text);
     }
 
     @Override
@@ -199,16 +215,6 @@ public class MM_MassFabricatorGenesis extends ModularizedMachineSupportAllModule
     }
 
     @Override
-    public UITexture[] getMachineModeIcons() {
-        return new UITexture[0];
-    }
-
-    @Override
-    protected OverclockType getDefaultOverclockType() {
-        return OverclockType.PerfectOverclock;
-    }
-
-    @Override
     public boolean supportsVoidProtection() {
         return false;
     }
@@ -249,42 +255,36 @@ public class MM_MassFabricatorGenesis extends ModularizedMachineSupportAllModule
     // endregion
 
     // region Tooltip
-    private static TSTMultiblockTooltipBuilder tooltip;
-
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        if (tooltip == null) {
-            tooltip = new TSTMultiblockTooltipBuilder();
+        var cfg = settings();
+        return cfg.tooltip()
             // spotless:off
-            // #tr tst.machine.MassFabricatorGenesis.tooltip.machine_type
+            // #tr
             // # {\WHITE}Modularized Machine {\GRAY}- {\YELLOW}Neutron Activator
             // #zh_CN {\WHITE}模块化机械 {\GRAY}- {\YELLOW}质量发生器
-            tooltip
-                .addMachineType(
-                    TSTUtils.tr("tst.machine.MassFabricatorGenesis.tooltip.machine_type"))
-                // #tr tst.machine.MassFabricatorGenesis.tooltip.info.01
-                // # {\BLUE}{\ITALIC}“Even though the future seems far away, it is actually beginning right now.”
-                // #zh_CN {\BLUE}{\ITALIC}“虽然未来似乎很遥远，但其实已经开始了。”
-                .addInfo(TSTUtils.tr("tst.machine.MassFabricatorGenesis.tooltip.info.01"))
+            .addMachineType()
+            // #tr
+            // # {\BLUE}{\ITALIC}“Even though the future seems far away, it is actually beginning right now.”
+            // #zh_CN {\BLUE}{\ITALIC}“虽然未来似乎很遥远，但其实已经开始了。”
+            .addInfo(1)
 
-                // #tr tst.machine.MassFabricatorGenesis.tooltip.info.02
-                // # Energy - Mass : Interface.
-                // #zh_CN 能量 - 质量 : 接口.
-                .addInfo(TSTUtils.tr("tst.machine.MassFabricatorGenesis.tooltip.info.02"))
-                .beginStructureBlock(SHAPE_MAIN)
-                .addStructureInfo(TSTSharedLocalization.ModularizedMachine.ModularizedMachineSystemDescription01)
-                .addStructureInfo(TSTSharedLocalization.ModularizedMachine.ModularizedMachineSystemDescription02)
-                .addStructureInfo(TSTSharedLocalization.ModularizedMachine.ParallelControllerDescription)
-                .addStructureInfo(TSTSharedLocalization.General.Text_SeparatingLine)
+            // #tr
+            // # Energy - Mass : Interface.
+            // #zh_CN 能量 - 质量 : 接口.
+            .addInfo(2)
+            .beginStructureBlock(SHAPE_MAIN)
+            .addStructureInfo(TSTSharedLocalization.ModularizedMachine.ModularizedMachineSystemDescription01)
+            .addStructureInfo(TSTSharedLocalization.ModularizedMachine.ModularizedMachineSystemDescription02)
+            .addStructureInfo(TSTSharedLocalization.ModularizedMachine.ParallelControllerDescription)
+            .addStructureInfo(TSTSharedLocalization.General.Text_SeparatingLine)
 
-                .addStructureInfo("  " + TSTSharedLocalization.ModularizedMachine.ModularHatch + ": " + TSTSharedLocalization.Structure.textUseBlueprint)
-                .addEnergyHatch(TSTSharedLocalization.Structure.textUseBlueprint, 1)
-                .addOutputHatch(TSTSharedLocalization.Structure.textUseBlueprint, 1)
-                .addStructureHint(TSTSharedLocalization.ModularizedMachine.ModularHatchKey, 1)
-                .toolTipFinisher();
-            // spotless:on
-        }
-        return tooltip;
+            .addStructureInfo("  " + TSTSharedLocalization.ModularizedMachine.ModularHatch + ": " + TSTSharedLocalization.Structure.textUseBlueprint)
+            .addEnergyHatch(TSTSharedLocalization.Structure.textUseBlueprint, 1)
+            .addOutputHatch(TSTSharedLocalization.Structure.textUseBlueprint, 1)
+            .addStructureHint(TSTSharedLocalization.ModularizedMachine.ModularHatchKey, 1)
+            .toolTipFinisher();
+        // spotless:on
     }
 
     // endregion

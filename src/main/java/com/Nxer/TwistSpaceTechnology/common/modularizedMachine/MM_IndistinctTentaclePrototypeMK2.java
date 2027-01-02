@@ -34,7 +34,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumChatFormatting;
-import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
@@ -50,6 +49,7 @@ import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.modularHatches.Ex
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.GTCMRecipe;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
 import com.cleanroommc.modularui.drawable.UITexture;
@@ -83,14 +83,20 @@ import tectech.thing.block.BlockQuantumGlass;
 public class MM_IndistinctTentaclePrototypeMK2
     extends MultiExecutionCoreMachineSupportAllModuleBase<MM_IndistinctTentaclePrototypeMK2> {
 
+    // #tr name
+    // # {\DARK_GRAY}{\BOLD}Indistinct Tentacle {\RESET}Prototype MK-II
+    // #zh_CN {\DARK_GRAY}{\BOLD}不可视之触{\RESET}原型机MK-II
+    public static final String MACHINE_ID = "IndistinctTentaclePrototypeMK2";
+    private static final MachineText TEXT = new MachineText(MACHINE_ID);
+
     // region Class Constructor
-    public MM_IndistinctTentaclePrototypeMK2(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public MM_IndistinctTentaclePrototypeMK2(int id) {
+        super(id, TEXT);
         registerTooltipCredits(ID.NXER);
     }
 
     public MM_IndistinctTentaclePrototypeMK2(String aName) {
-        super(aName);
+        super(aName, TEXT);
     }
 
     @Override
@@ -241,9 +247,26 @@ public class MM_IndistinctTentaclePrototypeMK2
     protected String costEU = "";
     private UUID ownerUUID;
 
-    public static final UITexture[] tMachineModeIcons = new UITexture[] {
-        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_COMPRESSING, GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_SEPARATOR,
-        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_PACKAGER, GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_BENDING };
+    public static final UITexture[] tMachineModeIcons = {
+        // #tr mode.0
+        // # Mode: Assembly Line
+        // #zh_CN 装配线模式
+        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_COMPRESSING,
+
+        // #tr mode.1
+        // # Mode: Component Assembly Line
+        // #zh_CN 部件装配线模式
+        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_SEPARATOR,
+
+        // #tr mode.2
+        // # Mode: Assembler
+        // #zh_CN 组装机模式
+        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_PACKAGER,
+
+        // #tr mode.3
+        // # Mode: Precise Assembler
+        // #zh_CN 精密组装机模式
+        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_BENDING };
 
     private static final Collection<ModularHatchTypes> supportedModularHatchTypes = ImmutableList.of(
         ModularHatchTypes.EXECUTION_CORE,
@@ -271,24 +294,8 @@ public class MM_IndistinctTentaclePrototypeMK2
     }
 
     @Override
-    public int totalMachineMode() {
-        /*
-         * 0 - Assembly Line
-         * 1 - Component
-         * 2 - Assembler
-         * 3 - Precise
-         */
-        return 4;
-    }
-
-    @Override
     public UITexture[] getMachineModeIcons() {
         return tMachineModeIcons;
-    }
-
-    @Override
-    public String getMachineModeName() {
-        return StatCollector.translateToLocal("tst.machine.IndistinctTentacle.mode." + machineMode);
     }
 
     @Override
@@ -403,12 +410,12 @@ public class MM_IndistinctTentaclePrototypeMK2
             String costEU = tag.getString("costEU");
             if (costEU != null && !costEU.isEmpty()) {
                 // spotless:off
-                // #tr tst.machine.IndistinctTentaclePrototypeMK2.waila.execution_core
+                // #tr waila.execution_core
                 // # This Execution Core
                 // #zh_CN 此执行核心
                 currentTip.add(
-                    EnumChatFormatting.AQUA + TSTUtils.tr("tst.machine.IndistinctTentaclePrototypeMK2.waila.execution_core")
-                        + TSTUtils.tr("tst.shared.waila.current_eu_consumption")
+                    EnumChatFormatting.AQUA + TEXT.tr("waila.execution_core")
+                        + TSTSharedLocalization.Waila.currentEuCost()
                         + EnumChatFormatting.RESET
                         + ": "
                         + EnumChatFormatting.GOLD
@@ -477,28 +484,27 @@ public class MM_IndistinctTentaclePrototypeMK2
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         if (tooltip == null) {
-            tooltip = new TSTMultiblockTooltipBuilder();
+            tooltip = TEXT.tooltip();
             // spotless:off
-            // #tr tst.machine.IndistinctTentaclePrototypeMK2.tooltip.machine_type
-            // # {\WHITE}Modularized Machine {\GRAY}- {\YELLOW}Assembly Line | Component Assembly Line | Assembler | Precise Assembler
-            // #zh_CN {\WHITE}模块化机械 {\GRAY}- {\YELLOW}巨型装配线 | 部件装配线 | 组装机 | 精密组装机
             tooltip
-                .addMachineType(
-                    TSTUtils.tr("tst.machine.IndistinctTentaclePrototypeMK2.tooltip.machine_type"))
-                // #tr tst.machine.IndistinctTentaclePrototypeMK2.tooltip.info.01
+                // #tr
+                // # {\WHITE}Modularized Machine {\GRAY}- {\YELLOW}Assembly Line | Component Assembly Line | Assembler | Precise Assembler
+                // #zh_CN {\WHITE}模块化机械 {\GRAY}- {\YELLOW}巨型装配线 | 部件装配线 | 组装机 | 精密组装机
+                .addMachineType()
+                // #tr
                 // # {\GOLD}{\BOLD}{\ITALIC}There is no evil, only ignorance.
                 // #zh_CN {\GOLD}{\BOLD}{\ITALIC}只有无知， 没有不满。
-                .addInfo(TSTUtils.tr("tst.machine.IndistinctTentaclePrototypeMK2.tooltip.info.01"))
+                .addInfo(1)
 
-                // #tr tst.machine.IndistinctTentaclePrototypeMK2.tooltip.info.02
+                // #tr
                 // # The advanced version of {\DARK_GRAY}{\BOLD}Indistinct Tentacle{\RESET}{\GRAY}.
                 // #zh_CN {\DARK_GRAY}{\BOLD}不可视之触{\RESET}{\GRAY}的升级版.
-                .addInfo(TSTUtils.tr("tst.machine.IndistinctTentaclePrototypeMK2.tooltip.info.02"))
+                .addInfo(2)
 
-                // #tr tst.machine.IndistinctTentaclePrototypeMK2.tooltip.info.03
+                // #tr
                 // # Directly use the energy from the wireless EU network, no energy hatch required.
                 // #zh_CN 直接使用无线EU网络中的能量, 无需能源仓.
-                .addInfo(TSTUtils.tr("tst.machine.IndistinctTentaclePrototypeMK2.tooltip.info.03"))
+                .addInfo(3)
                 .addInfo(TSTSharedLocalization.ModularizedMachine.InstallingModuleNearControllerImproveMachine)
                 .beginStructureBlock(SHAPE_MAIN)
                 .addStructureInfo(TSTSharedLocalization.ModularizedMachine.ModularizedMachineSystemDescription01)
@@ -507,10 +513,10 @@ public class MM_IndistinctTentaclePrototypeMK2
                 .addStructureInfo(TSTSharedLocalization.ModularizedMachine.PowerConsumptionControllerDescription)
                 .addStructureInfo(TSTSharedLocalization.ModularizedMachine.ExecutionCoreDescription)
 
-                // #tr tst.machine.IndistinctTentaclePrototypeMK2.tooltip.structure.01
+                // #tr
                 // # {\SPACE}{\SPACE}{\SPACE}{\SPACE}Only {\RED}Perfect Execution Core Module {\GRAY}can be installed.
                 // #zh_CN {\SPACE}{\SPACE}{\SPACE}{\SPACE}只可安装 {\RED}完美执行核心模块.
-                .addStructureInfo(TSTUtils.tr("tst.machine.IndistinctTentaclePrototypeMK2.tooltip.structure.01"))
+                .addStructureInfo(1)
                 .addStructureInfo(TSTSharedLocalization.ModularizedMachine.NotMultiplyInstallSameTypeModule)
                 .addStructureInfo(TSTSharedLocalization.General.Text_SeparatingLine)
 

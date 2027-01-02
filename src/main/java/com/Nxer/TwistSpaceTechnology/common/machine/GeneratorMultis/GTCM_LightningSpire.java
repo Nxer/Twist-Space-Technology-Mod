@@ -2,7 +2,6 @@ package com.Nxer.TwistSpaceTechnology.common.machine.GeneratorMultis;
 
 import static com.Nxer.TwistSpaceTechnology.common.machine.MiscHelper.LightningRod;
 import static com.Nxer.TwistSpaceTechnology.common.misc.CheckRecipeResults.CheckRecipeResults.NoLightningRods;
-import static com.Nxer.TwistSpaceTechnology.util.TSTUtils.tr;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTTooltipCredit.Role.AUTHOR;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTTooltipCredit.Role.MAINTAINER;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
@@ -46,11 +45,12 @@ import com.Nxer.TwistSpaceTechnology.common.machine.UI.MUI2.TST_Gui_LightningSpi
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.TST_GeneratorBase;
 import com.Nxer.TwistSpaceTechnology.common.misc.CheckRecipeResults.CheckRecipeResults;
 import com.Nxer.TwistSpaceTechnology.common.misc.MachineShutDownReasons.SimpleShutDownReasons;
-import com.Nxer.TwistSpaceTechnology.config.Config;
+import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
-import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineMessage;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
-import com.cleanroommc.modularui.drawable.UITexture;
 import com.gtnewhorizon.structurelib.alignment.constructable.IConstructable;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
@@ -84,14 +84,63 @@ import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
 public class GTCM_LightningSpire extends TST_GeneratorBase<GTCM_LightningSpire>
     implements IConstructable, ISurvivalConstructable {
 
+    // #tr name
+    // # Lightning Spire
+    // #zh_CN 闪电尖塔
+    public static final String MACHINE_ID = "LightningSpire";
+
+    public static final class Settings extends MachineSettings {
+
+        public Settings(ConfigReader reader) {
+            super(reader, MACHINE_ID);
+        }
+
+        public final boolean safePowerGeneration = bool(
+            "safePowerGeneration",
+            false,
+            "Generate power after processing completes | 加工完成后发电");
+    }
+
+    public enum Message implements MachineMessage {
+
+        // #tr
+        // # Enable lightning animation
+        // #zh_CN 启用闪电特效
+        ENABLE_LIGHTNING,
+
+        // #tr
+        // # Disable lightning animation
+        // #zh_CN 禁用闪电特效
+        DISABLE_LIGHTNING,
+
+        // #tr
+        // # Lightning animation switch
+        // #zh_CN 闪电动画特效开关
+        LIGHTNING_SWITCH,
+
+        // #tr
+        // # Output all the Lightning Rods stored in machine
+        // #zh_CN 输出机器内全部避雷针
+        OUTPUTTING_RODS,
+
+        // #tr
+        // # Lightning Rod :
+        // #zh_CN 避雷针数量:
+        LIGHTNING_ROD_AMOUNT
+    }
+
+    private static Settings settings() {
+        return TstConfig.machine(Settings.class);
+    }
+
     // region Class Constructor
-    public GTCM_LightningSpire(int id, String name, String nameRegional) {
-        super(id, name, nameRegional);
+    public GTCM_LightningSpire(int id) {
+        super(id, settings().text);
         registerTooltipCredits(AUTHOR, ID.SNOW_DREAM, MAINTAINER, ID.NXER);
     }
 
     public GTCM_LightningSpire(String name) {
-        super(name);
+        super(name, settings().text);
     }
 
     @Override
@@ -202,11 +251,6 @@ public class GTCM_LightningSpire extends TST_GeneratorBase<GTCM_LightningSpire>
 
     public int getRods() {
         return tRods;
-    }
-
-    @Override
-    public UITexture[] getMachineModeIcons() {
-        return new UITexture[0];
     }
 
     @Override
@@ -323,7 +367,7 @@ public class GTCM_LightningSpire extends TST_GeneratorBase<GTCM_LightningSpire>
                 }
             }
 
-            if (Config.MoreSafetyPowerGeneration_LightningSpire) {
+            if (settings().safePowerGeneration) {
                 powerGeneration = true;
             } else {
                 // add stored eu
@@ -435,15 +479,9 @@ public class GTCM_LightningSpire extends TST_GeneratorBase<GTCM_LightningSpire>
         float aX, float aY, float aZ, ItemStack aTool) {
         if (getBaseMetaTileEntity().isServerSide()) {
             enable_lightning = !enable_lightning;
-            // #tr tst.machine.LightningSpire.message.enable_lightning.true
-            // # Enable lightning animation
-            // #zh_CN 启用闪电特效
-
-            // #tr tst.machine.LightningSpire.message.enable_lightning.false
-            // # Disable lightning animation
-            // #zh_CN 禁用闪电特效
-            GTUtility
-                .sendChatTrans(aPlayer, tr("tst.machine.LightningSpire.message.enable_lightning." + enable_lightning));
+            GTUtility.sendChatTrans(
+                aPlayer,
+                (enable_lightning ? Message.ENABLE_LIGHTNING : Message.DISABLE_LIGHTNING).key());
             return true;
         }
         return false;
@@ -576,54 +614,59 @@ public class GTCM_LightningSpire extends TST_GeneratorBase<GTCM_LightningSpire>
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        final TSTMultiblockTooltipBuilder tt = new TSTMultiblockTooltipBuilder();
-        // spotless:off
-        // #tr tst.machine.LightningSpire.tooltip.machine_type
-        // # Multi Lightning Rod
-        // #zh_CN 多方块避雷针
-        tt.addMachineType(tr("tst.machine.LightningSpire.tooltip.machine_type"))
-            // #tr tst.machine.LightningSpire.tooltip.info.01
+        var cfg = settings();
+        return cfg.tooltip()
+            // spotless:off
+            // #tr
+            // # Multi Lightning Rod
+            // #zh_CN 多方块避雷针
+            .addMachineType()
+            // #tr
+            // # Controller block for the Lightning Spire
+            // #zh_CN 闪电尖塔的控制器方块
+            .addControllerInfo()
+            // #tr
             // # {\BLUE}"Thunder is God's cannon."
             // #zh_CN {\BLUE}“雷霆是上帝的大炮”
-            .addInfo(tr("tst.machine.LightningSpire.tooltip.info.01"))
-            // #tr tst.machine.LightningSpire.tooltip.info.02
+            .addInfo(1)
+            // #tr
             // # {\DARK_BLUE}"But now we will control the thunder."
             // #zh_CN {\DARK_BLUE}“但现在我们将掌控雷霆”
-            .addInfo(tr("tst.machine.LightningSpire.tooltip.info.02"))
+            .addInfo(2)
             .addSeparator()
-            // #tr tst.machine.LightningSpire.tooltip.info.03
+            // #tr
             // # {\AQUA}Maximum storage capacity of 512 lightning rods(I).
             // #zh_CN {\AQUA}最大存储512个避雷针（I）
-            .addInfo(tr("tst.machine.LightningSpire.tooltip.info.03"))
-            // #tr tst.machine.LightningSpire.tooltip.info.04
+            .addInfo(3)
+            // #tr
             // # {\AQUA}Each lightning rod produces 28 MEU per lightning strike and stores 280 MEU.
             // #zh_CN {\AQUA}每个避雷针每次雷击生产28MEU，并且存储280MEU
-            .addInfo(tr("tst.machine.LightningSpire.tooltip.info.04"))
-            // #tr tst.machine.LightningSpire.tooltip.info.05
+            .addInfo(4)
+            // #tr
             // # {\AQUA}Ignoring thunderstorm weather for power generation.
             // #zh_CN {\AQUA}无视雷雨天气发电
-            .addInfo(tr("tst.machine.LightningSpire.tooltip.info.05"))
-            // #tr tst.machine.LightningSpire.tooltip.info.06
+            .addInfo(5)
+            // #tr
             // # {\AQUA}Consume 128mb cruotheum and 72mb*the number of lightning rods of molten iron ever lightning
             // #zh_CN {\AQUA}每次雷击均会消耗128mb的极寒之凛冰以及72mb*避雷针数量的熔融铁
-            .addInfo(tr("tst.machine.LightningSpire.tooltip.info.06"))
-            // #tr tst.machine.LightningSpire.tooltip.info.07
+            .addInfo(6)
+            // #tr
             // # {\AQUA}Quantitative input is required, too much or too little can lead to power generation failure
             // #zh_CN {\AQUA}需要定量输入,过多过少均会导致发电失败
-            .addInfo(tr("tst.machine.LightningSpire.tooltip.info.07"))
+            .addInfo(7)
             .addSeparator()
-            // #tr tst.machine.LightningSpire.tooltip.info.10
+            // #tr
             // # {\UNDERLINE}Before dismantling the machine, please output the lightning rod first!
             // #zh_CN {\UNDERLINE}拆除机器前请先输出避雷针
-            .addInfo(tr("tst.machine.LightningSpire.tooltip.info.10"))
-            // #tr tst.machine.LightningSpire.tooltip.info.11
+            .addInfo(8)
+            // #tr
             // # {\UNDERLINE}Otherwise all internal lightning rods will be lost!
             // #zh_CN {\UNDERLINE}否则会丢失所有内部避雷针！
-            .addInfo(tr("tst.machine.LightningSpire.tooltip.info.11"))
-            // #tr tst.machine.LightningSpire.tooltip.info.12
+            .addInfo(9)
+            // #tr
             // # Use a wire cutter to enable/disable lightning animation.
             // #zh_CN 使用剪线钳开启/关闭闪电特效
-            .addInfo(tr("tst.machine.LightningSpire.tooltip.info.12"))
+            .addInfo(10)
             .beginStructureBlock(shapeMain)
             .addInputHatch(TSTSharedLocalization.Structure.textUseBlueprint)
             .addInputBus(TSTSharedLocalization.Structure.textUseBlueprint)
@@ -631,7 +674,6 @@ public class GTCM_LightningSpire extends TST_GeneratorBase<GTCM_LightningSpire>
             .addDynamoHatch(TSTSharedLocalization.Structure.textUseBlueprint)
             .toolTipFinisher();
         // spotless:on
-        return tt;
     }
 
     // endregion

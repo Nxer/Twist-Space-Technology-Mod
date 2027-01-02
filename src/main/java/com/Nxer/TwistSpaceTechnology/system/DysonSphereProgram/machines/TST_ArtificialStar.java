@@ -2,16 +2,14 @@ package com.Nxer.TwistSpaceTechnology.system.DysonSphereProgram.machines;
 
 import static com.Nxer.TwistSpaceTechnology.common.GTCMItemList.StellarConstructionFrameMaterial;
 import static com.Nxer.TwistSpaceTechnology.common.misc.StructureErrorDefs.SimpleStructureErrors.tiered_structure_issue;
-import static com.Nxer.TwistSpaceTechnology.system.DysonSphereProgram.logic.DSP_Values.EnableRenderDefaultArtificialStar;
-import static com.Nxer.TwistSpaceTechnology.system.DysonSphereProgram.logic.DSP_Values.secondsOfArtificialStarProgressCycleTime;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.DysonSphere.DSPName;
-import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.DysonSphere.Tooltip_DSPInfo_00;
-import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.DysonSphere.Tooltip_DSPInfo_01;
-import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.DysonSphere.Tooltip_DSPInfo_02;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.DysonSphere.Tooltip_DSPInfo_03;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.DysonSphere.Tooltip_DSPInfo_04;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.DysonSphere.Tooltip_DSPInfo_05;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.DysonSphere.Tooltip_DSPInfo_06;
+import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.DysonSphere.solarSailPower;
+import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.DysonSphere.solarSailReserve;
+import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.DysonSphere.solarSailsPerNode;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.MachineTooltip.Tooltip_Details;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.MachineTooltip.Tooltip_DoNotNeedMaintenance;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.Structure.textUseBlueprint;
@@ -27,6 +25,7 @@ import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_DTPF_ON;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FUSION1_GLOW;
 import static gregtech.api.enums.Textures.BlockIcons.casingTexturePages;
 import static gregtech.common.misc.WirelessNetworkManager.addEUToGlobalEnergyMap;
+import static net.minecraftforge.common.util.Constants.NBT.TAG_BYTE_ARRAY;
 import static tectech.thing.casing.TTCasingsContainer.SpacetimeCompressionFieldGenerators;
 import static tectech.thing.casing.TTCasingsContainer.StabilisationFieldGenerators;
 import static tectech.thing.casing.TTCasingsContainer.TimeAccelerationFieldGenerator;
@@ -59,13 +58,15 @@ import com.Nxer.TwistSpaceTechnology.common.init.TstBlocks;
 import com.Nxer.TwistSpaceTechnology.common.machine.MachineTexture.TSTControllerTextures;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_MultiMachineBase;
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.GTCMRecipe;
-import com.Nxer.TwistSpaceTechnology.config.Config;
+import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.config.machine.DysonSphereMachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.rewrites.TST_ItemID;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
 import com.Nxer.TwistSpaceTechnology.util.text.Style;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
-import com.cleanroommc.modularui.drawable.UITexture;
+import com.github.bsideup.jabel.Desugar;
 import com.google.common.collect.ImmutableList;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
@@ -92,14 +93,54 @@ import tectech.thing.casing.TTCasingsContainer;
 @SkipGenerateDescription
 public class TST_ArtificialStar extends GTCM_MultiMachineBase<TST_ArtificialStar> {
 
+    // #tr name
+    // # Artificial Star
+    // #zh_CN 人造恒星
+    public static final String MACHINE_ID = "ArtificialStar";
+
+    public static final class Settings extends DysonSphereMachineSettings {
+
+        public Settings(ConfigReader reader) {
+            super(reader, MACHINE_ID);
+        }
+
+        public final boolean renderByDefault = bool(
+            "renderByDefault",
+            true,
+            "Render newly placed stars | 新放置的人造恒星默认开启渲染");
+        public final int cycleTicks = secondsAsTicks("cycleSeconds", 6.4, "Generation cycle | 发电周期");
+
+        {
+            section("Fuel energy | 燃料发电量 (x 2147483647 EU)");
+        }
+
+        public final int antimatterEnergy = integer("antimatterEnergy", 3, 1, Integer.MAX_VALUE, "Antimatter | 反物质");
+        public final int antimatterFuelRodEnergy = integer(
+            "antimatterFuelRodEnergy",
+            1024,
+            1,
+            Integer.MAX_VALUE,
+            "Antimatter fuel rod | 反物质燃料棒");
+        public final int strangeFuelRodEnergy = integer(
+            "strangeFuelRodEnergy",
+            32768,
+            1,
+            Integer.MAX_VALUE,
+            "Strange annihilation fuel rod | 奇异湮灭燃料棒");
+    }
+
+    private static Settings settings() {
+        return TstConfig.machine(Settings.class);
+    }
+
     // region Class Constructor
-    public TST_ArtificialStar(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public TST_ArtificialStar(int id) {
+        super(id, settings().text);
         registerTooltipCredits(ID.NXER);
     }
 
     public TST_ArtificialStar(String aName) {
-        super(aName);
+        super(aName, settings().text);
     }
 
     @Override
@@ -289,9 +330,6 @@ public class TST_ArtificialStar extends GTCM_MultiMachineBase<TST_ArtificialStar
     protected static TST_ItemID Antimatter;
     protected static TST_ItemID AntimatterFuelRod;
     protected static TST_ItemID StrangeAnnihilationFuelRod;
-    protected static long MaxOfAntimatter;
-    protected static long MaxOfAntimatterFuelRod;
-    protected static long MaxOfStrangeAnnihilationFuelRod;
     private String ownerName;
     private UUID ownerUUID;
     private long storageEU = 0;
@@ -301,20 +339,15 @@ public class TST_ArtificialStar extends GTCM_MultiMachineBase<TST_ArtificialStar
     private double outputMultiplier = 1;
     private short recoveryChance = 0;
     private byte rewardContinuous = 0;
-    private long currentOutputEU = 0;
+    private FuelEnergy fuelEnergy = FuelEnergy.EMPTY;
     private final DecimalFormat decimalFormat = new DecimalFormat("#.0");
     private final DecimalFormat scientificFormat = new DecimalFormat("0.#E0");
     private boolean isRendering = false;
-    private byte enableRender = EnableRenderDefaultArtificialStar;
+    private byte enableRender = (byte) (settings().renderByDefault ? 1 : 0);
 
     @Override
     public RecipeMap<?> getRecipeMap() {
         return GTCMRecipe.ArtificialStarGeneratingRecipeMap;
-    }
-
-    @Override
-    public UITexture[] getMachineModeIcons() {
-        return new UITexture[0];
     }
 
     @Override
@@ -365,18 +398,18 @@ public class TST_ArtificialStar extends GTCM_MultiMachineBase<TST_ArtificialStar
         // consume fuel and generate EU
         boolean flag = false;
         long recoveryAmount = 0;
-        // * Integer.MAX_VALUE
-        currentOutputEU = 0;
+        var cfg = settings();
+        fuelEnergy = FuelEnergy.EMPTY;
         for (ItemStack items : getStoredInputs()) {
             if (Antimatter.equalItemStack(items)) {
-                currentOutputEU += MaxOfAntimatter * items.stackSize;
+                fuelEnergy = fuelEnergy.add(cfg.antimatterEnergy, items.stackSize);
                 flag = true;
             } else if (AntimatterFuelRod.equalItemStack(items)) {
-                currentOutputEU += MaxOfAntimatterFuelRod * items.stackSize;
+                fuelEnergy = fuelEnergy.add(cfg.antimatterFuelRodEnergy, items.stackSize);
                 recoveryAmount += items.stackSize;
                 flag = true;
             } else if (StrangeAnnihilationFuelRod.equalItemStack(items)) {
-                currentOutputEU += MaxOfStrangeAnnihilationFuelRod * items.stackSize;
+                fuelEnergy = fuelEnergy.add(cfg.strangeFuelRodEnergy, items.stackSize);
                 recoveryAmount += items.stackSize;
                 flag = true;
             }
@@ -401,15 +434,13 @@ public class TST_ArtificialStar extends GTCM_MultiMachineBase<TST_ArtificialStar
         }
 
         // add EU to the wireless EU net
-        BigInteger eu = BigInteger
-            .valueOf((long) (currentOutputEU * outputMultiplier * ((rewardContinuous + 100d) / 100d)))
-            .multiply(TSTUtils.INTEGER_MAX_VALUE);
+        BigInteger eu = fuelEnergy.generate(outputMultiplier, rewardContinuous);
         if (!addEUToGlobalEnergyMap(ownerUUID, eu)) {
             return CheckRecipeResultRegistry.INTERNAL_ERROR;
         }
 
         // set progress time with cfg
-        mMaxProgresstime = (int) (20 * secondsOfArtificialStarProgressCycleTime);
+        mMaxProgresstime = cfg.cycleTicks;
         // chance to recover FrameMaterial
         if (recoveryChance == 1000) {
             if (recoveryAmount > 0) {
@@ -432,13 +463,42 @@ public class TST_ArtificialStar extends GTCM_MultiMachineBase<TST_ArtificialStar
         return CheckRecipeResultRegistry.GENERATING;
     }
 
+    @Desugar
+    record FuelEnergy(BigInteger units) {
+
+        static final FuelEnergy EMPTY = new FuelEnergy(BigInteger.ZERO);
+        private static final String KEY = "currentOutputEU";
+
+        FuelEnergy add(int energyPerItem, int count) {
+            return new FuelEnergy(units.add(BigInteger.valueOf((long) energyPerItem * count)));
+        }
+
+        BigInteger generate(double multiplier, int reward) {
+            // Keep the existing rounding before converting whole units to EU.
+            double scaled = units.doubleValue() * multiplier * ((reward + 100d) / 100d);
+            BigInteger whole = scaled < Long.MAX_VALUE ? BigInteger.valueOf((long) scaled)
+                : new BigDecimal(units).multiply(BigDecimal.valueOf(multiplier))
+                    .multiply(BigDecimal.valueOf(100L + reward, 2))
+                    .toBigInteger();
+            return whole.multiply(BigInteger.valueOf(Integer.MAX_VALUE));
+        }
+
+        void write(NBTTagCompound tag) {
+            if (units.bitLength() <= 63) tag.setLong(KEY, units.longValue());
+            else tag.setByteArray(KEY, units.toByteArray());
+        }
+
+        static FuelEnergy read(NBTTagCompound tag) {
+            if (!tag.hasKey(KEY, TAG_BYTE_ARRAY)) return new FuelEnergy(BigInteger.valueOf(tag.getLong(KEY)));
+            byte[] bytes = tag.getByteArray(KEY);
+            return bytes.length == 0 ? EMPTY : new FuelEnergy(new BigInteger(bytes));
+        }
+    }
+
     public static void initStatics() {
         Antimatter = TST_ItemID.createNoNBT(GTCMItemList.Antimatter.get(1));
         AntimatterFuelRod = TST_ItemID.createNoNBT(GTCMItemList.AntimatterFuelRod.get(1));
         StrangeAnnihilationFuelRod = TST_ItemID.createNoNBT(GTCMItemList.StrangeAnnihilationFuelRod.get(1));
-        MaxOfAntimatter = Config.EUEveryAntimatter / Integer.MAX_VALUE;
-        MaxOfAntimatterFuelRod = Config.EUEveryAntimatterFuelRod / Integer.MAX_VALUE;
-        MaxOfStrangeAnnihilationFuelRod = Config.EUEveryStrangeAnnihilationFuelRod / Integer.MAX_VALUE;
     }
 
     @Override
@@ -447,6 +507,9 @@ public class TST_ArtificialStar extends GTCM_MultiMachineBase<TST_ArtificialStar
         super.getWailaBody(itemStack, currentTip, accessor, config);
         final NBTTagCompound tag = accessor.getNBTData();
         if (tag.getBoolean("isActive")) {
+            int cycleTicks = tag.getInteger("cycleTicks");
+            if (cycleTicks < 1) cycleTicks = settings().cycleTicks;
+            BigInteger units = FuelEnergy.read(tag).units;
             currentTip.add(EnumChatFormatting.AQUA +
             // #tr tst.machine.ArtificialStar.waila.current_generation
             // # Current Generating:
@@ -454,7 +517,7 @@ public class TST_ArtificialStar extends GTCM_MultiMachineBase<TST_ArtificialStar
                 TSTUtils.tr("tst.machine.ArtificialStar.waila.current_generation")
                 + " "
                 + EnumChatFormatting.GOLD
-                + String.format("%,d", tag.getLong("currentOutputEU"))
+                + String.format("%,d", units)
                 + EnumChatFormatting.RED
                 + " * "
                 + decimalFormat.format(tag.getDouble("outputMultiplier"))
@@ -462,14 +525,13 @@ public class TST_ArtificialStar extends GTCM_MultiMachineBase<TST_ArtificialStar
                 + " * 2,147,483,647"
                 + EnumChatFormatting.RESET
                 + " EU / "
-                + secondsOfArtificialStarProgressCycleTime
+                + cycleTicks / 20d
                 + " s");
 
-            BigDecimal currentEuOutput = BigDecimal.valueOf(tag.getLong("currentOutputEU"))
+            BigDecimal currentEuOutput = new BigDecimal(units)
                 .multiply(BigDecimal.valueOf(tag.getDouble("outputMultiplier")))
                 .multiply(BigDecimal.valueOf(2147483647))
-                .divide(BigDecimal.valueOf(secondsOfArtificialStarProgressCycleTime), RoundingMode.DOWN)
-                .divide(BigDecimal.valueOf(20), RoundingMode.DOWN);
+                .divide(BigDecimal.valueOf(cycleTicks), RoundingMode.DOWN);
 
             String currentEuOutputScientificFormat = scientificFormat.format(currentEuOutput);
             currentTip.add(
@@ -489,7 +551,8 @@ public class TST_ArtificialStar extends GTCM_MultiMachineBase<TST_ArtificialStar
         final IGregTechTileEntity tileEntity = getBaseMetaTileEntity();
         if (tileEntity != null) {
             if (tileEntity.isActive()) {
-                tag.setLong("currentOutputEU", currentOutputEU);
+                fuelEnergy.write(tag);
+                tag.setInteger("cycleTicks", mMaxProgresstime);
                 tag.setDouble("outputMultiplier", (outputMultiplier * (rewardContinuous + 100) / 100));
             }
         }
@@ -662,7 +725,7 @@ public class TST_ArtificialStar extends GTCM_MultiMachineBase<TST_ArtificialStar
          * This wouldn't work since there are no Network System. Todo: Add a message to SERVER.
          * if (getBaseMetaTileEntity().getWorld()
          * .getTileEntity((int) (x + xOffset), (int) (y + yOffset), (int) (z + zOffset)) instanceof TileStar star)
-         * star.size = Math.min(currentOutputEU, 1024) / 204.8;
+         * star.size = Math.min(fuelEnergy.units.doubleValue(), 1024) / 204.8;
          */
     }
 
@@ -696,7 +759,7 @@ public class TST_ArtificialStar extends GTCM_MultiMachineBase<TST_ArtificialStar
         aNBT.setInteger("tierStabilisationField", tierStabilisationField);
         aNBT.setDouble("outputMultiplier", outputMultiplier);
         aNBT.setByte("rewardContinuous", rewardContinuous);
-        aNBT.setLong("currentOutputEU", currentOutputEU);
+        fuelEnergy.write(aNBT);
         aNBT.setBoolean("isRendering", isRendering);
         aNBT.setByte("enableRender", enableRender);
     }
@@ -710,7 +773,7 @@ public class TST_ArtificialStar extends GTCM_MultiMachineBase<TST_ArtificialStar
         tierStabilisationField = aNBT.getInteger("tierStabilisationField");
         outputMultiplier = aNBT.getDouble("outputMultiplier");
         rewardContinuous = aNBT.getByte("rewardContinuous");
-        currentOutputEU = aNBT.getLong("currentOutputEU");
+        fuelEnergy = FuelEnergy.read(aNBT);
         isRendering = aNBT.getBoolean("isRendering");
         enableRender = aNBT.getByte("enableRender");
     }
@@ -739,85 +802,86 @@ public class TST_ArtificialStar extends GTCM_MultiMachineBase<TST_ArtificialStar
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        final TSTMultiblockTooltipBuilder tt = new TSTMultiblockTooltipBuilder();
+        var cfg = settings();
+        final TSTMultiblockTooltipBuilder tt = cfg.tooltip();
         // spotless:off
-        // #tr tst.machine.ArtificialStar.tooltip.machine_type
+        // #tr
         // # Dyson Sphere Program: Annihilation Generator
         // #zh_CN 戴森球计划: 湮灭发电机
-        tt.addMachineType(TSTUtils.tr("tst.machine.ArtificialStar.tooltip.machine_type"))
-            // #tr tst.machine.ArtificialStar.tooltip.controller
+        tt.addMachineType()
+            // #tr
             // # Controller block for the Artificial Star
             // #zh_CN 人造恒星的控制器方块
-            .addInfo(TSTUtils.tr("tst.machine.ArtificialStar.tooltip.controller"))
-            // #tr tst.machine.ArtificialStar.tooltip.info.01
+            .addControllerInfo()
+            // #tr
             // # {\LIGHT_PURPLE}{\BOLD}All you need to do is to let the proton and antiproton beams
             // #zh_CN {\LIGHT_PURPLE}{\BOLD}你只需要让正反质子束从两端静静地穿
-            .addInfo(TSTUtils.tr("tst.machine.ArtificialStar.tooltip.info.01"))
-            // #tr tst.machine.ArtificialStar.tooltip.info.02
+            .addInfo(1)
+            // #tr
             // # {\LIGHT_PURPLE}{\BOLD} pass silently from both ends into the annihilation constrainer. Easy peasy!
             // #zh_CN {\LIGHT_PURPLE}{\BOLD} 过磁场进入约束球就可以了, 轻松愉快!
-            .addInfo(TSTUtils.tr("tst.machine.ArtificialStar.tooltip.info.02"))
-            // #tr tst.machine.ArtificialStar.tooltip.info.03
+            .addInfo(2)
+            // #tr
             // # It owes its simple shape to the elegance of the theory.
             // #zh_CN 它简单的外形归功于理论的优雅.
-            .addInfo(TSTUtils.tr("tst.machine.ArtificialStar.tooltip.info.03"))
-            // #tr tst.machine.ArtificialStar.tooltip.info.04
+            .addInfo(3)
+            // #tr
             // # Actual output power is affected by {\GOLD}3{\GRAY} types tiered block.
             // #zh_CN 实际产生能量受三种等级方块影响.
-            .addInfo(TSTUtils.tr("tst.machine.ArtificialStar.tooltip.info.04"))
-            // #tr tst.machine.ArtificialStar.tooltip.info.05
+            .addInfo(4)
+            // #tr
             // # At the same time, higher tier increase the probability of recovering materials.
             // #zh_CN 同时, 更高等级会提高回收原料的概率.
-            .addInfo(TSTUtils.tr("tst.machine.ArtificialStar.tooltip.info.05"))
-            // #tr tst.machine.ArtificialStar.tooltip.info.06
+            .addInfo(5)
+            // #tr
             // # Continuous operation improves power generation.
             // #zh_CN 保持连续运行也会提高能量输出.
-            .addInfo(TSTUtils.tr("tst.machine.ArtificialStar.tooltip.info.06"))
-            // #tr tst.machine.ArtificialStar.tooltip.info.07
+            .addInfo(6)
+            // #tr
             // # Only and must install {\GOLD}1{\GRAY} input bus.
             // #zh_CN 只允许且必须安装一个输入总线.
-            .addInfo(TSTUtils.tr("tst.machine.ArtificialStar.tooltip.info.07"))
-            // #tr tst.machine.ArtificialStar.tooltip.info.08
+            .addInfo(7)
+            // #tr
             // # Energy will output to Wireless EU Net directly.
             // #zh_CN 能量将直接输出到无线EU网络.
-            .addInfo(TSTUtils.tr("tst.machine.ArtificialStar.tooltip.info.08"))
-            // #tr tst.machine.ArtificialStar.tooltip.info.09
+            .addInfo(8)
+            // #tr
             // # Use screwdriver to enable/disable animations.
             // #zh_CN 使用螺丝刀开启/关闭动画特效.
-            .addInfo(TSTUtils.tr("tst.machine.ArtificialStar.tooltip.info.09"))
+            .addInfo(9)
             .beginStructureBlock(shapeMain)
             .addStructureInfo(Tooltip_Details)
-            // #tr tst.machine.ArtificialStar.tooltip.structure.01
+            // #tr
             // # Output multiplier = tTime^0.25 * tDim^0.25 * 1.588186^(tStabilisation - 2)
             // #zh_CN 输出系数 = 时间场等级^0.25 * 空间场等级^0.25 * 1.588186^(稳定场等级 - 2)
-            .addStructureInfo(TSTUtils.tr("tst.machine.ArtificialStar.tooltip.structure.01"))
-            // #tr tst.machine.ArtificialStar.tooltip.structure.02
+            .addStructureInfo(1)
+            // #tr
             // # Actual Generating EU = recipe value * output multiplier * Rewards for continuous operation
             // #zh_CN 实际输出EU = 配方数值 * 输出系数 * 连续运行奖励系数
-            .addStructureInfo(TSTUtils.tr("tst.machine.ArtificialStar.tooltip.structure.02"))
-            // #tr tst.machine.ArtificialStar.tooltip.structure.03
+            .addStructureInfo(2)
+            // #tr
             // # Recovering probability = tTime * tDim * tStabilisation / 1000
             // #zh_CN 原料回收概率 = 时间场等级 * 空间场等级 * 稳定场等级 / 1000
-            .addStructureInfo(TSTUtils.tr("tst.machine.ArtificialStar.tooltip.structure.03"))
-            // #tr tst.machine.ArtificialStar.tooltip.structure.04
-            // # Input fuels will be consumed at once, process 6.4s (default), and output the corresponding EU.
-            // #zh_CN 输入的燃料将会一次性消耗掉, 然后运行 6.4s (默认), 并输出对应数值的 EU.
-            .addStructureInfo(TSTUtils.tr("tst.machine.ArtificialStar.tooltip.structure.04"))
-            // #tr tst.machine.ArtificialStar.tooltip.structure.05
+            .addStructureInfo(3)
+            // #tr
+            // # Consumes all fuel at the start of each %s s cycle.
+            // #zh_CN 每轮发电耗时 %s 秒, 开始时一次性消耗全部燃料.
+            .addStructureInfo(4, cfg.cycleTicks / 20d)
+            // #tr
             // # Rewards multiplier 1% increase per run when continuous operation.
             // #zh_CN 在连续运行时, 每次运行连续运行奖励系数提高 1% .
-            .addStructureInfo(TSTUtils.tr("tst.machine.ArtificialStar.tooltip.structure.05"))
-            // #tr tst.machine.ArtificialStar.tooltip.structure.06
+            .addStructureInfo(5)
+            // #tr
             // # Maximum is 150%, Minimum is 100% when uncontinuous.
             // #zh_CN 连续运行奖励系数最大值 150% , 中断后降到 100% .
-            .addStructureInfo(TSTUtils.tr("tst.machine.ArtificialStar.tooltip.structure.06"))
+            .addStructureInfo(6)
           .addStructureInfo(EnumChatFormatting.GOLD+"-----------------------------------------")
           .addStructureInfo(DSPName + ":")
           .addStructureInfo(TSTUtils.tr("tst.machine.DSPLauncher.tooltip.launch.01"))
           .addStructureInfo(TSTUtils.tr("tst.machine.DSPLauncher.tooltip.launch.02"))
-          .addStructureInfo(Tooltip_DSPInfo_00)
-          .addStructureInfo(Tooltip_DSPInfo_01)
-          .addStructureInfo(Tooltip_DSPInfo_02)
+          .addStructureInfo(solarSailPower())
+          .addStructureInfo(solarSailsPerNode())
+          .addStructureInfo(solarSailReserve())
           .addStructureInfo(Tooltip_DSPInfo_03)
           .addStructureInfo(Tooltip_DSPInfo_04)
           .addStructureInfo(Tooltip_DSPInfo_05)

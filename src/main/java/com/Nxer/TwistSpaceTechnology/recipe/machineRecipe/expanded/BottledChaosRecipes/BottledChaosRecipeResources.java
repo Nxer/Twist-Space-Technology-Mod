@@ -21,7 +21,7 @@ import net.minecraftforge.fluids.FluidStack;
 import com.Nxer.TwistSpaceTechnology.common.api.ModItemHandler.ModItem;
 import com.Nxer.TwistSpaceTechnology.common.material.MaterialsTST;
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.GTCMRecipe;
-import com.Nxer.TwistSpaceTechnology.config.Config;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 import com.Nxer.TwistSpaceTechnology.util.recipes.RecipeMaterialUtils;
 import com.Nxer.TwistSpaceTechnology.util.rewrites.TST_ItemID;
 import com.github.bsideup.jabel.Desugar;
@@ -71,6 +71,7 @@ public final class BottledChaosRecipeResources {
         private static final boolean HAS_HONEYCOMBS = Mods.Forestry.isModLoaded() && GTBees.combs != null;
         private static final boolean HAS_NETHERITE = Mods.EtFuturumRequiem.isModLoaded();
         private static final boolean HAS_ETERNITY = Mods.EternalSingularity.isModLoaded();
+        private static final boolean CYCLE_RECIPES = TstConfig.recipes().bottledChaos.cycleRecipes;
         public static final String TAGS_NBT_KEY = "bottledChaosTags";
         public static final String OCCUPIED_WEIGHT_NBT_KEY = "bottledChaosOccupiedWeight";
 
@@ -145,11 +146,11 @@ public final class BottledChaosRecipeResources {
             new TagDefinition("fusion", true, "fusion", BottledChaosRecipePage.FUSION),
             // Main-page routes always follow the dedicated families.
             new TagDefinition("honeycomb", HAS_HONEYCOMBS, "honeycomb", BottledChaosRecipePage.DEFAULT),
-            new TagDefinition("crystal_cycle", Config.BottledChaosCycleRecipes, "crystal_cycle", BottledChaosRecipePage.DEFAULT),
-            new TagDefinition("cerium_lutetium_garnet", Config.BottledChaosCycleRecipes, "cerium_lutetium_garnet", BottledChaosRecipePage.DEFAULT),
-            new TagDefinition("tesseract", Config.BottledChaosCycleRecipes, "tesseract", BottledChaosRecipePage.DEFAULT),
-            new TagDefinition("eternity", HAS_ETERNITY && Config.BottledChaosCycleRecipes, "eternity", BottledChaosRecipePage.DEFAULT),
-            new TagDefinition("phonon_medium", Config.BottledChaosCycleRecipes, "phonon_medium", BottledChaosRecipePage.DEFAULT),
+            new TagDefinition("crystal_cycle", CYCLE_RECIPES, "crystal_cycle", BottledChaosRecipePage.DEFAULT),
+            new TagDefinition("cerium_lutetium_garnet", CYCLE_RECIPES, "cerium_lutetium_garnet", BottledChaosRecipePage.DEFAULT),
+            new TagDefinition("tesseract", CYCLE_RECIPES, "tesseract", BottledChaosRecipePage.DEFAULT),
+            new TagDefinition("eternity", HAS_ETERNITY && CYCLE_RECIPES, "eternity", BottledChaosRecipePage.DEFAULT),
+            new TagDefinition("phonon_medium", CYCLE_RECIPES, "phonon_medium", BottledChaosRecipePage.DEFAULT),
             new TagDefinition("magmatter", true, "magmatter", BottledChaosRecipePage.DEFAULT),
             new TagDefinition("quark_gluon_plasma", true, "quark_gluon_plasma", BottledChaosRecipePage.DEFAULT)
         };
@@ -350,7 +351,7 @@ public final class BottledChaosRecipeResources {
             register("xenoxene", Xenoxene, RawRadox);
             register("purified_water_7", recipeItemId(Materials.Grade7PurifiedWater.getCells(1)), recipeItemId(Materials.Grade7PurifiedWater.getCells(1)));
             register("purified_water_8", recipeItemId(Materials.Grade8PurifiedWater.getCells(1)), recipeItemId(Materials.Grade8PurifiedWater.getCells(1)));
-            if (Config.BottledChaosCycleRecipes) {
+            if (TstConfig.recipes().bottledChaos.cycleRecipes) {
                 register("crystal_cycle", RawCrystalChip, RawCrystalChip);
                 register("cerium_lutetium_garnet", CeriumLutetiumAluminiumOxygenBlendDust, ExquisiteCeriumLutetiumAluminiumGarnet);
                 register("tesseract", Materials.ExcitedDTRC.getFluid(1).getFluid(), recipeItemId(ItemList.Tesseract.get(1)));

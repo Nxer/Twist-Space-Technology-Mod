@@ -1,8 +1,5 @@
 package com.Nxer.TwistSpaceTechnology.common.machine;
 
-import static com.Nxer.TwistSpaceTechnology.config.Config.Parallel_PerPiece_Silksong;
-import static com.Nxer.TwistSpaceTechnology.config.Config.SpeedBonus_MultiplyPerVoltageTier_Silksong;
-import static com.Nxer.TwistSpaceTechnology.config.Config.SpeedMultiplier_CoilTier_Silksong;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.transpose;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.withChannel;
@@ -28,11 +25,13 @@ import net.minecraftforge.common.util.ForgeDirection;
 
 import com.Nxer.TwistSpaceTechnology.common.machine.MachineTexture.TSTControllerTextures;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.WirelessEnergyMultiMachineBase;
+import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
-import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
-import com.cleanroommc.modularui.drawable.UITexture;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
@@ -57,14 +56,34 @@ import gregtech.common.blocks.BlockCasings8;
 @SkipGenerateDescription
 public class GT_TileEntity_Silksong extends WirelessEnergyMultiMachineBase<GT_TileEntity_Silksong> {
 
+    // #tr name
+    // # Silksong
+    // #zh_CN 丝之歌
+    public static final String MACHINE_ID = "Silksong";
+
+    public static final class Settings extends MachineSettings {
+
+        public Settings(ConfigReader reader) {
+            super(reader, MACHINE_ID);
+        }
+
+        public final int parallelPerPiece = parallelPerPiece(32, 65536);
+        public final float speedPerCoilTier = speedPerCoilTier(1f);
+        public final float speedPerVoltageTier = speedPerVoltageTier(1f / 0.85f);
+    }
+
+    private static Settings settings() {
+        return TstConfig.machine(Settings.class);
+    }
+
     // region Class Constructor
-    public GT_TileEntity_Silksong(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public GT_TileEntity_Silksong(int id) {
+        super(id, settings().text);
         registerTooltipCredits(ID.NXER);
     }
 
     public GT_TileEntity_Silksong(String aName) {
-        super(aName);
+        super(aName, settings().text);
     }
 
     @Override
@@ -257,12 +276,10 @@ public class GT_TileEntity_Silksong extends WirelessEnergyMultiMachineBase<GT_Ti
             return;
         }
 
-        // parallel = piece * coilTier * 32
-        maxParallel = (int) Math.min((long) piece * getCoilTier() * Parallel_PerPiece_Silksong, Integer.MAX_VALUE);
+        maxParallel = (int) Math.min((long) piece * getCoilTier() * settings().parallelPerPiece, Integer.MAX_VALUE);
 
-        // speed bonus = 0.85^voltageTier / (coilTier * 1)
-        speedBonus = (float) (Math.pow(SpeedBonus_MultiplyPerVoltageTier_Silksong, getTotalPowerTier())
-            / (getCoilTier() * SpeedMultiplier_CoilTier_Silksong));
+        speedBonus = (float) (Math.pow(1f / settings().speedPerVoltageTier, getTotalPowerTier())
+            / (getCoilTier() * settings().speedPerCoilTier));
 
         // allow machine use perfect overclock when piece reach 94, and enter wireless mode if no energy hatch
         if (piece >= 94) {
@@ -283,11 +300,6 @@ public class GT_TileEntity_Silksong extends WirelessEnergyMultiMachineBase<GT_Ti
     @Override
     public RecipeMap<?> getRecipeMap() {
         return RecipeMaps.wiremillRecipes;
-    }
-
-    @Override
-    public UITexture[] getMachineModeIcons() {
-        return new UITexture[0];
     }
 
     @Override
@@ -379,49 +391,49 @@ public class GT_TileEntity_Silksong extends WirelessEnergyMultiMachineBase<GT_Ti
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        final TSTMultiblockTooltipBuilder tt = new TSTMultiblockTooltipBuilder();
-        // spotless:off
-        // #tr tst.machine.Silksong.tooltip.machine_type
-        // # Wiremill
-        // #zh_CN 线材轧机
-        tt.addMachineType(TSTUtils.tr("tst.machine.Silksong.tooltip.machine_type"))
-            // #tr tst.machine.Silksong.tooltip.info.01
+        var cfg = settings();
+        return cfg.tooltip()
+            // spotless:off
+            // #tr
+            // # Wiremill
+            // #zh_CN 线材轧机
+            .addMachineType()
+            // #tr
             // # Controller block for the Silksong
             // #zh_CN 丝之歌的控制器方块
-            .addInfo(TSTUtils.tr("tst.machine.Silksong.tooltip.info.01"))
-            // #tr tst.machine.Silksong.tooltip.info.02
+            .addControllerInfo()
+            // #tr
             // # {\WHITE}Maybe dreams aren't such a good thing ......
             // #zh_CN {\WHITE}也许梦想并不是那么好的东西 ......
-            .addInfo(TSTUtils.tr("tst.machine.Silksong.tooltip.info.02"))
-            // #tr tst.machine.Silksong.tooltip.info.03
+            .addInfo(1)
+            // #tr
             // # Endless cables spew from this machine.
             // #zh_CN 无穷无尽的导线从这里喷薄而出.
-            .addInfo(TSTUtils.tr("tst.machine.Silksong.tooltip.info.03"))
-            // #tr tst.machine.Silksong.tooltip.info.04
-            // # Parallel = {\AQUA}32 × piece × coil tier{\GRAY}.
-            // #zh_CN 每16个线圈为1层. 并行数 = 层数 × 线圈等级
-            .addInfo(TSTUtils.tr("tst.machine.Silksong.tooltip.info.04"))
-            // #tr tst.machine.Silksong.tooltip.info.05
-            // # Each level of coil increases the speed by {\RED}100%{\GRAY}.
-            // #zh_CN 线圈每提高1级额外加速{\RED}100%{\GRAY}.
-            .addInfo(TSTUtils.tr("tst.machine.Silksong.tooltip.info.05"))
-            // #tr tst.machine.Silksong.tooltip.info.06
-            // # Additional {\RED}15%{\GRAY} reduction in time per Coil Tier, multiplication calculus.
-            // #zh_CN 电压每提高1级, 额外降低{\RED}15%{\GRAY}配方耗时, 叠乘计算.
-            .addInfo(TSTUtils.tr("tst.machine.Silksong.tooltip.info.06"))
+            .addInfo(2)
+            // #tr
+            // # Parallel = {\AQUA}%s × piece × coil tier{\GRAY}.
+            // #zh_CN 每16个线圈为1层. 并行数 = %s × 层数 × 线圈等级
+            .addInfo(3, cfg.parallelPerPiece)
+            // #tr
+            // # Each level of coil increases the speed by {\RED}%s{\GRAY}.
+            // #zh_CN 线圈每提高1级额外加速{\RED}%s{\GRAY}.
+            .addInfo(4, MachineText.percent(cfg.speedPerCoilTier))
+            // #tr
+            // # Additional {\RED}%s{\GRAY} reduction in time per Voltage Tier, multiplication calculus.
+            // #zh_CN 电压每提高1级, 额外降低{\RED}%s{\GRAY}配方耗时, 叠乘计算.
+            .addInfo(5, MachineText.durationReduction(cfg.speedPerVoltageTier))
             .beginStructureBlock("(7+2xn)x7x7", false)
+            // #tr
+            // # {\BLACK}Something special when piece reaches 94.
+            // #zh_CN {\BLACK}层数达到94层后有一些特别的东西.
+            .addStructureInfo(1)
             .addInputHatch(TSTSharedLocalization.Structure.textUseBlueprint, 3)
             .addOutputHatch(TSTSharedLocalization.Structure.textUseBlueprint, 3)
             .addInputBus(TSTSharedLocalization.Structure.textUseBlueprint, 3)
             .addOutputBus(TSTSharedLocalization.Structure.textUseBlueprint, 2)
             .addEnergyHatch(TSTSharedLocalization.Structure.textUseBlueprint, 1)
-            // #tr tst.machine.Silksong.tooltip.structure.01
-            // # {\BLACK}Something special when piece reaches 94.
-            // #zh_CN {\BLACK}层数达到94层后有一些特别的东西.
-            .addStructureInfo(TSTUtils.tr("tst.machine.Silksong.tooltip.structure.01"))
             .toolTipFinisher();
         // spotless:on
-        return tt;
     }
 
     // endregion

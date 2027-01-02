@@ -1,7 +1,5 @@
 package com.Nxer.TwistSpaceTechnology.common.machine;
 
-import static com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum.Parallel_PerRing_MagneticDomainConstructor;
-import static com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum.SpeedBonus_MultiplyPerTier_MagneticDomainConstructor;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.transpose;
 import static goodgenerator.loader.Loaders.compactFusionCoil;
@@ -23,8 +21,6 @@ import java.util.List;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.util.EnumChatFormatting;
-import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import org.jetbrains.annotations.NotNull;
@@ -32,9 +28,13 @@ import org.jetbrains.annotations.NotNull;
 import com.Nxer.TwistSpaceTechnology.common.machine.MachineTexture.TSTControllerTextures;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_MultiMachineBase;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.processingLogics.GTCM_ProcessingLogic;
+import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
-import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineMessage;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
 import com.cleanroommc.modularui.drawable.UITexture;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
@@ -63,14 +63,41 @@ import gregtech.common.blocks.BlockCasings8;
 public class GT_TileEntity_MagneticDomainConstructor
     extends GTCM_MultiMachineBase<GT_TileEntity_MagneticDomainConstructor> {
 
+    // #tr name
+    // # Magnetic Domain Constructor
+    // #zh_CN 磁畴构建器
+    public static final String MACHINE_ID = "MagneticDomainConstructor";
+
+    public static final class Settings extends MachineSettings {
+
+        public Settings(ConfigReader reader) {
+            super(reader, MACHINE_ID);
+        }
+
+        public final float speedPerVoltageTier = speedPerVoltageTier(1f / 0.75f);
+        public final int parallelPerRing = parallelPerRing(64, 65536);
+    }
+
+    public enum Message implements MachineMessage {
+
+        // #tr
+        // # Rings
+        // #zh_CN 环数
+        RINGS
+    }
+
+    private static Settings settings() {
+        return TstConfig.machine(Settings.class);
+    }
+
     // region Class Constructor
-    public GT_TileEntity_MagneticDomainConstructor(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public GT_TileEntity_MagneticDomainConstructor(int id) {
+        super(id, settings().text);
         registerTooltipCredits(ID.NXER);
     }
 
     public GT_TileEntity_MagneticDomainConstructor(String aName) {
-        super(aName);
+        super(aName, settings().text);
     }
 
     @Override
@@ -316,8 +343,8 @@ public class GT_TileEntity_MagneticDomainConstructor
             return;
         }
 
-        maxParallel = (int) Math.min((long) rings * Parallel_PerRing_MagneticDomainConstructor, Integer.MAX_VALUE);
-        speedBonus = (float) Math.pow(SpeedBonus_MultiplyPerTier_MagneticDomainConstructor, getTotalPowerTier());
+        maxParallel = (int) Math.min((long) rings * settings().parallelPerRing, Integer.MAX_VALUE);
+        speedBonus = (float) Math.pow(1f / settings().speedPerVoltageTier, getTotalPowerTier());
 
     }
     // endregion
@@ -325,8 +352,16 @@ public class GT_TileEntity_MagneticDomainConstructor
     // region Processing Logic
     private int rings = 1;
 
-    public static final UITexture[] tMachineModeIcons = new UITexture[] {
-        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_SEPARATOR, GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_POLARIZER };
+    public static final UITexture[] tMachineModeIcons = {
+        // #tr mode.0
+        // # Mode: Electromagnetic Separator
+        // #zh_CN 电磁离析机模式
+        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_SEPARATOR,
+
+        // #tr mode.1
+        // # Mode: Electromagnetic Polarizer
+        // #zh_CN 磁化机模式
+        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_POLARIZER };
 
     @Override
     public RecipeMap<?> getRecipeMap() {
@@ -340,29 +375,8 @@ public class GT_TileEntity_MagneticDomainConstructor
     }
 
     @Override
-    public int totalMachineMode() {
-        /*
-         * 0 - Separator
-         * 1 - Polarizer
-         */
-        return 2;
-    }
-
-    @Override
     public UITexture[] getMachineModeIcons() {
         return tMachineModeIcons;
-    }
-
-    @Override
-    public String getMachineModeName() {
-        // #tr tst.machine.MagneticDomainConstructor.mode.0
-        // # Mode: Electromagnetic Separator
-        // #zh_CN 电磁离析机模式
-
-        // #tr tst.machine.MagneticDomainConstructor.mode.1
-        // # Mode: Electromagnetic Polarizer
-        // #zh_CN 磁化机模式
-        return StatCollector.translateToLocal("tst.machine.MagneticDomainConstructor.mode." + machineMode);
     }
 
     @Override
@@ -385,11 +399,8 @@ public class GT_TileEntity_MagneticDomainConstructor
 
     @Override
     public String[] getInfoData() {
-        String[] origin = super.getInfoData();
-        String[] ret = new String[origin.length + 1];
-        System.arraycopy(origin, 0, ret, 0, origin.length);
-        ret[origin.length] = EnumChatFormatting.AQUA + "Rings: " + EnumChatFormatting.GOLD + this.rings;
-        return ret;
+        return TSTUtils
+            .buildInfoData(super.getInfoData(), info -> { info.add(Message.RINGS.scan(String.valueOf(rings))); });
     }
 
     // endregion
@@ -435,32 +446,33 @@ public class GT_TileEntity_MagneticDomainConstructor
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        final TSTMultiblockTooltipBuilder tt = new TSTMultiblockTooltipBuilder();
+        var cfg = settings();
         // spotless:off
-        // #tr tst.machine.MagneticDomainConstructor.tooltip.machine_type
-        // # Electromagnetic Separator | Electromagnetic Polarizer
-        // #zh_CN 电磁离析机 | 磁化机
-        tt.addMachineType(TSTUtils.tr("tst.machine.MagneticDomainConstructor.tooltip.machine_type"))
-            // #tr tst.machine.MagneticDomainConstructor.tooltip.info.01
+        return cfg.tooltip()
+            // #tr
+            // # Electromagnetic Separator | Electromagnetic Polarizer
+            // #zh_CN 电磁离析机 | 磁化机
+            .addMachineType()
+            // #tr
             // # Controller block for the Magnetic Domain Constructor
             // #zh_CN 磁畴构建器的控制器方块
-            .addInfo(TSTUtils.tr("tst.machine.MagneticDomainConstructor.tooltip.info.01"))
-            // #tr tst.machine.MagneticDomainConstructor.tooltip.info.02
+            .addControllerInfo()
+            // #tr
             // # {\DARK_GRAY}Don't give up your imagination.
             // #zh_CN {\DARK_GRAY}不要放弃你的幻想.
-            .addInfo(TSTUtils.tr("tst.machine.MagneticDomainConstructor.tooltip.info.02"))
-            // #tr tst.machine.MagneticDomainConstructor.tooltip.info.03
+            .addInfo(1)
+            // #tr
             // # Controlling the magnetic domains inside the crystal, yes that's it.
             // #zh_CN 操控晶体内部的磁畴子, 就是这样.
-            .addInfo(TSTUtils.tr("tst.machine.MagneticDomainConstructor.tooltip.info.03"))
-            // #tr tst.machine.MagneticDomainConstructor.tooltip.info.04
-            // # {\AQUA}64x{\GRAY} Parallel per Ring.(Don't use a lot of blueprints when first scanning.)
-            // #zh_CN 每环增加{\AQUA}64x{\GRAY}并行.(不要一开始就用很多{\BLUE}蓝{\AQUA}图{\GRAY}去扫描.)
-            .addInfo(TSTUtils.tr("tst.machine.MagneticDomainConstructor.tooltip.info.04"))
-            // #tr tst.machine.MagneticDomainConstructor.tooltip.info.05
-            // # Additional {\RED}25%{\GRAY} reduction in time per Voltage Tier, multiplication calculus.
-            // #zh_CN 电压每提高1级, 额外降低{\RED}25%{\GRAY}配方耗时, 叠乘计算.
-            .addInfo(TSTUtils.tr("tst.machine.MagneticDomainConstructor.tooltip.info.05"))
+            .addInfo(2)
+            // #tr
+            // # {\AQUA}%sx{\GRAY} Parallel per Ring.(Don't use a lot of blueprints when first scanning.)
+            // #zh_CN 每环增加{\AQUA}%sx{\GRAY}并行.(不要一开始就用很多{\BLUE}蓝{\AQUA}图{\GRAY}去扫描.)
+            .addInfo(3, cfg.parallelPerRing)
+            // #tr
+            // # Additional {\RED}%s{\GRAY} reduction in time per Voltage Tier, multiplication calculus.
+            // #zh_CN 电压每提高1级, 额外降低{\RED}%s{\GRAY}配方耗时, 叠乘计算.
+            .addInfo(4, MachineText.durationReduction(cfg.speedPerVoltageTier))
             .addInfo(TSTSharedLocalization.MachineTooltip.textScrewdriverChangeMode)
             .beginStructureBlock("(1+4xn)x15x17", false)
             .addInputHatch(TSTSharedLocalization.Structure.textUseBlueprint, 2)
@@ -470,7 +482,6 @@ public class GT_TileEntity_MagneticDomainConstructor
             .addEnergyHatch(TSTSharedLocalization.Structure.textUseBlueprint, 1)
             .toolTipFinisher();
         // spotless:on
-        return tt;
     }
 
     // endregion

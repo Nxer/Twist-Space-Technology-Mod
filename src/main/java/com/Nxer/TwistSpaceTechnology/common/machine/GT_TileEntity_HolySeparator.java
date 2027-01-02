@@ -1,8 +1,5 @@
 package com.Nxer.TwistSpaceTechnology.common.machine;
 
-import static com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum.ParallelPerPiece_HolySeparator;
-import static com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum.Piece_EnablePerfectOverclock_HolySeparator;
-import static com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum.SpeedBonus_MultiplyPerTier_HolySeparator;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.transpose;
 import static gregtech.api.enums.HatchElement.Energy;
@@ -24,8 +21,6 @@ import java.util.List;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.util.EnumChatFormatting;
-import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import org.jetbrains.annotations.NotNull;
@@ -34,9 +29,13 @@ import com.Nxer.TwistSpaceTechnology.common.machine.MachineTexture.TSTController
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_MultiMachineBase;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.processingLogics.GTCM_ProcessingLogic;
 import com.Nxer.TwistSpaceTechnology.common.misc.OverclockType;
+import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
-import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineMessage;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
 import com.cleanroommc.modularui.drawable.UITexture;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
@@ -63,14 +62,47 @@ import gtPlusPlus.core.block.ModBlocks;
 @SkipGenerateDescription
 public class GT_TileEntity_HolySeparator extends GTCM_MultiMachineBase<GT_TileEntity_HolySeparator> {
 
+    // #tr name
+    // # Holy Separator
+    // #zh_CN 神圣分离者
+    public static final String MACHINE_ID = "HolySeparator";
+
+    public static final class Settings extends MachineSettings {
+
+        public Settings(ConfigReader reader) {
+            super(reader, MACHINE_ID);
+        }
+
+        public final int parallelPerPiece = parallelPerPiece(8, 255);
+        public final int perfectOverclockPieces = perfectOverclockPieces(16, 64);
+        public final float speedPerVoltageTier = speedPerVoltageTier(1f / 0.9f);
+    }
+
+    public enum Message implements MachineMessage {
+
+        // #tr
+        // # Parallels
+        // #zh_CN 并行
+        PARALLELS,
+
+        // #tr
+        // # Duration multiplier
+        // #zh_CN 配方耗时倍率
+        DURATION_MULTIPLIER
+    }
+
+    private static Settings settings() {
+        return TstConfig.machine(Settings.class);
+    }
+
     // region Class Constructor
-    public GT_TileEntity_HolySeparator(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public GT_TileEntity_HolySeparator(int id) {
+        super(id, settings().text);
         registerTooltipCredits(ID.NXER);
     }
 
     public GT_TileEntity_HolySeparator(String aName) {
-        super(aName);
+        super(aName, settings().text);
     }
 
     @Override
@@ -236,9 +268,9 @@ public class GT_TileEntity_HolySeparator extends GTCM_MultiMachineBase<GT_TileEn
             return;
         }
 
-        speedBonus = (float) (Math.pow(SpeedBonus_MultiplyPerTier_HolySeparator, getTotalPowerTier()));
+        speedBonus = (float) Math.pow(1f / settings().speedPerVoltageTier, getTotalPowerTier());
 
-        maxParallel = ParallelPerPiece_HolySeparator * piece;
+        maxParallel = settings().parallelPerPiece * piece;
 
     }
     // endregion
@@ -246,8 +278,16 @@ public class GT_TileEntity_HolySeparator extends GTCM_MultiMachineBase<GT_TileEn
     // region Processing Logic
     private int piece = 1;
 
-    public static final UITexture[] tMachineModeIcons = new UITexture[] {
-        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_BENDING, GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_SINGULARITY };
+    public static final UITexture[] tMachineModeIcons = {
+        // #tr mode.0
+        // # Mode: Cutting
+        // #zh_CN 切割机模式
+        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_BENDING,
+
+        // #tr mode.1
+        // # Mode: Lathe
+        // #zh_CN 车床模式
+        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_SINGULARITY };
 
     @Override
     public RecipeMap<?> getRecipeMap() {
@@ -264,34 +304,13 @@ public class GT_TileEntity_HolySeparator extends GTCM_MultiMachineBase<GT_TileEn
     }
 
     @Override
-    public int totalMachineMode() {
-        /*
-         * 0 - Cutting Machine
-         * 1 - Lathe
-         */
-        return 2;
-    }
-
-    @Override
     public UITexture[] getMachineModeIcons() {
         return tMachineModeIcons;
     }
 
     @Override
-    public String getMachineModeName() {
-        // #tr tst.machine.HolySeparator.mode.0
-        // # Mode: Cutting
-        // #zh_CN 切割机模式
-
-        // #tr tst.machine.HolySeparator.mode.1
-        // # Mode: Lathe
-        // #zh_CN 车床模式
-        return StatCollector.translateToLocal("tst.machine.HolySeparator.mode." + machineMode);
-    }
-
-    @Override
     protected boolean isEnablePerfectOverclock() {
-        return piece >= Piece_EnablePerfectOverclock_HolySeparator;
+        return piece >= settings().perfectOverclockPieces;
     }
 
     @Override
@@ -303,7 +322,7 @@ public class GT_TileEntity_HolySeparator extends GTCM_MultiMachineBase<GT_TileEn
             public CheckRecipeResult process() {
                 setSpeedBonus(getSpeedBonus());
                 setOverclockType(
-                    piece >= Piece_EnablePerfectOverclock_HolySeparator ? OverclockType.PerfectOverclock
+                    piece >= settings().perfectOverclockPieces ? OverclockType.PerfectOverclock
                         : OverclockType.NormalOverclock);
                 return super.process();
             }
@@ -312,17 +331,10 @@ public class GT_TileEntity_HolySeparator extends GTCM_MultiMachineBase<GT_TileEn
 
     @Override
     public String[] getInfoData() {
-        String[] origin = super.getInfoData();
-        String[] ret = new String[origin.length + 3];
-        System.arraycopy(origin, 0, ret, 0, origin.length);
-        ret[origin.length] = EnumChatFormatting.AQUA + "Parallels: "
-            + EnumChatFormatting.GOLD
-            + this.getMaxParallelRecipes();
-        ret[origin.length + 1] = EnumChatFormatting.AQUA + "Speed multiplier: "
-            + EnumChatFormatting.GOLD
-            + this.getSpeedBonus();
-        ret[origin.length + 2] = EnumChatFormatting.AQUA + "Pieces: " + EnumChatFormatting.GOLD + this.piece;
-        return ret;
+        return TSTUtils.buildInfoData(super.getInfoData(), info -> {
+            info.add(Message.PARALLELS.scan(Integer.toString(getMaxParallelRecipes())));
+            info.add(Message.DURATION_MULTIPLIER.scan(Float.toString(getSpeedBonus())));
+        });
     }
 
     // endregion
@@ -369,36 +381,37 @@ public class GT_TileEntity_HolySeparator extends GTCM_MultiMachineBase<GT_TileEn
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        final TSTMultiblockTooltipBuilder tt = new TSTMultiblockTooltipBuilder();
+        var cfg = settings();
+        var tt = cfg.tooltip();
         // spotless:off
-        // #tr tst.machine.HolySeparator.tooltip.machine_type
+        // #tr
         // # Cutter | Lathe
         // #zh_CN 切割机 | 车床
-        tt.addMachineType(TSTUtils.tr("tst.machine.HolySeparator.tooltip.machine_type"))
-            // #tr tst.machine.HolySeparator.tooltip.info.01
+        tt.addMachineType()
+            // #tr
             // # Controller block for the Holy Separator
             // #zh_CN 神圣分离者的控制器方块
-            .addInfo(TSTUtils.tr("tst.machine.HolySeparator.tooltip.info.01"))
-            // #tr tst.machine.HolySeparator.tooltip.info.02
+            .addControllerInfo()
+            // #tr
             // # {\YELLOW}Precision {\GRAY}and {\AQUA}Grace.
             // #zh_CN {\YELLOW}精准{\GRAY}而{\AQUA}优雅.
-            .addInfo(TSTUtils.tr("tst.machine.HolySeparator.tooltip.info.02"))
-            // #tr tst.machine.HolySeparator.tooltip.info.03
+            .addInfo(1)
+            // #tr
             // # Another form of laser engraving.
             // #zh_CN 激光蚀刻的另一个形式.
-            .addInfo(TSTUtils.tr("tst.machine.HolySeparator.tooltip.info.03"))
-            // #tr tst.machine.HolySeparator.tooltip.info.04
+            .addInfo(2)
+            // #tr
             // # You can even slice potato chips with this.
             // #zh_CN 你甚至可以用这机器切薯片.
-            .addInfo(TSTUtils.tr("tst.machine.HolySeparator.tooltip.info.04"))
-            // #tr tst.machine.HolySeparator.tooltip.info.05
-            // # Extra {\AQUA}8x{\GRAY} Parallel per Piece. {\GOLD}16{\GRAY} Piece enable Perfect Overclock.
-            // #zh_CN 每层提供{\AQUA}8x{\GRAY}并行. {\GOLD}16{\GRAY}层启用无损超频.
-            .addInfo(TSTUtils.tr("tst.machine.HolySeparator.tooltip.info.05"))
-            // #tr tst.machine.HolySeparator.tooltip.info.06
-            // # Additional {\RED}10%{\GRAY} reduction in time per Voltage Tier, multiplication calculus.
-            // #zh_CN 电压每提高1级, 额外降低{\RED}10%{\GRAY}配方耗时, 叠乘计算.
-            .addInfo(TSTUtils.tr("tst.machine.HolySeparator.tooltip.info.06"))
+            .addInfo(3)
+            // #tr
+            // # Extra {\AQUA}%sx{\GRAY} Parallel per Piece. {\GOLD}%s{\GRAY} Piece enable Perfect Overclock.
+            // #zh_CN 每层提供{\AQUA}%sx{\GRAY}并行. {\GOLD}%s{\GRAY}层启用无损超频.
+            .addInfo(4, cfg.parallelPerPiece, cfg.perfectOverclockPieces)
+            // #tr
+            // # Additional {\RED}%s{\GRAY} reduction in time per Voltage Tier, multiplication calculus.
+            // #zh_CN 电压每提高1级, 额外降低{\RED}%s{\GRAY}配方耗时, 叠乘计算.
+            .addInfo(5, MachineText.durationReduction(cfg.speedPerVoltageTier))
             .addInfo(TSTSharedLocalization.MachineTooltip.textScrewdriverChangeMode)
             .beginStructureBlock("15x15x(8+4xn)", false)
             .addInputHatch(TSTSharedLocalization.Structure.textUseBlueprint, 1)

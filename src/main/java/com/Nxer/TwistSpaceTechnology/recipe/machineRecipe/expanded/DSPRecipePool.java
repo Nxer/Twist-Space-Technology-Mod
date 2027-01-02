@@ -17,14 +17,9 @@ import static com.Nxer.TwistSpaceTechnology.common.GTCMItemList.SolarSail;
 import static com.Nxer.TwistSpaceTechnology.common.GTCMItemList.SpaceWarper;
 import static com.Nxer.TwistSpaceTechnology.common.GTCMItemList.StellarConstructionFrameMaterial;
 import static com.Nxer.TwistSpaceTechnology.common.GTCMItemList.StrangeAnnihilationFuelRod;
+import static com.Nxer.TwistSpaceTechnology.common.api.ModItemHandler.ModItem.getModItem;
 import static com.Nxer.TwistSpaceTechnology.common.machine.MiscHelper.scanningLV;
-import static com.Nxer.TwistSpaceTechnology.config.Config.EUEveryStrangeAnnihilationFuelRod;
-import static com.Nxer.TwistSpaceTechnology.system.DysonSphereProgram.logic.DSP_Values.EUEveryAntimatter;
-import static com.Nxer.TwistSpaceTechnology.system.DysonSphereProgram.logic.DSP_Values.EUEveryAntimatterFuelRod;
-import static com.Nxer.TwistSpaceTechnology.system.DysonSphereProgram.logic.DSP_Values.EUTOfLaunchingNode;
-import static com.Nxer.TwistSpaceTechnology.system.DysonSphereProgram.logic.DSP_Values.EUTOfLaunchingSolarSail;
-import static com.Nxer.TwistSpaceTechnology.system.DysonSphereProgram.logic.DSP_Values.ticksOfLaunchingNode;
-import static com.Nxer.TwistSpaceTechnology.system.DysonSphereProgram.logic.DSP_Values.ticksOfLaunchingSolarSail;
+import static com.Nxer.TwistSpaceTechnology.config.TstConfig.isCraftingEnabled;
 import static gregtech.api.GregTechAPI.sBlockCasingsDyson;
 import static gregtech.api.GregTechAPI.sBlockCasingsSE;
 import static gregtech.api.enums.Materials.RadoxPolymer;
@@ -62,7 +57,11 @@ import net.minecraftforge.fluids.FluidStack;
 
 import com.Nxer.TwistSpaceTechnology.common.GTCMItemList;
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.GTCMRecipe;
-import com.Nxer.TwistSpaceTechnology.config.Config;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.system.DysonSphereProgram.machines.TST_ArtificialStar;
+import com.Nxer.TwistSpaceTechnology.system.DysonSphereProgram.machines.TST_DSPLauncher;
+import com.Nxer.TwistSpaceTechnology.system.DysonSphereProgram.machines.TST_DSPReceiver;
+import com.Nxer.TwistSpaceTechnology.system.DysonSphereProgram.machines.TST_StrangeMatterAggregator;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.recipes.TST_RecipeBuilder;
 import com.dreammaster.item.NHItemList;
@@ -75,7 +74,8 @@ import gregtech.api.enums.Mods;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.interfaces.IRecipeMap;
 import gregtech.api.recipe.RecipeMaps;
-import gregtech.api.util.GTModHandler;
+import gregtech.api.recipe.RecipeMetadataKey;
+import gregtech.api.recipe.metadata.SimpleRecipeMetadataKey;
 import gregtech.api.util.GTOreDictUnificator;
 import gregtech.api.util.GTUtility;
 import gregtech.loaders.postload.recipes.beamcrafter.BeamCrafterMetadata;
@@ -84,6 +84,11 @@ import gtnhintergalactic.recipe.IGRecipeMaps;
 import micdoodle8.mods.galacticraft.core.blocks.GCBlocks;
 
 public class DSPRecipePool {
+
+    public static final RecipeMetadataKey<Long> PHOTON_ENERGY = SimpleRecipeMetadataKey
+        .create(Long.class, "tst_dsp_photon_energy");
+    public static final RecipeMetadataKey<Long> AGGREGATOR_POWER = SimpleRecipeMetadataKey
+        .create(Long.class, "tst_aggregator_power");
 
     private static ItemStack appendToItemStackDisplayName(ItemStack itemStack, String extra) {
         String originName = itemStack.getDisplayName();
@@ -101,140 +106,147 @@ public class DSPRecipePool {
         final Fluid solderPlasma = FluidRegistry.getFluid("molten.mutatedlivingsolder");
 
         final ItemStack LightWeightPlate = Mods.GalacticraftAmunRa.isModLoaded()
-            ? GTModHandler.getModItem(Mods.GalacticraftAmunRa.ID, "item.baseItem", 1, 15)
+            ? getModItem(Mods.GalacticraftAmunRa.ID, "item.baseItem", 1, 15)
             : new ItemStack(Blocks.fire);
         final ItemStack ShuttleNoseCone = Mods.GalacticraftAmunRa.isModLoaded()
-            ? GTModHandler.getModItem(Mods.GalacticraftAmunRa.ID, "item.baseItem", 1, 16)
+            ? getModItem(Mods.GalacticraftAmunRa.ID, "item.baseItem", 1, 16)
             : new ItemStack(Blocks.fire);
         final ItemStack IonThrusterJet = Mods.GalacticraftAmunRa.isModLoaded()
-            ? GTModHandler.getModItem(Mods.GalacticraftAmunRa.ID, "tile.machines2", 1, 1)
+            ? getModItem(Mods.GalacticraftAmunRa.ID, "tile.machines2", 1, 1)
             : new ItemStack(Blocks.fire);
 
-        // DSP Ray Receiving Station
-        GTValues.RA.stdBuilder()
-            .metadata(RESEARCH_ITEM, DSPLauncher.get(1))
-            .metadata(SCANNING, scanningLV(24 * HOURS))
-            .itemInputs(
-                ItemList.ZPM3.get(1),
-                GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.CosmicNeutronium, 64),
-                NHItemList.HighEnergyFlowCircuit.get(64),
-                GTOreDictUnificator.get(OrePrefixes.circuit, Materials.UMV, 64),
+        // DSP Ray Receiving Stationwa
+        if (isCraftingEnabled(TST_DSPReceiver.class) && isCraftingEnabled(TST_DSPLauncher.class)) {
+            GTValues.RA.stdBuilder()
+                .metadata(RESEARCH_ITEM, DSPLauncher.get(1))
+                .metadata(SCANNING, scanningLV(24 * HOURS))
+                .itemInputs(
+                    ItemList.ZPM3.get(1),
+                    GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.CosmicNeutronium, 64),
+                    NHItemList.HighEnergyFlowCircuit.get(64),
+                    GTOreDictUnificator.get(OrePrefixes.circuit, Materials.UMV, 64),
 
-                ItemList.Sensor_UEV.get(64),
-                ItemList.Sensor_UEV.get(64),
-                ItemList.Emitter_UEV.get(64),
-                ItemList.Emitter_UEV.get(64),
+                    ItemList.Sensor_UEV.get(64),
+                    ItemList.Sensor_UEV.get(64),
+                    ItemList.Emitter_UEV.get(64),
+                    ItemList.Emitter_UEV.get(64),
 
-                StellarConstructionFrameMaterial.get(64),
-                ItemList.Field_Generator_UEV.get(64),
-                GTOreDictUnificator.get(OrePrefixes.wireGt16, Materials.SuperconductorUEV, 64),
-                Laser_Lens_Special.get(64),
+                    StellarConstructionFrameMaterial.get(64),
+                    ItemList.Field_Generator_UEV.get(64),
+                    GTOreDictUnificator.get(OrePrefixes.wireGt16, Materials.SuperconductorUEV, 64),
+                    Laser_Lens_Special.get(64),
 
-                SpaceWarper.get(64),
-                new ItemStack(sBlockCasingsSE, 64),
-                new ItemStack(sBlockCasingsDyson, 64, 9))
-            .fluidInputs(
-                new FluidStack(solderPlasma, 144 * 8192),
-                Materials.UUMatter.getFluid(1000 * 1024),
-                FluidRegistry.getFluidStack("cryotheum", 1000 * 8192),
-                Materials.CosmicNeutronium.getMolten(144 * 1024))
-            .itemOutputs(DSPReceiver.get(1))
+                    SpaceWarper.get(64),
+                    new ItemStack(sBlockCasingsSE, 64),
+                    new ItemStack(sBlockCasingsDyson, 64, 9))
+                .fluidInputs(
+                    new FluidStack(solderPlasma, 144 * 8192),
+                    Materials.UUMatter.getFluid(1000 * 1024),
+                    FluidRegistry.getFluidStack("cryotheum", 1000 * 8192),
+                    Materials.CosmicNeutronium.getMolten(144 * 1024))
+                .itemOutputs(DSPReceiver.get(1))
 
-            .eut(RECIPE_UIV)
-            .duration(20 * 2400)
-            .addTo(AssemblyLine);
+                .eut(RECIPE_UIV)
+                .duration(20 * 2400)
+                .addTo(AssemblyLine);
+        }
 
         // DSP Launch Site machine
-        GTValues.RA.stdBuilder()
-            .metadata(RESEARCH_ITEM, new ItemStack(GCBlocks.landingPad, 1, 0))
-            .metadata(SCANNING, scanningLV(24 * HOURS))
-            .itemInputs(
-                new ItemStack(GCBlocks.landingPad, 64),
-                GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.CosmicNeutronium, 64),
-                ItemList.Field_Generator_UEV.get(64),
-                GTOreDictUnificator.get(OrePrefixes.circuit, Materials.UMV, 64),
+        if (isCraftingEnabled(TST_DSPLauncher.class)) {
+            GTValues.RA.stdBuilder()
+                .metadata(RESEARCH_ITEM, new ItemStack(GCBlocks.landingPad, 1, 0))
+                .metadata(SCANNING, scanningLV(24 * HOURS))
+                .itemInputs(
+                    new ItemStack(GCBlocks.landingPad, 64),
+                    GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.CosmicNeutronium, 64),
+                    ItemList.Field_Generator_UEV.get(64),
+                    GTOreDictUnificator.get(OrePrefixes.circuit, Materials.UMV, 64),
 
-                ItemList.Electric_Motor_UEV.get(64),
-                ItemList.Electric_Piston_UEV.get(64),
-                ItemList.Robot_Arm_UEV.get(64),
-                ItemList.Sensor_UEV.get(64),
+                    ItemList.Electric_Motor_UEV.get(64),
+                    ItemList.Electric_Piston_UEV.get(64),
+                    ItemList.Robot_Arm_UEV.get(64),
+                    ItemList.Sensor_UEV.get(64),
 
-                StellarConstructionFrameMaterial.get(64),
-                GTOreDictUnificator.get(OrePrefixes.wireGt16, Materials.SuperconductorUEV, 64),
-                GTOreDictUnificator.get(OrePrefixes.gearGt, Materials.Infinity, 16),
-                GTOreDictUnificator.get(OrePrefixes.gearGt, Materials.Infinity, 16),
+                    StellarConstructionFrameMaterial.get(64),
+                    GTOreDictUnificator.get(OrePrefixes.wireGt16, Materials.SuperconductorUEV, 64),
+                    GTOreDictUnificator.get(OrePrefixes.gearGt, Materials.Infinity, 16),
+                    GTOreDictUnificator.get(OrePrefixes.gearGt, Materials.Infinity, 16),
 
-                GTUtility.copyAmountUnsafe(64, LightWeightPlate),
-                eM_Power.get(64),
-                new ItemStack(sBlockCasingsSE, 64),
-                new ItemStack(sBlockCasingsDyson, 64, 9))
-            .fluidInputs(
-                new FluidStack(solderPlasma, 144 * 8192),
-                Materials.UUMatter.getFluid(1000 * 128),
-                Materials.SuperCoolant.getFluid(1000 * 1024),
-                Materials.CosmicNeutronium.getMolten(144 * 1024))
-            .itemOutputs(DSPLauncher.get(1))
+                    GTUtility.copyAmountUnsafe(64, LightWeightPlate),
+                    eM_Power.get(64),
+                    new ItemStack(sBlockCasingsSE, 64),
+                    new ItemStack(sBlockCasingsDyson, 64, 9))
+                .fluidInputs(
+                    new FluidStack(solderPlasma, 144 * 8192),
+                    Materials.UUMatter.getFluid(1000 * 128),
+                    Materials.SuperCoolant.getFluid(1000 * 1024),
+                    Materials.CosmicNeutronium.getMolten(144 * 1024))
+                .itemOutputs(DSPLauncher.get(1))
 
-            .eut(RECIPE_UIV)
-            .duration(20 * 2400)
-            .addTo(AssemblyLine);
+                .eut(RECIPE_UIV)
+                .duration(20 * 2400)
+                .addTo(AssemblyLine);
+        }
 
         // ArtificialStar
-        GTValues.RA.stdBuilder()
-            .metadata(RESEARCH_ITEM, AnnihilationConstrainer.get(1))
-            .metadata(SCANNING, scanningLV(24 * HOURS))
-            .itemInputs(
-                StellarConstructionFrameMaterial.get(64),
-                eM_Spacetime.get(64),
-                eM_Ultimate_Containment_Field.get(64),
-                ItemList.Casing_Dim_Bridge.get(64),
+        if (isCraftingEnabled(TST_ArtificialStar.class)) {
+            GTValues.RA.stdBuilder()
+                .metadata(RESEARCH_ITEM, AnnihilationConstrainer.get(1))
+                .metadata(SCANNING, scanningLV(24 * HOURS))
+                .itemInputs(
+                    StellarConstructionFrameMaterial.get(64),
+                    eM_Spacetime.get(64),
+                    eM_Ultimate_Containment_Field.get(64),
+                    ItemList.Casing_Dim_Bridge.get(64),
 
-                eM_Ultimate_Containment_Advanced.get(64),
-                eM_Coil.get(64),
-                eM_Hollow.get(64),
-                ItemList.Electric_Pump_UMV.get(64),
+                    eM_Ultimate_Containment_Advanced.get(64),
+                    eM_Coil.get(64),
+                    eM_Hollow.get(64),
+                    ItemList.Electric_Pump_UMV.get(64),
 
-                AnnihilationConstrainer.get(64),
-                ItemList.Field_Generator_UMV.get(64),
-                GTOreDictUnificator.get(OrePrefixes.circuit, Materials.UXV, 64),
-                GTOreDictUnificator.get(OrePrefixes.circuit, Materials.UMV, 64),
+                    AnnihilationConstrainer.get(64),
+                    ItemList.Field_Generator_UMV.get(64),
+                    GTOreDictUnificator.get(OrePrefixes.circuit, Materials.UXV, 64),
+                    GTOreDictUnificator.get(OrePrefixes.circuit, Materials.UMV, 64),
 
-                NHItemList.HighEnergyFlowCircuit.get(64),
-                ItemList.Tesseract.get(64),
-                ItemList.EnergisedTesseract.get(64),
-                GTOreDictUnificator.get(OrePrefixes.plateDense, Materials.SpaceTime, 64))
-            .fluidInputs(
-                new FluidStack(solderPlasma, 144 * 8192),
-                Materials.TranscendentMetal.getMolten(144 * 8192),
-                Materials.SpaceTime.getMolten(144 * 8192),
-                Materials.SuperconductorUMVBase.getMolten(144 * 8192))
-            .itemOutputs(ArtificialStar.get(1))
+                    NHItemList.HighEnergyFlowCircuit.get(64),
+                    ItemList.Tesseract.get(64),
+                    ItemList.EnergisedTesseract.get(64),
+                    GTOreDictUnificator.get(OrePrefixes.plateDense, Materials.SpaceTime, 64))
+                .fluidInputs(
+                    new FluidStack(solderPlasma, 144 * 8192),
+                    Materials.TranscendentMetal.getMolten(144 * 8192),
+                    Materials.SpaceTime.getMolten(144 * 8192),
+                    Materials.SuperconductorUMVBase.getMolten(144 * 8192))
+                .itemOutputs(ArtificialStar.get(1))
 
-            .eut(RECIPE_UXV)
-            .duration(20 * 2400)
-            .addTo(AssemblyLine);
+                .eut(RECIPE_UXV)
+                .duration(20 * 2400)
+                .addTo(AssemblyLine);
+        }
 
         // launcher
+        var launcher = TstConfig.machine(TST_DSPLauncher.Settings.class);
         GTValues.RA.stdBuilder()
             .itemInputs(SolarSail.get(1))
-            .eut(EUTOfLaunchingSolarSail)
-            .duration(ticksOfLaunchingSolarSail)
+            .eut(launcher.solarSailEUt)
+            .duration(launcher.solarSailTicks)
             .addTo(DSPLauncherRecipe);
 
         GTValues.RA.stdBuilder()
             .itemInputs(SmallLaunchVehicle.get(1))
             .itemOutputs(EmptySmallLaunchVehicle.get(1))
             .outputChances(9900)
-            .eut(EUTOfLaunchingNode)
-            .duration(ticksOfLaunchingNode)
+            .eut(launcher.nodeEUt)
+            .duration(launcher.nodeTicks)
             .addTo(DSPLauncherRecipe);
 
         // receiver fake recipe
+        long photonEnergy = TstConfig.machine(TST_DSPReceiver.Settings.class).euPerCriticalPhoton;
         GTValues.RA.stdBuilder()
-
             .itemOutputs(CriticalPhoton.get(1))
-
-            .specialValue(Integer.MAX_VALUE)
+            .specialValue((int) Math.min(Integer.MAX_VALUE, photonEnergy))
+            .metadata(PHOTON_ENERGY, photonEnergy)
             .eut(0)
             .duration(0)
             .addTo(GTCMRecipe.DSP_ReceiverRecipeMap);
@@ -250,6 +262,7 @@ public class DSPRecipePool {
             .addTo(GTCMRecipe.QuantumInversionRecipeMap);
 
         // Artificial Star Generating
+        var star = TstConfig.machine(TST_ArtificialStar.Settings.class);
         // spotless:off
         GTValues.RA.stdBuilder()
             .itemInputs(AntimatterFuelRod.get(1))
@@ -258,7 +271,7 @@ public class DSPRecipePool {
                 // # Chance to recover some raw materials. Probability is affected by module tier.
                 // #zh_CN 有概率回收部分材料. 概率受模块等级影响.
                 TSTUtils.tr("tst.recipe.ArtificialStarGeneratingRecipeMap.recovery_chance")))
-            .specialValue((int) (EUEveryAntimatterFuelRod / Integer.MAX_VALUE))
+            .specialValue(star.antimatterFuelRodEnergy)
             .eut(0)
             .duration(0)
             .addTo(GTCMRecipe.ArtificialStarGeneratingRecipeMap);
@@ -267,7 +280,7 @@ public class DSPRecipePool {
             .itemInputs(StrangeAnnihilationFuelRod.get(1))
             .itemOutputs(StellarConstructionFrameMaterial.get(1).setStackDisplayName(
                 TSTUtils.tr("tst.recipe.ArtificialStarGeneratingRecipeMap.recovery_chance")))
-            .specialValue((int) (EUEveryStrangeAnnihilationFuelRod / Integer.MAX_VALUE))
+            .specialValue(star.strangeFuelRodEnergy)
             .eut(0)
             .duration(0)
             .addTo(GTCMRecipe.ArtificialStarGeneratingRecipeMap);
@@ -276,7 +289,7 @@ public class DSPRecipePool {
         GTValues.RA.stdBuilder()
             .itemInputs(Antimatter.get(1))
 
-            .specialValue((int) (EUEveryAntimatter / Integer.MAX_VALUE))
+            .specialValue(star.antimatterEnergy)
             .eut(0)
             .duration(0)
             .addTo(GTCMRecipe.ArtificialStarGeneratingRecipeMap);
@@ -397,7 +410,7 @@ public class DSPRecipePool {
                 StellarConstructionFrameMaterial.get(18),
                 SolarSail.get(18),
                 ItemList.Circuit_OpticalMainframe.get(18),
-                GTModHandler.getModItem("eternalsingularity", "eternal_singularity", 6),
+                getModItem("eternalsingularity", "eternal_singularity", 6),
 
                 NHItemList.HighEnergyFlowCircuit.get(64),
                 ItemList.Electric_Motor_UEV.get(64),
@@ -416,7 +429,7 @@ public class DSPRecipePool {
                 StellarConstructionFrameMaterial.get(18),
                 SolarSail.get(18),
                 GTOreDictUnificator.get(OrePrefixes.circuit, Materials.UMV, 15),
-                GTModHandler.getModItem("eternalsingularity", "eternal_singularity", 6),
+                getModItem("eternalsingularity", "eternal_singularity", 6),
 
                 NHItemList.HighEnergyFlowCircuit.get(64),
                 ItemList.Electric_Motor_UIV.get(32),
@@ -435,7 +448,7 @@ public class DSPRecipePool {
                 StellarConstructionFrameMaterial.get(18),
                 SolarSail.get(18),
                 GTOreDictUnificator.get(OrePrefixes.circuit, Materials.UXV, 12),
-                GTModHandler.getModItem("eternalsingularity", "eternal_singularity", 6),
+                getModItem("eternalsingularity", "eternal_singularity", 6),
 
                 NHItemList.HighEnergyFlowCircuit.get(64),
                 ItemList.Electric_Motor_UMV.get(16),
@@ -458,7 +471,7 @@ public class DSPRecipePool {
                 StellarConstructionFrameMaterial.get(18),
                 SolarSail.get(18),
                 GTOreDictUnificator.get(OrePrefixes.circuit, Materials.UXV, 6),
-                GTModHandler.getModItem("eternalsingularity", "eternal_singularity", 6),
+                getModItem("eternalsingularity", "eternal_singularity", 6),
 
                 NHItemList.HighEnergyFlowCircuit.get(64),
                 ItemList.Electric_Motor_UXV.get(8),
@@ -539,7 +552,7 @@ public class DSPRecipePool {
                 SpaceWarper.get(3),
                 ParticleTrapTimeSpaceShield.get(8),
 
-                GTModHandler.getModItem("eternalsingularity", "eternal_singularity", 4),
+                getModItem("eternalsingularity", "eternal_singularity", 4),
                 GTOreDictUnificator.get(OrePrefixes.circuit, Materials.UXV, 1),
                 ItemList.EnergisedTesseract.get(1),
                 GTOreDictUnificator.get(OrePrefixes.foil, Materials.TranscendentMetal, 16))
@@ -559,7 +572,7 @@ public class DSPRecipePool {
                 SpaceWarper.get(8),
                 ParticleTrapTimeSpaceShield.get(8),
 
-                GTModHandler.getModItem("eternalsingularity", "eternal_singularity", 4),
+                getModItem("eternalsingularity", "eternal_singularity", 4),
                 GTOreDictUnificator.get(OrePrefixes.circuit, Materials.UXV, 1),
                 ItemList.EnergisedTesseract.get(1),
                 GGMaterial.shirabon.get(OrePrefixes.foil, 64))
@@ -581,7 +594,7 @@ public class DSPRecipePool {
 
                 SpaceWarper.get(4),
                 ParticleTrapTimeSpaceShield.get(8),
-                GTModHandler.getModItem("eternalsingularity", "eternal_singularity", 4),
+                getModItem("eternalsingularity", "eternal_singularity", 4),
                 GTOreDictUnificator.get(OrePrefixes.circuit, Materials.UXV, 1),
 
                 ItemList.EnergisedTesseract.get(1),
@@ -688,194 +701,199 @@ public class DSPRecipePool {
             .addTo(beamcrafterRecipes);
 
         // region Strange Matter Aggregation
+        var aggregator = TstConfig.machine(TST_StrangeMatterAggregator.Settings.class);
 
         // spotless:off
-        {
 
-            GTValues.RA.stdBuilder()
-                .itemInputs(
-                    // first slot is the general input , amount is set by machine internal parameters
-                    // #tr tst.recipe.StrangeMatterAggregatorRecipeMap.description.first_slot
-                    // # basic material, input from general input bus, actual amount is set by machine internal parameters
-                    // #zh_CN 基础材料, 从通用输入总线输入, 实际数量与机器内部参数有关
-                    appendToItemStackDisplayName(
-                        Antimatter.get(256),
-                        "// " + TSTUtils.tr("tst.recipe.StrangeMatterAggregatorRecipeMap.description.first_slot")),
-                    // second slot is the right input bus input and consumption rate set by structure
-                    // #tr tst.recipe.StrangeMatterAggregatorRecipeMap.description.second_slot
-                    // # input from the right input bus and consumption rate set by structure
-                    // #zh_CN 由右侧输入总线输入, 消耗率与结构有关
-                    appendToItemStackDisplayName(
-                        AnnihilationConstrainer.get(1),
-                        "// " + TSTUtils.tr("tst.recipe.StrangeMatterAggregatorRecipeMap.description.second_slot")),
-                    // third slot is only consume one time per process
-                    // #tr tst.recipe.StrangeMatterAggregatorRecipeMap.description.third_slot
-                    // # auxiliary material, input from general input bus, only consume 1 per parallel
-                    // #zh_CN 辅助材料, 从通用输入总线输入, 每并行只消耗1个
-                    appendToItemStackDisplayName(
-                        ItemList.Tesseract.get(1),
-                        "// " + TSTUtils.tr("tst.recipe.StrangeMatterAggregatorRecipeMap.description.third_slot")),
-                    // fourth slot is consume same amount with output, can be saved by high tier structure
-                    // #tr tst.recipe.StrangeMatterAggregatorRecipeMap.description.fourth_slot
-                    // # auxiliary material, input from general input bus, consumed amount same as output amount, affected by structure
-                    // #zh_CN 辅助材料, 从通用输入总线输入, 消耗量等于产物数量, 受结构等级影响
-                    appendToItemStackDisplayName(
-                        StellarConstructionFrameMaterial.get(1),
-                        "// " + TSTUtils.tr("tst.recipe.StrangeMatterAggregatorRecipeMap.description.fourth_slot")))
-                .fluidInputs(
-                    // general input , amount is set by machine internal parameters
-                    Materials.Hydrogen.getPlasma(256 * 1000),
-                    // T1 maintenance fluid with basic amount
-                    Materials.SpaceTime.getMolten(576))
-                .itemOutputs(
-                    // first output is T1 output
-                    // #tr tst.recipe.StrangeMatterAggregatorRecipeMap.description.output_1
-                    // # T1 production
-                    // #zh_CN 1级产物
-                    appendToItemStackDisplayName(
-                        AntimatterFuelRod.get(1),
-                        "// " + TSTUtils.tr("tst.recipe.StrangeMatterAggregatorRecipeMap.description.output_1")),
-                    // second output is T2 output, when input special item then turn to output this instead of T1 output
-                    // #tr tst.recipe.StrangeMatterAggregatorRecipeMap.description.output_2
-                    // # T2 production
-                    // #zh_CN 2级产物
-                    appendToItemStackDisplayName(
-                        StrangeAnnihilationFuelRod.get(1),
-                        "// " + TSTUtils.tr("tst.recipe.StrangeMatterAggregatorRecipeMap.description.output_2")))
-                .fluidOutputs(
-                    // here is T1 byproduct
-                    Materials.Infinity.getMolten(Config.ByproductBaseAmount_T1_StrangeMatterAggregator),
-                    HYPOGEN.getFluidStack(Config.ByproductBaseAmount_T1_StrangeMatterAggregator))
-                // #tr tst.recipe.StrangeMatterAggregatorRecipeMap.description.special_slot
-                // # input from the right input bus, upgrades a portion of the product to T2 product, same ratio as the annihilation constrainer
-                // #zh_CN 由右侧输入总线输入, 将一部分产物升级为2级产物, 比率与湮灭约束器相同
-                .special(
-                    appendToItemStackDisplayName(
-                        GTCMItemList.CoreElement.get(1),
-                        "// " + TSTUtils.tr("tst.recipe.StrangeMatterAggregatorRecipeMap.description.special_slot")))
-                // machine will always use a fixed power, adjusted by structure
-                .eut(RECIPE_MAX)
-                .duration(20 * 120)
-                .addTo(GTCMRecipe.StrangeMatterAggregatorRecipeMap);
-            // spotless:on
-
-            GTValues.RA.stdBuilder()
-                .itemInputs(
-                    // first slot is the general input , amount is set by machine internal parameters
-                    appendToItemStackDisplayName(
-                        Antimatter.get(256),
-                        "// " + TSTUtils.tr("tst.recipe.StrangeMatterAggregatorRecipeMap.description.first_slot")),
-                    // second slot is the right input bus input and consumption rate set by structure
-                    appendToItemStackDisplayName(
-                        AnnihilationConstrainer.get(1),
-                        "// " + TSTUtils.tr("tst.recipe.StrangeMatterAggregatorRecipeMap.description.second_slot")),
-                    // third slot is only consume one time per process
-                    appendToItemStackDisplayName(
-                        ItemList.Tesseract.get(1),
-                        "// " + TSTUtils.tr("tst.recipe.StrangeMatterAggregatorRecipeMap.description.third_slot")),
-                    // fourth slot is consume same amount with output, can be saved by high tier structure
-                    appendToItemStackDisplayName(
-                        StellarConstructionFrameMaterial.get(1),
-                        "// " + TSTUtils.tr("tst.recipe.StrangeMatterAggregatorRecipeMap.description.fourth_slot")))
-                .fluidInputs(
-                    // general input , amount is set by machine internal parameters
-                    Materials.Hydrogen.getPlasma(256 * 1000),
-                    // T2 maintenance fluid with basic amount
-                    Materials.Universium.getMolten(96))
-                .itemOutputs(
-                    // first output is T1 output
-                    appendToItemStackDisplayName(
-                        AntimatterFuelRod.get(1),
-                        "// " + TSTUtils.tr("tst.recipe.StrangeMatterAggregatorRecipeMap.description.output_1")),
-                    // second output is T2 output, when input special item then turn to output this instead of T1 output
-                    appendToItemStackDisplayName(
-                        StrangeAnnihilationFuelRod.get(1),
-                        "// " + TSTUtils.tr("tst.recipe.StrangeMatterAggregatorRecipeMap.description.output_2")))
-                .fluidOutputs(
-                    // here is T2 byproduct
-                    Materials.SpaceTime.getMolten(Config.ByproductBaseAmount_T2_StrangeMatterAggregator),
-                    GGMaterial.shirabon.getMolten(Config.ByproductBaseAmount_T2_StrangeMatterAggregator))
-                .special(
-                    appendToItemStackDisplayName(
-                        GTCMItemList.CoreElement.get(1),
-                        "// " + TSTUtils.tr("tst.recipe.StrangeMatterAggregatorRecipeMap.description.special_slot")))
-                // machine will always use a fixed power, adjusted by structure
-                .eut(RECIPE_MAX)
-                .duration(20 * 120)
-                .addTo(GTCMRecipe.StrangeMatterAggregatorRecipeMap);
-
-            GTValues.RA.stdBuilder()
-                .itemInputs(
-                    // first slot is the general input , amount is set by machine internal parameters
-                    appendToItemStackDisplayName(
-                        Antimatter.get(256),
-                        "// " + TSTUtils.tr("tst.recipe.StrangeMatterAggregatorRecipeMap.description.first_slot")),
-                    // second slot is the right input bus input and consumption rate set by structure
-                    appendToItemStackDisplayName(
-                        AnnihilationConstrainer.get(1),
-                        "// " + TSTUtils.tr("tst.recipe.StrangeMatterAggregatorRecipeMap.description.second_slot")),
-                    // third slot is only consume one time per process
-                    appendToItemStackDisplayName(
-                        ItemList.Tesseract.get(1),
-                        "// " + TSTUtils.tr("tst.recipe.StrangeMatterAggregatorRecipeMap.description.third_slot")),
-                    // fourth slot is consume same amount with output, can be saved by high tier structure
-                    StellarConstructionFrameMaterial.get(1))
-                .fluidInputs(
-                    // general input , amount is set by machine internal parameters
-                    Materials.Hydrogen.getPlasma(256 * 1000),
-                    // T3 maintenance fluid with basic amount
-                    Materials.MHDCSM.getMolten(16))
-                .itemOutputs(
-                    // first output is T1 output
-                    appendToItemStackDisplayName(
-                        AntimatterFuelRod.get(1),
-                        "// " + TSTUtils.tr("tst.recipe.StrangeMatterAggregatorRecipeMap.description.output_1")),
-                    // second output is T2 output, when input special item then turn to output this instead of T1 output
-                    appendToItemStackDisplayName(
-                        StrangeAnnihilationFuelRod.get(1),
-                        "// " + TSTUtils.tr("tst.recipe.StrangeMatterAggregatorRecipeMap.description.output_2")))
-                .fluidOutputs(
-                    // here is T3 byproduct
-                    Materials.Universium.getMolten(Config.ByproductBaseAmount_T3_StrangeMatterAggregator))
-                .special(
-                    appendToItemStackDisplayName(
-                        GTCMItemList.CoreElement.get(1),
-                        "// " + TSTUtils.tr("tst.recipe.StrangeMatterAggregatorRecipeMap.description.special_slot")))
-                // machine will always use a fixed power, adjusted by structure
-                .eut(RECIPE_MAX)
-                .duration(20 * 120)
-                .addTo(GTCMRecipe.StrangeMatterAggregatorRecipeMap);
-        }
-
-        // Strange Matter Aggregator Controller
-        TST_RecipeBuilder.builder()
+        GTValues.RA.stdBuilder()
             .itemInputs(
-                GTUtility.copyAmountUnsafe(8192, GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.SpaceTime, 1)),
-                AntimatterFuelRod.get(512),
-                AnnihilationConstrainer.get(512),
-                DysonSphereFrameComponent.get(512),
-
-                SpaceWarper.get(512),
-                eM_Spacetime.get(64),
-                eM_Ultimate_Containment_Field.get(64),
-                eM_Teleportation.get(64),
-
-                GTUtility.copyAmountUnsafe(512, ItemList.Field_Generator_UMV.get(1)),
-                GTUtility.copyAmountUnsafe(512, Materials.TranscendentMetal.getNanite(1)),
-                GTUtility.copyAmountUnsafe(512, ItemList.Tesseract.get(1)),
-                GTUtility.copyAmountUnsafe(512, ItemList.EnergisedTesseract.get(1)),
-
-                GTUtility.copyAmountUnsafe(512, GTOreDictUnificator.get(OrePrefixes.circuit, Materials.UXV, 1)),
-                ItemList.ZPM.get(1))
+                // first slot is the general input , amount is set by machine internal parameters
+                // #tr tst.recipe.StrangeMatterAggregatorRecipeMap.description.first_slot
+                // # basic material, input from general input bus, actual amount is set by machine internal parameters
+                // #zh_CN 基础材料, 从通用输入总线输入, 实际数量与机器内部参数有关
+                appendToItemStackDisplayName(
+                    Antimatter.get(aggregator.baseInput),
+                    "// " + TSTUtils.tr("tst.recipe.StrangeMatterAggregatorRecipeMap.description.first_slot")),
+                // second slot is the right input bus input and consumption rate set by structure
+                // #tr tst.recipe.StrangeMatterAggregatorRecipeMap.description.second_slot
+                // # input from the right input bus and consumption rate set by structure
+                // #zh_CN 由右侧输入总线输入, 消耗率与结构有关
+                appendToItemStackDisplayName(
+                    AnnihilationConstrainer.get(1),
+                    "// " + TSTUtils.tr("tst.recipe.StrangeMatterAggregatorRecipeMap.description.second_slot")),
+                // third slot is only consume one time per process
+                // #tr tst.recipe.StrangeMatterAggregatorRecipeMap.description.third_slot
+                // # auxiliary material, input from general input bus, only consume 1 per parallel
+                // #zh_CN 辅助材料, 从通用输入总线输入, 每并行只消耗1个
+                appendToItemStackDisplayName(
+                    ItemList.Tesseract.get(1),
+                    "// " + TSTUtils.tr("tst.recipe.StrangeMatterAggregatorRecipeMap.description.third_slot")),
+                // fourth slot is consume same amount with output, can be saved by high tier structure
+                // #tr tst.recipe.StrangeMatterAggregatorRecipeMap.description.fourth_slot
+                // # auxiliary material, input from general input bus, consumed amount same as output amount, affected by structure
+                // #zh_CN 辅助材料, 从通用输入总线输入, 消耗量等于产物数量, 受结构等级影响
+                appendToItemStackDisplayName(
+                    StellarConstructionFrameMaterial.get(1),
+                    "// " + TSTUtils.tr("tst.recipe.StrangeMatterAggregatorRecipeMap.description.fourth_slot")))
             .fluidInputs(
-                Materials.Void.getMolten(144 * 131072),
-                Materials.Space.getMolten(144 * 16384),
-                Materials.Time.getMolten(144 * 16384),
-                GGMaterial.shirabon.getMolten(144 * 16384))
-            .itemOutputs(GTCMItemList.StrangeMatterAggregator.get(1))
-            .eut(RECIPE_MAX)
-            .duration(20 * 86400)
-            .addTo(GTCMRecipe.MiracleTopRecipeMap);
+                // general input , amount is set by machine internal parameters
+                Materials.Hydrogen.getPlasma(aggregator.spaceTime.basePlasma()),
+                // T1 maintenance fluid with basic amount
+                Materials.SpaceTime.getMolten(aggregator.spaceTime.fluidAmount))
+            .itemOutputs(
+                // first output is T1 output
+                // #tr tst.recipe.StrangeMatterAggregatorRecipeMap.description.output_1
+                // # T1 production
+                // #zh_CN 1级产物
+                appendToItemStackDisplayName(
+                    AntimatterFuelRod.get(1),
+                    "// " + TSTUtils.tr("tst.recipe.StrangeMatterAggregatorRecipeMap.description.output_1")),
+                // second output is T2 output, when input special item then turn to output this instead of T1 output
+                // #tr tst.recipe.StrangeMatterAggregatorRecipeMap.description.output_2
+                // # T2 production
+                // #zh_CN 2级产物
+                appendToItemStackDisplayName(
+                    StrangeAnnihilationFuelRod.get(1),
+                    "// " + TSTUtils.tr("tst.recipe.StrangeMatterAggregatorRecipeMap.description.output_2")))
+            .fluidOutputs(
+                // here is T1 byproduct
+                Materials.Infinity.getMolten(aggregator.spaceTime.byproductAmount),
+                HYPOGEN.getFluidStack(aggregator.spaceTime.byproductAmount))
+            // #tr tst.recipe.StrangeMatterAggregatorRecipeMap.description.special_slot
+            // # input from the right input bus, upgrades a portion of the product to T2 product, same ratio as the annihilation constrainer
+            // #zh_CN 由右侧输入总线输入, 将一部分产物升级为2级产物, 比率与湮灭约束器相同
+            .special(
+                appendToItemStackDisplayName(
+                    GTCMItemList.CoreElement.get(1),
+                    "// " + TSTUtils.tr("tst.recipe.StrangeMatterAggregatorRecipeMap.description.special_slot")))
+            // machine will always use a fixed power, adjusted by structure
+            .metadata(AGGREGATOR_POWER, aggregator.baseEUt)
+            .eut(Math.min(aggregator.baseEUt, RECIPE_MAX))
+            .duration(aggregator.tier1.oscillatorTicks)
+            .addTo(GTCMRecipe.StrangeMatterAggregatorRecipeMap);
+        // spotless:on
+
+        GTValues.RA.stdBuilder()
+            .itemInputs(
+                // first slot is the general input , amount is set by machine internal parameters
+                appendToItemStackDisplayName(
+                    Antimatter.get(aggregator.baseInput),
+                    "// " + TSTUtils.tr("tst.recipe.StrangeMatterAggregatorRecipeMap.description.first_slot")),
+                // second slot is the right input bus input and consumption rate set by structure
+                appendToItemStackDisplayName(
+                    AnnihilationConstrainer.get(1),
+                    "// " + TSTUtils.tr("tst.recipe.StrangeMatterAggregatorRecipeMap.description.second_slot")),
+                // third slot is only consume one time per process
+                appendToItemStackDisplayName(
+                    ItemList.Tesseract.get(1),
+                    "// " + TSTUtils.tr("tst.recipe.StrangeMatterAggregatorRecipeMap.description.third_slot")),
+                // fourth slot is consume same amount with output, can be saved by high tier structure
+                appendToItemStackDisplayName(
+                    StellarConstructionFrameMaterial.get(1),
+                    "// " + TSTUtils.tr("tst.recipe.StrangeMatterAggregatorRecipeMap.description.fourth_slot")))
+            .fluidInputs(
+                // general input , amount is set by machine internal parameters
+                Materials.Hydrogen.getPlasma(aggregator.universium.basePlasma()),
+                // T2 maintenance fluid with basic amount
+                Materials.Universium.getMolten(aggregator.universium.fluidAmount))
+            .itemOutputs(
+                // first output is T1 output
+                appendToItemStackDisplayName(
+                    AntimatterFuelRod.get(1),
+                    "// " + TSTUtils.tr("tst.recipe.StrangeMatterAggregatorRecipeMap.description.output_1")),
+                // second output is T2 output, when input special item then turn to output this instead of T1 output
+                appendToItemStackDisplayName(
+                    StrangeAnnihilationFuelRod.get(1),
+                    "// " + TSTUtils.tr("tst.recipe.StrangeMatterAggregatorRecipeMap.description.output_2")))
+            .fluidOutputs(
+                // here is T2 byproduct
+                Materials.SpaceTime.getMolten(aggregator.universium.byproductAmount),
+                GGMaterial.shirabon.getMolten(aggregator.universium.byproductAmount))
+            .special(
+                appendToItemStackDisplayName(
+                    GTCMItemList.CoreElement.get(1),
+                    "// " + TSTUtils.tr("tst.recipe.StrangeMatterAggregatorRecipeMap.description.special_slot")))
+            // machine will always use a fixed power, adjusted by structure
+            .metadata(AGGREGATOR_POWER, aggregator.baseEUt)
+            .eut(Math.min(aggregator.baseEUt, RECIPE_MAX))
+            .duration(aggregator.tier1.oscillatorTicks)
+            .addTo(GTCMRecipe.StrangeMatterAggregatorRecipeMap);
+
+        GTValues.RA.stdBuilder()
+            .itemInputs(
+                // first slot is the general input , amount is set by machine internal parameters
+                appendToItemStackDisplayName(
+                    Antimatter.get(aggregator.baseInput),
+                    "// " + TSTUtils.tr("tst.recipe.StrangeMatterAggregatorRecipeMap.description.first_slot")),
+                // second slot is the right input bus input and consumption rate set by structure
+                appendToItemStackDisplayName(
+                    AnnihilationConstrainer.get(1),
+                    "// " + TSTUtils.tr("tst.recipe.StrangeMatterAggregatorRecipeMap.description.second_slot")),
+                // third slot is only consume one time per process
+                appendToItemStackDisplayName(
+                    ItemList.Tesseract.get(1),
+                    "// " + TSTUtils.tr("tst.recipe.StrangeMatterAggregatorRecipeMap.description.third_slot")),
+                // fourth slot is consume same amount with output, can be saved by high tier structure
+                StellarConstructionFrameMaterial.get(1))
+            .fluidInputs(
+                // general input , amount is set by machine internal parameters
+                Materials.Hydrogen.getPlasma(aggregator.starMatter.basePlasma()),
+                // T3 maintenance fluid with basic amount
+                Materials.MHDCSM.getMolten(aggregator.starMatter.fluidAmount))
+            .itemOutputs(
+                // first output is T1 output
+                appendToItemStackDisplayName(
+                    AntimatterFuelRod.get(1),
+                    "// " + TSTUtils.tr("tst.recipe.StrangeMatterAggregatorRecipeMap.description.output_1")),
+                // second output is T2 output, when input special item then turn to output this instead of T1 output
+                appendToItemStackDisplayName(
+                    StrangeAnnihilationFuelRod.get(1),
+                    "// " + TSTUtils.tr("tst.recipe.StrangeMatterAggregatorRecipeMap.description.output_2")))
+            .fluidOutputs(
+                // here is T3 byproduct
+                Materials.Universium.getMolten(aggregator.starMatter.byproductAmount))
+            .special(
+                appendToItemStackDisplayName(
+                    GTCMItemList.CoreElement.get(1),
+                    "// " + TSTUtils.tr("tst.recipe.StrangeMatterAggregatorRecipeMap.description.special_slot")))
+            // machine will always use a fixed power, adjusted by structure
+            .metadata(AGGREGATOR_POWER, aggregator.baseEUt)
+            .eut(Math.min(aggregator.baseEUt, RECIPE_MAX))
+            .duration(aggregator.tier1.oscillatorTicks)
+            .addTo(GTCMRecipe.StrangeMatterAggregatorRecipeMap);
+
+        if (isCraftingEnabled(TST_StrangeMatterAggregator.class)) {
+            // Strange Matter Aggregator Controller
+            TST_RecipeBuilder.builder()
+                .itemInputs(
+                    GTUtility
+                        .copyAmountUnsafe(8192, GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.SpaceTime, 1)),
+                    AntimatterFuelRod.get(512),
+                    AnnihilationConstrainer.get(512),
+                    DysonSphereFrameComponent.get(512),
+
+                    SpaceWarper.get(512),
+                    eM_Spacetime.get(64),
+                    eM_Ultimate_Containment_Field.get(64),
+                    eM_Teleportation.get(64),
+
+                    GTUtility.copyAmountUnsafe(512, ItemList.Field_Generator_UMV.get(1)),
+                    GTUtility.copyAmountUnsafe(512, Materials.TranscendentMetal.getNanite(1)),
+                    GTUtility.copyAmountUnsafe(512, ItemList.Tesseract.get(1)),
+                    GTUtility.copyAmountUnsafe(512, ItemList.EnergisedTesseract.get(1)),
+
+                    GTUtility.copyAmountUnsafe(512, GTOreDictUnificator.get(OrePrefixes.circuit, Materials.UXV, 1)),
+                    ItemList.ZPM.get(1))
+                .fluidInputs(
+                    Materials.Void.getMolten(144 * 131072),
+                    Materials.Space.getMolten(144 * 16384),
+                    Materials.Time.getMolten(144 * 16384),
+                    GGMaterial.shirabon.getMolten(144 * 16384))
+                .itemOutputs(GTCMItemList.StrangeMatterAggregator.get(1))
+                .eut(RECIPE_MAX)
+                .duration(20 * 86400)
+                .addTo(GTCMRecipe.MiracleTopRecipeMap);
+        }
 
         // Oscillator T1
         GTValues.RA.stdBuilder()

@@ -4,22 +4,17 @@ import static com.Nxer.TwistSpaceTechnology.common.GTCMItemList.EmptySmallLaunch
 import static com.Nxer.TwistSpaceTechnology.common.GTCMItemList.SmallLaunchVehicle;
 import static com.Nxer.TwistSpaceTechnology.common.GTCMItemList.SolarSail;
 import static com.Nxer.TwistSpaceTechnology.common.GTCMItemList.SpaceWarper;
-import static com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum.SPACE_ELEVATOR_BASE_CASING_INDEX;
+import static com.Nxer.TwistSpaceTechnology.common.machine.MachineTexture.TSTControllerTextures.SPACE_ELEVATOR_BASE_CASING_INDEX;
 import static com.Nxer.TwistSpaceTechnology.common.misc.StructureErrorDefs.SimpleStructureErrors.tiered_structure_issue;
-import static com.Nxer.TwistSpaceTechnology.config.Config.overloadSpecialCalculationParameter;
-import static com.Nxer.TwistSpaceTechnology.system.DysonSphereProgram.logic.DSP_Values.EUTOfLaunchingNode;
-import static com.Nxer.TwistSpaceTechnology.system.DysonSphereProgram.logic.DSP_Values.EUTOfLaunchingSolarSail;
-import static com.Nxer.TwistSpaceTechnology.system.DysonSphereProgram.logic.DSP_Values.ticksOfLaunchingNode;
-import static com.Nxer.TwistSpaceTechnology.system.DysonSphereProgram.logic.DSP_Values.ticksOfLaunchingSolarSail;
 import static com.Nxer.TwistSpaceTechnology.util.TSTUtils.tr;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.DysonSphere.DSPName;
-import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.DysonSphere.Tooltip_DSPInfo_00;
-import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.DysonSphere.Tooltip_DSPInfo_01;
-import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.DysonSphere.Tooltip_DSPInfo_02;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.DysonSphere.Tooltip_DSPInfo_03;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.DysonSphere.Tooltip_DSPInfo_04;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.DysonSphere.Tooltip_DSPInfo_05;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.DysonSphere.Tooltip_DSPInfo_06;
+import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.DysonSphere.solarSailPower;
+import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.DysonSphere.solarSailReserve;
+import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.DysonSphere.solarSailsPerNode;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.MachineTooltip.Tooltip_Details;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.MachineTooltip.Tooltip_DoNotNeedMaintenance;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.Structure.textUseBlueprint;
@@ -34,6 +29,8 @@ import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_DTPF_OFF;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_DTPF_OFF_GLOW;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_DTPF_ON;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FUSION1_GLOW;
+import static gregtech.api.enums.TierEU.RECIPE_UHV;
+import static gregtech.api.enums.TierEU.RECIPE_UMV;
 import static gregtech.api.util.GTStructureUtility.ofFrame;
 import static gregtech.common.misc.WirelessNetworkManager.addEUToGlobalEnergyMap;
 import static tectech.thing.casing.TTCasingsContainer.sBlockCasingsTT;
@@ -53,15 +50,16 @@ import net.minecraftforge.common.util.ForgeDirection;
 import com.Nxer.TwistSpaceTechnology.common.machine.MachineTexture.TSTControllerTextures;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_MultiMachineBase;
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.GTCMRecipe;
+import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.config.machine.DysonSphereMachineSettings;
 import com.Nxer.TwistSpaceTechnology.system.DysonSphereProgram.logic.DSP_DataCell;
-import com.Nxer.TwistSpaceTechnology.system.DysonSphereProgram.logic.DSP_Values;
 import com.Nxer.TwistSpaceTechnology.system.DysonSphereProgram.logic.IDSP_IO;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.rewrites.TST_ItemID;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
 import com.Nxer.TwistSpaceTechnology.util.text.Style;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
-import com.cleanroommc.modularui.drawable.UITexture;
 import com.gtnewhorizon.structurelib.alignment.constructable.IConstructable;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
@@ -87,14 +85,72 @@ import gtnhintergalactic.tile.multi.elevator.ElevatorUtil;
 public class TST_DSPLauncher extends GTCM_MultiMachineBase<TST_DSPLauncher>
     implements IConstructable, ISurvivalConstructable, IDSP_IO {
 
+    // #tr name
+    // # Dyson Sphere Module Launch Site
+    // #zh_CN 戴森球模块发射场
+    public static final String MACHINE_ID = "DSPLauncher";
+
+    public static final class Settings extends DysonSphereMachineSettings {
+
+        public Settings(ConfigReader reader) {
+            super(reader, MACHINE_ID);
+        }
+
+        {
+            section("Launch time and energy | 发射耗时与功耗");
+        }
+
+        public final int solarSailTicks = secondsAsTicks("solarSailSeconds", 120, "Solar sail launch time | 太阳帆发射耗时");
+        public final int solarSailEUt = integer(
+            "solarSailEUt",
+            (int) RECIPE_UHV,
+            1,
+            Integer.MAX_VALUE,
+            "Solar sail launch power | 太阳帆发射功耗 (EU/t)");
+        public final int nodeTicks = secondsAsTicks("nodeSeconds", 900, "Node launch time | 节点发射耗时");
+        public final int nodeEUt = integer(
+            "nodeEUt",
+            (int) RECIPE_UMV,
+            1,
+            Integer.MAX_VALUE,
+            "Node launch power | 节点发射功耗 (EU/t)");
+
+        {
+            section("Overload | 过载");
+        }
+
+        public final int overloadSecondsPerWarper = seconds(
+            "overloadSecondsPerWarper",
+            900,
+            1,
+            Integer.MAX_VALUE,
+            "Overload time per space warper | 每个空间翘曲器提供的过载时间");
+        public final int overloadSpeedMultiplier = integer(
+            "overloadSpeedMultiplier",
+            30,
+            1,
+            256,
+            "Overload speed multiplier | 过载速度倍率");
+        public final int overloadExponentFactor = integer(
+            "overloadExponentFactor",
+            1000,
+            1,
+            1_000_000_000,
+            "Overload exponent coefficient | 过载指数系数");
+    }
+
+    private static Settings settings() {
+        return TstConfig.machine(Settings.class);
+    }
+
     // region Class Constructor
-    public TST_DSPLauncher(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public TST_DSPLauncher(int id) {
+        super(id, settings().text);
         registerTooltipCredits(ID.NXER);
     }
 
     public TST_DSPLauncher(String aName) {
-        super(aName);
+        super(aName, settings().text);
     }
 
     @Override
@@ -271,11 +327,6 @@ public class TST_DSPLauncher extends GTCM_MultiMachineBase<TST_DSPLauncher>
     }
 
     @Override
-    public UITexture[] getMachineModeIcons() {
-        return new UITexture[0];
-    }
-
-    @Override
     public int getMaxParallelRecipes() {
         return 1;
     }
@@ -338,12 +389,12 @@ public class TST_DSPLauncher extends GTCM_MultiMachineBase<TST_DSPLauncher>
     @Override
     @Nonnull
     public CheckRecipeResult checkProcessing() {
+        var cfg = settings();
         CheckRecipeResult result = CheckRecipeResultRegistry.NO_RECIPE;
         for (ItemStack items : getStoredInputs()) {
             // check input Space Warper
             if (SPACE_WARPER.equalItemStack(items)) {
-                overloadTime += 20L * DSP_Values.secondsOfEverySpaceWarperProvideToOverloadTime * items.stackSize;
-                items.stackSize = 0;
+                overloadTime = IDSP_IO.consumeTimedItems(overloadTime, cfg.overloadSecondsPerWarper, items);
             }
             // check and process recipe
             if (!result.wasSuccessful()) {
@@ -351,15 +402,15 @@ public class TST_DSPLauncher extends GTCM_MultiMachineBase<TST_DSPLauncher>
                     // launch Solar Sail
                     result = CheckRecipeResultRegistry.SUCCESSFUL;
                     items.stackSize -= 1;
-                    mMaxProgresstime = ticksOfLaunchingSolarSail;
-                    lEUt = -EUTOfLaunchingSolarSail;
+                    mMaxProgresstime = cfg.solarSailTicks;
+                    lEUt = -cfg.solarSailEUt;
                     dspDataCell.addDSPSolarSail(1);
                 } else if (LAUNCH_VEHICLE.equalItemStack(items)) {
                     // launch DSP Node
                     result = CheckRecipeResultRegistry.SUCCESSFUL;
                     items.stackSize -= 1;
-                    mMaxProgresstime = ticksOfLaunchingNode;
-                    lEUt = -EUTOfLaunchingNode;
+                    mMaxProgresstime = cfg.nodeTicks;
+                    lEUt = -cfg.nodeEUt;
                     dspDataCell.addDSPNode(1);
                     if (1 != XSTR.XSTR_INSTANCE.nextInt(100)) {
                         // 99% return EmptySmallLaunchVehicle
@@ -388,7 +439,7 @@ public class TST_DSPLauncher extends GTCM_MultiMachineBase<TST_DSPLauncher>
             double m = calculateOverloadSpeedUp();
             mMaxProgresstime = (int) Math.max(1, mMaxProgresstime / m);
         } else {
-            mMaxProgresstime /= motorTier;
+            mMaxProgresstime = Math.max(1, mMaxProgresstime / motorTier);
         }
 
         return result;
@@ -410,7 +461,7 @@ public class TST_DSPLauncher extends GTCM_MultiMachineBase<TST_DSPLauncher>
 
     @Override
     public String[] getInfoData() {
-        long amountOfSailsBeforeVoid = (2048 + 256 * dspDataCell.getDSPNode()) - dspDataCell.getDSPSolarSail();
+        long amountOfSailsBeforeVoid = dspDataCell.getRemainingSolarSailCapacity();
         List<String> ret = new ArrayList<>(Arrays.asList(super.getInfoData()));
         String space = "    ";
         ret.add(EnumChatFormatting.AQUA + "Owner Name: " + EnumChatFormatting.RESET + ownerName);
@@ -498,11 +549,12 @@ public class TST_DSPLauncher extends GTCM_MultiMachineBase<TST_DSPLauncher>
 
     protected double calculateOverloadSpeedUp() {
         if (overloadTime < 1) return motorTier;
-        int s = (int) (overloadTime / 20);
-        if (s <= 1) return DSP_Values.overloadSpeedUpMultiplier;
-        double i = 1d / (5d + 900d * overloadSpecialCalculationParameter / s);
+        var cfg = settings();
+        long s = overloadTime / 20;
+        if (s <= 1) return cfg.overloadSpeedMultiplier;
+        double i = 1d / (5d + 900d * cfg.overloadExponentFactor / s);
         double m = 1 + Math.pow(s, i);
-        return m * DSP_Values.overloadSpeedUpMultiplier * motorTier;
+        return m * cfg.overloadSpeedMultiplier * motorTier;
     }
 
     /**
@@ -573,62 +625,63 @@ public class TST_DSPLauncher extends GTCM_MultiMachineBase<TST_DSPLauncher>
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        final TSTMultiblockTooltipBuilder tt = new TSTMultiblockTooltipBuilder();
+        var cfg = settings();
+        final TSTMultiblockTooltipBuilder tt = cfg.tooltip();
         // spotless:off
-        // #tr tst.machine.DSPLauncher.tooltip.machine_type
+        // #tr
         // # Dyson Sphere Program: Launch Site
         // #zh_CN 戴森球计划: 垂直发射井
-        tt.addMachineType(TSTUtils.tr("tst.machine.DSPLauncher.tooltip.machine_type"))
-            // #tr tst.machine.DSPLauncher.tooltip.info.01
+        tt.addMachineType()
+            // #tr
             // # Controller block for the Dyson Sphere Module Launch Site
             // #zh_CN 戴森球模块发射场的控制器方块
-            .addInfo(TSTUtils.tr("tst.machine.DSPLauncher.tooltip.info.01"))
-            // #tr tst.machine.DSPLauncher.tooltip.info.02
+            .addInfo(1)
+            // #tr
             // # {\BLUE}"Low altitude flight..."
             // #zh_CN {\BLUE}"低空飞行 ..."
-            .addInfo(TSTUtils.tr("tst.machine.DSPLauncher.tooltip.info.02"))
-            // #tr tst.machine.DSPLauncher.tooltip.info.03
+            .addInfo(2)
+            // #tr
             // # Launching Dyson Sphere components into Dyson Sphere orbit to form a Dyson Sphere.
             // #zh_CN 发射装载有戴森球组件的小型运载火箭到戴森球轨道上组建戴森球.
-            .addInfo(TSTUtils.tr("tst.machine.DSPLauncher.tooltip.info.03"))
-            // #tr tst.machine.DSPLauncher.tooltip.info.04
+            .addInfo(3)
+            // #tr
             // # No overclock and no extra parallel.
             // #zh_CN 不会超频且没有额外并行.
-            .addInfo(TSTUtils.tr("tst.machine.DSPLauncher.tooltip.info.04"))
-            // #tr tst.machine.DSPLauncher.tooltip.info.05
+            .addInfo(4)
+            // #tr
             // # Higher tier of Elevator motor Module means faster launching.
             // #zh_CN 更高级的加速轨道可以减少发射耗时.
-            .addInfo(TSTUtils.tr("tst.machine.DSPLauncher.tooltip.info.05"))
-            // #tr tst.machine.DSPLauncher.tooltip.info.06
+            .addInfo(5)
+            // #tr
             // # Inputting Space Warper will enable overlord mode. Reduce launch intervals.
             // #zh_CN 输入空间翘曲器可以进入过载模式. 减少发射时间间隔.
-            .addInfo(TSTUtils.tr("tst.machine.DSPLauncher.tooltip.info.06"))
-            // #tr tst.machine.DSPLauncher.tooltip.info.07
+            .addInfo(6)
+            // #tr
             // # Joining the wireless EU network when without installing an energy hatch.
             // #zh_CN 未安装能源仓时自动进入无线电力网络模式.
-            .addInfo(TSTUtils.tr("tst.machine.DSPLauncher.tooltip.info.07"))
+            .addInfo(7)
             .beginStructureBlock(shapeMain)
             .addStructureInfo(Tooltip_Details)
-            // #tr tst.machine.DSPLauncher.tooltip.structure.01
+            // #tr
             // # Final progress time = recipe time / ( module tier * overload mode parameter )
             // #zh_CN 最终处理时间 = 配方时间 /( 加速轨道等级 * 过载模式参数 )
-            .addStructureInfo(TSTUtils.tr("tst.machine.DSPLauncher.tooltip.structure.01"))
-            // #tr tst.machine.DSPLauncher.tooltip.structure.02
-            // # Overload Parameter = t ^ [ 1 / (1000*900/t + 5) ] ; t = Overload Time (second)
-            // #zh_CN 过载模式参数 = t ^ [ 1 / (1000*900/t + 5) ] ; t = 过载模式时间 (秒)
-            .addStructureInfo(TSTUtils.tr("tst.machine.DSPLauncher.tooltip.structure.02"))
-            // #tr tst.machine.DSPLauncher.tooltip.structure.03
-            // # Every Space Warper will provide (default) 15 minutes of overload mode.
-            // #zh_CN 每个空间翘曲器提供(默认)15分钟的过载模式.
-            .addStructureInfo(TSTUtils.tr("tst.machine.DSPLauncher.tooltip.structure.03"))
-            // #tr tst.machine.DSPLauncher.tooltip.structure.04
+            .addStructureInfo(1)
+            // #tr
+            // # Overload multiplier = %s * (1 + t ^ (1 / (%s * 900 / t + 5))), t = remaining seconds
+            // #zh_CN 过载倍率 = %s * (1 + t ^ (1 / (%s * 900 / t + 5))), t 为剩余过载秒数
+            .addStructureInfo(2, cfg.overloadSpeedMultiplier, cfg.overloadExponentFactor)
+            // #tr
+            // # Each space warper provides %s s of overload.
+            // #zh_CN 每个空间翘曲器提供 %s 秒过载时间.
+            .addStructureInfo(3, cfg.overloadSecondsPerWarper)
+            // #tr
             // # Input Space Warper will be consumed immediately.
             // #zh_CN 输入的空间翘曲器会立刻被消耗.
-            .addStructureInfo(TSTUtils.tr("tst.machine.DSPLauncher.tooltip.structure.04"))
-            // #tr tst.machine.DSPLauncher.tooltip.structure.05
+            .addStructureInfo(4)
+            // #tr
             // # Converted to remaining time of overload mode.
             // #zh_CN 转换成剩余的过载模式时间.
-            .addStructureInfo(TSTUtils.tr("tst.machine.DSPLauncher.tooltip.structure.05"))
+            .addStructureInfo(5)
             .addStructureInfo(EnumChatFormatting.GOLD + "-----------------------------------------")
             .addStructureInfo(DSPName + ":")
             // #tr tst.machine.DSPLauncher.tooltip.launch.01
@@ -639,9 +692,9 @@ public class TST_DSPLauncher extends GTCM_MultiMachineBase<TST_DSPLauncher>
             // # Launching Small Launch Vehicle increase Node amount of current Galaxy's Dyson Sphere.
             // #zh_CN 发射小型运载火箭增加当前星系戴森球的节点数量.
             .addStructureInfo(TSTUtils.tr("tst.machine.DSPLauncher.tooltip.launch.02"))
-            .addStructureInfo(Tooltip_DSPInfo_00)
-            .addStructureInfo(Tooltip_DSPInfo_01)
-            .addStructureInfo(Tooltip_DSPInfo_02)
+            .addStructureInfo(solarSailPower())
+            .addStructureInfo(solarSailsPerNode())
+            .addStructureInfo(solarSailReserve())
             .addStructureInfo(Tooltip_DSPInfo_03)
             .addStructureInfo(Tooltip_DSPInfo_04)
             .addStructureInfo(Tooltip_DSPInfo_05)

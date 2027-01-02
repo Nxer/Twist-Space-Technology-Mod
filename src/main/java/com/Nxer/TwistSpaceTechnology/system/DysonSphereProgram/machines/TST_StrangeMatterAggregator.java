@@ -11,12 +11,15 @@ import static gregtech.api.enums.HatchElement.InputBus;
 import static gregtech.api.enums.HatchElement.InputHatch;
 import static gregtech.api.enums.HatchElement.OutputBus;
 import static gregtech.api.enums.HatchElement.OutputHatch;
+import static gregtech.api.enums.TierEU.RECIPE_MAX;
 import static gregtech.api.metatileentity.BaseTileEntity.TOOLTIP_DELAY;
 import static gregtech.common.misc.WirelessNetworkManager.addEUToGlobalEnergyMap;
 import static gtPlusPlus.core.material.MaterialsElements.STANDALONE.HYPOGEN;
 import static tectech.thing.casing.TTCasingsContainer.sBlockCasingsBA0;
 import static tectech.thing.casing.TTCasingsContainer.sBlockCasingsTT;
 
+import java.math.BigDecimal;
+import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -47,12 +50,15 @@ import com.Nxer.TwistSpaceTechnology.common.misc.StructureErrorDefs.SimpleStruct
 import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.ModularizedMachineLogic.ModularHatchTypes;
 import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.ModularizedMachineLogic.ModularizedMachineSupportAllModuleBase;
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.GTCMRecipe;
-import com.Nxer.TwistSpaceTechnology.config.Config;
+import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.config.machine.DysonSphereMachineSettings;
+import com.Nxer.TwistSpaceTechnology.config.machine.MachineConfig;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.rewrites.TST_ItemID;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineMessage;
 import com.Nxer.TwistSpaceTechnology.util.text.Style;
-import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
 import com.cleanroommc.modularui.api.IPanelHandler;
 import com.cleanroommc.modularui.api.drawable.IKey;
@@ -105,14 +111,229 @@ import tectech.thing.block.BlockQuantumGlass;
 @SkipGenerateDescription
 public class TST_StrangeMatterAggregator extends ModularizedMachineSupportAllModuleBase<TST_StrangeMatterAggregator> {
 
+    // #tr name
+    // # Strange Matter Aggregator
+    // #zh_CN 奇异物质聚合器
+    public static final String MACHINE_ID = "StrangeMatterAggregator";
+
+    public static final class Settings extends DysonSphereMachineSettings {
+
+        public Settings(ConfigReader reader) {
+            super(reader, MACHINE_ID);
+        }
+
+        public final int structureLoopBuildingLimit = integer(
+            "structureLoopBuildingLimit",
+            1,
+            1,
+            64,
+            "Extra hologram projector stack limit | 自动搭建投影器堆叠额外限制");
+
+        public final long baseEUt = longValue(
+            "baseEUt",
+            RECIPE_MAX * 256L,
+            1,
+            Long.MAX_VALUE,
+            "Base power | 基础功耗 (EU/t)");
+        public final int baseInput = integer("baseInput", 256, 1, Integer.MAX_VALUE, "Base antimatter input | 基础反物质用量");
+
+        public final RingTier tier1 = new RingTier(1, 120 * 20, 24, 1d);
+        public final RingTier tier2 = new RingTier(2, 40 * 20, 144, 0.99d);
+        public final RingTier tier3 = new RingTier(3, 10 * 20, 384, 0.9d);
+
+        public final Maintenance spaceTime = new Maintenance("spaceTime", "SpaceTime | 时空", 576, 1000, 256, 144);
+        public final Maintenance universium = new Maintenance("universium", "Universium | 宇宙素", 96, 50, 1024, 144);
+        public final Maintenance starMatter = new Maintenance(
+            "starMatter",
+            "Magnetohydrodynamically Constrained Star Matter | 磁流体约束恒星物质",
+            16,
+            1,
+            16384,
+            144);
+
+        public RingTier ring(int tier) {
+            return switch (tier) {
+                case 2 -> tier2;
+                case 3 -> tier3;
+                default -> tier1;
+            };
+        }
+
+        public Maintenance maintenance(int tier) {
+            return switch (tier) {
+                case 2 -> universium;
+                case 3 -> starMatter;
+                default -> spaceTime;
+            };
+        }
+
+        public final class RingTier {
+
+            public final int oscillatorTicks;
+            public final int maxConsecutivePoints;
+            public final double auxiliaryRate;
+
+            private RingTier(int tier, int duration, int points, double rate) {
+                section("T" + tier + " rings | T" + tier + " 环");
+                String key = "tier" + tier;
+                // The constraintor multiplies the base duration by its tier (1 to 3).
+                oscillatorTicks = ticks(
+                    key + "OscillatorTicks",
+                    duration,
+                    1,
+                    Integer.MAX_VALUE / 3,
+                    "Oscillator base duration | 时空振荡器基础耗时");
+                maxConsecutivePoints = integer(
+                    key + "MaxConsecutivePoints",
+                    points,
+                    0,
+                    Integer.MAX_VALUE,
+                    "Merger consecutive point limit | 时空归并器连续运行点数上限");
+                auxiliaryRate = positiveDecimal(
+                    key + "AuxiliaryRate",
+                    rate,
+                    "Constraintor auxiliary material consumption | 时空约束器辅助材料消耗倍率");
+            }
+        }
+
+        public final class Maintenance {
+
+            public final int fluidAmount;
+            public final int plasmaMultiplier;
+            public final int rodsPerConstrainer;
+            public final int byproductAmount;
+
+            private Maintenance(String key, String name, int fluid, int plasma, int rods, int byproduct) {
+                section(name);
+                fluidAmount = integer(
+                    key + "MaintenanceFluid",
+                    fluid,
+                    1,
+                    Integer.MAX_VALUE,
+                    "Base maintenance fluid | 基础维护流体用量 (L)");
+                plasmaMultiplier = integer(
+                    key + "PlasmaMultiplier",
+                    plasma,
+                    1,
+                    Integer.MAX_VALUE / baseInput,
+                    "Hydrogen plasma per antimatter | 每份反物质需要的氢等离子体 (L)");
+                rodsPerConstrainer = integer(
+                    key + "RodsPerConstrainer",
+                    rods,
+                    1,
+                    Integer.MAX_VALUE,
+                    "Base rods per annihilation constrainer | 每个湮灭约束器的基础燃料棒产量");
+                byproductAmount = integer(
+                    key + "ByproductAmount",
+                    byproduct,
+                    1,
+                    Integer.MAX_VALUE,
+                    "Base amount per byproduct | 每种副产物的基础产量 (L)");
+            }
+
+            public int basePlasma() {
+                return baseInput * plasmaMultiplier;
+            }
+        }
+
+        @Override
+        protected boolean isCraftingEnabled(MachineConfig machines) {
+            return super.isCraftingEnabled(machines) && machines.controllers.enabled;
+        }
+    }
+
+    public enum Message implements MachineMessage {
+
+        // #tr
+        // # SpaceTime Oscillator {\RED}Tier
+        // #zh_CN 时空振荡器{\RED}等级
+        INFO_OSCILLATOR_TIER,
+
+        // #tr
+        // # SpaceTime Oscillator {\BLUE}Rings
+        // #zh_CN 时空振荡器{\BLUE}环数
+        INFO_OSCILLATOR_PIECE,
+
+        // #tr
+        // # SpaceTime Constraintor {\RED}Tier
+        // #zh_CN 时空约束器{\RED}等级
+        INFO_CONSTRAINTOR_TIER,
+
+        // #tr
+        // # SpaceTIme Constraintor {\BLUE}Rings
+        // #zh_CN 时空约束器{\BLUE}环数
+        INFO_CONSTRAINTOR_PIECE,
+
+        // #tr
+        // # SpaceTime Merger {\RED}Tier
+        // #zh_CN 时空归并器{\RED}等级
+        INFO_MERGER_TIER,
+
+        // #tr
+        // # SpaceTime Merger {\BLUE}Rings
+        // #zh_CN 时空归并器{\BLUE}环数
+        INFO_MERGER_PIECE,
+
+        // #tr
+        // # {\BLUE}Total Rings
+        // #zh_CN {\BLUE}总环数
+        INFO_TOTAL_RINGS,
+
+        // #tr
+        // # Continuous Running Points
+        // #zh_CN 连续运行点数
+        INFO_CONSECUTIVE_POINT,
+
+        // #tr
+        // # Auto Building Configuration Menu
+        // #zh_CN 自动搭建配置菜单
+        GUI_BUILDING_TITLE,
+
+        // #tr
+        // # The machine will build the oscillator ring, constraintor ring, and merger ring in a set number of cycles.
+        // #zh_CN 机器将按照设定数量的振荡器环, 约束器环, 归并器环依次循环搭建.
+        GUI_STRUCTURE_DESCRIPTION,
+
+        // #tr
+        // # Oscillator
+        // #zh_CN 时空振荡器
+        GUI_OSCILLATOR_PIECE_NEED,
+
+        // #tr
+        // # Constraintor
+        // #zh_CN 时空约束器
+        GUI_CONSTRAINTOR_PIECE_NEED,
+
+        // #tr
+        // # Merger
+        // #zh_CN 时空归并器
+        GUI_MERGER_PIECE_NEED,
+
+        // #tr
+        // # Running Configuration Menu
+        // #zh_CN 运行配置菜单
+        GUI_RUNNING_TITLE,
+
+        // spotless:off
+        // #tr
+        // # Set SpaceTime Maintenance Fluid Tier: 1-Molten SpaceTime, 2-Molten Universium, 3-MagnetoConstrainedStarMatter
+        // #zh_CN 设置时空维护流体等级: 1-熔融时空, 2-熔融宇宙素, 3-磁流体约束恒星物质
+        GUI_RUNNING_DESCRIPTION
+        // spotless:on
+    }
+
+    private static Settings settings() {
+        return TstConfig.machine(Settings.class);
+    }
+
     // region Class Constructor
-    public TST_StrangeMatterAggregator(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public TST_StrangeMatterAggregator(int id) {
+        super(id, settings().text);
         registerTooltipCredits(ID.NXER);
     }
 
     public TST_StrangeMatterAggregator(String aName) {
-        super(aName);
+        super(aName, settings().text);
     }
 
     @Override
@@ -399,7 +620,7 @@ public class TST_StrangeMatterAggregator extends ModularizedMachineSupportAllMod
             depthOffSet_main);
 
         int limit = stackSize.stackSize;
-        if (buildingRingPieceArray.length > 3) limit = Config.StructureLoopBuildingLimit_StrangeMatterAggregator;
+        if (buildingRingPieceArray.length > 3) limit = settings().structureLoopBuildingLimit;
 
         int offset = 0;
         for (int i = 0; i < limit; i++) {
@@ -443,7 +664,7 @@ public class TST_StrangeMatterAggregator extends ModularizedMachineSupportAllMod
         if (built >= 0) return built;
 
         int limit = stackSize.stackSize;
-        if (buildingRingPieceArray.length > 3) limit = Config.StructureLoopBuildingLimit_StrangeMatterAggregator;
+        if (buildingRingPieceArray.length > 3) limit = settings().structureLoopBuildingLimit;
 
         int offset = 0;
 
@@ -588,7 +809,7 @@ public class TST_StrangeMatterAggregator extends ModularizedMachineSupportAllMod
         }
 
         calculateParametersWithStructure();
-        if (!wirelessMode && getMaxInputEu() < Config.PowerConsume_StrangeMatterAggregator) {
+        if (!wirelessMode && getMaxInputEu() < settings().baseEUt) {
             return false;
         }
 
@@ -597,25 +818,8 @@ public class TST_StrangeMatterAggregator extends ModularizedMachineSupportAllMod
     // endregion
 
     // region Processing Logic
-    /**
-     * <p>
-     * 0. Molten SpaceTime 576L
-     * <p>
-     * 1. Molten Universium 96L
-     * <p>
-     * 2. Megneto Constrained Star Matter 16L
-     */
+    // Both arrays use maintenance fluid tier minus one.
     protected static Fluid[] SpaceTimeMaintenanceConsumablesFluids;
-
-    /**
-     * Byproduct fluids when continuous operation. Selected by SpaceTimeMaintenanceConsumablesFluids tier.
-     * <p>
-     * 1. Molten Infinity 144L and molten Hypogen 144L
-     * <p>
-     * 2. Molten SpaceTime 144L and molten Shirabon 144L
-     * <p>
-     * 2. Molten Universium 144L
-     */
     protected static Fluid[][] ByproductFluids;
 
     protected static TST_ItemID CoreElement;
@@ -654,14 +858,14 @@ public class TST_StrangeMatterAggregator extends ModularizedMachineSupportAllMod
     /**
      * Maintenance Fluid consumption amount per run
      */
-    protected int maintenanceFluidConsumption = Config.MaintenanceFluidConsumption_T1SpaceTime_StrangeMatterAggregator;
+    protected int maintenanceFluidConsumption = settings().spaceTime.fluidAmount;
 
     /**
      * Byproduct fluids output base amount set by structure and maintenance fluid tier.
      * <p>
      * Actual output amount is this * consecutivePoint
      */
-    protected int byproductOutputBaseAmount = 0;
+    protected long byproductOutputBaseAmount = 0;
 
     protected int oscillatorTier = -1;
     protected int oscillatorPiece = 0;
@@ -675,49 +879,44 @@ public class TST_StrangeMatterAggregator extends ModularizedMachineSupportAllMod
     /**
      * Maximum number of consecutive running points
      */
-    protected int maxConsecutivePoint = Config.MaxConsecutivePoint_T1SpaceTimeMerger_StrangeMatterAggregator;
+    protected int maxConsecutivePoint = settings().tier1.maxConsecutivePoints;
 
     /**
      * The auxiliary materials are like StellarConstructionFrameMaterial, Tesseract,
      */
-    protected double auxiliaryMaterialConsumptionRate = 1d;
+    protected double auxiliaryMaterialConsumptionRate = settings().tier1.auxiliaryRate;
 
     /**
      * Basic recipe time cost
      */
-    protected int recipeTime = Config.RecipeTime_T1SpaceTimeOscillator_StrangeMatterAggregator;
+    protected int recipeTime = settings().tier1.oscillatorTicks;
 
     /**
      * Basic EU/t of running
      */
-    protected long powerConsumption = Config.PowerConsume_StrangeMatterAggregator;
-
-    /**
-     * Total EU consumption in every progress, used in wireless mode.
-     */
-    protected long totalPowerConsumption = powerConsumption * recipeTime;
+    protected long powerConsumption = settings().baseEUt;
 
     /**
      * Basic amount of input materials, for example inputFactor = 256 then input 256 anti-matter and hydrogen plasma can
      * make one recipe
      */
-    protected double inputFactor = Config.BaseInputValue_StrangeMatterAggregator;
+    protected double inputFactor = settings().baseInput;
 
     /**
      * How many parallels one tesseract can hold.
      */
-    protected int tesseractFactor = Config.BasicRodAmountPerConstrainerProduce_SpaceTime_StrangeMatterAggregator;
+    protected int tesseractFactor = settings().spaceTime.rodsPerConstrainer;
 
     /**
      * How many fuel rods one Annihilation Constrainer or one Core Element can produce.
      */
-    protected long constrainerFactor = Config.BasicRodAmountPerConstrainerProduce_SpaceTime_StrangeMatterAggregator;
+    protected long constrainerFactor = settings().spaceTime.rodsPerConstrainer;
 
     /**
      * Fluid's multiplier of amount about inputFactor, for example inputFactor = 10, fluidConsumptionFactor = 1000 then
      * fluid amount = 10 * 1000
      */
-    protected int fluidConsumptionFactor = Config.FluidInputMultiply_SpaceTimeMaintenance_StrangeMatterAggregator;
+    protected int fluidConsumptionFactor = settings().spaceTime.plasmaMultiplier;
 
     /**
      * Current consecutive running point
@@ -730,11 +929,6 @@ public class TST_StrangeMatterAggregator extends ModularizedMachineSupportAllMod
     @Override
     public RecipeMap<?> getRecipeMap() {
         return GTCMRecipe.StrangeMatterAggregatorRecipeMap;
-    }
-
-    @Override
-    public com.cleanroommc.modularui.drawable.UITexture[] getMachineModeIcons() {
-        return new com.cleanroommc.modularui.drawable.UITexture[0];
     }
 
     @Override
@@ -760,9 +954,9 @@ public class TST_StrangeMatterAggregator extends ModularizedMachineSupportAllMod
     public static void initStatics() {
         // spotless:off
         SpaceTimeMaintenanceConsumablesFluids = new Fluid[] {
-            Materials.SpaceTime.getMolten(576).getFluid(),
-            Materials.Universium.getMolten(96).getFluid(),
-            Materials.MHDCSM.getMolten(16) .getFluid()
+            Materials.SpaceTime.getMolten(1).getFluid(),
+            Materials.Universium.getMolten(1).getFluid(),
+            Materials.MHDCSM.getMolten(1).getFluid()
         };
 
         ByproductFluids = new Fluid[][] {
@@ -786,36 +980,13 @@ public class TST_StrangeMatterAggregator extends ModularizedMachineSupportAllMod
         // set wireless mode
         wirelessMode = mEnergyHatches.isEmpty() && mExoticEnergyHatches.isEmpty();
 
-        // set max consecutive multiplier limit by space time merger tier
-        maxConsecutivePoint = switch (mergerTier) {
-            case 2 -> Config.MaxConsecutivePoint_T2SpaceTimeMerger_StrangeMatterAggregator;
-            case 3 -> Config.MaxConsecutivePoint_T3SpaceTimeMerger_StrangeMatterAggregator;
-            default -> Config.MaxConsecutivePoint_T1SpaceTimeMerger_StrangeMatterAggregator;
-        };
-
-        // set auxiliary material consumption rate by constraintor tier
-        auxiliaryMaterialConsumptionRate = switch (constraintorTier) {
-            case 2 -> Config.AuxiliaryMaterialConsumptionRate_T2SpaceTimeConstraintor_StrangeMatterAggregator;
-            case 3 -> Config.AuxiliaryMaterialConsumptionRate_T3SpaceTimeConstraintor_StrangeMatterAggregator;
-            default -> Config.AuxiliaryMaterialConsumptionRate_T1SpaceTimeConstraintor_StrangeMatterAggregator;
-        };
-
-        // set recipe time by oscillator tier and constraintor tier
-        recipeTime = constraintorTier * switch (oscillatorTier) {
-            case 2 -> Config.RecipeTime_T2SpaceTimeOscillator_StrangeMatterAggregator;
-            case 3 -> Config.RecipeTime_T3SpaceTimeOscillator_StrangeMatterAggregator;
-            default -> Config.RecipeTime_T1SpaceTimeOscillator_StrangeMatterAggregator;
-        };
-
-        // set input factor by oscillator piece
-        inputFactor = 1d + (Config.BaseInputValue_StrangeMatterAggregator - 1) / Math.pow(oscillatorPiece, 0.5);
-
-        // set power consumption parameter by merger tier and piece
-        powerConsumption = (long) (mergerTier * Math.pow(mergerPiece, 0.7d)
-            * Config.PowerConsume_StrangeMatterAggregator);
-        if (wirelessMode) {
-            totalPowerConsumption = powerConsumption * recipeTime;
-        }
+        var cfg = settings();
+        maxConsecutivePoint = cfg.ring(mergerTier).maxConsecutivePoints;
+        consecutivePoint = Math.min(consecutivePoint, maxConsecutivePoint);
+        auxiliaryMaterialConsumptionRate = cfg.ring(constraintorTier).auxiliaryRate;
+        recipeTime = constraintorTier * cfg.ring(oscillatorTier).oscillatorTicks;
+        inputFactor = 1d + (cfg.baseInput - 1) / Math.pow(oscillatorPiece, 0.5);
+        powerConsumption = (long) (mergerTier * Math.pow(mergerPiece, 0.7d) * cfg.baseEUt);
 
         calculateParametersWithSettings();
     }
@@ -828,41 +999,19 @@ public class TST_StrangeMatterAggregator extends ModularizedMachineSupportAllMod
         final int tierIndex = spaceTimeMaintenanceFluidTier - 1;
 
         spaceTimeMaintenanceFluidInUse = SpaceTimeMaintenanceConsumablesFluids[tierIndex];
-        // maintenanceFluidConsumption = base * (oscillatorTier * oscillatorPiece)^0.8 / constraintorPiece
-        final int base = switch (spaceTimeMaintenanceFluidTier) {
-            case 2 -> Config.MaintenanceFluidConsumption_T2Universium_StrangeMatterAggregator;
-            case 3 -> Config.MaintenanceFluidConsumption_T3MagnetoConstrainedStarMatter_StrangeMatterAggregator;
-            default -> Config.MaintenanceFluidConsumption_T1SpaceTime_StrangeMatterAggregator;
-        };
+        var maintenance = settings().maintenance(spaceTimeMaintenanceFluidTier);
         maintenanceFluidConsumption = (int) Math
-            .max(1d, base * Math.pow(oscillatorTier * oscillatorPiece, 0.8d) / constraintorPiece);
+            .max(1d, maintenance.fluidAmount * Math.pow(oscillatorTier * oscillatorPiece, 0.8d) / constraintorPiece);
 
-        tesseractFactor = switch (spaceTimeMaintenanceFluidTier) {
-            case 2 -> Config.BasicRodAmountPerConstrainerProduce_Universium_StrangeMatterAggregator;
-            case 3 -> Config.BasicRodAmountPerConstrainerProduce_MagnetoConstrainedStarMatter_StrangeMatterAggregator;
-            default -> Config.BasicRodAmountPerConstrainerProduce_SpaceTime_StrangeMatterAggregator;
-        };
-
+        tesseractFactor = maintenance.rodsPerConstrainer;
         constrainerFactor = (long) oscillatorTier * oscillatorPiece
             * constraintorTier
             * constraintorPiece
             * mergerTier
             * mergerPiece
             * tesseractFactor;
-
-        fluidConsumptionFactor = switch (spaceTimeMaintenanceFluidTier) {
-            case 2 -> Config.FluidInputMultiply_UniversiumMaintenance_StrangeMatterAggregator;
-            case 3 -> Config.FluidInputMultiply_MagnetoConstrainedStarMatterMaintenance_StrangeMatterAggregator;
-            default -> Config.FluidInputMultiply_SpaceTimeMaintenance_StrangeMatterAggregator;
-        };
-
-        // set byproduct output base amount by merger piece and space-time maintenance fluid tier
-        byproductOutputBaseAmount = mergerPiece * switch (spaceTimeMaintenanceFluidTier) {
-            case 2 -> Config.ByproductBaseAmount_T2_StrangeMatterAggregator;
-            case 3 -> Config.ByproductBaseAmount_T3_StrangeMatterAggregator;
-            default -> Config.ByproductBaseAmount_T1_StrangeMatterAggregator;
-        };
-
+        fluidConsumptionFactor = maintenance.plasmaMultiplier;
+        byproductOutputBaseAmount = (long) mergerPiece * maintenance.byproductAmount;
     }
 
     @Override
@@ -905,11 +1054,26 @@ public class TST_StrangeMatterAggregator extends ModularizedMachineSupportAllMod
         }
     }
 
+    private BigInteger wirelessCost() {
+        // Preserve the original float rounding for ordinary recipes.
+        if (powerConsumption <= Long.MAX_VALUE / recipeTime) {
+            float cost = getEuModifier() * (powerConsumption * recipeTime);
+            if (cost < Long.MAX_VALUE) return BigInteger.valueOf((long) cost);
+        }
+        return BigDecimal.valueOf(powerConsumption)
+            .multiply(BigDecimal.valueOf(recipeTime))
+            .multiply(BigDecimal.valueOf(getEuModifier()))
+            .toBigInteger();
+    }
+
     protected CheckRecipeResult setRunning() {
         if (wirelessMode) {
             lEUt = 0;
-            if (!addEUToGlobalEnergyMap(ownerUUID, (long) (-1 * getEuModifier() * totalPowerConsumption))) {
-                return CheckRecipeResultRegistry.insufficientPower((long) (getEuModifier() * totalPowerConsumption));
+            BigInteger cost = wirelessCost();
+            if (!addEUToGlobalEnergyMap(ownerUUID, cost.negate())) {
+                return CheckRecipeResultRegistry.insufficientPower(
+                    cost.min(BigInteger.valueOf(Long.MAX_VALUE))
+                        .longValue());
             }
         } else {
             lEUt = -(long) (getEuModifier() * powerConsumption);
@@ -1003,7 +1167,7 @@ public class TST_StrangeMatterAggregator extends ModularizedMachineSupportAllMod
         long antiMatterRodMaxOutput = annihilationConstrainerAmount * constrainerFactor;
 
         // output rod amount of one recipe
-        long rodAmountRecipe = 1 + consecutivePoint;
+        long rodAmountRecipe = 1L + consecutivePoint;
 
         // set power and progressing time which means process succeed to start
         CheckRecipeResult setPower = setRunning();
@@ -1109,7 +1273,7 @@ public class TST_StrangeMatterAggregator extends ModularizedMachineSupportAllMod
 
         // output productions
         List<ItemStack> outputItems = new ArrayList<>();
-        long byproductAmount = (long) byproductOutputBaseAmount * consecutivePoint;
+        long byproductAmount = byproductOutputBaseAmount * consecutivePoint;
 
         // check Core Element
         if (coreElementAmount > 0) {
@@ -1365,14 +1529,7 @@ public class TST_StrangeMatterAggregator extends ModularizedMachineSupportAllMod
         super.getWailaBody(itemStack, currentTip, accessor, config);
         final NBTTagCompound tag = accessor.getNBTData();
         if (tag.getBoolean("isActive")) {
-            currentTip.add(
-                "" + EnumChatFormatting.WHITE
-                    + EnumChatFormatting.BOLD
-                    + TSTUtils.tr("tst.machine.StrangeMatterAggregator.info.consecutive_point")
-                    + EnumChatFormatting.GRAY
-                    + " : "
-                    + EnumChatFormatting.YELLOW
-                    + tag.getInteger("consecutivePoint"));
+            currentTip.add(Message.INFO_CONSECUTIVE_POINT.waila(String.valueOf(tag.getInteger("consecutivePoint"))));
             currentTip.add(
                 "" + EnumChatFormatting.AQUA
                     + TSTSharedLocalization.MachineInfo.CurrentPowerConsumption
@@ -1399,84 +1556,16 @@ public class TST_StrangeMatterAggregator extends ModularizedMachineSupportAllMod
 
     @Override
     public String[] getInfoData() {
-        String[] origin = super.getInfoData();
-        String[] ret = new String[origin.length + 8];
-        System.arraycopy(origin, 0, ret, 0, origin.length);
-        ret[origin.length] = EnumChatFormatting.AQUA
-            // spotless:off
-            // #tr tst.machine.StrangeMatterAggregator.info.oscillator_tier
-            // # SpaceTime Oscillator {\RED}Tier
-            // #zh_CN 时空振荡器{\RED}等级
-            + TSTUtils.tr("tst.machine.StrangeMatterAggregator.info.oscillator_tier")
-            + EnumChatFormatting.WHITE
-            + ": "
-            + EnumChatFormatting.GOLD
-            + oscillatorTier;
-        ret[origin.length + 1] = EnumChatFormatting.AQUA
-            // #tr tst.machine.StrangeMatterAggregator.info.oscillator_piece
-            // # SpaceTime Oscillator {\BLUE}Rings
-            // #zh_CN 时空振荡器{\BLUE}环数
-            + TSTUtils.tr("tst.machine.StrangeMatterAggregator.info.oscillator_piece")
-            + EnumChatFormatting.WHITE
-            + ": "
-            + EnumChatFormatting.GOLD
-            + oscillatorPiece;
-        ret[origin.length + 2] = EnumChatFormatting.AQUA
-            // #tr tst.machine.StrangeMatterAggregator.info.constraintor_tier
-            // # SpaceTime Constraintor {\RED}Tier
-            // #zh_CN 时空约束器{\RED}等级
-            + TSTUtils.tr("tst.machine.StrangeMatterAggregator.info.constraintor_tier")
-            + EnumChatFormatting.WHITE
-            + ": "
-            + EnumChatFormatting.GOLD
-            + constraintorTier;
-        ret[origin.length + 3] = EnumChatFormatting.AQUA
-            // #tr tst.machine.StrangeMatterAggregator.info.constraintor_piece
-            // # SpaceTIme Constraintor {\BLUE}Rings
-            // #zh_CN 时空约束器{\BLUE}环数
-            + TSTUtils.tr("tst.machine.StrangeMatterAggregator.info.constraintor_piece")
-            + EnumChatFormatting.WHITE
-            + ": "
-            + EnumChatFormatting.GOLD
-            + constraintorPiece;
-        ret[origin.length + 4] = EnumChatFormatting.AQUA
-            // #tr tst.machine.StrangeMatterAggregator.info.merger_tier
-            // # SpaceTime Merger {\RED}Tier
-            // #zh_CN 时空归并器{\RED}等级
-            + TSTUtils.tr("tst.machine.StrangeMatterAggregator.info.merger_tier")
-            + EnumChatFormatting.WHITE
-            + ": "
-            + EnumChatFormatting.GOLD
-            + mergerTier;
-        ret[origin.length + 5] = EnumChatFormatting.AQUA
-            // #tr tst.machine.StrangeMatterAggregator.info.merger_piece
-            // # SpaceTime Merger {\BLUE}Rings
-            // #zh_CN 时空归并器{\BLUE}环数
-            + TSTUtils.tr("tst.machine.StrangeMatterAggregator.info.merger_piece")
-            + EnumChatFormatting.WHITE
-            + ": "
-            + EnumChatFormatting.GOLD
-            + mergerPiece;
-        ret[origin.length + 6] = EnumChatFormatting.AQUA
-            // #tr tst.machine.StrangeMatterAggregator.info.total_rings
-            // # {\BLUE}Total Rings
-            // #zh_CN {\BLUE}总环数
-            + TSTUtils.tr("tst.machine.StrangeMatterAggregator.info.total_rings")
-            + EnumChatFormatting.WHITE
-            + ": "
-            + EnumChatFormatting.GOLD
-            + rings;
-        ret[origin.length + 7] = "" + EnumChatFormatting.YELLOW + EnumChatFormatting.BOLD
-        // #tr tst.machine.StrangeMatterAggregator.info.consecutive_point
-        // # Continuous Running Points
-        // #zh_CN 连续运行点数
-            + TSTUtils.tr("tst.machine.StrangeMatterAggregator.info.consecutive_point")
-            + EnumChatFormatting.WHITE
-            + ": "
-            + EnumChatFormatting.GOLD
-            + consecutivePoint;
-            // spotless:on
-        return ret;
+        return TSTUtils.buildInfoData(super.getInfoData(), info -> {
+            info.add(Message.INFO_OSCILLATOR_TIER.scan(String.valueOf(oscillatorTier)));
+            info.add(Message.INFO_OSCILLATOR_PIECE.scan(String.valueOf(oscillatorPiece)));
+            info.add(Message.INFO_CONSTRAINTOR_TIER.scan(String.valueOf(constraintorTier)));
+            info.add(Message.INFO_CONSTRAINTOR_PIECE.scan(String.valueOf(constraintorPiece)));
+            info.add(Message.INFO_MERGER_TIER.scan(String.valueOf(mergerTier)));
+            info.add(Message.INFO_MERGER_PIECE.scan(String.valueOf(mergerPiece)));
+            info.add(Message.INFO_TOTAL_RINGS.scan(String.valueOf(rings)));
+            info.add(Message.INFO_CONSECUTIVE_POINT.scan(String.valueOf(consecutivePoint)));
+        });
     }
 
     @Override
@@ -1589,10 +1678,8 @@ public class TST_StrangeMatterAggregator extends ModularizedMachineSupportAllMod
                 }
                 return true;
             })
-            // #tr tst.machine.StrangeMatterAggregator.gui.building.title
-            // # Auto Building Configuration Menu
-            // #zh_CN 自动搭建配置菜单
-            .tooltipBuilder(t -> t.addLine(IKey.lang("tst.machine.StrangeMatterAggregator.gui.building.title")))
+
+            .tooltipBuilder(t -> t.addLine(IKey.dynamic(Message.GUI_BUILDING_TITLE::tr)))
             .tooltipShowUpTimer(TOOLTIP_DELAY);
     }
 
@@ -1621,21 +1708,16 @@ public class TST_StrangeMatterAggregator extends ModularizedMachineSupportAllMod
             .size(240, 80);
 
         // spotless:off
-        // #tr tst.machine.StrangeMatterAggregator.gui.structure.description
-        // # The machine will build the oscillator ring, constraintor ring, and merger ring in a set number of cycles.
-        // #zh_CN 机器将按照设定数量的振荡器环, 约束器环, 归并器环依次循环搭建.
+
         panel.child(
-            new TextWidget<>(IKey.lang("tst.machine.StrangeMatterAggregator.gui.structure.description"))
+            new TextWidget<>(IKey.dynamic(Message.GUI_STRUCTURE_DESCRIPTION::tr))
                 .textAlign(Alignment.Center)
                 .left(20)
                 .top(10)
                 .size(200, 14));
 
-        // #tr tst.machine.StrangeMatterAggregator.gui.oscillator_piece_need
-        // # Oscillator
-        // #zh_CN 时空振荡器
         panel.child(
-            new TextWidget<>(IKey.lang("tst.machine.StrangeMatterAggregator.gui.oscillator_piece_need"))
+            new TextWidget<>(IKey.dynamic(Message.GUI_OSCILLATOR_PIECE_NEED::tr))
                 .textAlign(Alignment.Center)
                 .left(0)
                 .top(36)
@@ -1648,11 +1730,8 @@ public class TST_StrangeMatterAggregator extends ModularizedMachineSupportAllMod
                 .top(52)
                 .size(40, 18));
 
-        // #tr tst.machine.StrangeMatterAggregator.gui.constraintor_piece_need
-        // # Constraintor
-        // #zh_CN 时空约束器
         panel.child(
-            new TextWidget<>(IKey.lang("tst.machine.StrangeMatterAggregator.gui.constraintor_piece_need"))
+            new TextWidget<>(IKey.dynamic(Message.GUI_CONSTRAINTOR_PIECE_NEED::tr))
                 .textAlign(Alignment.Center)
                 .left(70)
                 .top(36)
@@ -1665,11 +1744,8 @@ public class TST_StrangeMatterAggregator extends ModularizedMachineSupportAllMod
                 .top(52)
                 .size(40, 18));
 
-        // #tr tst.machine.StrangeMatterAggregator.gui.merger_piece_need
-        // # Merger
-        // #zh_CN 时空归并器
         panel.child(
-            new TextWidget<>(IKey.lang("tst.machine.StrangeMatterAggregator.gui.merger_piece_need")).textAlign(Alignment.Center)
+            new TextWidget<>(IKey.dynamic(Message.GUI_MERGER_PIECE_NEED::tr)).textAlign(Alignment.Center)
                 .left(140)
                 .top(36)
                 .size(100, 14));
@@ -1701,10 +1777,8 @@ public class TST_StrangeMatterAggregator extends ModularizedMachineSupportAllMod
                 }
                 return true;
             })
-            // #tr tst.machine.StrangeMatterAggregator.gui.running.title
-            // # Running Configuration Menu
-            // #zh_CN 运行配置菜单
-            .tooltipBuilder(t -> t.addLine(IKey.lang("tst.machine.StrangeMatterAggregator.gui.running.title")))
+
+            .tooltipBuilder(t -> t.addLine(IKey.dynamic(Message.GUI_RUNNING_TITLE::tr)))
             .tooltipShowUpTimer(TOOLTIP_DELAY);
     }
 
@@ -1721,13 +1795,10 @@ public class TST_StrangeMatterAggregator extends ModularizedMachineSupportAllMod
             .size(240, 80);
 
         // spotless:off
-        // #tr tst.machine.StrangeMatterAggregator.gui.running.description
-        // # Set SpaceTime Maintenance Fluid Tier: 1-Molten SpaceTime, 2-Molten Universium, 3-MagnetoConstrainedStarMatter
-        // #zh_CN 设置时空维护流体等级: 1-熔融时空, 2-熔融宇宙素, 3-磁流体约束恒星物质
+
         // spotless:on
         panel.child(
-            new TextWidget<>(IKey.lang("tst.machine.StrangeMatterAggregator.gui.running.description"))
-                .textAlign(Alignment.Center)
+            new TextWidget<>(IKey.dynamic(Message.GUI_RUNNING_DESCRIPTION::tr)).textAlign(Alignment.Center)
                 .left(20)
                 .top(10)
                 .size(200, 14));
@@ -1827,174 +1898,173 @@ public class TST_StrangeMatterAggregator extends ModularizedMachineSupportAllMod
     // endregion
 
     // region Tooltip
-    private static TSTMultiblockTooltipBuilder tooltip;
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        if (tooltip == null) {
-            tooltip = new TSTMultiblockTooltipBuilder();
+        var cfg = settings();
+        return cfg.tooltip()
             // spotless:off
-            // #tr tst.machine.StrangeMatterAggregator.tooltip.machine_type
+            // #tr
             // # {\WHITE}Modularized Machine {\GRAY}- {\YELLOW}Strange Matter Aggregator
             // #zh_CN {\WHITE}模块化机械 {\GRAY}- {\YELLOW}奇异物质聚合器
-            tooltip
-                .addMachineType(
-                    TSTUtils.tr("tst.machine.StrangeMatterAggregator.tooltip.machine_type"))
-                // #tr tst.machine.StrangeMatterAggregator.tooltip.info.01
-                // # {\ITALIC}{\DARK_BLUE}Life is like Ephemera in the world, a drop in the sea.
-                // #zh_CN {\ITALIC}{\DARK_BLUE}寄蜉蝣于天地，渺沧海之一粟。
-                .addInfo(TSTUtils.tr("tst.machine.StrangeMatterAggregator.tooltip.info.01"))
-                // #tr tst.machine.StrangeMatterAggregator.tooltip.info.02
-                // # Creation of specialized space-time, efficient manipulation of strange matter.
-                // #zh_CN 创建专用的时空, 高效地操作奇异物质.
-                .addInfo(TSTUtils.tr("tst.machine.StrangeMatterAggregator.tooltip.info.02"))
-                // #tr tst.machine.StrangeMatterAggregator.tooltip.info.03
-                // # The machines are stacked, and each layer can be fitted with one type of Space-Time Operator Cube.
-                // #zh_CN 机器是叠层结构, 每层可以安装一种时空操作器方块.
-                .addInfo(TSTUtils.tr("tst.machine.StrangeMatterAggregator.tooltip.info.03"))
-                // #tr tst.machine.StrangeMatterAggregator.tooltip.info.04
-                // # Higher tier, more rings, more benefits, but also costs.
-                // #zh_CN 更高等级, 更多层数, 更多收益, 同时也有代价.
-                .addInfo(TSTUtils.tr("tst.machine.StrangeMatterAggregator.tooltip.info.04"))
-                // #tr tst.machine.StrangeMatterAggregator.tooltip.info.05
-                // # {\SPACE}{\SPACE}{\SPACE}{\SPACE}{\BLUE}---------------- {\GOLD}SpaceTime Oscillator {\BLUE}----------------
-                // #zh_CN {\SPACE}{\SPACE}{\SPACE}{\SPACE}{\BLUE}---------------- {\GOLD}时空振荡器 {\BLUE}----------------
-                .addInfo(TSTUtils.tr("tst.machine.StrangeMatterAggregator.tooltip.info.05"))
-                // #tr tst.machine.StrangeMatterAggregator.tooltip.info.06
-                // # Base run time: the higher the tier the shorter the run time
-                // #zh_CN 基础运行耗时：等级越高, 耗时越短
-                .addInfo(TSTUtils.tr("tst.machine.StrangeMatterAggregator.tooltip.info.06"))
-                // #tr tst.machine.StrangeMatterAggregator.tooltip.info.07
-                // # Basic materials consumption: the higher the number of rings, the lower the amount consumed
-                // #zh_CN 基础原料消耗：层数越多, 消耗量越少
-                .addInfo(TSTUtils.tr("tst.machine.StrangeMatterAggregator.tooltip.info.07"))
-                // #tr tst.machine.StrangeMatterAggregator.tooltip.info.08
-                // # SpaceTime maintenance fluid consumption: more rings more consumed
-                // #zh_CN 时空维护流体消耗：层数越多, 消耗量越多
-                .addInfo(TSTUtils.tr("tst.machine.StrangeMatterAggregator.tooltip.info.08"))
-                // #tr tst.machine.StrangeMatterAggregator.tooltip.info.09
-                // # Core element and annihilation constrainer consumption: higher tier, more rings, lower consumption rate
-                // #zh_CN 核心素和湮灭约束器消耗：等级越高, 层数越多, 消耗率越低
-                .addInfo(TSTUtils.tr("tst.machine.StrangeMatterAggregator.tooltip.info.09"))
-                // #tr tst.machine.StrangeMatterAggregator.tooltip.info.10
-                // # {\SPACE}{\SPACE}{\SPACE}{\SPACE}{\BLUE}---------------- {\GOLD}SpaceTime Constraintor {\BLUE}----------------
-                // #zh_CN {\SPACE}{\SPACE}{\SPACE}{\SPACE}{\BLUE}---------------- {\GOLD}时空约束器 {\BLUE}----------------
-                .addInfo(TSTUtils.tr("tst.machine.StrangeMatterAggregator.tooltip.info.10"))
-                // #tr tst.machine.StrangeMatterAggregator.tooltip.info.11
-                // # Consumption rate of auxiliary materials: the higher the level, the lower the consumption rate
-                // #zh_CN 辅助材料消耗率：等级越高, 消耗率越低
-                .addInfo(TSTUtils.tr("tst.machine.StrangeMatterAggregator.tooltip.info.11"))
-                // #tr tst.machine.StrangeMatterAggregator.tooltip.info.12
-                // # Actual running time: the higher the tier the longer the actual running time is
-                // #zh_CN 实际运行耗时：等级越高, 实际运行耗时越长
-                .addInfo(TSTUtils.tr("tst.machine.StrangeMatterAggregator.tooltip.info.12"))
-                // #tr tst.machine.StrangeMatterAggregator.tooltip.info.13
-                // # SpaceTime maintenance fluid consumption: the more rings you have the less you consume
-                // #zh_CN 时空维护流体消耗：层数越多, 消耗量越少
-                .addInfo(TSTUtils.tr("tst.machine.StrangeMatterAggregator.tooltip.info.13"))
-                // #tr tst.machine.StrangeMatterAggregator.tooltip.info.14
-                // # {\SPACE}{\SPACE}{\SPACE}{\SPACE}{\BLUE}---------------- {\GOLD}SpaceTime Merger {\BLUE}----------------
-                // #zh_CN {\SPACE}{\SPACE}{\SPACE}{\SPACE}{\BLUE}---------------- {\GOLD}时空归并器 {\BLUE}----------------
-                .addInfo(TSTUtils.tr("tst.machine.StrangeMatterAggregator.tooltip.info.14"))
-                // #tr tst.machine.StrangeMatterAggregator.tooltip.info.15
-                // # Maximum Continuous Running Points: The higher the tier, the higher the Continuous Running Points limit!
-                // #zh_CN 最大连续运行点数：等级越高, 连续运行点数上限越高
-                .addInfo(TSTUtils.tr("tst.machine.StrangeMatterAggregator.tooltip.info.15"))
-                // #tr tst.machine.StrangeMatterAggregator.tooltip.info.16
-                // # Byproduct outputs: the more rings the more outputs
-                // #zh_CN 副产物产出：层数越多, 产量越大
-                .addInfo(TSTUtils.tr("tst.machine.StrangeMatterAggregator.tooltip.info.16"))
-                // #tr tst.machine.StrangeMatterAggregator.tooltip.info.17
-                // # Power Consumption: higher tier, more rings, the higher the power consumption
-                // #zh_CN 耗电：等级越高层数越多耗电越高
-                .addInfo(TSTUtils.tr("tst.machine.StrangeMatterAggregator.tooltip.info.17"))
-                // #tr tst.machine.StrangeMatterAggregator.tooltip.info.18
-                // # {\SPACE}{\SPACE}{\SPACE}{\SPACE}{\BLUE}---------------- {\AQUA}{\BOLD}SpaceTime Maintenance Fluid {\RESET}{\BLUE}----------------
-                // #zh_CN {\SPACE}{\SPACE}{\SPACE}{\SPACE}{\BLUE}---------------- {\AQUA}{\BOLD}时空维护流体 {\RESET}{\BLUE}----------------
-                .addInfo(TSTUtils.tr("tst.machine.StrangeMatterAggregator.tooltip.info.18"))
-                // #tr tst.machine.StrangeMatterAggregator.tooltip.info.19
-                // # Setting the used SpaceTime maintenance fluid tier within the machine UI:
-                // #zh_CN 在主机UI内设置使用的时空维护流体:
-                .addInfo(TSTUtils.tr("tst.machine.StrangeMatterAggregator.tooltip.info.19"))
-                // #tr tst.machine.StrangeMatterAggregator.tooltip.info.20
-                // # {\SPACE}T1 = 576L Molten SpaceTime | T2 = 96L Molten Universium | T3 = 16L Molten Magnetohydrodynamically Constrained Star Matter
-                // #zh_CN {\SPACE}T1 = 576L 熔融时空 | T2 = 96L 熔融宇宙素 | T3 = 16L 熔融磁流体约束恒星物质
-                .addInfo(TSTUtils.tr("tst.machine.StrangeMatterAggregator.tooltip.info.20"))
-                // #tr tst.machine.StrangeMatterAggregator.tooltip.info.21
-                // # Using Advanced SpaceTime Maintenance Fluid increases num of fuel rods can be crafted per Annihilation Constrainer and Core Element,
-                // #zh_CN 使用高级时空维护流体可以提高每个湮灭约束器和核心素可以制作的燃料棒数量,
-                .addInfo(TSTUtils.tr("tst.machine.StrangeMatterAggregator.tooltip.info.21"))
-                // #tr tst.machine.StrangeMatterAggregator.tooltip.info.22
-                // # {\SPACE} and reduce the consumption of fluid materials and auxiliary materials. The type of byproducts depends on the SpaceTime maintenance fluid used.
-                // #zh_CN {\SPACE}并降低辅助材料和流体原料的消耗量. 副产物类型取决于使用的时空维护流体.
-                .addInfo(TSTUtils.tr("tst.machine.StrangeMatterAggregator.tooltip.info.22"))
-                // #tr tst.machine.StrangeMatterAggregator.tooltip.info.23
-                // # T1: Molten Infinity and Molten Hypogen; T2: Molten SpaceTime and Molten Shirabon; T3: Molten Universium;
-                // #zh_CN T1: 熔融无尽和熔融海珀珍; T2: 熔融时空和熔融调律源金; T3: 熔融宇宙素;
-                .addInfo(TSTUtils.tr("tst.machine.StrangeMatterAggregator.tooltip.info.23"))
-                .addInfo(EnumChatFormatting.GOLD + TSTSharedLocalization.General.Text_SeparatingLine)
-                // #tr tst.machine.StrangeMatterAggregator.tooltip.info.24
-                // # {\WHITE}{\BOLD}Continuous Operation{\RESET}{\WHITE} will produce by-products and more of the main product.
-                // #zh_CN {\WHITE}{\BOLD}连续运行{\RESET}{\WHITE}时将产出副产物和更多的主产物.
-                .addInfo(TSTUtils.tr("tst.machine.StrangeMatterAggregator.tooltip.info.24"))
-                // #tr tst.machine.StrangeMatterAggregator.tooltip.info.25
-                // # For each successful run, {\WHITE}Continuous Running Points{\GRAY} is increased by one.
-                // #zh_CN 每次成功运行时, {\WHITE}连续运行点数{\GRAY}加一.
-                .addInfo(TSTUtils.tr("tst.machine.StrangeMatterAggregator.tooltip.info.25"))
-                // #tr tst.machine.StrangeMatterAggregator.tooltip.info.26
-                // # Continuous provision of sufficient space-time maintenance fluid to maintain continuous operation. Otherwise, operation is interrupted.
-                // #zh_CN 持续提供充足的时空维护流体可保持连续运行状态. 否则中断运行.
-                .addInfo(TSTUtils.tr("tst.machine.StrangeMatterAggregator.tooltip.info.26"))
-                // #tr tst.machine.StrangeMatterAggregator.tooltip.info.27
-                // # {\WHITE}Provide {\YELLOW}{\BOLD}Core Elements {\WHITE}to obtain t2 products
-                // #zh_CN {\WHITE}提供{\YELLOW}{\BOLD}核心素{\WHITE}获得二级产物
-                .addInfo(TSTUtils.tr("tst.machine.StrangeMatterAggregator.tooltip.info.27"))
-                // #tr tst.machine.StrangeMatterAggregator.tooltip.info.28
-                // # If input Core Element, machine will consume Core Element and output a portion of T2 product instead part primary product.
-                // #zh_CN 如果有核心素输入则会消耗核心素并将一部分主产物替换为二级产物.
-                .addInfo(TSTUtils.tr("tst.machine.StrangeMatterAggregator.tooltip.info.28"))
-                // #tr tst.machine.StrangeMatterAggregator.tooltip.info.29
-                // # At the same time, byproduct yields are doubled.
-                // #zh_CN 同时副产物产量翻倍.
-                .addInfo(TSTUtils.tr("tst.machine.StrangeMatterAggregator.tooltip.info.29"))
-                .addInfo(TSTSharedLocalization.ModularizedMachine.InstallingModuleNearControllerImproveMachine)
-                .beginStructureBlock("(8+16xn)x35x35", false)
-                .addStructureInfo(TSTSharedLocalization.ModularizedMachine.ModularizedMachineSystemDescription01)
-                .addStructureInfo(TSTSharedLocalization.ModularizedMachine.ModularizedMachineSystemDescription02)
-                .addStructureInfo(TSTSharedLocalization.ModularizedMachine.PowerConsumptionControllerDescription)
-                .addStructureInfo(TSTSharedLocalization.ModularizedMachine.SpeedControllerDescription)
-                .addStructureInfo(TSTSharedLocalization.ModularizedMachine.NotMultiplyInstallSameTypeModuleAll)
-                .addStructureInfo(TSTSharedLocalization.General.Text_SeparatingLine)
-                // #tr tst.machine.StrangeMatterAggregator.tooltip.structure.01
-                // # {\WHITE}{\BOLD}Setting up auto-build rules for multi-rings structures within the controller UI.
-                // #zh_CN {\WHITE}{\BOLD}在主机UI内设置多环结构的自动搭建规则.
-                .addStructureInfo(TSTUtils.tr("tst.machine.StrangeMatterAggregator.tooltip.structure.01"))
-                // #tr tst.machine.StrangeMatterAggregator.tooltip.structure.02
-                // # Input Hatch of SpaceTime Maintenance Fluid
-                // #zh_CN 时空维护流体输入仓
-
-                // #tr tst.machine.StrangeMatterAggregator.tooltip.structure.03
-                // # Left area beside the controller block
-                // #zh_CN 主方块左侧区域
-                .addOtherStructurePart(TSTUtils.tr("tst.machine.StrangeMatterAggregator.tooltip.structure.02"), TSTUtils.tr("tst.machine.StrangeMatterAggregator.tooltip.structure.03"), 3)
-                // #tr tst.machine.StrangeMatterAggregator.tooltip.structure.04
-                // # Input Bus of Core Element and Annihilation Constrainer
-                // #zh_CN 核心素和湮灭约束器输入总线
-
-                // #tr tst.machine.StrangeMatterAggregator.tooltip.structure.05
-                // # Right area beside the controller block
-                // #zh_CN 主方块右侧区域
-                .addOtherStructurePart(TSTUtils.tr("tst.machine.StrangeMatterAggregator.tooltip.structure.04"), TSTUtils.tr("tst.machine.StrangeMatterAggregator.tooltip.structure.05"), 4)
-                .addInputHatch(TSTSharedLocalization.Structure.textUseBlueprint, 2)
-                .addInputBus(TSTSharedLocalization.Structure.textUseBlueprint, 2)
-                .addOtherStructurePart(TSTSharedLocalization.ModularizedMachine.ModularHatch, TSTSharedLocalization.Structure.textUseBlueprint, 1)
-                .addOutputBus(TSTSharedLocalization.Structure.textUseBlueprint, 1)
-                .addOutputHatch(TSTSharedLocalization.Structure.textUseBlueprint, 1)
-                .addEnergyHatch(TSTSharedLocalization.Structure.textUseBlueprint, 1)
-                .toolTipFinisher();
-            // spotless:on
-        }
-        return tooltip;
+            .addMachineType()
+            // #tr
+            // # Controller block for the Strange Matter Aggregator
+            // #zh_CN 奇异物质聚合器的控制器方块
+            .addControllerInfo()
+            // #tr
+            // # {\ITALIC}{\DARK_BLUE}Life is like Ephemera in the world, a drop in the sea.
+            // #zh_CN {\ITALIC}{\DARK_BLUE}寄蜉蝣于天地，渺沧海之一粟。
+            .addInfo(1)
+            // #tr
+            // # Creation of specialized space-time, efficient manipulation of strange matter.
+            // #zh_CN 创建专用的时空, 高效地操作奇异物质.
+            .addInfo(2)
+            // #tr
+            // # The machines are stacked, and each layer can be fitted with one type of Space-Time Operator Cube.
+            // #zh_CN 机器是叠层结构, 每层可以安装一种时空操作器方块.
+            .addInfo(3)
+            // #tr
+            // # Higher tier, more rings, more benefits, but also costs.
+            // #zh_CN 更高等级, 更多层数, 更多收益, 同时也有代价.
+            .addInfo(4)
+            // #tr
+            // # {\SPACE}{\SPACE}{\SPACE}{\SPACE}{\BLUE}---------------- {\GOLD}SpaceTime Oscillator {\BLUE}----------------
+            // #zh_CN {\SPACE}{\SPACE}{\SPACE}{\SPACE}{\BLUE}---------------- {\GOLD}时空振荡器 {\BLUE}----------------
+            .addInfo(5)
+            // #tr
+            // # Base run time: the higher the tier the shorter the run time
+            // #zh_CN 基础运行耗时：等级越高, 耗时越短
+            .addInfo(6)
+            // #tr
+            // # Basic materials consumption: the higher the number of rings, the lower the amount consumed
+            // #zh_CN 基础原料消耗：层数越多, 消耗量越少
+            .addInfo(7)
+            // #tr
+            // # SpaceTime maintenance fluid consumption: more rings more consumed
+            // #zh_CN 时空维护流体消耗：层数越多, 消耗量越多
+            .addInfo(8)
+            // #tr
+            // # Core element and annihilation constrainer consumption: higher tier, more rings, lower consumption rate
+            // #zh_CN 核心素和湮灭约束器消耗：等级越高, 层数越多, 消耗率越低
+            .addInfo(9)
+            // #tr
+            // # {\SPACE}{\SPACE}{\SPACE}{\SPACE}{\BLUE}---------------- {\GOLD}SpaceTime Constraintor {\BLUE}----------------
+            // #zh_CN {\SPACE}{\SPACE}{\SPACE}{\SPACE}{\BLUE}---------------- {\GOLD}时空约束器 {\BLUE}----------------
+            .addInfo(10)
+            // #tr
+            // # Consumption rate of auxiliary materials: the higher the level, the lower the consumption rate
+            // #zh_CN 辅助材料消耗率：等级越高, 消耗率越低
+            .addInfo(11)
+            // #tr
+            // # Actual running time: the higher the tier the longer the actual running time is
+            // #zh_CN 实际运行耗时：等级越高, 实际运行耗时越长
+            .addInfo(12)
+            // #tr
+            // # SpaceTime maintenance fluid consumption: the more rings you have the less you consume
+            // #zh_CN 时空维护流体消耗：层数越多, 消耗量越少
+            .addInfo(13)
+            // #tr
+            // # {\SPACE}{\SPACE}{\SPACE}{\SPACE}{\BLUE}---------------- {\GOLD}SpaceTime Merger {\BLUE}----------------
+            // #zh_CN {\SPACE}{\SPACE}{\SPACE}{\SPACE}{\BLUE}---------------- {\GOLD}时空归并器 {\BLUE}----------------
+            .addInfo(14)
+            // #tr
+            // # Maximum Continuous Running Points: The higher the tier, the higher the Continuous Running Points limit!
+            // #zh_CN 最大连续运行点数：等级越高, 连续运行点数上限越高
+            .addInfo(15)
+            // #tr
+            // # Byproduct outputs: the more rings the more outputs
+            // #zh_CN 副产物产出：层数越多, 产量越大
+            .addInfo(16)
+            // #tr
+            // # Power Consumption: higher tier, more rings, the higher the power consumption
+            // #zh_CN 耗电：等级越高层数越多耗电越高
+            .addInfo(17)
+            // #tr
+            // # {\SPACE}{\SPACE}{\SPACE}{\SPACE}{\BLUE}---------------- {\AQUA}{\BOLD}SpaceTime Maintenance Fluid {\RESET}{\BLUE}----------------
+            // #zh_CN {\SPACE}{\SPACE}{\SPACE}{\SPACE}{\BLUE}---------------- {\AQUA}{\BOLD}时空维护流体 {\RESET}{\BLUE}----------------
+            .addInfo(18)
+            // #tr
+            // # Setting the used SpaceTime maintenance fluid tier within the machine UI:
+            // #zh_CN 在主机UI内设置使用的时空维护流体:
+            .addInfo(19)
+            // #tr
+            // # {\SPACE}T1 = %sL Molten SpaceTime | T2 = %sL Molten Universium | T3 = %sL Molten Magnetohydrodynamically Constrained Star Matter
+            // #zh_CN {\SPACE}T1 = %sL 熔融时空 | T2 = %sL 熔融宇宙素 | T3 = %sL 熔融磁流体约束恒星物质
+            .addInfo(20, cfg.spaceTime.fluidAmount, cfg.universium.fluidAmount, cfg.starMatter.fluidAmount)
+            // #tr
+            // # Using Advanced SpaceTime Maintenance Fluid increases num of fuel rods can be crafted per Annihilation Constrainer and Core Element,
+            // #zh_CN 使用高级时空维护流体可以提高每个湮灭约束器和核心素可以制作的燃料棒数量,
+            .addInfo(21)
+            // #tr
+            // # {\SPACE} and reduce the consumption of fluid materials and auxiliary materials. The type of byproducts depends on the SpaceTime maintenance fluid used.
+            // #zh_CN {\SPACE}并降低辅助材料和流体原料的消耗量. 副产物类型取决于使用的时空维护流体.
+            .addInfo(22)
+            // #tr
+            // # T1: Molten Infinity and Molten Hypogen; T2: Molten SpaceTime and Molten Shirabon; T3: Molten Universium;
+            // #zh_CN T1: 熔融无尽和熔融海珀珍; T2: 熔融时空和熔融调律源金; T3: 熔融宇宙素;
+            .addInfo(23)
+            .addInfo(EnumChatFormatting.GOLD + TSTSharedLocalization.General.Text_SeparatingLine)
+            // #tr
+            // # {\WHITE}{\BOLD}Continuous Operation{\RESET}{\WHITE} will produce by-products and more of the main product.
+            // #zh_CN {\WHITE}{\BOLD}连续运行{\RESET}{\WHITE}时将产出副产物和更多的主产物.
+            .addInfo(24)
+            // #tr
+            // # For each successful run, {\WHITE}Continuous Running Points{\GRAY} is increased by one.
+            // #zh_CN 每次成功运行时, {\WHITE}连续运行点数{\GRAY}加一.
+            .addInfo(25)
+            // #tr
+            // # Continuous provision of sufficient space-time maintenance fluid to maintain continuous operation. Otherwise, operation is interrupted.
+            // #zh_CN 持续提供充足的时空维护流体可保持连续运行状态. 否则中断运行.
+            .addInfo(26)
+            // #tr
+            // # {\WHITE}Provide {\YELLOW}{\BOLD}Core Elements {\WHITE}to obtain t2 products
+            // #zh_CN {\WHITE}提供{\YELLOW}{\BOLD}核心素{\WHITE}获得二级产物
+            .addInfo(27)
+            // #tr
+            // # If input Core Element, machine will consume Core Element and output a portion of T2 product instead part primary product.
+            // #zh_CN 如果有核心素输入则会消耗核心素并将一部分主产物替换为二级产物.
+            .addInfo(28)
+            // #tr
+            // # At the same time, byproduct yields are doubled.
+            // #zh_CN 同时副产物产量翻倍.
+            .addInfo(29)
+            .addInfo(TSTSharedLocalization.ModularizedMachine.InstallingModuleNearControllerImproveMachine)
+            .beginStructureBlock("(8+16xn)x35x35", false)
+            .addStructureInfo(TSTSharedLocalization.ModularizedMachine.ModularizedMachineSystemDescription01)
+            .addStructureInfo(TSTSharedLocalization.ModularizedMachine.ModularizedMachineSystemDescription02)
+            .addStructureInfo(TSTSharedLocalization.ModularizedMachine.PowerConsumptionControllerDescription)
+            .addStructureInfo(TSTSharedLocalization.ModularizedMachine.SpeedControllerDescription)
+            .addStructureInfo(TSTSharedLocalization.ModularizedMachine.NotMultiplyInstallSameTypeModuleAll)
+            .addStructureInfo(TSTSharedLocalization.General.Text_SeparatingLine)
+            // #tr
+            // # {\WHITE}{\BOLD}Setting up auto-build rules for multi-rings structures within the controller UI.
+            // #zh_CN {\WHITE}{\BOLD}在主机UI内设置多环结构的自动搭建规则.
+            .addStructureInfo(1)
+            // #tr
+            // # Input Hatch of SpaceTime Maintenance Fluid
+            // #zh_CN 时空维护流体输入仓
+            .addOtherStructurePart(cfg.text.structure(2),
+            // #tr
+            // # Left area beside the controller block
+            // #zh_CN 主方块左侧区域
+                cfg.text.structure(3), 3)
+            // #tr
+            // # Input Bus of Core Element and Annihilation Constrainer
+            // #zh_CN 核心素和湮灭约束器输入总线
+            .addOtherStructurePart(cfg.text.structure(4),
+            // #tr
+            // # Right area beside the controller block
+            // #zh_CN 主方块右侧区域
+                cfg.text.structure(5), 4)
+            .addInputHatch(TSTSharedLocalization.Structure.textUseBlueprint, 2)
+            .addInputBus(TSTSharedLocalization.Structure.textUseBlueprint, 2)
+            .addOtherStructurePart(TSTSharedLocalization.ModularizedMachine.ModularHatch, TSTSharedLocalization.Structure.textUseBlueprint, 1)
+            .addOutputBus(TSTSharedLocalization.Structure.textUseBlueprint, 1)
+            .addOutputHatch(TSTSharedLocalization.Structure.textUseBlueprint, 1)
+            .addEnergyHatch(TSTSharedLocalization.Structure.textUseBlueprint, 1)
+            .toolTipFinisher();
+        // spotless:on
     }
 
     @Override

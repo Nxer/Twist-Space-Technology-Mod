@@ -1,5 +1,6 @@
 package com.Nxer.TwistSpaceTechnology.common.machine;
 
+import static com.Nxer.TwistSpaceTechnology.common.api.ModBlocksHandler.getModBlock;
 import static com.Nxer.TwistSpaceTechnology.common.misc.StructureErrorDefs.SimpleStructureErrors.internal_structure_issue;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.Structure.textSpace;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTTooltipCredit.Role.AUTHOR;
@@ -51,22 +52,22 @@ import org.apache.commons.lang3.tuple.Pair;
 import org.jetbrains.annotations.NotNull;
 
 import com.Nxer.TwistSpaceTechnology.common.GTCMItemList;
-import com.Nxer.TwistSpaceTechnology.common.api.ModBlocksHandler;
 import com.Nxer.TwistSpaceTechnology.common.machine.MachineTexture.TSTControllerTextures;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_MultiMachineBase;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.processingLogics.GTCM_ProcessingLogic;
 import com.Nxer.TwistSpaceTechnology.common.misc.OverclockType;
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.GTCMRecipe;
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.metadata.IndustrialMagicMatrixRecipeIndexKey;
+import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.config.machine.ThaumcraftMachineSettings;
 import com.Nxer.TwistSpaceTechnology.system.Thaumcraft.TCRecipeTools;
 import com.Nxer.TwistSpaceTechnology.util.TSTStructureUtility;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.rewrites.TST_ItemID;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
 import com.Nxer.TwistSpaceTechnology.util.text.Style;
-import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
-import com.cleanroommc.modularui.drawable.UITexture;
 import com.google.common.collect.ImmutableList;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
@@ -75,6 +76,7 @@ import com.gtnewhorizon.structurelib.structure.StructureUtility;
 
 import gregtech.api.GregTechAPI;
 import gregtech.api.enums.Materials;
+import gregtech.api.enums.Mods;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity.SkipGenerateDescription;
@@ -101,14 +103,40 @@ import thaumicenergistics.common.tiles.TileInfusionProvider;
 public class GT_TileEntity_IndustrialMagicMatrix extends GTCM_MultiMachineBase<GT_TileEntity_IndustrialMagicMatrix>
     implements ISidedInventory {
 
+    // #tr name
+    // # Industrial Magic Matrix
+    // #zh_CN 工业注魔矩阵
+    public static final String MACHINE_ID = "IndustrialMagicMatrix";
+
+    public static final class Settings extends ThaumcraftMachineSettings {
+
+        public Settings(ConfigReader reader) {
+            super(reader, MACHINE_ID);
+        }
+
+        public final List<Integer> parallelByTier = nodeParallels(32, 64, 128, 256);
+        public final double maxNodeSpeedMultiplier = nodeSpeedLimit(11.4514);
+
+        public boolean parallelsDoubleEachTier() {
+            for (int i = 1; i < parallelByTier.size(); i++) {
+                if (parallelByTier.get(i) != 2L * parallelByTier.get(i - 1)) return false;
+            }
+            return true;
+        }
+    }
+
+    private static Settings settings() {
+        return TstConfig.machine(Settings.class);
+    }
+
     // region Class Constructor
-    public GT_TileEntity_IndustrialMagicMatrix(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public GT_TileEntity_IndustrialMagicMatrix(int id) {
+        super(id, MACHINE_ID, settings().text);
         registerTooltipCredits(AUTHOR, new ID[] { ID.XIAO_XING_521, ID.GODERIUM }, MAINTAINER, ID.YUE_LENG_M);
     }
 
     public GT_TileEntity_IndustrialMagicMatrix(String aName) {
-        super(aName);
+        super(aName, settings().text);
     }
 
     @Override
@@ -277,49 +305,23 @@ public class GT_TileEntity_IndustrialMagicMatrix extends GTCM_MultiMachineBase<G
                 .addElement('E', ofBlock(blockMetalDevice, 9))
                 .addElement('F', ofBlock(BloodyThaumium.block, 0))
                 .addElement('G', ofBlock(BloodyVoid.block, 0))
-                .addElement(
-                    'H',
-                    ofBlock(ModBlocksHandler.BlockCrystalDeep.getLeft(), ModBlocksHandler.BlockCrystalDeep.getRight()))
+                .addElement('H', getModBlock(Mods.ThaumicHorizons, "crystalDeep").ofBlock())
                 .addElement('I', ofBlock(blockCosmeticSolid, 0))
                 .addElement('J', ofBlock(blockCosmeticSolid, 4))
                 .addElement('K', ofBlock(blockCosmeticSolid, 6))
                 .addElement('L', ofBlock(blockCosmeticSolid, 7))
                 .addElement('M', ofBlock(blockMetalDevice, 3))
                 .addElement('N', ofChain(ofBlock(blockCosmeticSolid, 6), ofBlock(blockStoneDevice, 6)))
-                .addElement(
-                    'O',
-                    ofBlock(ModBlocksHandler.BlockTranslucent.getLeft(), ModBlocksHandler.BlockTranslucent.getRight()))
-                .addElement(
-                    'P',
-                    ofBlock(ModBlocksHandler.AirCrystalBlock.getLeft(), ModBlocksHandler.AirCrystalBlock.getRight()))
-                .addElement(
-                    'Q',
-                    ofBlock(ModBlocksHandler.FireCrystalBlock.getLeft(), ModBlocksHandler.FireCrystalBlock.getRight()))
-                .addElement(
-                    'R',
-                    ofBlock(
-                        ModBlocksHandler.WaterCrystalBlock.getLeft(),
-                        ModBlocksHandler.WaterCrystalBlock.getRight()))
-                .addElement(
-                    'S',
-                    ofBlock(
-                        ModBlocksHandler.EarthCrystalBlock.getLeft(),
-                        ModBlocksHandler.EarthCrystalBlock.getRight()))
-                .addElement(
-                    'T',
-                    ofBlock(
-                        ModBlocksHandler.OrderCrystalBlock.getLeft(),
-                        ModBlocksHandler.OrderCrystalBlock.getRight()))
-                .addElement(
-                    'U',
-                    ofBlock(
-                        ModBlocksHandler.EntropyCrystalBlock.getLeft(),
-                        ModBlocksHandler.EntropyCrystalBlock.getRight()))
-                .addElement('V', ofBlock(ModBlocksHandler.DustBlock.getLeft(), ModBlocksHandler.DustBlock.getRight()))
-                .addElement('W', ofBlock(ModBlocksHandler.VoidBlock.getLeft(), ModBlocksHandler.VoidBlock.getRight()))
-                .addElement(
-                    'X',
-                    ofBlock(ModBlocksHandler.ThauminiteBlock.getLeft(), ModBlocksHandler.ThauminiteBlock.getRight()))
+                .addElement('O', getModBlock(Mods.Automagy, "blockTranslucent").ofBlock())
+                .addElement('P', getModBlock(Mods.ThaumicBases, "crystalBlock").ofBlock())
+                .addElement('Q', getModBlock(Mods.ThaumicBases, "crystalBlock", 1).ofBlock())
+                .addElement('R', getModBlock(Mods.ThaumicBases, "crystalBlock", 2).ofBlock())
+                .addElement('S', getModBlock(Mods.ThaumicBases, "crystalBlock", 3).ofBlock())
+                .addElement('T', getModBlock(Mods.ThaumicBases, "crystalBlock", 4).ofBlock())
+                .addElement('U', getModBlock(Mods.ThaumicBases, "crystalBlock", 5).ofBlock())
+                .addElement('V', getModBlock(Mods.ThaumicBases, "blockSalisMundus").ofBlock())
+                .addElement('W', getModBlock(Mods.ThaumicBases, "voidBlock").ofBlock())
+                .addElement('X', getModBlock(Mods.ThaumicBases, "thauminiteBlock").ofBlock())
                 .addElement(
                     'Y',
                     ofChain(
@@ -372,7 +374,7 @@ public class GT_TileEntity_IndustrialMagicMatrix extends GTCM_MultiMachineBase<G
             errors.add(internal_structure_issue);
             return;
         }
-        mParallel = 16 << blockTier;
+        mParallel = settings().parallelByTier.get(blockTier - 1);
     }
     // endregion
 
@@ -406,11 +408,6 @@ public class GT_TileEntity_IndustrialMagicMatrix extends GTCM_MultiMachineBase<G
     @Override
     public RecipeMap<?> getRecipeMap() {
         return GTCMRecipe.IndustrialMagicMatrixRecipeMap;
-    }
-
-    @Override
-    public UITexture[] getMachineModeIcons() {
-        return new UITexture[0];
     }
 
     @Override
@@ -580,7 +577,8 @@ public class GT_TileEntity_IndustrialMagicMatrix extends GTCM_MultiMachineBase<G
         // Pale 34,138,843-40,626,749 Fading 54,622,147-65,002,797
         // The tooltip rounds inward. Higher readings also work if balanced. Unstable nodes add -2 to +2.
         double strength = Math.pow(Math.min(1, weakestNode / 5226.0), 2);
-        mSpeedBonus = 1 / (1 + 10.4514 * strength * balance);
+        double maxSpeed = settings().maxNodeSpeedMultiplier;
+        mSpeedBonus = 1 / (1 + (maxSpeed - 1) * strength * balance);
     }
 
     public static double calculateVariance(List<Double> data) {
@@ -754,75 +752,74 @@ public class GT_TileEntity_IndustrialMagicMatrix extends GTCM_MultiMachineBase<G
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        final TSTMultiblockTooltipBuilder tt = new TSTMultiblockTooltipBuilder();
+        var cfg = settings();
+        var parallels = cfg.parallelByTier;
         // spotless:off
-        tt.addMachineType(
-            // #tr tst.machine.IndustrialMagicMatrix.tooltip.machine_type
+        return cfg.tooltip()
+            // #tr
             // # Magic Matrix
             // #zh_CN 注魔矩阵
-            TSTUtils.tr("tst.machine.IndustrialMagicMatrix.tooltip.machine_type"))
-            // #tr tst.machine.IndustrialMagicMatrix.tooltip.controller
+            .addMachineType()
+            // #tr
             // # Controller block for the Industrial Magic Matrix
             // #zh_CN 工业注魔矩阵的控制器方块
-            .addInfo(TSTUtils.tr("tst.machine.IndustrialMagicMatrix.tooltip.controller"))
-            // #tr tst.machine.IndustrialMagicMatrix.tooltip.info.01
+            .addControllerInfo()
+            // #tr
             // # §c§nWhen you gaze into the void, the void gazes back.
             // #zh_CN §c§n当你凝视虚空时, 虚空也在凝视你.
-            .addInfo(TSTUtils.tr("tst.machine.IndustrialMagicMatrix.tooltip.info.01"))
+            .addInfo(1)
             .addInfo(textSpace)
-            // #tr tst.machine.IndustrialMagicMatrix.tooltip.info.02
+            // #tr
             // # Infuses items in parallel using the owner's research.
             // #zh_CN 按机主已完成的研究批量注魔.
-            .addInfo(TSTUtils.tr("tst.machine.IndustrialMagicMatrix.tooltip.info.02"))
-            // #tr tst.machine.IndustrialMagicMatrix.tooltip.info.03
+            .addInfo(2)
+            // #tr
             // # Supply essentia through Infusion Providers.
             // #zh_CN 通过注魔供应器供给源质.
-            .addInfo(TSTUtils.tr("tst.machine.IndustrialMagicMatrix.tooltip.info.03"))
-            // #tr tst.machine.IndustrialMagicMatrix.tooltip.info.04
-            // # Each Essentia Diffusion Cell tier doubles parallels (§b32§7 to §b256§7).
-            // #zh_CN 基础并行 §b32§7, 源质扩散单元每升一级翻倍, 最高 §b256§7.
-            .addInfo(TSTUtils.tr("tst.machine.IndustrialMagicMatrix.tooltip.info.04"))
-            // #tr tst.machine.IndustrialMagicMatrix.tooltip.info.05
+            .addInfo(3)
+            .addInfo(cfg.parallelsDoubleEachTier()
+                // #tr
+                // # Each Essentia Diffusion Cell tier doubles parallels (§b%s§7 to §b%s§7).
+                // #zh_CN 基础并行 §b%s§7, 源质扩散单元每升一级翻倍, 最高 §b%s§7.
+                ? cfg.text.info(4, parallels.get(0), parallels.get(3))
+                // #tr
+                // # T1-T4 Essentia Diffusion Cells allow §b%s§7/§b%s§7/§b%s§7/§b%s§7 parallels.
+                // #zh_CN 源质扩散单元 T1-T4 分别提供 §b%s§7/§b%s§7/§b%s§7/§b%s§7 并行.
+                : cfg.text.info(6, parallels.toArray()))
+            // #tr
             // # Energized Nodes speed up infusion. Maximum speed grants perfect overclocking.
             // #zh_CN 充能节点可加速注魔, 达到最高速时启用无损超频.
-            .addInfo(TSTUtils.tr("tst.machine.IndustrialMagicMatrix.tooltip.info.05"))
+            .addInfo(5)
             .beginStructureBlock(shape)
-            // #tr tst.machine.IndustrialMagicMatrix.tooltip.info.24
+            // #tr
             // # Infusion Provider
             // #zh_CN 注魔供应器
-
-            // #tr tst.machine.IndustrialMagicMatrix.tooltip.structure.01
-            // # §bAny Magic Casing
-            // #zh_CN §b任意魔法机械方块
-            .addOtherStructurePart(
-                TSTUtils.tr("tst.machine.IndustrialMagicMatrix.tooltip.info.24"),
-                TSTUtils.tr("tst.machine.IndustrialMagicMatrix.tooltip.structure.01"))
-            .addInputBus(TSTUtils.tr("tst.machine.IndustrialMagicMatrix.tooltip.structure.01"))
-            .addOutputBus(TSTUtils.tr("tst.machine.IndustrialMagicMatrix.tooltip.structure.01"))
-            .addEnergyHatch(TSTUtils.tr("tst.machine.IndustrialMagicMatrix.tooltip.structure.01"))
-            // #tr tst.machine.IndustrialMagicMatrix.tooltip.info.26
+            .addOtherStructurePart(cfg.text.info(24),
+                // #tr
+                // # §bAny Magic Casing
+                // #zh_CN §b任意魔法机械方块
+                cfg.text.structure(1))
+            .addInputBus(cfg.text.structure(1))
+            .addOutputBus(cfg.text.structure(1))
+            .addEnergyHatch(cfg.text.structure(1))
+            // #tr
             // # Essentia Diffusion Cell
             // #zh_CN 源质扩散单元
-
-            // #tr tst.machine.IndustrialMagicMatrix.tooltip.structure.02
-            // # §bAlong the corners of the outer pillars
-            // #zh_CN §b外围立柱的棱角处
-            .addOtherStructurePart(
-                TSTUtils.tr("tst.machine.IndustrialMagicMatrix.tooltip.info.26"),
-                TSTUtils.tr("tst.machine.IndustrialMagicMatrix.tooltip.structure.02"))
-            // #tr tst.machine.IndustrialMagicMatrix.tooltip.structure.03
+            .addOtherStructurePart(cfg.text.info(26),
+                // #tr
+                // # §bAlong the corners of the outer pillars
+                // #zh_CN §b外围立柱的棱角处
+                cfg.text.structure(2))
+            // #tr
             // # Energized Node
             // #zh_CN 充能节点
-
-            // #tr tst.machine.IndustrialMagicMatrix.tooltip.structure.04
-            // # §bBetween an Advanced Node Stabilizer and a Node Transducer
-            // #zh_CN §b高级节点稳定器与节点换能器之间
-            .addOtherStructurePart(
-                TSTUtils.tr("tst.machine.IndustrialMagicMatrix.tooltip.structure.03"),
-                TSTUtils.tr("tst.machine.IndustrialMagicMatrix.tooltip.structure.04"))
+            .addOtherStructurePart(cfg.text.structure(3),
+                // #tr
+                // # §bBetween an Advanced Node Stabilizer and a Node Transducer
+                // #zh_CN §b高级节点稳定器与节点换能器之间
+                cfg.text.structure(4))
             .toolTipFinisher();
         // spotless:on
-        return tt;
     }
 
     @Override

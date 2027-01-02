@@ -1,9 +1,5 @@
 package com.Nxer.TwistSpaceTechnology.common.machine;
 
-import static com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum.ComponentCasingTierLimit_WirelessMode_IndistinctTentacle;
-import static com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum.ExtraEuCostMultiplierAstralArrayOverclocked_WirelessMode_IndistinctTentacle;
-import static com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum.GlassTierLimit_LaserHatch_IndistinctTentacle;
-import static com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum.GlassTierLimit_WirelessMode_IndistinctTentacle;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.MachineTooltip.Tooltip_DoNotNeedMaintenance;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.Structure.textUseBlueprint;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
@@ -39,7 +35,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumChatFormatting;
-import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
@@ -51,10 +46,13 @@ import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.Wireless
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.processingLogics.GTCM_ProcessingLogic;
 import com.Nxer.TwistSpaceTechnology.common.misc.OverclockType;
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.GTCMRecipe;
-import com.Nxer.TwistSpaceTechnology.config.Config;
+import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
-import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineMessage;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
 import com.cleanroommc.modularui.drawable.UITexture;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
@@ -89,14 +87,88 @@ import tectech.thing.block.BlockQuantumGlass;
 @SkipGenerateDescription
 public class TST_IndistinctTentacle extends WirelessEnergyMultiMachineBase<TST_IndistinctTentacle> {
 
+    // #tr name
+    // # {\BOLD}{\DARK_GRAY}Indistinct Tentacle
+    // #zh_CN {\DARK_GRAY}{\BOLD}不可视之触{\RESET}
+    public static final String MACHINE_ID = "IndistinctTentacle";
+
+    public static final class Settings extends MachineSettings {
+
+        public Settings(ConfigReader reader) {
+            super(reader, MACHINE_ID);
+        }
+
+        public final boolean enablePrototype = bool(
+            "enablePrototype",
+            true,
+            "Enable modular MK-II prototype crafting | 启用模块化原型机 MK-II 合成");
+        public final int assemblySpeed = integer("assemblySpeed", 1, 1, 256, "Assembly line speed | 装配线速度倍率");
+        public final int componentSpeed = integer(
+            "componentSpeed",
+            2,
+            1,
+            256,
+            "Component assembly line speed | 部件装配线速度倍率");
+        public final int assemblerSpeed = integer("assemblerSpeed", 4, 1, 256, "Assembler speed | 组装机速度倍率");
+        public final int preciseSpeed = integer("preciseSpeed", 4, 1, 256, "Precise assembler speed | 精密组装机速度倍率");
+        public final int parallel = parallel("parallel", 256, 65536);
+        public final int wirelessTicks = ticks("wirelessTicks", 512, 1, 65536, "Wireless processing cycle | 无线处理周期");
+        public final int astralArrayTicks = ticks(
+            "astralArrayTicks",
+            20,
+            1,
+            65536,
+            "Wireless cycle with an Astral Array Fabricator | 星阵无线处理周期");
+        public final int astralArrayEuMultiplier = integer(
+            "astralArrayEuMultiplier",
+            64,
+            1,
+            Integer.MAX_VALUE,
+            "Wireless EU cost multiplier with an Astral Array Fabricator | 星阵无线耗电倍率");
+        public final int wirelessComponentTier = integer(
+            "wirelessComponentTier",
+            12,
+            0,
+            14,
+            "Wireless component casing tier | 无线部件外壳等级");
+        public final int wirelessGlassTier = integer("wirelessGlassTier", 12, 0, 12, "Wireless glass tier | 无线玻璃等级");
+        public final int laserGlassTier = integer("laserGlassTier", 8, 0, 12, "Laser hatch glass tier | 激光仓玻璃等级");
+    }
+
+    public enum Message implements MachineMessage {
+
+        // #tr
+        // # Extra EU cost multiplier
+        // #zh_CN 额外EU消耗倍率
+        EXTRA_EU_MULTIPLIER,
+
+        // #tr
+        // # Glass Tier
+        // #zh_CN 玻璃等级
+        GLASS_TIER,
+
+        // #tr
+        // # Component Tier
+        // #zh_CN 部件等级
+        COMPONENT_TIER
+    }
+
+    private static Settings settings() {
+        return TstConfig.machine(Settings.class);
+    }
+
+    public static boolean isPrototypeCraftingEnabled() {
+        return TstConfig.machines().controllers.enabled && settings().enablePrototype;
+    }
+
     // region Class Constructor
-    public TST_IndistinctTentacle(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public TST_IndistinctTentacle(int id) {
+        super(id, settings().text);
         registerTooltipCredits(ID.NXER);
     }
 
     public TST_IndistinctTentacle(String aName) {
-        super(aName);
+        super(aName, settings().text);
     }
 
     @Override
@@ -229,14 +301,13 @@ public class TST_IndistinctTentacle extends WirelessEnergyMultiMachineBase<TST_I
         if (!checkPiece(STRUCTURE_PIECE_MAIN, horizontalOffSet, verticalOffSet, depthOffSet, errors)) return;
 
         // trans metal allow use wireless mode
-        if (glassTier < GlassTierLimit_WirelessMode_IndistinctTentacle
-            || tierComponentCasing + 1 < ComponentCasingTierLimit_WirelessMode_IndistinctTentacle) {
+        if (glassTier < settings().wirelessGlassTier || tierComponentCasing + 1 < settings().wirelessComponentTier) {
             // normal mode
             // glass tier limit hatch tier
             wirelessMode = false;
             for (MTEHatch hatch : this.mExoticEnergyHatches) {
                 // osmium glass allow use laser hatch
-                if (this.glassTier < GlassTierLimit_LaserHatch_IndistinctTentacle
+                if (this.glassTier < settings().laserGlassTier
                     && hatch.getConnectionType() == MTEHatch.ConnectionType.LASER) {
                     errors.add(StructureErrorRegistry.ENERGY_TIER_EXCEED_GLASS);
                     return;
@@ -265,9 +336,26 @@ public class TST_IndistinctTentacle extends WirelessEnergyMultiMachineBase<TST_I
     private int extraEuCostMultiplier = 1;
     protected boolean hasAstralArray = false;
 
-    public static final UITexture[] tMachineModeIcons = new UITexture[] {
-        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_COMPRESSING, GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_SEPARATOR,
-        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_PACKAGER, GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_BENDING };
+    public static final UITexture[] tMachineModeIcons = {
+        // #tr mode.0
+        // # Mode: Assembly Line
+        // #zh_CN 装配线模式
+        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_COMPRESSING,
+
+        // #tr mode.1
+        // # Mode: Component Assembly Line
+        // #zh_CN 部件装配线模式
+        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_SEPARATOR,
+
+        // #tr mode.2
+        // # Mode: Assembler
+        // #zh_CN 组装机模式
+        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_PACKAGER,
+
+        // #tr mode.3
+        // # Mode: Precise Assembler
+        // #zh_CN 精密组装机模式
+        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_BENDING };
 
     @Override
     public RecipeMap<?> getRecipeMap() {
@@ -290,53 +378,22 @@ public class TST_IndistinctTentacle extends WirelessEnergyMultiMachineBase<TST_I
     }
 
     @Override
-    public int totalMachineMode() {
-        /*
-         * 0 - Assembly Line
-         * 1 - Component
-         * 2 - Assembler
-         * 3 - Precise
-         */
-        return 4;
-    }
-
-    @Override
     public UITexture[] getMachineModeIcons() {
         return tMachineModeIcons;
     }
 
     @Override
-    public String getMachineModeName() {
-        // #tr tst.machine.IndistinctTentacle.mode.0
-        // # Mode: Assembly Line
-        // #zh_CN 装配线模式
-
-        // #tr tst.machine.IndistinctTentacle.mode.1
-        // # Mode: Component Assembly Line
-        // #zh_CN 部件装配线模式
-
-        // #tr tst.machine.IndistinctTentacle.mode.2
-        // # Mode: Assembler
-        // #zh_CN 组装机模式
-
-        // #tr tst.machine.IndistinctTentacle.mode.3
-        // # Mode: Precise Assembler
-        // #zh_CN 精密组装机模式
-        return StatCollector.translateToLocal("tst.machine.IndistinctTentacle.mode." + machineMode);
-    }
-
-    @Override
     public int getMaxParallelRecipes() {
-        return wirelessMode ? Integer.MAX_VALUE : ValueEnum.Parallel_Default_IndistinctTentacle;
+        return wirelessMode ? Integer.MAX_VALUE : settings().parallel;
     }
 
     @Override
     protected float getSpeedBonus() {
         return switch (machineMode) {
-            case 1 -> 1F / ValueEnum.SpeedMultiplier_ComponentAssemblyLine_IndistinctTentacle;
-            case 2 -> 1F / ValueEnum.SpeedMultiplier_Assembler_IndistinctTentacle;
-            case 3 -> 1F / ValueEnum.SpeedMultiplier_PreciseAssembler_IndistinctTentacle;
-            default -> 1F / ValueEnum.SpeedMultiplier_AssemblyLine_IndistinctTentacle;
+            case 1 -> 1F / settings().componentSpeed;
+            case 2 -> 1F / settings().assemblerSpeed;
+            case 3 -> 1F / settings().preciseSpeed;
+            default -> 1F / settings().assemblySpeed;
         };
     }
 
@@ -361,8 +418,7 @@ public class TST_IndistinctTentacle extends WirelessEnergyMultiMachineBase<TST_I
                 if (recipeTier > tierComponentCasing + 2) {
                     return CheckRecipeResultRegistry.insufficientMachineTier(recipeTier);
                 }
-                // if component block tier higher than recipe voltage tier,
-                // use perfect overclock
+                // Casing metadata starts at LV (0), one below the displayed voltage tier.
                 setOverclockType(
                     recipeTier <= tierComponentCasing ? OverclockType.PerfectOverclock : OverclockType.NormalOverclock);
                 return CheckRecipeResultRegistry.SUCCESSFUL;
@@ -395,13 +451,10 @@ public class TST_IndistinctTentacle extends WirelessEnergyMultiMachineBase<TST_I
     }
 
     public String[] getInfoData() {
-        String[] origin = super.getInfoData();
-        String[] ret = new String[origin.length + 2];
-        System.arraycopy(origin, 0, ret, 0, origin.length);
-        ret[origin.length] = TSTSharedLocalization.MachineInfo.glassTier(glassTier);
-        ret[origin.length + 1] = TSTSharedLocalization.MachineInfo.componentTier(this.tierComponentCasing + 1);
-
-        return ret;
+        return TSTUtils.buildInfoData(super.getInfoData(), info -> {
+            info.add(Message.GLASS_TIER.scan(Integer.toString(glassTier)));
+            info.add(Message.COMPONENT_TIER.scan(Integer.toString(tierComponentCasing + 1)));
+        });
     }
 
     @Override
@@ -412,13 +465,8 @@ public class TST_IndistinctTentacle extends WirelessEnergyMultiMachineBase<TST_I
         if (tag.getBoolean("wirelessMode")) {
 
             if (1 != tag.getInteger("extraEuCostMultiplier")) {
-                // #tr tst.machine.IndistinctTentacle.waila.extra_eu_multiplier
-                // # {\BLUE}{\BOLD} Extra EU cost multiplier{\RESET}: {\GOLD}{\BOLD}%s{\RESET}
-                // #zh_CN {\BLUE}{\BOLD} 额外EU消耗倍率{\RESET}: {\GOLD}{\BOLD}%s{\RESET}
-                currentTip.add(
-                    TSTUtils.tr(
-                        "tst.machine.IndistinctTentacle.waila.extra_eu_multiplier",
-                        tag.getInteger("extraEuCostMultiplier")));
+                currentTip
+                    .add(Message.EXTRA_EU_MULTIPLIER.waila(Integer.toString(tag.getInteger("extraEuCostMultiplier"))));
             }
         }
     }
@@ -437,19 +485,18 @@ public class TST_IndistinctTentacle extends WirelessEnergyMultiMachineBase<TST_I
     protected void prepareProcessing() {
         super.prepareProcessing();
         checkAstralArray();
-        extraEuCostMultiplier = hasAstralArray
-            ? ExtraEuCostMultiplierAstralArrayOverclocked_WirelessMode_IndistinctTentacle
-            : 1;
+        extraEuCostMultiplier = hasAstralArray ? settings().astralArrayEuMultiplier : 1;
     }
 
+    @Override
     public int getExtraEUCostMultiplier() {
         return extraEuCostMultiplier;
     }
 
     @Override
     public int getWirelessModeProcessingTime() {
-        return hasAstralArray ? Config.AstralArrayOverclockedTickEveryProcess_WirelessMode_IndistinctTentacle
-            : Config.TickEveryProcess_WirelessMode_IndistinctTentacle;
+        var cfg = settings();
+        return hasAstralArray ? cfg.astralArrayTicks : cfg.wirelessTicks;
     }
 
     // endregion
@@ -500,92 +547,93 @@ public class TST_IndistinctTentacle extends WirelessEnergyMultiMachineBase<TST_I
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        final TSTMultiblockTooltipBuilder tt = new TSTMultiblockTooltipBuilder();
-        // spotless:off
-        // #tr tst.machine.IndistinctTentacle.tooltip.machine_type
-        // # Assembly Line | Component Assembly Line | Assembler | Precise Assembler
-        // #zh_CN 装配线 | 部件装配线 | 组装机 | 精密组装机
-        tt.addMachineType(TSTUtils.tr("tst.machine.IndistinctTentacle.tooltip.machine_type"))
-            // #tr tst.machine.IndistinctTentacle.tooltip.controller
+        var cfg = settings();
+        return cfg.tooltip()
+            // spotless:off
+            // #tr
+            // # Assembly Line | Component Assembly Line | Assembler | Precise Assembler
+            // #zh_CN 装配线 | 部件装配线 | 组装机 | 精密组装机
+            .addMachineType()
+            // #tr
             // # Controller block for the Indistinct Tentacle
             // #zh_CN 不可视之触的控制器方块
-            .addInfo(TSTUtils.tr("tst.machine.IndistinctTentacle.tooltip.controller"))
-            // #tr tst.machine.IndistinctTentacle.tooltip.info.01
+            .addControllerInfo()
+            // #tr
             // # {\BOLD}{\ITALIC}In the midst of this sea and endless solitude there appears a dim road, a road without human footprints.
             // #zh_CN {\BOLD}{\ITALIC}在这片海和无尽的孤独中出现了一条昏暗的道路，一条没有人类足迹的道路。
-            .addInfo(TSTUtils.tr("tst.machine.IndistinctTentacle.tooltip.info.01"))
-            // #tr tst.machine.IndistinctTentacle.tooltip.info.02
+            .addInfo(1)
+            // #tr
             // # {\BOLD}{\ITALIC}No man has ever passed this place; no ship has ever sailed here.
             // #zh_CN {\BOLD}{\ITALIC}没有人曾经过此地；亦没有船只曾在此航行。
-            .addInfo(TSTUtils.tr("tst.machine.IndistinctTentacle.tooltip.info.02"))
-            // #tr tst.machine.IndistinctTentacle.tooltip.info.03
+            .addInfo(2)
+            // #tr
             // # Made everything in its where should be.
             // #zh_CN 让所有事情都各得其所.
-            .addInfo(TSTUtils.tr("tst.machine.IndistinctTentacle.tooltip.info.03"))
-            // #tr tst.machine.IndistinctTentacle.tooltip.info.04
-            // # Glass tier limit energy hatch, laser hatch need UV glass.
-            // #zh_CN 玻璃限制能源仓等级, 激光仓需要UV玻璃.
-            .addInfo(TSTUtils.tr("tst.machine.IndistinctTentacle.tooltip.info.04"))
-            // #tr tst.machine.IndistinctTentacle.tooltip.info.05
-            // # Component Casing tier limit recipe can process. Casing tier require at least the recipe voltage level -1.
-            // #zh_CN 部件装配外壳等级限制可执行配方等级. 外壳等级最少需要配方电压等级-1.
-            .addInfo(TSTUtils.tr("tst.machine.IndistinctTentacle.tooltip.info.05"))
-            // #tr tst.machine.IndistinctTentacle.tooltip.info.06
-            // # If Component Casing tier is higher than recipe voltage, enable §cPerfect Overclock§7.
-            // #zh_CN 如果部件装配外壳等级高于配方等级则启用{\RED}无损超频{\GRAY}.
-            .addInfo(TSTUtils.tr("tst.machine.IndistinctTentacle.tooltip.info.06"))
-            // #tr tst.machine.IndistinctTentacle.tooltip.info.07
-            // # UMV+ glass and Component Casing allow Wireless mode by placing no energy hatch.
-            // #zh_CN {\LIGHT_PURPLE}{\BOLD}UMV{\GRAY}+ 玻璃与部件装配外壳允许使用无线电网模式(无能源仓自动进入).
-            .addInfo(TSTUtils.tr("tst.machine.IndistinctTentacle.tooltip.info.07"))
-            // #tr tst.machine.IndistinctTentacle.tooltip.info.08
+            .addInfo(3)
+            // #tr
+            // # Glass tier limits energy hatches; laser hatches require glass tier %s.
+            // #zh_CN 玻璃限制能源仓等级, 激光仓需要 %s 级玻璃.
+            .addInfo(4, cfg.laserGlassTier)
+            // #tr
+            // # The Component Assembly Line Casing can be at most one tier below the recipe voltage.
+            // #zh_CN 部件装配外壳最多可比配方电压低 1 级.
+            .addInfo(5)
+            // #tr
+            // # In wired mode, a casing at least one tier above the recipe voltage enables {\RED}perfect overclocking{\GRAY}.
+            // #zh_CN 有线模式下, 部件装配外壳比配方电压至少高 1 级时启用{\RED}无损超频{\GRAY}.
+            .addInfo(6)
+            // #tr
+            // # Glass tier %s and Component Casing tier %s allow Wireless mode by placing no energy hatch.
+            // #zh_CN %s 级玻璃与 %s 级部件装配外壳允许使用无线电网模式(无能源仓自动进入).
+            .addInfo(7, cfg.wirelessGlassTier, cfg.wirelessComponentTier)
+            // #tr
             // # Progressing time is fixed in Wireless mode.
             // #zh_CN 无线电网模式下处理时间是固定的.
-            .addInfo(TSTUtils.tr("tst.machine.IndistinctTentacle.tooltip.info.08"))
-            // #tr tst.machine.IndistinctTentacle.tooltip.info.09
+            .addInfo(8)
+            // #tr
             // # Watch out your Global energy storage if use wireless mode, you should not want to see the power drain's landscape.
             // #zh_CN 注意你的无线电网电量, 你应该不会想看到跳电的风景对吧.
-            .addInfo(TSTUtils.tr("tst.machine.IndistinctTentacle.tooltip.info.09"))
+            .addInfo(9)
             .beginStructureBlock(shapeMain)
             .addStructureInfo(TSTSharedLocalization.MachineTooltip.Tooltip_Details)
-            // #tr tst.machine.IndistinctTentacle.tooltip.structure.01
-            // # Speed (default) of mode:
-            // #zh_CN 模式下速度乘数(默认) :
-            .addStructureInfo(TSTUtils.tr("tst.machine.IndistinctTentacle.tooltip.structure.01"))
-            // #tr tst.machine.IndistinctTentacle.tooltip.structure.02
-            // # Assembly Line = 100%
-            // #zh_CN 装配线 = 100%
-            .addStructureInfo(TSTUtils.tr("tst.machine.IndistinctTentacle.tooltip.structure.02"))
-            // #tr tst.machine.IndistinctTentacle.tooltip.structure.03
-            // # Component Assembly Line = 200%;
-            // #zh_CN 部件装配线 = 200%
-            .addStructureInfo(TSTUtils.tr("tst.machine.IndistinctTentacle.tooltip.structure.03"))
-            // #tr tst.machine.IndistinctTentacle.tooltip.structure.04
-            // # Assembler = 400%
-            // #zh_CN 组装机 = 400%
-            .addStructureInfo(TSTUtils.tr("tst.machine.IndistinctTentacle.tooltip.structure.04"))
-            // #tr tst.machine.IndistinctTentacle.tooltip.structure.05
-            // # Precise Assembler = 400%
-            // #zh_CN 精密组装机 = 400%
-            .addStructureInfo(TSTUtils.tr("tst.machine.IndistinctTentacle.tooltip.structure.05"))
+            // #tr
+            // # Speed of mode:
+            // #zh_CN 模式下速度乘数:
+            .addStructureInfo(1)
+            // #tr
+            // # Assembly Line = %s
+            // #zh_CN 装配线 = %s
+            .addStructureInfo(2, MachineText.percent(cfg.assemblySpeed))
+            // #tr
+            // # Component Assembly Line = %s;
+            // #zh_CN 部件装配线 = %s
+            .addStructureInfo(3, MachineText.percent(cfg.componentSpeed))
+            // #tr
+            // # Assembler = %s
+            // #zh_CN 组装机 = %s
+            .addStructureInfo(4, MachineText.percent(cfg.assemblerSpeed))
+            // #tr
+            // # Precise Assembler = %s
+            // #zh_CN 精密组装机 = %s
+            .addStructureInfo(5, MachineText.percent(cfg.preciseSpeed))
             .addStructureInfo(EnumChatFormatting.GOLD + "-----------------------------------------")
-            // #tr tst.machine.IndistinctTentacle.tooltip.structure.06
-            // # Default power mode parallel 256.
-            // #zh_CN 默认能源仓模式下256并行.
-            .addStructureInfo(TSTUtils.tr("tst.machine.IndistinctTentacle.tooltip.structure.06"))
+            // #tr
+            // # Default power mode parallel %s.
+            // #zh_CN 默认能源仓模式下 %s 并行.
+            .addStructureInfo(6, cfg.parallel)
             .addStructureInfo(EnumChatFormatting.GOLD + "-----------------------------------------")
-            // #tr tst.machine.IndistinctTentacle.tooltip.structure.07
-            // # Progressing time is fixed at 25.6s in Wireless mode.
-            // #zh_CN 无线电网模式下处理时间固定为25.6s.
-            .addStructureInfo(TSTUtils.tr("tst.machine.IndistinctTentacle.tooltip.structure.07"))
-            // #tr tst.machine.IndistinctTentacle.tooltip.structure.08
+            // #tr
+            // # Progressing time is fixed at %s s in Wireless mode.
+            // #zh_CN 无线电网模式下处理时间固定为 %s 秒.
+            .addStructureInfo(7, cfg.wirelessTicks / 20d)
+            // #tr
             // # Put an Astral Array Fabricator into controller slot,
             // #zh_CN 在控制器方块放入 {\AQUA}{\BOLD}{\ITALIC}星阵{\GRAY} ,
-            .addStructureInfo(TSTUtils.tr("tst.machine.IndistinctTentacle.tooltip.structure.08"))
-            // #tr tst.machine.IndistinctTentacle.tooltip.structure.09
-            // # the Progressing time will be fixed at 1.0s, and EU cost increase to 64 times.
-            // #zh_CN 则处理时间固定为1.0s, 同时耗能提高到{\RED}64{\GRAY}倍.
-            .addStructureInfo(TSTUtils.tr("tst.machine.IndistinctTentacle.tooltip.structure.09"))
+            .addStructureInfo(8)
+            // #tr
+            // # the Progressing time will be fixed at %ss, and EU cost increase to %s times.
+            // #zh_CN 则处理时间固定为%ss, 同时耗能提高到{\RED}%s{\GRAY}倍.
+            .addStructureInfo(9, cfg.astralArrayTicks / 20d, cfg.astralArrayEuMultiplier)
             .addStructureInfo(EnumChatFormatting.GOLD + "-----------------------------------------")
             .addStructureInfo(Tooltip_DoNotNeedMaintenance)
             .addInputBus(textUseBlueprint, 2)
@@ -594,7 +642,6 @@ public class TST_IndistinctTentacle extends WirelessEnergyMultiMachineBase<TST_I
             .addEnergyHatch(textUseBlueprint, 1)
             .toolTipFinisher();
         // spotless:on
-        return tt;
     }
 
     // endregion

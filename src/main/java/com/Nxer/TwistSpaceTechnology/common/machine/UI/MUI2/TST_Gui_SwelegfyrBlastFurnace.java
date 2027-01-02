@@ -12,11 +12,10 @@ import static com.Nxer.TwistSpaceTechnology.common.machine.MachineTexture.UIText
 
 import java.util.function.BooleanSupplier;
 
-import net.minecraft.util.StatCollector;
-
 import org.jetbrains.annotations.NotNull;
 
 import com.Nxer.TwistSpaceTechnology.common.machine.TST_SwelegfyrBlastFurnace;
+import com.Nxer.TwistSpaceTechnology.common.machine.TST_SwelegfyrBlastFurnace.Message;
 import com.cleanroommc.modularui.api.drawable.IKey;
 import com.cleanroommc.modularui.api.widget.IWidget;
 import com.cleanroommc.modularui.drawable.DynamicDrawable;
@@ -64,17 +63,7 @@ public class TST_Gui_SwelegfyrBlastFurnace extends TST_Gui<TST_SwelegfyrBlastFur
             .tooltipBuilder(
                 tooltip -> tooltip.addLine(
                     IKey.dynamic(
-                        () -> StatCollector.translateToLocal(
-                            blazeStatusButtonSyncer.getValue() ? "tst.machine.SwelegfyrBlastFurnace.message.clear_blaze"
-                                : "tst.machine.SwelegfyrBlastFurnace.message.fill_blaze"))));
-
-        // #tr tst.machine.SwelegfyrBlastFurnace.message.fill_blaze
-        // # Fill Pyrotheum
-        // #zh_CN 填充炽焱
-
-        // #tr tst.machine.SwelegfyrBlastFurnace.message.clear_blaze
-        // # Clear Pyrotheum
-        // #zh_CN 清除炽焱
+                        () -> (blazeStatusButtonSyncer.getValue() ? Message.CLEAR_BLAZE : Message.FILL_BLAZE).tr())));
     }
 
     public IWidget createRapidHeatingButton(PanelSyncManager syncManager) {
@@ -84,11 +73,7 @@ public class TST_Gui_SwelegfyrBlastFurnace extends TST_Gui<TST_SwelegfyrBlastFur
             SBF_RapidHeating_Off,
             SBF_RapidHeating_On,
             SBF_RapidHeating_Forbidden,
-            "tst.machine.SwelegfyrBlastFurnace.message.enable_rapid_heating");
-
-        // #tr tst.machine.SwelegfyrBlastFurnace.message.enable_rapid_heating
-        // # Rapid Thermal Boost
-        // #zh_CN 快速热增强模式
+            Message.ENABLE_RAPID_HEATING);
     }
 
     public IWidget createHoldingHeatButton(PanelSyncManager syncManager) {
@@ -98,15 +83,11 @@ public class TST_Gui_SwelegfyrBlastFurnace extends TST_Gui<TST_SwelegfyrBlastFur
             SBF_HoldingHeat_Off,
             SBF_HoldingHeat_On,
             SBF_HoldingHeat_Forbidden,
-            "tst.machine.SwelegfyrBlastFurnace.message.enable_holding_heat");
-
-        // #tr tst.machine.SwelegfyrBlastFurnace.message.enable_holding_heat
-        // # Thermal Retention Standby
-        // #zh_CN 热保持待机模式
+            Message.ENABLE_HOLDING_HEAT);
     }
 
     private IWidget createPassiveModeButton(PanelSyncManager syncManager, String syncKey, UITexture offTexture,
-        UITexture onTexture, UITexture forbiddenTexture, String tooltipKey) {
+        UITexture onTexture, UITexture forbiddenTexture, Message label) {
         IntSyncValue machineModeSyncer = syncManager.findSyncHandler("machineMode", IntSyncValue.class);
         BooleanSyncValue buttonSyncer = syncManager.findSyncHandler(syncKey, BooleanSyncValue.class);
         BooleanSyncValue updatedMachineGetter = syncManager
@@ -128,7 +109,7 @@ public class TST_Gui_SwelegfyrBlastFurnace extends TST_Gui<TST_SwelegfyrBlastFur
                 if (!isEnabled.getAsBoolean()) return forbiddenTexture;
                 return buttonSyncer.getValue() ? onTexture : offTexture;
             }))
-            .tooltipBuilder(tooltip -> tooltip.add(StatCollector.translateToLocal(tooltipKey)));
+            .tooltipBuilder(tooltip -> tooltip.addLine(IKey.dynamic(label::tr)));
     }
 
     @Override

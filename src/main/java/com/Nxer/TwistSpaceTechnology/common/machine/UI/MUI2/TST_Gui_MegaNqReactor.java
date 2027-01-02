@@ -6,8 +6,8 @@ import static gregtech.api.metatileentity.BaseTileEntity.TOOLTIP_DELAY;
 import net.minecraft.util.EnumChatFormatting;
 
 import com.Nxer.TwistSpaceTechnology.common.machine.GeneratorMultis.TST_MegaNqReactor;
+import com.Nxer.TwistSpaceTechnology.common.machine.GeneratorMultis.TST_MegaNqReactor.Message;
 import com.Nxer.TwistSpaceTechnology.common.machine.GeneratorMultis.meganqreactor.MegaNqRunBonus;
-import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.cleanroommc.modularui.api.drawable.IKey;
 import com.cleanroommc.modularui.api.widget.IWidget;
 import com.cleanroommc.modularui.drawable.GuiTextures;
@@ -66,8 +66,8 @@ public class TST_Gui_MegaNqReactor extends TST_Gui<TST_MegaNqReactor> {
                     return false;
                 })
                 .tooltipBuilder(t -> {
-                    t.addLine(IKey.lang("tst.machine.MegaNqReactor.gui.voltage_unit_left_click"));
-                    t.addLine(IKey.lang("tst.machine.MegaNqReactor.gui.voltage_unit_right_click"));
+                    t.addLine(IKey.dynamic(Message.GUI_VOLTAGE_UNIT_LEFT_CLICK::tr));
+                    t.addLine(IKey.dynamic(Message.GUI_VOLTAGE_UNIT_RIGHT_CLICK::tr));
                     t.addLine(IKey.dynamic(() -> TST_MegaNqReactor.OUTPUT_UNIT_NAMES[unitSyncer.getIntValue()]));
                 })
                 .tooltipShowUpTimer(TOOLTIP_DELAY));
@@ -90,7 +90,7 @@ public class TST_Gui_MegaNqReactor extends TST_Gui<TST_MegaNqReactor> {
         // 插到终端文本最上方，避免结构错误/停机原因过长时被挤出可视区域
         IWidget outputLine = createInfoLine(
             IKey.dynamic(
-                () -> TSTUtils.tr("tst.machine.MegaNqReactor.gui.output") + " "
+                () -> Message.GUI_OUTPUT.tr() + " "
                     + EnumChatFormatting.GOLD
                     + formatOutput(outputSyncer.getLongValue(), unitSyncer.getIntValue())
                     + EnumChatFormatting.RESET));
@@ -107,7 +107,7 @@ public class TST_Gui_MegaNqReactor extends TST_Gui<TST_MegaNqReactor> {
                     + EnumChatFormatting.RESET));
         IWidget fuelLine = createInfoLine(
             IKey.dynamic(
-                () -> TSTUtils.tr("tst.machine.MegaNqReactor.gui.fuel_consumption") + " "
+                () -> Message.GUI_FUEL_CONSUMPTION.tr() + " "
                     + EnumChatFormatting.GOLD
                     + fuelNameSyncer.getStringValue()
                     + " "
@@ -116,14 +116,14 @@ public class TST_Gui_MegaNqReactor extends TST_Gui<TST_MegaNqReactor> {
                     + EnumChatFormatting.RESET));
         IWidget bonusLine = createInfoLine(
             IKey.dynamic(
-                () -> TSTUtils.tr("tst.machine.MegaNqReactor.gui.runtime_bonus") + " "
+                () -> Message.GUI_RUNTIME_BONUS.tr() + " "
                     + EnumChatFormatting.GOLD
                     + String.format("%.2f", bonusSyncer.getDoubleValue())
                     + "x"
                     + EnumChatFormatting.RESET));
         IWidget runTimeLine = createInfoLine(
             IKey.dynamic(
-                () -> TSTUtils.tr("tst.machine.MegaNqReactor.gui.running_time") + " "
+                () -> Message.GUI_RUNNING_TIME.tr() + " "
                     + EnumChatFormatting.GOLD
                     + MegaNqRunBonus.format(runTimeSyncer.getLongValue())
                     + EnumChatFormatting.RESET));
@@ -154,67 +154,25 @@ public class TST_Gui_MegaNqReactor extends TST_Gui<TST_MegaNqReactor> {
         double bonus, int unitIndex) {
         return "= " + formatNumber(basicOutput)
             + " EU/t ("
-            + TSTUtils.tr("tst.machine.MegaNqReactor.gui.output_base")
+            + Message.GUI_OUTPUT_BASE.tr()
             + ") * "
             + efficiency
             + "% ("
-            + TSTUtils.tr("tst.machine.MegaNqReactor.gui.output_efficiency")
+            + Message.GUI_OUTPUT_EFFICIENCY.tr()
             + ") * "
             + excitedMultiplier
             + " ("
-            + TSTUtils.tr("tst.machine.MegaNqReactor.gui.output_coefficient")
+            + Message.GUI_OUTPUT_COEFFICIENT.tr()
             + ") * "
             + parallel
             + " ("
-            + TSTUtils.tr("tst.machine.MegaNqReactor.gui.output_parallel")
+            + Message.GUI_OUTPUT_PARALLEL.tr()
             + ") * "
             + String.format("%.2f", bonus)
             + "x ("
-            + TSTUtils.tr("tst.machine.MegaNqReactor.gui.runtime_bonus")
+            + Message.GUI_RUNTIME_BONUS.tr()
             + ") / "
             + formatNumber(TST_MegaNqReactor.OUTPUT_UNIT_VALUES[unitIndex])
             + " EU/t";
     }
-
-    // spotless:off
-    // #tr tst.machine.MegaNqReactor.gui.output
-    // # Output:
-    // #zh_CN 发电量:
-
-    // #tr tst.machine.MegaNqReactor.gui.output_base
-    // # Base
-    // #zh_CN 基础
-
-    // #tr tst.machine.MegaNqReactor.gui.output_efficiency
-    // # Efficiency
-    // #zh_CN 效率
-
-    // #tr tst.machine.MegaNqReactor.gui.output_coefficient
-    // # Coefficient
-    // #zh_CN 系数
-
-    // #tr tst.machine.MegaNqReactor.gui.output_parallel
-    // # Parallel
-    // #zh_CN 并行
-
-    // #tr tst.machine.MegaNqReactor.gui.fuel_consumption
-    // # Fuel:
-    // #zh_CN 燃料消耗:
-
-    // #tr tst.machine.MegaNqReactor.gui.runtime_bonus
-    // # Runtime Bonus
-    // #zh_CN 持续运行奖励
-
-    // #tr tst.machine.MegaNqReactor.gui.running_time
-    // # Running Time:
-    // #zh_CN 持续运行时间:
-
-    // #tr tst.machine.MegaNqReactor.gui.voltage_unit_left_click
-    // # Left Click to increase voltage unit
-    // #zh_CN 左键提高电压单位
-
-    // #tr tst.machine.MegaNqReactor.gui.voltage_unit_right_click
-    // # Right Click to decrease voltage unit
-    // #zh_CN 右键降低电压单位
-    // spotless:on
 }

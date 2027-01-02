@@ -13,6 +13,7 @@ import net.minecraft.world.World;
 import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.ModularizedMachineLogic.ModularHatchTypes;
 import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.modularHatches.ModularHatchBase;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
@@ -26,8 +27,8 @@ import mcp.mobius.waila.api.IWailaDataAccessor;
 
 public abstract class SpeedControllerBase extends ModularHatchBase {
 
-    public SpeedControllerBase(int aID, String aName, String aNameRegional, int aTier) {
-        super(aID, aName, aNameRegional, aTier, 0, null);
+    protected SpeedControllerBase(int id, int tier, MachineText text) {
+        super(id, tier, text);
     }
 
     public SpeedControllerBase(String aName, int aTier, String[] aDescription, ITexture[][][] aTextures) {

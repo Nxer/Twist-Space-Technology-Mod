@@ -1,8 +1,5 @@
 package com.Nxer.TwistSpaceTechnology.common.machine;
 
-import static com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum.EnablePerfectOverclock_AdvancedMegaOilCracker;
-import static com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum.Parallel_AdvancedMegaOilCracker;
-import static com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum.SpeedBonus_AdvancedMegaOilCracker;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.transpose;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.withChannel;
 import static gregtech.api.enums.HatchElement.Energy;
@@ -23,16 +20,18 @@ import java.util.List;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.util.EnumChatFormatting;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import com.Nxer.TwistSpaceTechnology.common.machine.MachineTexture.TSTControllerTextures;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_MultiMachineBase;
+import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
-import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineMessage;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
-import com.cleanroommc.modularui.drawable.UITexture;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
@@ -57,14 +56,42 @@ import gregtech.api.util.MultiblockTooltipBuilder;
 @SkipGenerateDescription
 public class TST_AdvancedMegaOilCracker extends GTCM_MultiMachineBase<TST_AdvancedMegaOilCracker> {
 
+    // #tr name
+    // # Advanced Mega Oil Cracker
+    // #zh_CN 进阶巨型石油裂化机
+    public static final String MACHINE_ID = "AdvancedMegaOilCracker";
+
+    public static final class Settings extends MachineSettings {
+
+        public Settings(ConfigReader reader) {
+            super(reader, MACHINE_ID);
+        }
+
+        public final int parallel = parallel(256, 65536);
+        public final float speedMultiplier = speed(2f);
+        public final boolean perfectOverclock = perfectOverclockValue(false);
+    }
+
+    public enum Message implements MachineMessage {
+
+        // #tr
+        // # Glass Tier
+        // #zh_CN 玻璃等级
+        GLASS_TIER
+    }
+
+    private static Settings settings() {
+        return TstConfig.machine(Settings.class);
+    }
+
     // region Class Constructor
-    public TST_AdvancedMegaOilCracker(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public TST_AdvancedMegaOilCracker(int id) {
+        super(id, settings().text);
         registerTooltipCredits(ID.NXER);
     }
 
     public TST_AdvancedMegaOilCracker(String aName) {
-        super(aName);
+        super(aName, settings().text);
     }
 
     @Override
@@ -164,23 +191,8 @@ public class TST_AdvancedMegaOilCracker extends GTCM_MultiMachineBase<TST_Advanc
     }
 
     @Override
-    public UITexture[] getMachineModeIcons() {
-        return new UITexture[0];
-    }
-
-    @Override
-    public int getMaxParallelRecipes() {
-        return Parallel_AdvancedMegaOilCracker;
-    }
-
-    @Override
-    protected float getSpeedBonus() {
-        return SpeedBonus_AdvancedMegaOilCracker;
-    }
-
-    @Override
     protected boolean isEnablePerfectOverclock() {
-        return EnablePerfectOverclock_AdvancedMegaOilCracker || enablePerfectOverclock;
+        return settings().perfectOverclock || enablePerfectOverclock;
     }
 
     public HeatingCoilLevel getCoilLevel() {
@@ -199,13 +211,9 @@ public class TST_AdvancedMegaOilCracker extends GTCM_MultiMachineBase<TST_Advanc
 
     @Override
     public String[] getInfoData() {
-        String[] origin = super.getInfoData();
-        String[] ret = new String[origin.length + 1];
-        System.arraycopy(origin, 0, ret, 0, origin.length);
-        ret[origin.length] = TSTSharedLocalization.MachineInfo.GlassTier + ": "
-            + EnumChatFormatting.GOLD
-            + this.glassTier;
-        return ret;
+        return TSTUtils.buildInfoData(
+            super.getInfoData(),
+            info -> { info.add(Message.GLASS_TIER.scan(String.valueOf(glassTier))); });
     }
 
     // endregion
@@ -248,41 +256,46 @@ public class TST_AdvancedMegaOilCracker extends GTCM_MultiMachineBase<TST_Advanc
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        final TSTMultiblockTooltipBuilder tt = new TSTMultiblockTooltipBuilder();
+        var cfg = settings();
+        var tt = cfg.tooltip();
         // spotless:off
-        // #tr tst.machine.AdvancedMegaOilCracker.tooltip.machine_type
+        // #tr
         // # Cracker
         // #zh_CN 石油裂化机
-        tt.addMachineType(TSTUtils.tr("tst.machine.AdvancedMegaOilCracker.tooltip.machine_type"))
-            // #tr tst.machine.AdvancedMegaOilCracker.tooltip.controller
+        tt.addMachineType()
+            // #tr
             // # Controller block for the Advanced Mega Oil Cracker
             // #zh_CN 进阶巨型石油裂化机的控制器方块
-            .addInfo(TSTUtils.tr("tst.machine.AdvancedMegaOilCracker.tooltip.controller"))
-            // #tr tst.machine.AdvancedMegaOilCracker.tooltip.info.01
+            .addControllerInfo()
+            // #tr
             // # {\ITALIC}Freedom as a basis for self-government.
             // #zh_CN {\ITALIC}自由是自治之基础.
-            .addInfo(TSTUtils.tr("tst.machine.AdvancedMegaOilCracker.tooltip.info.01"))
-            // #tr tst.machine.AdvancedMegaOilCracker.tooltip.info.02
+            .addInfo(1)
+            // #tr
             // # As the Mega Oil Cracker do.
             // #zh_CN 就像巨型石油裂化机那样.
-            .addInfo(TSTUtils.tr("tst.machine.AdvancedMegaOilCracker.tooltip.info.02"))
-            // #tr tst.machine.AdvancedMegaOilCracker.tooltip.info.03
+            .addInfo(2)
+            // #tr
             // # Chamber placement no longer has restrictions.
             // #zh_CN 仓室位置不再受限.
-            .addInfo(TSTUtils.tr("tst.machine.AdvancedMegaOilCracker.tooltip.info.03"))
-            // #tr tst.machine.AdvancedMegaOilCracker.tooltip.info.04
-            // # Operates {\AQUA}100%{\GRAY} faster than the Mega Oil Cracker.
-            // #zh_CN 运行速度比巨型石油裂化机快{\AQUA}100%.
-            .addInfo(TSTUtils.tr("tst.machine.AdvancedMegaOilCracker.tooltip.info.04"))
-            // #tr tst.machine.AdvancedMegaOilCracker.tooltip.info.05
+            .addInfo(3)
+            // #tr
+            // # Operates at {\AQUA}%s{\GRAY} speed.
+            // #zh_CN 运行速度为{\AQUA}%s{\GRAY}.
+            .addInfo(4, MachineText.percent(cfg.speedMultiplier))
+            // #tr
             // # Power Loss Reduction = {\AQUA}100%{\GRAY} / {\WHITE}Coil Tier{\GRAY}.
             // #zh_CN 能耗减免 = {\AQUA}100%{\GRAY} / {\WHITE}线圈等级{\GRAY}.
-            .addInfo(TSTUtils.tr("tst.machine.AdvancedMegaOilCracker.tooltip.info.05"))
-            // #tr tst.machine.AdvancedMegaOilCracker.tooltip.info.06
+            .addInfo(5);
+        if (cfg.perfectOverclock) {
+            tt.addPerfectOCInfo();
+        } else {
+            // #tr
             // # Hypogen coil (or better) enable {\LIGHT_PURPLE}Perfect Overclocking{\GRAY}.
             // #zh_CN 海珀珍及以上等级线圈解锁{\LIGHT_PURPLE}无损超频{\GRAY}.
-            .addInfo(TSTUtils.tr("tst.machine.AdvancedMegaOilCracker.tooltip.info.06"))
-            .beginStructureBlock(shapeMain)
+            tt.addInfo(6);
+        }
+        return tt.beginStructureBlock(shapeMain)
             .addInputBus(TSTSharedLocalization.Structure.textUseBlueprint, 1)
             .addOutputBus(TSTSharedLocalization.Structure.textUseBlueprint, 1)
             .addInputHatch(TSTSharedLocalization.Structure.textUseBlueprint, 2)
@@ -291,7 +304,6 @@ public class TST_AdvancedMegaOilCracker extends GTCM_MultiMachineBase<TST_Advanc
             .addStructureInfo(TSTSharedLocalization.MachineTooltip.Tooltip_DoNotNeedMaintenance)
             .toolTipFinisher();
         // spotless:on
-        return tt;
     }
 
     // endregion

@@ -17,8 +17,8 @@ import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
-import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTTooltipCredit;
 
@@ -46,6 +46,12 @@ import tectech.thing.metaTileEntity.pipe.MTEPipeLaserMirror;
 public class GT_MetaTileEntity_Pipe_EnergySmart extends MTETieredMachineBlock
     implements IConnectsToEnergyTunnel, TSTTooltipCredit {
 
+    // #tr name
+    // # Laser Smart Node
+    // #zh_CN 激光智能节点
+    public static final String MACHINE_ID = "LaserSmartNode";
+    private static final MachineText TEXT = new MachineText(MACHINE_ID);
+
     public long Voltage;
     public long Amperes;
 
@@ -54,8 +60,8 @@ public class GT_MetaTileEntity_Pipe_EnergySmart extends MTETieredMachineBlock
     public long lastStoredEU = 0;
     public static IIconContainer EMCandyActive, EMpipe, Facing;
 
-    public GT_MetaTileEntity_Pipe_EnergySmart(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional, 10, 0, (String) null);
+    public GT_MetaTileEntity_Pipe_EnergySmart(int id, int tier) {
+        super(id, TEXT.registrationName(), TEXT.tr("name"), tier, 0, (String) null);
         registerTooltipCredits(AUTHOR, ID.HOLEFISH, MAINTAINER, new ID[] { ID.YUE_LENG_M, ID.AEFHMV });
     }
 
@@ -93,27 +99,21 @@ public class GT_MetaTileEntity_Pipe_EnergySmart extends MTETieredMachineBlock
     @Override
     public String[] getDescription() {
         // spotless:off
-        return new String[] { TSTSharedLocalization.MachineTooltip.Mark_TecTech_ElementalMatter,
-            // #tr tst.machine.LaserSmartNode.tooltip.info.01
+        return new String[] { TSTSharedLocalization.MachineTooltip.elementalMatterMark(),
+            // #tr
             // # Reflect after precise calculation.
             // #zh_CN 精密计算, 然后, 反射！
-            TSTUtils.tr("tst.machine.LaserSmartNode.tooltip.info.01"),
-            // #tr tst.machine.LaserSmartNode.tooltip.info.02
+            TEXT.info(1),
+            // #tr
             // # {\AQUA}Connects devices in different directions.
             // #zh_CN {\AQUA}连接不同方向的设备.
-            TSTUtils.tr("tst.machine.LaserSmartNode.tooltip.info.02"),
-            // #tr tst.machine.LaserSmartNode.tooltip.info.03
+            TEXT.info(2),
+            // #tr
             // # {\AQUA}Input energy from the front and output from other sides.
             // #zh_CN {\AQUA}从正面输入能量, 从其他面输出.
-            TSTUtils.tr("tst.machine.LaserSmartNode.tooltip.info.03"),
-            // #tr tst.machine.LaserFocusedSmartNode.tooltip.info.04
-            // # {\AQUA}Please note that if the source voltage is greater than the receiving voltage, it will explode; if it is less, it will not work. Please ensure that the voltages are consistent.
-            // #zh_CN {\AQUA}请注意,如果源电压大于接受电压会爆炸,小于则不工作,请尽量保持电压一致
-            TSTUtils.tr("tst.machine.LaserFocusedSmartNode.tooltip.info.04"),
-            // #tr tst.machine.LaserFocusedSmartNode.tooltip.info.05
-            // # {\AQUA}Try not to mix the two types of intelligent nodes. In general, it is allowed, but if a loop occurs in the laser network (that is, the output passes through several nodes and then becomes the input), there may be unpredictable consequences.
-            // #zh_CN {\AQUA}尽量不要将两种智能节点混用,在一般情况下是允许的,但是如果激光网络中出现环状(即输出经过若干节点后变成输入)则可能会有不可预测的后果.
-            TSTUtils.tr("tst.machine.LaserFocusedSmartNode.tooltip.info.05") };
+            TEXT.info(3),
+            GT_MetaTileEntity_Pipe_EnergySmart_Focusing.TEXT.info(4),
+            GT_MetaTileEntity_Pipe_EnergySmart_Focusing.TEXT.info(5) };
         // spotless:on
     }
 

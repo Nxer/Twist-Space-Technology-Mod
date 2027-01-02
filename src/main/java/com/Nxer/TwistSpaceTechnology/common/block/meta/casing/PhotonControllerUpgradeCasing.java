@@ -1,8 +1,8 @@
 package com.Nxer.TwistSpaceTechnology.common.block.meta.casing;
 
-import static com.Nxer.TwistSpaceTechnology.config.Config.PhotonControllerUpgradeCasingSpeedIncrement;
-
 import com.Nxer.TwistSpaceTechnology.common.block.meta.TstMetaBlockMachine;
+import com.Nxer.TwistSpaceTechnology.common.machine.GT_TileEntity_PreciseHighEnergyPhotonicQuantumMaster;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 
 public class PhotonControllerUpgradeCasing extends TstMetaBlockMachine {
 
@@ -21,14 +21,17 @@ public class PhotonControllerUpgradeCasing extends TstMetaBlockMachine {
      * Total Speed Increment is the sum of each Upgrade Casing.
      * Total value 10,000 means time cost *0.5 .
      */
-    public static int[] speedIncrement = PhotonControllerUpgradeCasingSpeedIncrement;
+    public static int[] speedIncrements() {
+        return TstConfig
+            .machine(GT_TileEntity_PreciseHighEnergyPhotonicQuantumMaster.Settings.class).upgradeSpeedIncrements;
+    }
 
     public int getSpeedIncrement(int meta) {
-        return speedIncrement[meta];
+        return speedIncrements()[meta];
     }
 
     public void setSpeedIncrement(int speedIncrement, int meta) {
-        PhotonControllerUpgradeCasing.speedIncrement[meta] = speedIncrement;
+        speedIncrements()[meta] = speedIncrement;
     }
 
 }

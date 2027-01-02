@@ -1,7 +1,8 @@
 package com.Nxer.TwistSpaceTechnology.common.machine.singleBlock.hatch;
 
-import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.General.AutoSeparation;
-import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.General.FluidCapacity;
+import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.General.autoSeparation;
+import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.General.fluidCapacity;
+import static gregtech.api.enums.GTValues.VN;
 import static gregtech.api.enums.Textures.BlockIcons.FLUID_IN_SIGN;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_PIPE_COLORS;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_PIPE_IN;
@@ -19,9 +20,9 @@ import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.FluidTankInfo;
 
 import com.Nxer.TwistSpaceTechnology.common.machine.UI.MUI2.TST_HatchGui_Solidify;
-import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.rewrites.TST_ItemID;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTTooltipCredit;
 import com.cleanroommc.modularui.factory.PosGuiData;
 import com.cleanroommc.modularui.screen.ModularPanel;
@@ -52,6 +53,29 @@ import gregtech.common.tileentities.machines.IDualInputInventory;
 @SkipGenerateDescription
 public class GT_MetaTileEntity_Hatch_Solidify extends MTEHatchInputBus
     implements IAddUIWidgets, IDualInputHatch, TSTTooltipCredit {
+
+    public static final String MACHINE_ID = "SolidifyHatch";
+    private static final MachineText TEXT = new MachineText(MACHINE_ID);
+
+    // #tr tier.iv.name
+    // # Solidifier Hatch(IV)
+    // #zh_CN 固化仓(IV)
+
+    // #tr tier.luv.name
+    // # Solidifier Hatch(LuV)
+    // #zh_CN 固化仓(LuV)
+
+    // #tr tier.zpm.name
+    // # Solidifier Hatch(ZPM)
+    // #zh_CN 固化仓(ZPM)
+
+    // #tr tier.uv.name
+    // # Solidifier Hatch(UV)
+    // #zh_CN 固化仓(UV)
+
+    // #tr tier.uhv.name
+    // # Solidifier Hatch(UHV)
+    // #zh_CN 固化仓(UHV)
 
     public static final HashSet<TST_ItemID> solidifierMolds = new HashSet<>();
     static {
@@ -138,23 +162,12 @@ public class GT_MetaTileEntity_Hatch_Solidify extends MTEHatchInputBus
 
     GT_MetaTileEntity_Hatch_Solidify.Inventory inventory;
 
-    public GT_MetaTileEntity_Hatch_Solidify(int aID, String aName, String aNameRegional, int aTier) {
-        super(
-            aID,
-            aName,
-            aNameRegional,
-            aTier,
-            ITEM_SLOT_AMOUNT,
-            // #tr tst.machine.HatchSolidify.tooltip.info.01
-            // # {\RESET}Fluid Input with Mold for {\GOLD}Fluid Solidifier{\RESET}
-            // #zh_CN {\RESET}为{\GOLD}流体固化机{\RESET}带模具输入流体
-            new String[] { TSTUtils.tr("tst.machine.HatchSolidify.tooltip.info.01"),
-                FluidCapacity + " " + getCapacityPerTank(aTier) + " L x " + getFluidSlotsAmount(aTier),
-                AutoSeparation });
+    public GT_MetaTileEntity_Hatch_Solidify(int id, int tier) {
+        super(id, TEXT.registrationName() + VN[tier], TEXT.tierName(VN[tier]), tier, ITEM_SLOT_AMOUNT);
         registerTooltipCredits(ID.GODERIUM);
-        mStoredFluid = new FluidStack[getFluidSlotsAmount(aTier)];
-        fluidTanks = new FluidStackTank[getFluidSlotsAmount(aTier)];
-        mCapacityPer = getCapacityPerTank(aTier);
+        mStoredFluid = new FluidStack[getFluidSlotsAmount(tier)];
+        fluidTanks = new FluidStackTank[getFluidSlotsAmount(tier)];
+        mCapacityPer = getCapacityPerTank(tier);
         inventory = new GT_MetaTileEntity_Hatch_Solidify.Inventory(mInventory, mStoredFluid);
     }
 
@@ -171,6 +184,16 @@ public class GT_MetaTileEntity_Hatch_Solidify extends MTEHatchInputBus
                 mCapacityPer);
         }
         inventory = new GT_MetaTileEntity_Hatch_Solidify.Inventory(mInventory, mStoredFluid);
+    }
+
+    @Override
+    public String[] getDescription() {
+        return new String[] {
+            // #tr
+            // # {\RESET}Fluid Input with Mold for {\GOLD}Fluid Solidifier{\RESET}
+            // #zh_CN {\RESET}为{\GOLD}流体固化机{\RESET}带模具输入流体
+            TEXT.info(1), fluidCapacity() + " " + getCapacityPerTank(mTier) + " L x " + getFluidSlotsAmount(mTier),
+            autoSeparation() };
     }
 
     @Override

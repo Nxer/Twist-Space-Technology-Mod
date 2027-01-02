@@ -42,6 +42,12 @@ public class DSP_WorldSavedData extends WorldSavedData {
         if (INSTANCE == null) {
             INSTANCE = new DSP_WorldSavedData();
             storage.setData(DATA_NAME, INSTANCE);
+        } else {
+            // Saved maxima were derived from the previous startup's solar sail settings.
+            DysonSpheres.values()
+                .forEach(
+                    galaxies -> galaxies.values()
+                        .forEach(DSP_DataCell::flushMaxDSPPowerPoint));
         }
         INSTANCE.markDirty();
     }

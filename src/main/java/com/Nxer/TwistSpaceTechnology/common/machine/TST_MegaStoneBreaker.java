@@ -32,10 +32,10 @@ import net.minecraftforge.fluids.FluidStack;
 import com.Nxer.TwistSpaceTechnology.common.machine.MachineTexture.TSTControllerTextures;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_MultiMachineBase;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.processingLogics.GTCM_ProcessingLogic;
-import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
+import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
-import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
-import com.cleanroommc.modularui.drawable.UITexture;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
@@ -68,14 +68,30 @@ import gtneioreplugin.plugin.item.ItemDimensionDisplay;
 @SkipGenerateDescription
 public class TST_MegaStoneBreaker extends GTCM_MultiMachineBase<TST_MegaStoneBreaker> {
 
+    // #tr name
+    // # Silicon Rock Synthesizer
+    // #zh_CN 硅岩制造机
+    public static final String MACHINE_ID = "MegaStoneBreaker";
+
+    public static final class Settings extends MachineSettings {
+
+        public Settings(ConfigReader reader) {
+            super(reader, MACHINE_ID);
+        }
+    }
+
+    private static Settings settings() {
+        return TstConfig.machine(Settings.class);
+    }
+
     // region Class Constructor
-    public TST_MegaStoneBreaker(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public TST_MegaStoneBreaker(int id) {
+        super(id, settings().text);
         registerTooltipCredits(ID.GODERIUM);
     }
 
     public TST_MegaStoneBreaker(String aName) {
-        super(aName);
+        super(aName, settings().text);
     }
 
     @Override
@@ -181,11 +197,6 @@ public class TST_MegaStoneBreaker extends GTCM_MultiMachineBase<TST_MegaStoneBre
     @Override
     public RecipeMap<?> getRecipeMap() {
         return MegaStoneBreakerRecipeMap;
-    }
-
-    @Override
-    public UITexture[] getMachineModeIcons() {
-        return new UITexture[0];
     }
 
     @Override
@@ -353,46 +364,46 @@ public class TST_MegaStoneBreaker extends GTCM_MultiMachineBase<TST_MegaStoneBre
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        final TSTMultiblockTooltipBuilder tt = new TSTMultiblockTooltipBuilder();
-        // spotless:off
-        // #tr tst.machine.MegaStoneBreaker.tooltip.machine_type
-        // # Stone Breaker
-        // #zh_CN 碎石机
-        tt.addMachineType(TSTUtils.tr("tst.machine.MegaStoneBreaker.tooltip.machine_type"))
-            // #tr tst.machine.MegaStoneBreaker.tooltip.controller
+        var cfg = settings();
+        return cfg.tooltip()
+            // spotless:off
+            // #tr
+            // # Stone Breaker
+            // #zh_CN 碎石机
+            .addMachineType()
+            // #tr
             // # Controller block for the Silicon Rock Synthesizer
             // #zh_CN 硅岩制造机的控制方块
-            .addInfo(TSTUtils.tr("tst.machine.MegaStoneBreaker.tooltip.controller"))
-            // #tr tst.machine.MegaStoneBreaker.tooltip.info.01
+            .addControllerInfo()
+            // #tr
             // # {\WHITE}Hey, I heard you come from a sky island?
             // #zh_CN {\WHITE}嘿,听说你来自一片空岛?
-            .addInfo(TSTUtils.tr("tst.machine.MegaStoneBreaker.tooltip.info.01"))
-            // #tr tst.machine.MegaStoneBreaker.tooltip.info.02
+            .addInfo(1)
+            // #tr
             // # Basic parallel is 4, and the multiplier is equivalent to imperfect overclock
             // #zh_CN 基础并行为4, 拥有等同于有损超频的并行加成
-            .addInfo(TSTUtils.tr("tst.machine.MegaStoneBreaker.tooltip.info.02"))
-            // #tr tst.machine.MegaStoneBreaker.tooltip.info.03
+            .addInfo(2)
+            // #tr
             // # Basic increase in output by 4x, When water and lava are input from the side input hatch, Increase to 1024x of output
             // #zh_CN 基础增产4倍, 当侧面输入仓输入水和岩浆时增产1024倍
-            .addInfo(TSTUtils.tr("tst.machine.MegaStoneBreaker.tooltip.info.03"))
+            .addInfo(3)
             .beginStructureBlock(shapeMain)
             .addController(textFrontBottom)
             .addInputBus(textUseBlueprint, 1)
             .addOutputBus(textUseBlueprint, 1)
             .addEnergyHatch(textUseBlueprint, 1)
-            // #tr tst.machine.MegaStoneBreaker.tooltip.structure.01
+            // #tr
             // # {\WHITE}Lava Hatch:{GREEN\} Left{\GRAY} side of Structure
             // #zh_CN {\WHITE}岩浆输入仓:{\GRAY}结构的{\GREEN}左{\GRAY}侧
-            .addStructureInfo(TSTUtils.tr("tst.machine.MegaStoneBreaker.tooltip.structure.01"))
-            // #tr tst.machine.MegaStoneBreaker.tooltip.structure.02
+            .addStructureInfo(cfg.text.structure(1))
+            // #tr
             // # {\WHITE}Water Hatch:{GREEN\} Right{\GRAY} side of Structure
             // #zh_CN {\WHITE}水输入仓:{\GRAY}结构的{\GREEN}右{\GRAY}侧
-            .addStructureInfo(TSTUtils.tr("tst.machine.MegaStoneBreaker.tooltip.structure.02"))
+            .addStructureInfo(cfg.text.structure(2))
             .addStructureInfo(Tooltip_DoNotNeedMaintenance)
             .addStructureInfo(Text_SeparatingLine)
             .toolTipFinisher();
         // spotless:on
-        return tt;
     }
 
     // endregion

@@ -1,10 +1,6 @@
 package com.Nxer.TwistSpaceTechnology.common.machine;
 
 import static com.Nxer.TwistSpaceTechnology.common.init.TstBlocks.MetaBlockCasing01;
-import static com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum.EnablePerfectOverclock_IncompactCyclotron;
-import static com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum.EuModifier_IncompactCyclotron;
-import static com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum.MaxParallel_IncompactCyclotron;
-import static com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum.SpeedBouns_IncompactCyclotron;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.General.Text_SeparatingLine;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.MachineTooltip.Tooltip_DoNotNeedMaintenance;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.Structure.getBlueprintWithDot;
@@ -19,21 +15,21 @@ import static gregtech.api.enums.HatchElement.OutputBus;
 import static gregtech.api.enums.HatchElement.OutputHatch;
 import static gregtech.api.enums.Textures.BlockIcons.casingTexturePages;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
+import static gtPlusPlus.core.block.base.BlockBaseModular.getMaterialBlock;
 
 import java.util.List;
-import java.util.Objects;
 
-import net.minecraft.block.Block;
 import net.minecraft.item.ItemStack;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import com.Nxer.TwistSpaceTechnology.common.init.TstBlocks;
 import com.Nxer.TwistSpaceTechnology.common.machine.MachineTexture.TSTControllerTextures;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_MultiMachineBase;
-import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
+import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
-import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
-import com.cleanroommc.modularui.drawable.UITexture;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
@@ -47,19 +43,42 @@ import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.util.MultiblockTooltipBuilder;
+import gtPlusPlus.core.block.base.BasicBlock;
+import gtPlusPlus.core.material.MaterialsAlloy;
 import gtPlusPlus.xmod.gregtech.common.blocks.textures.TexturesGtBlock;
 
 @SkipGenerateDescription
 public class TST_IncompactCyclotron extends GTCM_MultiMachineBase<TST_IncompactCyclotron> {
 
+    // #tr name
+    // # PULSAR - Incompact Cyclotron
+    // #zh_CN PULSAR - 非紧凑式回旋加速器
+    public static final String MACHINE_ID = "IncompactCyclotron";
+
+    public static final class Settings extends MachineSettings {
+
+        public Settings(ConfigReader reader) {
+            super(reader, MACHINE_ID);
+        }
+
+        public final int parallel = parallel(256, Integer.MAX_VALUE);
+        public final float speedMultiplier = speed(2f);
+        public final float euMultiplier = power(1.6f);
+        public final boolean perfectOverclock = perfectOverclock(false);
+    }
+
+    private static Settings settings() {
+        return TstConfig.machine(Settings.class);
+    }
+
     // region Class Constructor
-    public TST_IncompactCyclotron(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public TST_IncompactCyclotron(int id) {
+        super(id, settings().text);
         registerTooltipCredits(ID.GODERIUM);
     }
 
     public TST_IncompactCyclotron(String aName) {
-        super(aName);
+        super(aName, settings().text);
     }
 
     @Override
@@ -93,9 +112,7 @@ public class TST_IncompactCyclotron extends GTCM_MultiMachineBase<TST_IncompactC
             STRUCTURE_DEFINITION = StructureDefinition.<TST_IncompactCyclotron>builder()
                 .addShape(STRUCTURE_PIECE_MAIN, transpose(shapeMain))
                 .addElement('A', BorosilicateGlass.ofBoroGlass(10))
-                .addElement(
-                    'B',
-                    ofBlock(Objects.requireNonNull(Block.getBlockFromName("miscutils:blockFrameGtQuantum")), 0))
+                .addElement('B', ofBlock(getMaterialBlock(MaterialsAlloy.QUANTUM, BasicBlock.BlockTypes.FRAME), 0))
                 .addElement('C', ofBlock(MetaBlockCasing01, 12))
                 .addElement('D', ofBlock(MetaBlockCasing01, 11))
                 .addElement(
@@ -150,31 +167,6 @@ public class TST_IncompactCyclotron extends GTCM_MultiMachineBase<TST_IncompactC
         return RecipeMaps.cyclotronRecipes;
     }
 
-    @Override
-    public UITexture[] getMachineModeIcons() {
-        return new UITexture[0];
-    }
-
-    @Override
-    public int getMaxParallelRecipes() {
-        return MaxParallel_IncompactCyclotron;
-    }
-
-    @Override
-    protected float getEuModifier() {
-        return EuModifier_IncompactCyclotron;
-    }
-
-    @Override
-    protected float getSpeedBonus() {
-        return SpeedBouns_IncompactCyclotron;
-    }
-
-    @Override
-    protected boolean isEnablePerfectOverclock() {
-        return EnablePerfectOverclock_IncompactCyclotron;
-    }
-
     // endregion
 
     // region Textures
@@ -199,44 +191,45 @@ public class TST_IncompactCyclotron extends GTCM_MultiMachineBase<TST_IncompactC
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        final TSTMultiblockTooltipBuilder tt = new TSTMultiblockTooltipBuilder();
-        // spotless:off
-        // #tr tst.machine.IncompactCyclotron.tooltip.machine_type
-        // # Particle Accelerator
-        // #zh_CN 粒子加速器
-        tt.addMachineType(TSTUtils.tr("tst.machine.IncompactCyclotron.tooltip.machine_type"))
-            // #tr tst.machine.IncompactCyclotron.tooltip.controller
+        var cfg = settings();
+        return cfg.tooltip()
+            // spotless:off
+            // #tr
+            // # Particle Accelerator
+            // #zh_CN 粒子加速器
+            .addMachineType()
+            // #tr
             // # Controller block for the Incompact Cyclotron
             // #zh_CN 非紧凑式回旋加速器的控制方块
-            .addInfo(TSTUtils.tr("tst.machine.IncompactCyclotron.tooltip.controller"))
-            // #tr tst.machine.IncompactCyclotron.tooltip.info.01
+            .addControllerInfo()
+            // #tr
             // # {\DARK_PURPLE}Pulsed Ultrafast Linear Synchronized Accelerator Ring
             // #zh_CN {\DARK_PURPLE}脉冲超快线性同步加速器
-            .addInfo(TSTUtils.tr("tst.machine.IncompactCyclotron.tooltip.info.01"))
-            // #tr tst.machine.IncompactCyclotron.tooltip.info.02
+            .addInfo(1)
+            // #tr
             // # The particles are accelerated to {\YELLOW}99%{\GRAY} of the speed of light by the electric field!
             // #zh_CN 粒子在电场下被加速到{\YELLOW}99%{\GRAY}光速！
-            .addInfo(TSTUtils.tr("tst.machine.IncompactCyclotron.tooltip.info.02"))
-            // #tr tst.machine.IncompactCyclotron.tooltip.info.03
+            .addInfo(2)
+            // #tr
             // # But you can extract the accelerated particles at any time.
             // #zh_CN 但是你随时可以取出加工的粒子
-            .addInfo(TSTUtils.tr("tst.machine.IncompactCyclotron.tooltip.info.03"))
-            // #tr tst.machine.IncompactCyclotron.tooltip.info.04
+            .addInfo(3)
+            // #tr
             // # "That's incredible!"
             // #zh_CN 这太神奇了！
-            .addInfo(TSTUtils.tr("tst.machine.IncompactCyclotron.tooltip.info.04"))
-            // #tr tst.machine.IncompactCyclotron.tooltip.info.05
+            .addInfo(4)
+            // #tr
             // # Thanks to the upgrade of technology
             // #zh_CN 得益于工艺的升级
-            .addInfo(TSTUtils.tr("tst.machine.IncompactCyclotron.tooltip.info.05"))
-            // #tr tst.machine.IncompactCyclotron.tooltip.info.06
-            // # The accelerator upgraded 100% speedup and 256 parallel
-            // #zh_CN 加速器拥有了额外100%的额外加速,以及256并行
-            .addInfo(TSTUtils.tr("tst.machine.IncompactCyclotron.tooltip.info.06"))
-            // #tr tst.machine.IncompactCyclotron.tooltip.info.07
-            // # But it requires additional 60% of power to work
-            // #zh_CN 但是需要额外60%的供电来运行
-            .addInfo(TSTUtils.tr("tst.machine.IncompactCyclotron.tooltip.info.07"))
+            .addInfo(5)
+            // #tr
+            // # Runs at %s speed with up to %s parallel recipes
+            // #zh_CN 处理速度为原来的%s, 最多%s并行
+            .addInfo(6, MachineText.percent(cfg.speedMultiplier), cfg.parallel)
+            // #tr
+            // # Uses %s of the recipe EU/t
+            // #zh_CN 功耗为配方要求的%s
+            .addInfo(7, MachineText.percent(cfg.euMultiplier))
             .beginStructureBlock(shapeMain)
             .addController(textFrontCenter)
             .addInputHatch(getBlueprintWithDot(1))
@@ -248,7 +241,6 @@ public class TST_IncompactCyclotron extends GTCM_MultiMachineBase<TST_IncompactC
             .addStructureInfo(Tooltip_DoNotNeedMaintenance)
             .toolTipFinisher();
         // spotless:on
-        return tt;
     }
 
     // endregion

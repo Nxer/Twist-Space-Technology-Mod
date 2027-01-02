@@ -5,7 +5,6 @@ import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.onElementPass;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.withChannel;
 
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
@@ -26,10 +25,12 @@ import org.jetbrains.annotations.NotNull;
 
 import com.Nxer.TwistSpaceTechnology.common.block.meta.multiuse.BlockMultiUseCore;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.processingLogics.GTCM_ProcessingLogic;
-import com.Nxer.TwistSpaceTechnology.config.Config;
+import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
-import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineMessage;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedFormat;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTTooltipCredit;
 import com.cleanroommc.modularui.drawable.UITexture;
@@ -72,7 +73,71 @@ import mcp.mobius.waila.api.IWailaDataAccessor;
 public class TST_ManufacturingCenter extends GTPPMultiBlockBase<TST_ManufacturingCenter>
     implements ISurvivalConstructable, TSTTooltipCredit {
 
+    // #tr name
+    // # Manufacturing Center
+    // #zh_CN 加工中心
+    public static final String MACHINE_ID = "ManufacturingCenter";
+
+    public static final class Settings extends MachineSettings {
+
+        public Settings(ConfigReader reader) {
+            super(reader, MACHINE_ID);
+        }
+
+        public final double baseSpeedBonus = nonNegativeFloat("baseSpeedBonus", 0.2f, "Base speed bonus | 基础速度加成");
+        public final double speedPerCoreTier = nonNegativeFloat(
+            "speedPerCoreTier",
+            0.5f,
+            "Speed increase per core tier | 每级核心速度增量");
+        // Even the highest core tier must leave a positive EU cost.
+        public final double powerReductionPerCoreTier = floating(
+            "powerReductionPerCoreTier",
+            0.15f,
+            0f,
+            Math.nextDown(1f / (VoltageIndex.UV - LOWEST_CORE_TIER)),
+            "Power reduction per core tier | 每级核心功耗减免");
+        public final int parallelPerVoltageTier = integer(
+            "parallelPerVoltageTier",
+            2,
+            1,
+            Integer.MAX_VALUE,
+            "Parallel per voltage tier | 每级电压并行");
+
+        public int parallel(int voltageTier) {
+            return (int) Math.min(Integer.MAX_VALUE, (long) parallelPerVoltageTier * voltageTier);
+        }
+
+        public double durationMultiplier(int coreTier) {
+            return 1.0 / (1 + baseSpeedBonus + speedPerCoreTier * (coreTier - LOWEST_CORE_TIER));
+        }
+
+        public double euMultiplier(int coreTier) {
+            return 1.0 - powerReductionPerCoreTier * Math.max(0, coreTier - LOWEST_CORE_TIER);
+        }
+    }
+
+    public enum Message implements MachineMessage {
+
+        // #tr
+        // # Machine-Mode
+        // #zh_CN 机器模式
+        MACHINE_MODE,
+
+        // #tr
+        // # Core-Tier
+        // #zh_CN 核心等级
+        CORE_TIER
+    }
+
+    private static Settings settings() {
+        return TstConfig.machine(Settings.class);
+    }
+
     // region Class Constructor
+    public TST_ManufacturingCenter(int id) {
+        this(id, settings().text.registrationName(), settings().text.tr("name"));
+    }
+
     public TST_ManufacturingCenter(int aID, String aName, String aNameRegional) {
         super(aID, aName, aNameRegional);
         registerTooltipCredits(ID.TASKEREN);
@@ -157,10 +222,6 @@ public class TST_ManufacturingCenter extends GTPPMultiBlockBase<TST_Manufacturin
     @MagicConstant(valuesFromClass = VoltageIndex.class)
     private static final int LOWEST_CORE_TIER = VoltageIndex.IV;
 
-    private static final double SPEED_BONUS_BASE = Config.ManufacturingCenter_SpeedBonus_Base;
-    private static final double SPEED_BONUS_FOR_CORE_TIER = Config.ManufacturingCenter_SpeedBonus_Tier;
-    private static final double EU_REDUCTION_FOR_CORE_TIER = Config.ManufacturingCenter_PowerReduction;
-    private static final int MAX_PARALLEL_MODIFIER = Config.ManufacturingCenter_MaxParallelModifier;
     public int coreTier = -1;
     public int casingCount = 0;
     private static final BiMap<Integer, ManufacturingMachineType> MODES = HashBiMap.create();
@@ -208,12 +269,12 @@ public class TST_ManufacturingCenter extends GTPPMultiBlockBase<TST_Manufacturin
 
     @Override
     public String getMachineModeName() {
-        return StatCollector.translateToLocal(getManufacturingMachineMode().unlocalizedName);
+        return machineModeName(getMachineMode());
     }
 
     @Override
     public int getMaxParallelRecipes() {
-        return (MAX_PARALLEL_MODIFIER * GTUtility.getTier(this.getMaxInputVoltage()));
+        return settings().parallel(GTUtility.getTier(getMaxInputVoltage()));
     }
 
     @Override
@@ -261,8 +322,9 @@ public class TST_ManufacturingCenter extends GTPPMultiBlockBase<TST_Manufacturin
         logic.setAvailableVoltage(getAverageInputVoltage());
         logic.setAvailableAmperage(getMaxInputAmps());
         logic.setAmperageOC(mEnergyHatches.size() > 1);
-        logic.setSpeedBonus(getSpeedBonusAtCurrentCore());
-        logic.setEuModifier(getEuModifierAtCurrentCore());
+        var cfg = settings();
+        logic.setSpeedBonus(cfg.durationMultiplier(coreTier));
+        logic.setEuModifier(cfg.euMultiplier(coreTier));
     }
 
     private RecipeMap<?> getRecipeMapAtCurrentMode() {
@@ -275,14 +337,6 @@ public class TST_ManufacturingCenter extends GTPPMultiBlockBase<TST_Manufacturin
 
     private long getMaxVoltageTierAtCurrentMode() {
         return GTValues.V[coreTier];
-    }
-
-    private double getSpeedBonusAtCurrentCore() {
-        return 1.0 / (1 + SPEED_BONUS_BASE + SPEED_BONUS_FOR_CORE_TIER * (coreTier - LOWEST_CORE_TIER));
-    }
-
-    private double getEuModifierAtCurrentCore() {
-        return 1.0 - (EU_REDUCTION_FOR_CORE_TIER * Math.max(0, coreTier - LOWEST_CORE_TIER));
     }
 
     @Override
@@ -298,10 +352,10 @@ public class TST_ManufacturingCenter extends GTPPMultiBlockBase<TST_Manufacturin
 
     @Override
     public String[] getInfoData() {
-        List<String> info = new ArrayList<>(Arrays.asList(super.getInfoData()));
-        info.add(EnumChatFormatting.GOLD + "Machine-Mode: " + getMachineModeName());
-        info.add(EnumChatFormatting.GOLD + "Core-Tier: " + GTUtility.getColoredTierNameFromTier((byte) coreTier));
-        return info.toArray(new String[0]);
+        return TSTUtils.buildInfoData(super.getInfoData(), info -> {
+            info.add(Message.MACHINE_MODE.scan(getMachineModeName()));
+            info.add(Message.CORE_TIER.scan(GTUtility.getColoredTierNameFromTier((byte) coreTier)));
+        });
     }
 
     @Override
@@ -321,8 +375,8 @@ public class TST_ManufacturingCenter extends GTPPMultiBlockBase<TST_Manufacturin
         return machineMode;
     }
 
-    private ManufacturingMachineType getManufacturingMachineMode() {
-        return MODES.get(getMachineMode());
+    private static String machineModeName(int mode) {
+        return StatCollector.translateToLocal(MODES.getOrDefault(mode, MODES.get(0)).unlocalizedName);
     }
 
     @Override
@@ -364,16 +418,9 @@ public class TST_ManufacturingCenter extends GTPPMultiBlockBase<TST_Manufacturin
     public void getWailaBody(ItemStack itemStack, List<String> currentTip, IWailaDataAccessor accessor,
         IWailaConfigHandler config) {
         super.getWailaBody(itemStack, currentTip, accessor, config);
-        final NBTTagCompound tag = accessor.getNBTData();
-        currentTip.add(EnumChatFormatting.YELLOW +
-        // #tr tst.shared.machine_info.running_mode
-        // # Running Mode :
-        // #zh_CN 运行模式 :
-            StatCollector.translateToLocal("tst.shared.machine_info.running_mode")
-            + " "
-            + EnumChatFormatting.WHITE
-            + getMachineModeName()
-            + EnumChatFormatting.RESET);
+        var tag = accessor.getNBTData();
+        int mode = tag.hasKey("mode") ? tag.getInteger("mode") : getMachineMode();
+        currentTip.add(Message.MACHINE_MODE.waila(machineModeName(mode)));
     }
 
     // endregion
@@ -429,51 +476,52 @@ public class TST_ManufacturingCenter extends GTPPMultiBlockBase<TST_Manufacturin
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        var tt = new TSTMultiblockTooltipBuilder();
+        var cfg = settings();
+        var tt = cfg.tooltip();
 
         TSTSharedFormat.setDefaultColor(EnumChatFormatting.GRAY);
 
         // spotless:off
-        // #tr tst.machine.ManufacturingCenter.tooltip.machine_type
+        // #tr
         // # Manufacturing Center | Nine in One
         // #zh_CN 加工中心 | 九合一
-        tt.addMachineType(TSTUtils.tr("tst.machine.ManufacturingCenter.tooltip.machine_type"))
-            // #tr tst.machine.ManufacturingCenter.tooltip.info.01
+        tt.addMachineType()
+            // #tr
+            // # Controller block for the Manufacturing Center
+            // #zh_CN 加工中心的控制器方块
+            .addControllerInfo()
+            // #tr
             // # A Combination of Machines.
             // #zh_CN 一些机器的组合。
-            .addInfo(TSTUtils.tr("tst.machine.ManufacturingCenter.tooltip.info.01"))
-            // #tr tst.machine.ManufacturingCenter.tooltip.info.02
+            .addInfo(1)
+            // #tr
             // # Recipe voltages are limited by the §aMultiUse Core§7.
             // #zh_CN §a多功能核心§7限制配方电压等级。
-            .addInfo(TSTUtils.tr("tst.machine.ManufacturingCenter.tooltip.info.02"))
-            // #tr tst.machine.ManufacturingCenter.tooltip.info.03
+            .addInfo(2)
+            // #tr
             // # Manufacturing Center cannot handle recipes over %s.
             // #zh_CN 加工中心不能制作%s及以上的配方。
-            .addInfo(TSTUtils.tr("tst.machine.ManufacturingCenter.tooltip.info.03", TSTSharedFormat.getTierName(VoltageIndex.UHV)))
-            // #tr tst.machine.ManufacturingCenter.tooltip.info.04
-            // # §b20%§7 faster than single blocks.
-            // #zh_CN 比单方块机器快§b20%§7。
-            .addInfo(TSTUtils.tr("tst.machine.ManufacturingCenter.tooltip.info.04"))
-            // #tr tst.machine.ManufacturingCenter.tooltip.info.05
+            .addInfo(3, TSTSharedFormat.getTierName(VoltageIndex.UHV))
+            // #tr
+            // # §b%s§7 faster than single blocks.
+            // #zh_CN 比单方块机器快§b%s§7。
+            .addInfo(4, TSTSharedFormat.percentage(cfg.baseSpeedBonus * 100))
+            // #tr
             // # Each Core Tier over %s gains §b%s§7 Speed Bonus comparing to single block machines.
             // #zh_CN 每级超过%s的核心等级获得§b%s§7的速度提升。
-            .addInfo(
-                TSTUtils.tr(
-                    "tst.machine.ManufacturingCenter.tooltip.info.05",
+            .addInfo(5,
                     TSTSharedFormat.getTierName(LOWEST_CORE_TIER),
-                    TSTSharedFormat.percentage(SPEED_BONUS_FOR_CORE_TIER * 100)))
-            // #tr tst.machine.ManufacturingCenter.tooltip.info.06
+                    TSTSharedFormat.percentage(cfg.speedPerCoreTier * 100))
+            // #tr
             // # Each Core Tier over %s gains §b%s§7 EU/t Reduction.
             // #zh_CN 每级超过%s的核心等级获得§b%s§7的能量减免。
-            .addInfo(
-                TSTUtils.tr(
-                    "tst.machine.ManufacturingCenter.tooltip.info.06",
+            .addInfo(6,
                     TSTSharedFormat.getTierName(LOWEST_CORE_TIER),
-                    TSTSharedFormat.percentage(EU_REDUCTION_FOR_CORE_TIER * 100)))
-            // #tr tst.machine.ManufacturingCenter.tooltip.info.07
+                    TSTSharedFormat.percentage(cfg.powerReductionPerCoreTier * 100))
+            // #tr
             // # Max parallel is §b%sx§7 max voltage tier.
             // #zh_CN 最大并行为§b%sx§7最大电压等级。
-            .addInfo(TSTUtils.tr("tst.machine.ManufacturingCenter.tooltip.info.07", MAX_PARALLEL_MODIFIER))
+            .addInfo(7, cfg.parallelPerVoltageTier)
             .addPollutionAmount(getPollutionPerSecond(null))
             .beginStructureBlock(SHAPE_MAIN)
             .addController("Front Center")

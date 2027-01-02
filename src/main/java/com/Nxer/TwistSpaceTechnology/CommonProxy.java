@@ -1,41 +1,35 @@
 package com.Nxer.TwistSpaceTechnology;
 
+import static com.Nxer.TwistSpaceTechnology.loader.FeatureRegistration.PLAN;
 import static com.Nxer.TwistSpaceTechnology.loader.RecipeLoader.loadRecipesServerStarted;
 
 import net.minecraftforge.common.MinecraftForge;
 
-import com.Nxer.TwistSpaceTechnology.combat.DamageEventHandler;
-import com.Nxer.TwistSpaceTechnology.combat.PlayerEventHandler;
-import com.Nxer.TwistSpaceTechnology.combat.items.ItemRegister;
-import com.Nxer.TwistSpaceTechnology.command.CombatRework_Command;
 import com.Nxer.TwistSpaceTechnology.command.ContainerDumpMode;
 import com.Nxer.TwistSpaceTechnology.command.TST_AdminCommand;
 import com.Nxer.TwistSpaceTechnology.command.TST_Command;
-import com.Nxer.TwistSpaceTechnology.common.api.ModBlocksHandler;
 import com.Nxer.TwistSpaceTechnology.common.cropsNH.Crops;
 import com.Nxer.TwistSpaceTechnology.common.entity.EntityMountableBlock;
 import com.Nxer.TwistSpaceTechnology.common.ic2Crop.CropInfo;
-import com.Nxer.TwistSpaceTechnology.common.item.ItemYamato;
 import com.Nxer.TwistSpaceTechnology.common.machine.EcoSphere.Mode.Handler.DirectedMobClonerRecipeCache;
-import com.Nxer.TwistSpaceTechnology.common.machine.TST_BigBroArray;
 import com.Nxer.TwistSpaceTechnology.common.machine.singleBlock.hatch.GT_Hatch_RackComputationMonitor;
 import com.Nxer.TwistSpaceTechnology.common.material.BECCondensates;
 import com.Nxer.TwistSpaceTechnology.common.material.MaterialFix;
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.recipeResult.ResultInsufficientTier;
-import com.Nxer.TwistSpaceTechnology.config.Config;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
 import com.Nxer.TwistSpaceTechnology.event.ServerEvent;
 import com.Nxer.TwistSpaceTechnology.event.StartServerEvent;
 import com.Nxer.TwistSpaceTechnology.event.TickingEvent;
+import com.Nxer.TwistSpaceTechnology.loader.FeatureRegistration;
 import com.Nxer.TwistSpaceTechnology.loader.LazyStaticsInitLoader;
 import com.Nxer.TwistSpaceTechnology.loader.MachineLoader;
 import com.Nxer.TwistSpaceTechnology.loader.MaterialLoader;
 import com.Nxer.TwistSpaceTechnology.loader.RecipeLoader;
+import com.Nxer.TwistSpaceTechnology.loader.RegistrationPlan.Phase;
 import com.Nxer.TwistSpaceTechnology.loader.TCLoader;
 import com.Nxer.TwistSpaceTechnology.nei.NEIHandler;
 import com.Nxer.TwistSpaceTechnology.network.TST_Network;
-import com.Nxer.TwistSpaceTechnology.system.DimensionSystem.DimensionSystemInit;
 import com.Nxer.TwistSpaceTechnology.system.DysonSphereProgram.logic.DSP_WorldSavedData;
-import com.Nxer.TwistSpaceTechnology.system.ProcessingArrayBackend.PAHelper;
 import com.Nxer.TwistSpaceTechnology.system.Thaumcraft.TCResearchEventHandler;
 import com.Nxer.TwistSpaceTechnology.util.PatternConversionWorldSavedData;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
@@ -61,25 +55,21 @@ public class CommonProxy {
     public void sendContainerDumpTarget(ContainerDumpMode mode) {}
 
     public void preInit(FMLPreInitializationEvent event) {
-        Config.synchronizeConfiguration(event.getSuggestedConfigurationFile());
-        if (Config.activateCombatStats) {
-            MinecraftForge.EVENT_BUS.register(new PlayerEventHandler());
-        }
+        TstConfig.load(event.getSuggestedConfigurationFile());
+        FeatureRegistration.configure();
+        PLAN.run(Phase.PRE_MATERIALS);
         TwistSpaceTechnology.LOG.info(Tags.MODNAME + " at version " + Tags.VERSION);
 
         MaterialLoader.load();
 
-        if (Config.activateCombatStats) {
-            ItemRegister.registry();
-        }
+        PLAN.run(Phase.ITEMS);
 
         TCLoader.preInit();
-        if (TCLoader.TC_Installed && Config.Enable_EcoSphereSimulator) {
+        if (TCLoader.TC_Installed) {
             FMLCommonHandler.instance()
                 .bus()
                 .register(new TCResearchEventHandler());
         }
-
         if (Mods.MobsInfo.isModLoaded()) DirectedMobClonerRecipeCache.init();
     }
 
@@ -88,9 +78,7 @@ public class CommonProxy {
         MinecraftForge.EVENT_BUS.register(new DSP_WorldSavedData());
         MinecraftForge.EVENT_BUS.register(new PatternConversionWorldSavedData());
 
-        if (Config.activateCombatStats) {
-            MinecraftForge.EVENT_BUS.register(DamageEventHandler.instance);
-        }
+        PLAN.run(Phase.EVENTS);
 
         ServerEvent serverEvent = new ServerEvent();
         if (SideReference.Side.Server) {
@@ -114,6 +102,7 @@ public class CommonProxy {
 
         LazyStaticsInitLoader.initStaticsOnInit();
         MachineLoader.loadMachines();
+        PLAN.run(Phase.MACHINES);
         GT_Hatch_RackComputationMonitor.run();
         EntityRegistry.registerModEntity(
             EntityMountableBlock.class,
@@ -123,28 +112,15 @@ public class CommonProxy {
             256,
             20,
             false);
-
-        ModBlocksHandler.initStatics();
     }
 
     public void postInit(FMLPostInitializationEvent event) {
         TST_Network.registryNetwork();
         MaterialFix.load();
         BECCondensates.initializeFluids();
-        TST_BigBroArray.registerUUForArray();
-        TST_BigBroArray.getGeneratorsForArray();
-        TST_BigBroArray.initializeMaterials();
-        TST_BigBroArray.initializeStructure();
-        TST_BigBroArray.addRecipes();
-        DimensionSystemInit.init();
+        LazyStaticsInitLoader.initStaticsOnPostInit();
 
-        if (Config.Enable_ProcessingArray) {
-            PAHelper.initStatics();
-        }
-
-        if (Config.RewriteEIOTravelStaffConfig) {
-            ItemYamato.rewriteEIOTravelStaffConfig();
-        }
+        PLAN.run(Phase.POST_INIT);
 
         MachineLoader.loadMachinePostInit();
         RecipeLoader.loadRecipesPostInit();
@@ -167,9 +143,7 @@ public class CommonProxy {
         TwistSpaceTechnology.LOG.info("Ok, " + Tags.MODNAME + " at version " + Tags.VERSION + " load success .");
         event.registerServerCommand(new TST_Command());
         event.registerServerCommand(new TST_AdminCommand());
-        if (Config.activateCombatStats) {
-            event.registerServerCommand(new CombatRework_Command());
-        }
+        PLAN.registerCommands(event);
     }
 
     public void serverStarted(FMLServerStartedEvent event) {

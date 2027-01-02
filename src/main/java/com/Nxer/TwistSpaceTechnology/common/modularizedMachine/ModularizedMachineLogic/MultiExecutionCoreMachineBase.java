@@ -32,6 +32,7 @@ import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.modularHatches.Ex
 import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.modularHatches.ExecutionCores.PerfectExecutionCore;
 import com.Nxer.TwistSpaceTechnology.common.modularizedMachine.modularHatches.IModularHatch;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
@@ -55,6 +56,14 @@ import mcp.mobius.waila.api.IWailaDataAccessor;
  */
 public abstract class MultiExecutionCoreMachineBase<T extends MultiExecutionCoreMachineBase<T>>
     extends ModularizedMachineBase<T> implements IModularizedMachine.ISupportExecutionCore, IExecutionCore {
+
+    protected MultiExecutionCoreMachineBase(int id, MachineText text) {
+        super(id, text);
+    }
+
+    protected MultiExecutionCoreMachineBase(String name, MachineText text) {
+        super(name, text);
+    }
 
     public MultiExecutionCoreMachineBase(int aID, String aName, String aNameRegional) {
         super(aID, aName, aNameRegional);

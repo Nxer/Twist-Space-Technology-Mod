@@ -2,6 +2,8 @@ package com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses;
 
 import static gregtech.api.util.GTUtility.filterValidMTEs;
 
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
+
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.implementations.MTEHatch;
@@ -11,6 +13,14 @@ import tectech.thing.metaTileEntity.hatch.MTEHatchDynamoMulti;
 public abstract class TST_GeneratorBase<T extends TST_GeneratorBase<T>> extends GTCM_MultiMachineBase<T> {
 
     // region Class Constructor
+    protected TST_GeneratorBase(int id, MachineText text) {
+        super(id, text);
+    }
+
+    protected TST_GeneratorBase(String name, MachineText text) {
+        super(name, text);
+    }
+
     public TST_GeneratorBase(int aID, String aName, String aNameRegional) {
         super(aID, aName, aNameRegional);
     }

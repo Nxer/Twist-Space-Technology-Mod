@@ -24,10 +24,10 @@ import org.jetbrains.annotations.NotNull;
 
 import com.Nxer.TwistSpaceTechnology.common.machine.MachineTexture.TSTControllerTextures;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_MultiMachineBase;
-import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
+import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
-import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
-import com.cleanroommc.modularui.drawable.UITexture;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 
@@ -50,14 +50,30 @@ import gregtech.api.util.MultiblockTooltipBuilder;
 @SkipGenerateDescription
 public class TST_CircuitConverter extends GTCM_MultiMachineBase<TST_CircuitConverter> {
 
+    // #tr name
+    // # General Circuit Converter
+    // #zh_CN 通用电路板转换器
+    public static final String MACHINE_ID = "CircuitConverter";
+
+    public static final class Settings extends MachineSettings {
+
+        public Settings(ConfigReader reader) {
+            super(reader, MACHINE_ID);
+        }
+    }
+
+    private static Settings settings() {
+        return TstConfig.machine(Settings.class);
+    }
+
     // region Class Constructor
-    public TST_CircuitConverter(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public TST_CircuitConverter(int id) {
+        super(id, settings().text);
         registerTooltipCredits(ID.NXER);
     }
 
     public TST_CircuitConverter(String aName) {
-        super(aName);
+        super(aName, settings().text);
     }
 
     @Override
@@ -129,11 +145,6 @@ public class TST_CircuitConverter extends GTCM_MultiMachineBase<TST_CircuitConve
     // endregion
 
     // region Processing Logic
-
-    @Override
-    public UITexture[] getMachineModeIcons() {
-        return new UITexture[0];
-    }
 
     @Override
     public int getMaxParallelRecipes() {
@@ -230,32 +241,32 @@ public class TST_CircuitConverter extends GTCM_MultiMachineBase<TST_CircuitConve
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        final TSTMultiblockTooltipBuilder tt = new TSTMultiblockTooltipBuilder();
-        // spotless:off
-        // #tr tst.machine.CircuitConverter.tooltip.machine_type
-        // # Circuit Converter
-        // #zh_CN 电路板转换器
-        tt.addMachineType(TSTUtils.tr("tst.machine.CircuitConverter.tooltip.machine_type"))
-            // #tr tst.machine.CircuitConverter.tooltip.controller
+        var cfg = settings();
+        return cfg.tooltip()
+            // spotless:off
+            // #tr
+            // # Circuit Converter
+            // #zh_CN 电路板转换器
+            .addMachineType()
+            // #tr
             // # Controller block for the General Circuit Converter
             // #zh_CN 通用电路板转换器的控制器方块
-            .addInfo(TSTUtils.tr("tst.machine.CircuitConverter.tooltip.controller"))
-            // #tr tst.machine.CircuitConverter.tooltip.info.01
+            .addControllerInfo()
+            // #tr
             // # Transform input circuits to Any Circuit.
             // #zh_CN 将输入的电路板转换成通用电路板.
-            .addInfo(TSTUtils.tr("tst.machine.CircuitConverter.tooltip.info.01"))
+            .addInfo(1)
             .beginStructureBlock(shapeMain)
-            // #tr tst.machine.CircuitConverter.tooltip.structure.01
+            // #tr
             // # Maximum 8 In/Output Buses.
             // #zh_CN 最多 8 个输入总线或输出总线.
-            .addStructureInfo(TSTUtils.tr("tst.machine.CircuitConverter.tooltip.structure.01"))
+            .addStructureInfo(1)
             .addStructureInfo(Tooltip_DoNotNeedMaintenance)
             .addStructureInfo(Tooltip_DoNotNeedEnergyHatch)
             .addInputBus(textAnyCasing, 1)
             .addOutputBus(textAnyCasing, 1)
             .toolTipFinisher();
         // spotless:on
-        return tt;
     }
 
     // endregion

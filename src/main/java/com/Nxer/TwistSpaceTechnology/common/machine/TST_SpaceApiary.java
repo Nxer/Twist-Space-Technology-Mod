@@ -1,20 +1,10 @@
 package com.Nxer.TwistSpaceTechnology.common.machine;
 
-import static com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum.SpaceApiaryCycleTime;
-import static com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum.SpaceApiaryDNACost_T1;
-import static com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum.SpaceApiaryDNACost_T2;
-import static com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum.SpaceApiaryDNACost_T3;
-import static com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum.SpaceApiaryDNACost_T4;
-import static com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum.SpaceApiaryEnableDisplayInfo;
-import static com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum.SpaceApiaryMaxParallels_T1;
-import static com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum.SpaceApiaryMaxParallels_T2;
-import static com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum.SpaceApiaryMaxParallels_T3;
-import static com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum.SpaceApiaryMaxParallels_T4;
-import static com.Nxer.TwistSpaceTechnology.common.machine.ValueEnum.enableDNAConsuming;
-import static com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_LuV;
+import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.Structure.textColon;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTTooltipCredit.Role.AUTHOR;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTTooltipCredit.Role.MAINTAINER;
 import static forestry.api.apiculture.BeeManager.beeRoot;
+import static gregtech.api.enums.TierEU.RECIPE_LuV;
 import static net.minecraft.util.StatCollector.translateToLocal;
 
 import java.util.ArrayList;
@@ -25,7 +15,6 @@ import java.util.List;
 import java.util.Map;
 
 import net.minecraft.item.ItemStack;
-import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.world.World;
 import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidRegistry;
@@ -33,10 +22,13 @@ import net.minecraftforge.fluids.FluidStack;
 
 import org.jetbrains.annotations.NotNull;
 
+import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.rewrites.TST_ItemID;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
-import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineMessage;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTTooltipCredit;
 import com.gtnewhorizons.modularui.api.math.Alignment;
 import com.gtnewhorizons.modularui.common.internal.network.NetworkUtils;
@@ -67,6 +59,80 @@ import tectech.thing.metaTileEntity.multi.base.Parameters;
 
 public abstract class TST_SpaceApiary extends TileEntityModuleBase implements TSTTooltipCredit {
 
+    // #tr name
+    // # Space Apiary
+    // #zh_CN 太空蜂箱
+    public static final String MACHINE_ID = "SpaceApiary";
+
+    public static final class Settings extends MachineSettings {
+
+        private static final int LIMIT = Integer.MAX_VALUE - 1;
+        private static final String DNA_COST = "Liquid DNA per parallel per cycle (L) | 每轮每并行液态 DNA 用量（L）";
+
+        public Settings(ConfigReader reader) {
+            super(reader, MACHINE_ID);
+        }
+
+        public final int cycleTicks = ticks("cycleTicks", 100, 1, LIMIT, "Processing time per cycle | 每轮处理时间");
+        public final boolean consumeDna = bool("consumeDna", true, "Consume liquid DNA | 消耗液态 DNA");
+        public final boolean showOutput = bool("showOutput", true, "Show output in the controller | 在控制器中显示产出");
+
+        // #tr tier.1.name
+        // # Space Apiray Module MK-I
+        // #zh_CN 太空蜂箱模块 MK-I
+        public final Tier mk1 = tier(1, 256, 100);
+
+        // #tr tier.2.name
+        // # Space Apiray Module MK-II
+        // #zh_CN 太空蜂箱模块 MK-II
+        public final Tier mk2 = tier(2, 4096, 25);
+
+        // #tr tier.3.name
+        // # Space Apiray Module MK-III
+        // #zh_CN 太空蜂箱模块 MK-III
+        public final Tier mk3 = tier(3, 32768, 5);
+
+        // #tr tier.4.name
+        // # Space Apiray Module MK-IV
+        // #zh_CN 太空蜂箱模块 MK-IV
+        public final Tier mk4 = tier(4, LIMIT, 1);
+
+        private Tier tier(int number, int parallel, int dna) {
+            String prefix = "tier" + number;
+            String nameKey = tierSection(number);
+            int max = parallel(prefix + "Parallel", parallel, LIMIT);
+            int cost = integer(prefix + "Dna", dna, 1, LIMIT, DNA_COST);
+            return new Tier(number, nameKey, max, cost);
+        }
+
+        public static final class Tier {
+
+            public final int number;
+            public final String nameKey;
+            public final int parallel;
+            public final int dna;
+
+            private Tier(int number, String nameKey, int parallel, int dna) {
+                this.number = number;
+                this.nameKey = nameKey;
+                this.parallel = parallel;
+                this.dna = dna;
+            }
+        }
+    }
+
+    public enum Message implements MachineMessage {
+
+        // #tr
+        // # Progress
+        // #zh_CN 进度
+        PROGRESS
+    }
+
+    private static Settings settings() {
+        return TstConfig.machine(Settings.class);
+    }
+
     // region Class Constructor
     public TST_SpaceApiary(int aID, String aName, String aNameRegional, int tTier, int tModuleTier, int tMinMotorTier,
         int bufferSizeMultiplier) {
@@ -95,7 +161,7 @@ public abstract class TST_SpaceApiary extends TileEntityModuleBase implements TS
     protected World world;
     protected float voltageTierExact;
 
-    protected abstract int getLiquidDnaConsumingAmount();
+    protected abstract Settings.Tier apiaryTier();
 
     final HashMap<TST_ItemID, Double> dropProgress = new HashMap<>();
 
@@ -119,16 +185,13 @@ public abstract class TST_SpaceApiary extends TileEntityModuleBase implements TS
             return CheckRecipeResultRegistry.NO_RECIPE;
         }
 
+        var cfg = settings();
         int mParallel = getCurrentParallel();
         if (RECIPE_LuV * mParallel > getEUVar()) {
             return CheckRecipeResultRegistry.insufficientPower(RECIPE_LuV * mParallel);
         }
 
-        if (enableDNAConsuming) {
-            if (!consumeLiquidDNA()) {
-                return CheckRecipeResultRegistry.NO_FUEL_FOUND;
-            }
-        }
+        if (cfg.consumeDna && !consumeLiquidDNA()) return CheckRecipeResultRegistry.NO_FUEL_FOUND;
 
         updateSlots();
 
@@ -157,7 +220,7 @@ public abstract class TST_SpaceApiary extends TileEntityModuleBase implements TS
         this.lEUt = -RECIPE_LuV * mParallel;
         this.mEfficiency = 10000;
         this.mEfficiencyIncrease = 10000;
-        this.mMaxProgresstime = SpaceApiaryCycleTime;
+        this.mMaxProgresstime = cfg.cycleTicks;
         this.mOutputItems = outputs.toArray(new ItemStack[0]);
 
         return CheckRecipeResultRegistry.SUCCESSFUL;
@@ -166,7 +229,7 @@ public abstract class TST_SpaceApiary extends TileEntityModuleBase implements TS
 
     private boolean consumeLiquidDNA() {
         if (getStoredFluids().isEmpty()) return false;
-        int consumeAmount = getCurrentParallel() * getLiquidDnaConsumingAmount();
+        int consumeAmount = getCurrentParallel() * apiaryTier().dna;
         for (FluidStack fluid : getStoredFluids()) {
             if (fluid.getFluid() == liquddna) {
                 if (fluid.amount >= consumeAmount) {
@@ -183,7 +246,7 @@ public abstract class TST_SpaceApiary extends TileEntityModuleBase implements TS
     }
 
     protected int getMaxParallels() {
-        return Integer.MAX_VALUE;
+        return apiaryTier().parallel;
     }
 
     @Override
@@ -197,7 +260,7 @@ public abstract class TST_SpaceApiary extends TileEntityModuleBase implements TS
     @Override
     protected void drawTexts(DynamicPositionedColumn screenElements, SlotWidget inventorySlot) {
         super.drawTexts(screenElements, inventorySlot);
-        if (SpaceApiaryEnableDisplayInfo) {
+        if (settings().showOutput) {
             screenElements.widget(
                 TextWidget.dynamicString(this::generateRecipeInfo)
                     .setSynced(false)
@@ -216,7 +279,8 @@ public abstract class TST_SpaceApiary extends TileEntityModuleBase implements TS
     }
 
     private String generateRecipeInfo() {
-        StringBuilder ret = new StringBuilder("Progress: ").append(String.format("%,.2f", (double) mProgresstime / 20))
+        StringBuilder ret = new StringBuilder(Message.PROGRESS.tr()).append(textColon)
+            .append(String.format("%,.2f", (double) mProgresstime / 20))
             .append("s / ")
             .append(String.format("%,.2f", (double) mMaxProgresstime / 20))
             .append("s (")
@@ -236,18 +300,99 @@ public abstract class TST_SpaceApiary extends TileEntityModuleBase implements TS
 
     // endregion
 
+    // region Tooltip
+
+    @Override
+    protected MultiblockTooltipBuilder createTooltip() {
+        var cfg = settings();
+        var tier = apiaryTier();
+        var tt = cfg.tooltip()
+            // spotless:off
+            // #tr
+            // # Module that adds Space Apiary Operations to the Space Elevator
+            // #zh_CN 将太空蜂箱功能添加到太空电梯
+            .addInfo(1);
+        switch (tier.number) {
+            // #tr
+            // # {\LIGHT_PURPLE}{\BOLD}Time to let the lazy bees absorb some cosmic rays.
+            // #zh_CN {\LIGHT_PURPLE}{\BOLD}该让懒惰的蜜蜂们晒晒太阳了
+            case 1 -> tt.addInfo(2);
+            // #tr
+            // # {\LIGHT_PURPLE}{\BOLD}Surrender to the hive mind..
+            // #zh_CN {\LIGHT_PURPLE}{\BOLD}臣服于蜂巢思维..
+            case 2 -> tt.addInfo(3);
+            // #tr
+            // # {\LIGHT_PURPLE}{\BOLD}The Great Creator of the Void!
+            // #zh_CN {\LIGHT_PURPLE}{\BOLD}伟大的虚空造物主!
+            case 3 -> tt.addInfo(4);
+            // #tr
+            // # {\LIGHT_PURPLE}{\BOLD}Bees give birth to all things to nourish humanity.
+            // #zh_CN {\LIGHT_PURPLE}{\BOLD}Bee生万物以养人
+            case 4 -> tt.addInfo(5);
+        }
+        // #tr
+        // # Accurately distort bee working progress in low-gravity environments.
+        // #zh_CN 在低重力环境中精准扭曲蜜蜂工作时间.
+        tt.addInfo(6)
+            // #tr
+            // # Need queen bee in controller slot.
+            // #zh_CN 需要在控制器中放入蜂后.
+            .addInfo(7);
+        if (cfg.consumeDna) {
+            // #tr
+            // # Consumes {\GOLD}1A-LuV{\GRAY} per parallel and {\GOLD}%sL{\GRAY} liquid DNA per parallel per run.
+            // #zh_CN 每并行消耗 {\GOLD}1A-LuV{\GRAY}, 每轮每并行消耗 {\GOLD}%sL{\GRAY} 液态 DNA.
+            tt.addInfo(8, tier.dna);
+        } else {
+            // #tr
+            // # Consumes {\GOLD}1A-LuV{\GRAY} per parallel.
+            // #zh_CN 每并行消耗 {\GOLD}1A-LuV{\GRAY}.
+            tt.addInfo(9);
+        }
+        // #tr
+        // # Max parallels: {\AQUA}%s{\GRAY}
+        // #zh_CN 最大并行: {\AQUA}%s{\GRAY}
+        tt.addInfo(10, tier.parallel);
+        if (tier.number == 4) {
+            // #tr
+            // # But humans have nothing to repay the bees.
+            // #zh_CN 人无一物以报Bee.
+            tt.addInfo(11);
+        }
+        return tt.addInfo(translateToLocal("gt.blockmachines.multimachine.project.ig.motorT" + tier.number))
+            .beginStructureBlock(1, 5, 2, false)
+            .addCasingInfoRange(translateToLocal("gt.blockcasings.ig.0.name"), 0, 9, false)
+            .addOutputBus(translateToLocal("ig.elevator.structure.AnyBaseCasingWith1Dot"), 1)
+            .addInputHatch(translateToLocal("ig.elevator.structure.AnyBaseCasingWith1Dot"), 1)
+            .toolTipFinisher();
+        // spotless:on
+    }
+
+    // endregion
+
     // region Nested Classes
 
     @SkipGenerateDescription
     public static class TST_SpaceApiaryT1 extends TST_SpaceApiary {
 
         // region Class Constructor
+        public TST_SpaceApiaryT1(int id) {
+            this(id, settings().text.registrationName() + "T1", TSTUtils.tr(settings().mk1.nameKey));
+        }
+
         public TST_SpaceApiaryT1(int aID, String aName, String aNameRegional) {
-            super(aID, aName, aNameRegional, MODULE_VOLTAGE_TIER, MODULE_TIER, MINIMUM_MOTOR_TIER, MAX_PARALLELS);
+            super(
+                aID,
+                aName,
+                aNameRegional,
+                MODULE_VOLTAGE_TIER,
+                MODULE_TIER,
+                MINIMUM_MOTOR_TIER,
+                settings().mk1.parallel);
         }
 
         public TST_SpaceApiaryT1(String aName) {
-            super(aName, MODULE_VOLTAGE_TIER, MODULE_TIER, MINIMUM_MOTOR_TIER, MAX_PARALLELS);
+            super(aName, MODULE_VOLTAGE_TIER, MODULE_TIER, MINIMUM_MOTOR_TIER, settings().mk1.parallel);
         }
 
         @Override
@@ -260,11 +405,10 @@ public abstract class TST_SpaceApiary extends TileEntityModuleBase implements TS
         protected static final int MODULE_VOLTAGE_TIER = 10;
         protected static final int MODULE_TIER = 1;
         protected static final int MINIMUM_MOTOR_TIER = 1;
-        protected static final int MAX_PARALLELS = SpaceApiaryMaxParallels_T1;
 
         @Override
-        protected int getMaxParallels() {
-            return MAX_PARALLELS;
+        protected Settings.Tier apiaryTier() {
+            return settings().mk1;
         }
 
         @Override
@@ -272,68 +416,30 @@ public abstract class TST_SpaceApiary extends TileEntityModuleBase implements TS
             return Math.log((double) GTValues.V[8] / 8d) / Math.log(4d) + 1e-8d; // UV Tier
         }
 
-        @Override
-        protected int getLiquidDnaConsumingAmount() {
-            return SpaceApiaryDNACost_T1;
-        }
-
         // endregion
-
-        // region Tooltip
-
-        @Override
-        protected MultiblockTooltipBuilder createTooltip() {
-            final MultiblockTooltipBuilder tt = new TSTMultiblockTooltipBuilder();
-            // spotless:off
-            // #tr tst.machine.SpaceApiary.tooltip.info.01
-            // # Module that adds Space Apiary Operations to the Space Elevator
-            // #zh_CN 将太空蜂箱功能添加到太空电梯
-            tt.addInfo(TSTUtils.tr("tst.machine.SpaceApiary.tooltip.info.01"))
-                .addInfo(EnumChatFormatting.LIGHT_PURPLE.toString() + EnumChatFormatting.BOLD
-                // #tr tst.machine.SpaceApiary.tooltip.info.02
-                // # Time to let the lazy bees absorb some cosmic rays.
-                // #zh_CN 该让懒惰的蜜蜂们晒晒太阳了
-                    + TSTUtils.tr("tst.machine.SpaceApiary.tooltip.info.02"))
-                // #tr tst.machine.SpaceApiary.tooltip.info.03
-                // # Accurately distort bee working progress in low-gravity environments.
-                // #zh_CN 在低重力环境中精准扭曲蜜蜂工作时间.
-                .addInfo(TSTUtils.tr("tst.machine.SpaceApiary.tooltip.info.03"))
-                // #tr tst.machine.SpaceApiary.tooltip.info.04
-                // # Need queen bee in controller slot.
-                // #zh_CN 需要在控制器中放入蜂后.
-                .addInfo(TSTUtils.tr("tst.machine.SpaceApiary.tooltip.info.04"))
-                // #tr tst.machine.SpaceApiary.tooltip.info.05
-                // # Consumes {\GOLD}1A-Luv{\GRAY} per parallel, while consuming {\GOLD}100L{\GRAY} liquid DNA/parallel per run.
-                // #zh_CN Consumes {\GOLD}1A{\GRAY}-Luv per parallel, while consuming {\GOLD}100L{\GRAY} liquid DNA/parallel per run.
-                .addInfo(TSTUtils.tr("tst.machine.SpaceApiary.tooltip.info.05"))
-                // #tr tst.machine.SpaceApiary.tooltip.info.06
-                // # Max parallels: {\AQUA}256{\GRAY}
-                // #zh_CN 最大并行：{\AQUA}256{\GRAY}
-                .addInfo(TSTUtils.tr("tst.machine.SpaceApiary.tooltip.info.06"))
-                .addInfo(translateToLocal("gt.blockmachines.multimachine.project.ig.motorT1"))
-                .beginStructureBlock(1, 5, 2, false)
-                .addCasingInfoRange(translateToLocal("gt.blockcasings.ig.0.name"), 0, 9, false)
-                .addOutputBus(translateToLocal("ig.elevator.structure.AnyBaseCasingWith1Dot"), 1)
-                .addInputHatch(translateToLocal("ig.elevator.structure.AnyBaseCasingWith1Dot"), 1)
-                .toolTipFinisher();
-            // spotless:on
-            return tt;
-        }
-
-        // endregion
-
     }
 
     @SkipGenerateDescription
     public static class TST_SpaceApiaryT2 extends TST_SpaceApiary {
 
         // region Class Constructor
+        public TST_SpaceApiaryT2(int id) {
+            this(id, settings().text.registrationName() + "T2", TSTUtils.tr(settings().mk2.nameKey));
+        }
+
         public TST_SpaceApiaryT2(int aID, String aName, String aNameRegional) {
-            super(aID, aName, aNameRegional, MODULE_VOLTAGE_TIER, MODULE_TIER, MINIMUM_MOTOR_TIER, MAX_PARALLELS);
+            super(
+                aID,
+                aName,
+                aNameRegional,
+                MODULE_VOLTAGE_TIER,
+                MODULE_TIER,
+                MINIMUM_MOTOR_TIER,
+                settings().mk2.parallel);
         }
 
         public TST_SpaceApiaryT2(String aName) {
-            super(aName, MODULE_VOLTAGE_TIER, MODULE_TIER, MINIMUM_MOTOR_TIER, MAX_PARALLELS);
+            super(aName, MODULE_VOLTAGE_TIER, MODULE_TIER, MINIMUM_MOTOR_TIER, settings().mk2.parallel);
         }
 
         @Override
@@ -346,16 +452,10 @@ public abstract class TST_SpaceApiary extends TileEntityModuleBase implements TS
         protected static final int MODULE_VOLTAGE_TIER = 14;
         protected static final int MODULE_TIER = 2;
         protected static final int MINIMUM_MOTOR_TIER = 2;
-        protected static final int MAX_PARALLELS = SpaceApiaryMaxParallels_T2;
 
         @Override
-        protected int getMaxParallels() {
-            return MAX_PARALLELS;
-        }
-
-        @Override
-        protected int getLiquidDnaConsumingAmount() {
-            return SpaceApiaryDNACost_T2;
+        protected Settings.Tier apiaryTier() {
+            return settings().mk2;
         }
 
         @Override
@@ -364,53 +464,29 @@ public abstract class TST_SpaceApiary extends TileEntityModuleBase implements TS
         }
 
         // endregion
-
-        // region Tooltip
-
-        @Override
-        protected MultiblockTooltipBuilder createTooltip() {
-            final MultiblockTooltipBuilder tt = new TSTMultiblockTooltipBuilder();
-            // spotless:off
-            tt.addInfo(TSTUtils.tr("tst.machine.SpaceApiary.tooltip.info.01"))
-                .addInfo(EnumChatFormatting.LIGHT_PURPLE.toString() + EnumChatFormatting.BOLD
-                // #tr tst.machine.SpaceApiary.tooltip.info.07
-                // # Surrender to the hive mind..
-                // #zh_CN 臣服于蜂巢思维..
-                    + TSTUtils.tr("tst.machine.SpaceApiary.tooltip.info.07"))
-                .addInfo(TSTUtils.tr("tst.machine.SpaceApiary.tooltip.info.03"))
-                .addInfo(TSTUtils.tr("tst.machine.SpaceApiary.tooltip.info.04"))
-                // #tr tst.machine.SpaceApiary.tooltip.info.08
-                // # Consumes {\GOLD}1A-Luv{\GRAY} per parallel, while consuming {\GOLD}25L{\GRAY} liquid DNA/parallel per run.
-                // #zh_CN 每并行消耗 {\GOLD}1A-Luv{\GRAY} ，同时每次运行消耗 {\GOLD}25L{\GRAY} 液态DNA/并行.
-                .addInfo(TSTUtils.tr("tst.machine.SpaceApiary.tooltip.info.08"))
-                // #tr tst.machine.SpaceApiary.tooltip.info.09
-                // # Max parallels: {\AQUA}4096{\GRAY}
-                // #zh_CN 最大并行：{\AQUA}4096{\GRAY}
-                .addInfo(TSTUtils.tr("tst.machine.SpaceApiary.tooltip.info.09"))
-                .addInfo(translateToLocal("gt.blockmachines.multimachine.project.ig.motorT2"))
-                .beginStructureBlock(1, 5, 2, false)
-                .addCasingInfoRange(translateToLocal("gt.blockcasings.ig.0.name"), 0, 9, false)
-                .addOutputBus(translateToLocal("ig.elevator.structure.AnyBaseCasingWith1Dot"), 1)
-                .addInputHatch(translateToLocal("ig.elevator.structure.AnyBaseCasingWith1Dot"), 1)
-                .toolTipFinisher();
-            // spotless:on
-            return tt;
-        }
-
-        // endregion
-
     }
 
     @SkipGenerateDescription
     public static class TST_SpaceApiaryT3 extends TST_SpaceApiary {
 
         // region Class Constructor
+        public TST_SpaceApiaryT3(int id) {
+            this(id, settings().text.registrationName() + "T3", TSTUtils.tr(settings().mk3.nameKey));
+        }
+
         public TST_SpaceApiaryT3(int aID, String aName, String aNameRegional) {
-            super(aID, aName, aNameRegional, MODULE_VOLTAGE_TIER, MODULE_TIER, MINIMUM_MOTOR_TIER, MAX_PARALLELS);
+            super(
+                aID,
+                aName,
+                aNameRegional,
+                MODULE_VOLTAGE_TIER,
+                MODULE_TIER,
+                MINIMUM_MOTOR_TIER,
+                settings().mk3.parallel);
         }
 
         public TST_SpaceApiaryT3(String aName) {
-            super(aName, MODULE_VOLTAGE_TIER, MODULE_TIER, MINIMUM_MOTOR_TIER, MAX_PARALLELS);
+            super(aName, MODULE_VOLTAGE_TIER, MODULE_TIER, MINIMUM_MOTOR_TIER, settings().mk3.parallel);
         }
 
         @Override
@@ -423,16 +499,10 @@ public abstract class TST_SpaceApiary extends TileEntityModuleBase implements TS
         protected static final int MODULE_VOLTAGE_TIER = 18;
         protected static final int MODULE_TIER = 3;
         protected static final int MINIMUM_MOTOR_TIER = 3;
-        protected static final int MAX_PARALLELS = SpaceApiaryMaxParallels_T3;
 
         @Override
-        protected int getMaxParallels() {
-            return MAX_PARALLELS;
-        }
-
-        @Override
-        protected int getLiquidDnaConsumingAmount() {
-            return SpaceApiaryDNACost_T3;
+        protected Settings.Tier apiaryTier() {
+            return settings().mk3;
         }
 
         @Override
@@ -441,53 +511,29 @@ public abstract class TST_SpaceApiary extends TileEntityModuleBase implements TS
         }
 
         // endregion
-
-        // region Tooltip
-
-        @Override
-        protected MultiblockTooltipBuilder createTooltip() {
-            final MultiblockTooltipBuilder tt = new TSTMultiblockTooltipBuilder();
-            // spotless:off
-            tt.addInfo(TSTUtils.tr("tst.machine.SpaceApiary.tooltip.info.01"))
-                .addInfo(EnumChatFormatting.LIGHT_PURPLE.toString() + EnumChatFormatting.BOLD
-                // #tr tst.machine.SpaceApiary.tooltip.info.10
-                // # The Great Creator of the Void!
-                // #zh_CN 伟大的虚空造物主!
-                    + TSTUtils.tr("tst.machine.SpaceApiary.tooltip.info.10"))
-                .addInfo(TSTUtils.tr("tst.machine.SpaceApiary.tooltip.info.03"))
-                .addInfo(TSTUtils.tr("tst.machine.SpaceApiary.tooltip.info.04"))
-                // #tr tst.machine.SpaceApiary.tooltip.info.11
-                // # Consumes {\GOLD}1A-Luv{\GRAY} per parallel, while consuming {\GOLD}5L{\GRAY} liquid DNA/parallel per run.
-                // #zh_CN 每并行消耗 {\GOLD}1A-Luv{\GRAY} ，同时每次运行消耗 {\GOLD}5L{\GRAY} 液态DNA/并行.
-                .addInfo(TSTUtils.tr("tst.machine.SpaceApiary.tooltip.info.11"))
-                // #tr tst.machine.SpaceApiary.tooltip.info.12
-                // # Max parallels: {\AQUA}32768{\GRAY}
-                // #zh_CN 最大并行：{\AQUA}32768{\GRAY}
-                .addInfo(TSTUtils.tr("tst.machine.SpaceApiary.tooltip.info.12"))
-                .addInfo(translateToLocal("gt.blockmachines.multimachine.project.ig.motorT3"))
-                .beginStructureBlock(1, 5, 2, false)
-                .addCasingInfoRange(translateToLocal("gt.blockcasings.ig.0.name"), 0, 9, false)
-                .addOutputBus(translateToLocal("ig.elevator.structure.AnyBaseCasingWith1Dot"), 1)
-                .addInputHatch(translateToLocal("ig.elevator.structure.AnyBaseCasingWith1Dot"), 1)
-                .toolTipFinisher();
-            // spotless:on
-            return tt;
-        }
-
-        // endregion
-
     }
 
     @SkipGenerateDescription
     public static class TST_SpaceApiaryT4 extends TST_SpaceApiary {
 
         // region Class Constructor
+        public TST_SpaceApiaryT4(int id) {
+            this(id, settings().text.registrationName() + "T4", TSTUtils.tr(settings().mk4.nameKey));
+        }
+
         public TST_SpaceApiaryT4(int aID, String aName, String aNameRegional) {
-            super(aID, aName, aNameRegional, MODULE_VOLTAGE_TIER, MODULE_TIER, MINIMUM_MOTOR_TIER, MAX_PARALLELS);
+            super(
+                aID,
+                aName,
+                aNameRegional,
+                MODULE_VOLTAGE_TIER,
+                MODULE_TIER,
+                MINIMUM_MOTOR_TIER,
+                settings().mk4.parallel);
         }
 
         public TST_SpaceApiaryT4(String aName) {
-            super(aName, MODULE_VOLTAGE_TIER, MODULE_TIER, MINIMUM_MOTOR_TIER, MAX_PARALLELS);
+            super(aName, MODULE_VOLTAGE_TIER, MODULE_TIER, MINIMUM_MOTOR_TIER, settings().mk4.parallel);
         }
 
         @Override
@@ -500,16 +546,10 @@ public abstract class TST_SpaceApiary extends TileEntityModuleBase implements TS
         protected static final int MODULE_VOLTAGE_TIER = 25;
         protected static final int MODULE_TIER = 4;
         protected static final int MINIMUM_MOTOR_TIER = 4;
-        protected static final int MAX_PARALLELS = SpaceApiaryMaxParallels_T4;
 
         @Override
-        protected int getMaxParallels() {
-            return MAX_PARALLELS;
-        }
-
-        @Override
-        protected int getLiquidDnaConsumingAmount() {
-            return SpaceApiaryDNACost_T4;
+        protected Settings.Tier apiaryTier() {
+            return settings().mk4;
         }
 
         @Override
@@ -518,45 +558,6 @@ public abstract class TST_SpaceApiary extends TileEntityModuleBase implements TS
         }
 
         // endregion
-
-        // region Tooltip
-
-        @Override
-        protected MultiblockTooltipBuilder createTooltip() {
-            final MultiblockTooltipBuilder tt = new TSTMultiblockTooltipBuilder();
-            // spotless:off
-            tt.addInfo(TSTUtils.tr("tst.machine.SpaceApiary.tooltip.info.01"))
-                .addInfo(EnumChatFormatting.LIGHT_PURPLE.toString() + EnumChatFormatting.BOLD
-                // #tr tst.machine.SpaceApiary.tooltip.info.13
-                // # Bees give birth to all things to nourish humanity.
-                // #zh_CN Bee生万物以养人
-                    + TSTUtils.tr("tst.machine.SpaceApiary.tooltip.info.13"))
-                .addInfo(TSTUtils.tr("tst.machine.SpaceApiary.tooltip.info.03"))
-                .addInfo(TSTUtils.tr("tst.machine.SpaceApiary.tooltip.info.04"))
-                // #tr tst.machine.SpaceApiary.tooltip.info.14
-                // # Consumes {\GOLD}1A-Luv{\GRAY} per parallel, while consuming {\GOLD}1L{\GRAY} liquid DNA/parallel per run.
-                // #zh_CN 每并行消耗 {\GOLD}1A-Luv{\GRAY} ，同时每次运行消耗 {\GOLD}1L{\GRAY} 液态DNA/并行.
-                .addInfo(TSTUtils.tr("tst.machine.SpaceApiary.tooltip.info.14"))
-                // #tr tst.machine.SpaceApiary.tooltip.info.15
-                // # Max parallels: {\AQUA}2147483647{\GRAY}
-                // #zh_CN 最大并行：{\AQUA}2147483647{\GRAY}
-                .addInfo(TSTUtils.tr("tst.machine.SpaceApiary.tooltip.info.15"))
-                // #tr tst.machine.SpaceApiary.tooltip.info.16
-                // # But humans have nothing to repay the bees.
-                // #zh_CN 人无一物以报Bee.
-                .addInfo(TSTUtils.tr("tst.machine.SpaceApiary.tooltip.info.16"))
-                .addInfo(translateToLocal("gt.blockmachines.multimachine.project.ig.motorT4"))
-                .beginStructureBlock(1, 5, 2, false)
-                .addCasingInfoRange(translateToLocal("gt.blockcasings.ig.0.name"), 0, 9, false)
-                .addOutputBus(translateToLocal("ig.elevator.structure.AnyBaseCasingWith1Dot"), 1)
-                .addInputHatch(translateToLocal("ig.elevator.structure.AnyBaseCasingWith1Dot"), 1)
-                .toolTipFinisher();
-            // spotless:on
-            return tt;
-        }
-
-        // endregion
-
     }
 
     // from kubatech, modified

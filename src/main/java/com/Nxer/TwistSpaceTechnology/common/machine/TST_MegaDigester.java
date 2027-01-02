@@ -1,7 +1,5 @@
 package com.Nxer.TwistSpaceTechnology.common.machine;
 
-import static com.Nxer.TwistSpaceTechnology.config.Config.EnablePerfectOverclock_MegaDigester;
-import static com.Nxer.TwistSpaceTechnology.config.Config.Parallel_MegaDigester;
 import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.Structure.textFrontBottom;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.onElementPass;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.transpose;
@@ -30,12 +28,11 @@ import net.minecraftforge.common.util.ForgeDirection;
 
 import com.Nxer.TwistSpaceTechnology.common.machine.MachineTexture.TSTControllerTextures;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.GTCM_MultiMachineBase;
-import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.processingLogics.GTCM_ProcessingLogic;
-import com.Nxer.TwistSpaceTechnology.common.misc.OverclockType;
+import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
-import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
-import com.cleanroommc.modularui.drawable.UITexture;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
@@ -60,14 +57,33 @@ import gtnhlanth.api.recipe.LanthanidesRecipeMaps;
 @SkipGenerateDescription
 public class TST_MegaDigester extends GTCM_MultiMachineBase<TST_MegaDigester> {
 
+    // #tr name
+    // # Mega Digester
+    // #zh_CN 巨型煮解池
+    public static final String MACHINE_ID = "MegaDigester";
+
+    public static final class Settings extends MachineSettings {
+
+        public Settings(ConfigReader reader) {
+            super(reader, MACHINE_ID);
+        }
+
+        public final int parallel = parallel(2147483640, Integer.MAX_VALUE);
+        public final boolean perfectOverclock = perfectOverclock(true);
+    }
+
+    private static Settings settings() {
+        return TstConfig.machine(Settings.class);
+    }
+
     // region Class Constructor
-    public TST_MegaDigester(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public TST_MegaDigester(int id) {
+        super(id, settings().text);
         registerTooltipCredits(ID.LONEI);
     }
 
     public TST_MegaDigester(String aName) {
-        super(aName);
+        super(aName, settings().text);
     }
 
     @Override
@@ -184,21 +200,6 @@ public class TST_MegaDigester extends GTCM_MultiMachineBase<TST_MegaDigester> {
         return LanthanidesRecipeMaps.digesterRecipes;
     }
 
-    @Override
-    public UITexture[] getMachineModeIcons() {
-        return new UITexture[0];
-    }
-
-    @Override
-    public int getMaxParallelRecipes() {
-        return Parallel_MegaDigester;
-    }
-
-    @Override
-    protected boolean isEnablePerfectOverclock() {
-        return EnablePerfectOverclock_MegaDigester;
-    }
-
     // Initial speed is 100%, and each coil tier adds another 100%.
     @Override
     protected float getSpeedBonus() {
@@ -207,17 +208,7 @@ public class TST_MegaDigester extends GTCM_MultiMachineBase<TST_MegaDigester> {
 
     @Override
     protected ProcessingLogic createProcessingLogic() {
-        return new GTCM_ProcessingLogic() {
-
-            @Nonnull
-            @Override
-            public CheckRecipeResult process() {
-                setEuModifier(getEuModifier());
-                setSpeedBonus(getSpeedBonus());
-                setOverclockType(
-                    isEnablePerfectOverclock() ? OverclockType.PerfectOverclock : OverclockType.NormalOverclock);
-                return super.process();
-            }
+        return new MachineProcessingLogic() {
 
             @Nonnull
             @Override
@@ -257,32 +248,29 @@ public class TST_MegaDigester extends GTCM_MultiMachineBase<TST_MegaDigester> {
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        final TSTMultiblockTooltipBuilder tt = new TSTMultiblockTooltipBuilder();
-        // spotless:off
-        // #tr tst.machine.MegaDigester.tooltip.machine_type
-        // # Digester
-        // #zh_CN 煮解池
-        tt.addMachineType(TSTUtils.tr("tst.machine.MegaDigester.tooltip.machine_type"))
-            // #tr tst.machine.MegaDigester.tooltip.controller
+        var cfg = settings();
+        return cfg.tooltip()
+            // spotless:off
+            // #tr
+            // # Digester
+            // #zh_CN 煮解池
+            .addMachineType()
+            // #tr
             // # Controller block for the Mega Digester
             // #zh_CN 巨型煮解池的控制方块
-            .addInfo(TSTUtils.tr("tst.machine.MegaDigester.tooltip.controller"))
-            // #tr tst.machine.MegaDigester.tooltip.flavor
+            .addControllerInfo()
+            // #tr
             // # §6All things dissolve, all slurries boil.§7
             // #zh_CN §6万物溶解，群浆沸腾§7
-            .addInfo(TSTUtils.tr("tst.machine.MegaDigester.tooltip.flavor"))
-            // #tr tst.machine.MegaDigester.tooltip.info.02
-            // # Performs {\LIGHT_PURPLE}Perfect Overclocking{\GRAY}.
-            // #zh_CN 执行§d无损超频§7.
-            .addInfo(TSTUtils.tr("tst.machine.MegaDigester.tooltip.info.02"))
-            // #tr tst.machine.MegaDigester.tooltip.info.03
+            .addInfo(1)
+            // #tr
             // # Initial speed is {\AQUA}100%{\GRAY}, each coil tier adds {\AQUA}100%{\GRAY} speed.
             // #zh_CN 初始速度为§b100%§7，每提升一级线圈等级增加§b100%§7速度.
-            .addInfo(TSTUtils.tr("tst.machine.MegaDigester.tooltip.info.03"))
-            // #tr tst.machine.MegaDigester.tooltip.info.04
-            // # Has near-infinite parallel!
-            // #zh_CN 拥有近乎无限的并行！
-            .addInfo(TSTUtils.tr("tst.machine.MegaDigester.tooltip.info.04"))
+            .addInfo(3)
+            // #tr
+            // # Max parallel: %s
+            // #zh_CN 最大并行: %s
+            .addInfo(4, cfg.parallel)
             .beginStructureBlock(13, 6, 13, true)
             .addController(textFrontBottom)
             .addCasing("300-370", Casings.RobustTungstenSteelMachineCasing.getLocalizedName(), false)
@@ -293,19 +281,18 @@ public class TST_MegaDigester extends GTCM_MultiMachineBase<TST_MegaDigester> {
             .addCasing("28", Casings.SuperAirFilterVentCasing.getLocalizedName(), false)
             .addCasing("28", Casings.IncoloyDSFluidContainmentBlock.getLocalizedName(), false)
             .addCasing("23", Casings.ReinforcedPlasmaTurbineCasing.getLocalizedName(), false)
-            // #tr tst.machine.MegaDigester.tooltip.structure.any_casing
+            // #tr
             // # Any Robust Tungstensteel Casing
             // #zh_CN 任意钨钢机械方块
-            .addEnergyHatch("0+", TSTUtils.tr("tst.machine.MegaDigester.tooltip.structure.any_casing"), 1)
-            .addMaintenanceHatch("0+", TSTUtils.tr("tst.machine.MegaDigester.tooltip.structure.any_casing"), 1)
-            .addMufflerHatch("0+", TSTUtils.tr("tst.machine.MegaDigester.tooltip.structure.any_casing"), 1)
-            .addInputAny("0+", TSTUtils.tr("tst.machine.MegaDigester.tooltip.structure.any_casing"), 1)
-            .addOutputAny("0+", TSTUtils.tr("tst.machine.MegaDigester.tooltip.structure.any_casing"), 1)
+            .addEnergyHatch("0+", cfg.text.structure(1), 1)
+            .addMaintenanceHatch("0+", cfg.text.structure(1), 1)
+            .addMufflerHatch("0+", cfg.text.structure(1), 1)
+            .addInputAny("0+", cfg.text.structure(1), 1)
+            .addOutputAny("0+", cfg.text.structure(1), 1)
             .addStructureInfo("")
             .addSubChannel(GTStructureChannels.HEATING_COIL)
             .toolTipFinisher();
         // spotless:on
-        return tt;
     }
 
     // endregion

@@ -3,7 +3,6 @@ package com.Nxer.TwistSpaceTechnology.common.machine.singleBlock.hatch;
 import static com.gtnewhorizon.structurelib.StructureLib.DEBUG_MODE;
 import static gregtech.api.enums.Mods.NewHorizonsCoreMod;
 import static gregtech.api.enums.Mods.OpenComputers;
-import static net.minecraft.util.StatCollector.translateToLocal;
 import static net.minecraft.util.StatCollector.translateToLocalFormatted;
 import static tectech.util.CommonValues.MULTI_CHECK_AT;
 import static tectech.util.TTUtility.getUniqueIdentifier;
@@ -22,6 +21,7 @@ import net.minecraftforge.common.util.ForgeDirection;
 import org.apache.commons.lang3.reflect.FieldUtils;
 
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineText;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTTooltipCredit;
 import com.dreammaster.item.NHItemList;
@@ -49,69 +49,85 @@ import gregtech.api.metatileentity.implementations.MTEHatch;
 import gregtech.api.render.TextureFactory;
 import tectech.TecTech;
 import tectech.thing.gui.TecTechUITextures;
-import tectech.util.TTUtility;
 
 @SkipGenerateDescription
 public class GT_Hatch_RackComputationMonitor extends MTEHatch
     implements IAddGregtechLogo, IAddUIWidgets, TSTTooltipCredit {
+
+    public static final String MACHINE_ID = "RackComputationMonitor";
+    private static final MachineText TEXT = new MachineText(MACHINE_ID);
+
+    public enum RackVariant {
+
+        // #tr tst.machine.FackRackHatch.name
+        // # rack simulation hack
+        // #zh_CN 机箱模拟器
+        SIMULATOR("FackRackHatch"),
+
+        // #tr tst.machine.RealRackHatch.name
+        // # rack simulation controller hack
+        // #zh_CN 机箱控制器
+        CONTROLLER("RealRackHatch");
+
+        private final MachineText text;
+
+        RackVariant(String id) {
+            text = new MachineText(id);
+        }
+    }
 
     private static IIconContainer EM_R;
     private static IIconContainer EM_R_ACTIVE;
     public int heat = 0;
     private float overClock = 1, overVolt = 1;
 
-    private boolean isMeanHatch = false;
+    private final RackVariant variant;
     public static final Map<String, RackComponent> componentBinds = new HashMap<>();
 
     private String clientLocale = "en_US";
 
-    public GT_Hatch_RackComputationMonitor(int aID, String aName, String aNameRegional, int aTier,
-        boolean isMeanHatch) {
-        super(
-            aID,
-            aName,
-            aNameRegional,
-            aTier,
-            64,
-            // #tr tst.machine.RackComputationMonitor.tooltip.info.01
-            // # centralized controller, do not use more than one.
-            // #zh_CN 中央集成设备, 请不要放多个
-
-            // #tr tst.machine.RackComputationMonitor.tooltip.info.02
-            // # will not explode even without coolant? who knows.
-            // #zh_CN 如果没有冷却也未必会爆炸, 但是谁也不敢保证
-            new String[] { TSTSharedLocalization.MachineTooltip.Mark_TwistSpaceTechnology_TecTech,
-                translateToLocal("tst.machine.RackComputationMonitor.tooltip.info.01"),
-                EnumChatFormatting.AQUA + translateToLocal("tst.machine.RackComputationMonitor.tooltip.info.02") });
+    public GT_Hatch_RackComputationMonitor(int id, int tier, RackVariant variant) {
+        super(id, variant.text.registrationName(), variant.text.tr("name"), tier, 64, (String[]) null);
         registerTooltipCredits(ID.SHORDINGER);
-        TTUtility.setTier(aTier, this);
-        this.isMeanHatch = isMeanHatch;
-
+        this.variant = variant;
     }
 
     public GT_Hatch_RackComputationMonitor(String aName, int aTier, String[] aDescription, ITexture[][][] aTextures,
-        boolean isMeanHatch) {
+        RackVariant variant) {
         super(aName, aTier, 64, aDescription, aTextures);
-        this.isMeanHatch = isMeanHatch;
+        this.variant = variant;
+    }
+
+    @Override
+    public String[] getDescription() {
+        return new String[] { TSTSharedLocalization.MachineTooltip.tecTechMark(),
+            // #tr
+            // # centralized controller, do not use more than one.
+            // #zh_CN 中央集成设备, 请不要放多个
+            TEXT.info(1),
+            // #tr
+            // # will not explode even without coolant? who knows.
+            // #zh_CN 如果没有冷却也未必会爆炸, 但是谁也不敢保证
+            EnumChatFormatting.AQUA + TEXT.info(2) };
     }
 
     @Override
     public void saveNBTData(NBTTagCompound aNBT) {
         super.saveNBTData(aNBT);
-        if (!isMeanHatch) return;
+        if (!isMeanHatch()) return;
         aNBT.setInteger("eHeat", heat);
         aNBT.setFloat("eOverClock", overClock);
         aNBT.setFloat("eOverVolt", overVolt);
     }
 
     public boolean isMeanHatch() {
-        return isMeanHatch;
+        return variant == RackVariant.CONTROLLER;
     }
 
     @Override
     public void loadNBTData(NBTTagCompound aNBT) {
         super.loadNBTData(aNBT);
-        if (!isMeanHatch) return;
+        if (!isMeanHatch()) return;
         heat = aNBT.getInteger("eHeat");
         overClock = aNBT.getFloat("eOverClock");
         overVolt = aNBT.getFloat("eOverVolt");
@@ -138,7 +154,7 @@ public class GT_Hatch_RackComputationMonitor extends MTEHatch
 
     @Override
     public MetaTileEntity newMetaEntity(IGregTechTileEntity aTileEntity) {
-        return new GT_Hatch_RackComputationMonitor(mName, mTier, mDescriptionArray, mTextures, isMeanHatch);
+        return new GT_Hatch_RackComputationMonitor(mName, mTier, mDescriptionArray, mTextures, variant);
     }
 
     @Override
@@ -148,18 +164,18 @@ public class GT_Hatch_RackComputationMonitor extends MTEHatch
 
     @Override
     public boolean isAccessAllowed(EntityPlayer aPlayer) {
-        return isMeanHatch;
+        return isMeanHatch();
     }
 
     @Override
     public boolean isValidSlot(int aIndex) {
-        return isMeanHatch;
+        return isMeanHatch();
     }
 
     @Override
     public boolean allowPullStack(IGregTechTileEntity aBaseMetaTileEntity, int aIndex, ForgeDirection side,
         ItemStack aStack) {
-        if (!isMeanHatch || aBaseMetaTileEntity.isActive() || heat > 500) {
+        if (!isMeanHatch() || aBaseMetaTileEntity.isActive() || heat > 500) {
             return false;
         }
         return side == aBaseMetaTileEntity.getFrontFacing();
@@ -168,7 +184,7 @@ public class GT_Hatch_RackComputationMonitor extends MTEHatch
     @Override
     public boolean allowPutStack(IGregTechTileEntity aBaseMetaTileEntity, int aIndex, ForgeDirection side,
         ItemStack aStack) {
-        if (!isMeanHatch || aBaseMetaTileEntity.isActive() || heat > 500) {
+        if (!isMeanHatch() || aBaseMetaTileEntity.isActive() || heat > 500) {
             return false;
         }
         return side == aBaseMetaTileEntity.getFrontFacing();
@@ -179,7 +195,7 @@ public class GT_Hatch_RackComputationMonitor extends MTEHatch
         if (aBaseMetaTileEntity.isClientSide()) {
             return true;
         }
-        if (!isMeanHatch) return true;
+        if (!isMeanHatch()) return true;
         try {
             EntityPlayerMP player = (EntityPlayerMP) aPlayer;
             clientLocale = (String) FieldUtils.readField(player, "translator", true);
@@ -196,7 +212,7 @@ public class GT_Hatch_RackComputationMonitor extends MTEHatch
     }
 
     private int getComputationPower(float overclock, float overvolt, boolean tickingComponents) {
-        if (!isMeanHatch) return 0;
+        if (!isMeanHatch()) return 0;
         float computation = 0, heat = 0;
         for (int i = 0; i < mInventory.length; i++) {
             if (mInventory[i] == null) {
@@ -243,12 +259,12 @@ public class GT_Hatch_RackComputationMonitor extends MTEHatch
 
     @Override
     public int getInventoryStackLimit() {
-        if (!isMeanHatch) return 0;
+        if (!isMeanHatch()) return 0;
         return 64;
     }
 
     public int tickComponents(float oc, float ov) {
-        if (!isMeanHatch) return 0;
+        if (!isMeanHatch()) return 0;
         if (oc > 1000 + TecTech.RANDOM.nextFloat() || ov > 1000 + TecTech.RANDOM.nextFloat()) {
             getBaseMetaTileEntity().setToFire();
         }
@@ -260,7 +276,7 @@ public class GT_Hatch_RackComputationMonitor extends MTEHatch
     @Override
     public void onPostTick(IGregTechTileEntity aBaseMetaTileEntity, long aTick) {
         if (aBaseMetaTileEntity.isServerSide()) {
-            if (!isMeanHatch) return;
+            if (!isMeanHatch()) return;
             if (aTick % 20 == MULTI_CHECK_AT) {
                 if (heat > 0) {
                     heat -= 1;
@@ -299,7 +315,7 @@ public class GT_Hatch_RackComputationMonitor extends MTEHatch
 
     @Override
     public int getSizeInventory() { // HACK TO NOT DROP CONTENTS!!!
-        if (!isMeanHatch) return 0;
+        if (!isMeanHatch()) return 0;
         return heat > 500 || getBaseMetaTileEntity().isActive() ? 0 : mInventory.length;
     }
 
@@ -310,7 +326,7 @@ public class GT_Hatch_RackComputationMonitor extends MTEHatch
 
     @Override
     public String[] getInfoData() {
-        if (!isMeanHatch) return new String[] { translateToLocal("tst.machine.FackRackHatch.name") };
+        if (!isMeanHatch()) return new String[] { variant.text.tr("name") };
         return new String[] {
             translateToLocalFormatted("tt.keyphrase.Base_computation", clientLocale) + ": "
                 + EnumChatFormatting.AQUA
@@ -342,7 +358,7 @@ public class GT_Hatch_RackComputationMonitor extends MTEHatch
 
     @Override
     public void addUIWidgets(ModularWindow.Builder builder, UIBuildContext buildContext) {
-        if (!isMeanHatch) return;
+        if (!isMeanHatch()) return;
         builder.setSize(206, 270);
         builder.bindPlayerInventory(buildContext.getPlayer(), new Pos2d(8, 181), getGUITextureSet().getItemSlot());
         for (int x = 0; x < 8; x++) {

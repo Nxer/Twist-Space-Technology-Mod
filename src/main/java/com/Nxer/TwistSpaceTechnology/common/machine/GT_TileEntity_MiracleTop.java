@@ -34,32 +34,7 @@ import static com.Nxer.TwistSpaceTechnology.common.machine.miracletop.MiracleTop
 import static com.Nxer.TwistSpaceTechnology.common.machine.miracletop.MiracleTopSecondFormLiteral.IRIS;
 import static com.Nxer.TwistSpaceTechnology.common.machine.miracletop.MiracleTopSecondFormLiteral.SINGULARITY;
 import static com.Nxer.TwistSpaceTechnology.common.machine.miracletop.MiracleTopSecondFormLiteral.SKELETON;
-import static com.Nxer.TwistSpaceTechnology.config.Config.BarrierMembrane_RenderDefault_MiracleTop;
-import static com.Nxer.TwistSpaceTechnology.config.Config.BarrierOpacity_RenderDefault_MiracleTop;
-import static com.Nxer.TwistSpaceTechnology.config.Config.BarrierScale_RenderDefault_MiracleTop;
-import static com.Nxer.TwistSpaceTechnology.config.Config.BarrierSpeed_RenderDefault_MiracleTop;
-import static com.Nxer.TwistSpaceTechnology.config.Config.Parallel_PerRing_MiracleTop;
-import static com.Nxer.TwistSpaceTechnology.config.Config.RingSpeed_RenderDefault_MiracleTop;
-import static com.Nxer.TwistSpaceTechnology.config.Config.RingsAlternateDirection_RenderDefault_MiracleTop;
-import static com.Nxer.TwistSpaceTechnology.config.Config.RingsAmount_EnablePerfectOverclock_MiracleTop;
-import static com.Nxer.TwistSpaceTechnology.config.Config.SailsTurningAzimuth_RenderDefault_MiracleTop;
-import static com.Nxer.TwistSpaceTechnology.config.Config.SailsTurningSpeed_RenderDefault_MiracleTop;
-import static com.Nxer.TwistSpaceTechnology.config.Config.SailsTurningTilt_RenderDefault_MiracleTop;
-import static com.Nxer.TwistSpaceTechnology.config.Config.SailsTurning_RenderDefault_MiracleTop;
-import static com.Nxer.TwistSpaceTechnology.config.Config.SailsTwistLeastWait_RenderDefault_MiracleTop;
-import static com.Nxer.TwistSpaceTechnology.config.Config.SailsTwistLongestWait_RenderDefault_MiracleTop;
-import static com.Nxer.TwistSpaceTechnology.config.Config.SailsTwistRandomWait_RenderDefault_MiracleTop;
-import static com.Nxer.TwistSpaceTechnology.config.Config.SailsTwistWait_RenderDefault_MiracleTop;
-import static com.Nxer.TwistSpaceTechnology.config.Config.SailsTwistingSpeed_RenderDefault_MiracleTop;
-import static com.Nxer.TwistSpaceTechnology.config.Config.SailsTwisting_RenderDefault_MiracleTop;
-import static com.Nxer.TwistSpaceTechnology.config.Config.SpeedUpMultiplier_PerRing_MiracleTop;
-import static com.Nxer.TwistSpaceTechnology.config.Config.SphereFieldMembrane_RenderDefault_MiracleTop;
-import static com.Nxer.TwistSpaceTechnology.config.Config.SphereFieldOpacity_RenderDefault_MiracleTop;
-import static com.Nxer.TwistSpaceTechnology.config.Config.SphereFieldScale_RenderDefault_MiracleTop;
-import static com.Nxer.TwistSpaceTechnology.config.Config.SphereFieldSpeed_RenderDefault_MiracleTop;
-import static com.Nxer.TwistSpaceTechnology.config.Config.SphereRadius_RenderDefault_MiracleTop;
-import static com.Nxer.TwistSpaceTechnology.config.Config.StructureAnimation_RenderDefault_MiracleTop;
-import static com.Nxer.TwistSpaceTechnology.config.Config.TickPerProgressing_WirelessMode_MiracleTop;
+import static com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization.Structure.textSpace;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.isAir;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.transpose;
@@ -75,6 +50,7 @@ import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_DTPF_OFF_GLOW;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_DTPF_ON;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FUSION1_GLOW;
 import static gregtech.api.enums.Textures.BlockIcons.casingTexturePages;
+import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.encode;
 import static tectech.thing.casing.TTCasingsContainer.sBlockCasingsTT;
 
 import java.util.Arrays;
@@ -92,7 +68,6 @@ import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.ChatComponentText;
 import net.minecraft.util.ChunkCoordinates;
 import net.minecraft.util.EnumChatFormatting;
-import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldServer;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -108,14 +83,15 @@ import com.Nxer.TwistSpaceTechnology.common.machine.miracletop.MiracleTopRingGeo
 import com.Nxer.TwistSpaceTechnology.common.machine.miracletop.MiracleTopSailMotion;
 import com.Nxer.TwistSpaceTechnology.common.machine.miracletop.MiracleTopTooltipNumbers;
 import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.WirelessEnergyMultiMachineBase;
-import com.Nxer.TwistSpaceTechnology.common.machine.multiMachineClasses.processingLogics.GTCM_ProcessingLogic;
-import com.Nxer.TwistSpaceTechnology.common.misc.OverclockType;
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.GTCMRecipe;
 import com.Nxer.TwistSpaceTechnology.common.recipeMap.metadata.CompletionUpgradeRequiredKey;
 import com.Nxer.TwistSpaceTechnology.common.tile.TileMiracleTopRender;
+import com.Nxer.TwistSpaceTechnology.config.ConfigReader;
+import com.Nxer.TwistSpaceTechnology.config.TstConfig;
+import com.Nxer.TwistSpaceTechnology.config.machine.MachineSettings;
 import com.Nxer.TwistSpaceTechnology.util.TSTUtils;
 import com.Nxer.TwistSpaceTechnology.util.text.ID;
-import com.Nxer.TwistSpaceTechnology.util.text.TSTMultiblockTooltipBuilder;
+import com.Nxer.TwistSpaceTechnology.util.text.MachineMessage;
 import com.Nxer.TwistSpaceTechnology.util.text.TSTSharedLocalization;
 import com.cleanroommc.modularui.drawable.UITexture;
 import com.gtnewhorizon.structurelib.alignment.enumerable.ExtendedFacing;
@@ -160,14 +136,315 @@ import tectech.thing.block.BlockQuantumGlass;
 @SkipGenerateDescription
 public class GT_TileEntity_MiracleTop extends WirelessEnergyMultiMachineBase<GT_TileEntity_MiracleTop> {
 
+    // #tr name
+    // # Miracle Top
+    // #zh_CN 奇迹顶点
+    public static final String MACHINE_ID = "MiracleTop";
+
+    public static final class Settings extends MachineSettings {
+
+        public Settings(ConfigReader reader) {
+            super(reader, MACHINE_ID);
+        }
+
+        public final int parallelPerRing = parallelPerRing(128, 65536);
+        public final int speedPerRing = integer("speedPerRing", 4, 1, 64, "Speed multiplier per ring | 每环速度倍率");
+        public final int perfectOverclockRings = integer(
+            "perfectOverclockRings",
+            8,
+            1,
+            16,
+            "Rings required for perfect overclock | 无损超频所需环数");
+
+        public final int wirelessBatchTicks = ticks(
+            "wirelessBatchTicks",
+            64,
+            1,
+            72000,
+            "Wireless batch duration | 无线模式每批耗时");
+        public final List<String> completionUpgradeRequiredOutputs = stringList(
+            "completionUpgradeRequiredOutputs",
+            new String[] { "dreamcraft:PlanckCircuit", "gregtech:gt.metaitem.03:32279" },
+            "First outputs requiring the Completion Upgrade (generated recipes only) | 需完备化升级的首个产物 (仅自动生成的配方)\nFormat | 格式: modid:name[:meta]");
+
+        {
+            section("Animation defaults | 动态结构默认设置");
+        }
+
+        public final boolean structureAnimation = bool(
+            "structureAnimation",
+            true,
+            "Enable dynamic structures by default | 默认开启动态结构动画");
+
+        {
+            section("First shape: rings | 第一形态: 叠层环");
+        }
+
+        public final float ringSpeed = floating("ringSpeed", 1F, 0F, 30F, "Ring speed (degrees/tick) | 环转速 (度/tick)");
+        public final boolean ringsAlternateDirection = bool(
+            "ringsAlternateDirection",
+            true,
+            "Alternate ring directions | 相邻环反向旋转");
+        public final float barrierSpeed = floating(
+            "barrierSpeed",
+            0.5F,
+            0F,
+            30F,
+            "Barrier speed (degrees/tick) | 屏障转速 (度/tick)");
+        public final int barrierOpacity = integer("barrierOpacity", 100, 0, 100, "Barrier opacity (%) | 屏障不透明度 (%)");
+        public final int barrierScale = integer("barrierScale", 100, 25, 400, "Barrier pattern scale (%) | 屏障纹理缩放 (%)");
+        public final int barrierMembrane = integer(
+            "barrierMembrane",
+            20,
+            0,
+            100,
+            "Barrier film strength (%) | 屏障膜强度 (%)");
+
+        {
+            section("Second shape: sphere | 第二形态: 力场球");
+        }
+
+        public final float sphereFieldSpeed = floating(
+            "sphereFieldSpeed",
+            0.5F,
+            0F,
+            30F,
+            "Sphere speed (degrees/tick) | 力场球转速 (度/tick)");
+        public final int sphereFieldOpacity = integer(
+            "sphereFieldOpacity",
+            100,
+            0,
+            100,
+            "Sphere opacity (%) | 力场球不透明度 (%)");
+        public final int sphereFieldScale = integer(
+            "sphereFieldScale",
+            100,
+            25,
+            400,
+            "Sphere pattern scale (%) | 力场球纹理缩放 (%)");
+        public final int sphereFieldMembrane = integer(
+            "sphereFieldMembrane",
+            20,
+            0,
+            100,
+            "Sphere film strength (%) | 力场球膜强度 (%)");
+        public final float sphereRadius = floating(
+            "sphereRadius",
+            3.5F,
+            0.5F,
+            15F,
+            "Sphere radius (blocks) | 力场球半径 (方块)");
+
+        {
+            section("Second shape: gravity sails | 第二形态: 引力帆");
+        }
+
+        public final boolean sailsTurning = bool("sailsTurning", true, "Rotate the sails | 引力帆整体旋转");
+        public final float sailsTurningSpeed = floating(
+            "sailsTurningSpeed",
+            0.2F,
+            0F,
+            10F,
+            "Rotation speed (degrees/tick) | 整体转速 (度/tick)");
+        public final float sailsTurningTilt = floating(
+            "sailsTurningTilt",
+            0F,
+            0F,
+            180F,
+            "Axis tilt from vertical (degrees) | 转轴倾角 (度)");
+        public final float sailsTurningAzimuth = floating(
+            "sailsTurningAzimuth",
+            0F,
+            0F,
+            360F,
+            "Axis azimuth (degrees, 0 south, 90 west) | 转轴方位角 (度, 0 南, 90 西)");
+        public final boolean sailsTwisting = bool("sailsTwisting", true, "Enable twisting | 开启扭转");
+        public final float sailsTwistingSpeed = floating(
+            "sailsTwistingSpeed",
+            2F,
+            0.1F,
+            30F,
+            "Twist speed (degrees/tick) | 扭转速度 (度/tick)");
+        public final boolean sailsTwistRandomWait = bool(
+            "sailsTwistRandomWait",
+            true,
+            "Randomize twist intervals | 随机扭转间隔");
+        public final int sailsTwistWait = ticks("sailsTwistWait", 200, 0, 72000, "Fixed twist interval | 固定扭转间隔");
+        public final int sailsTwistLeastWait = ticks(
+            "sailsTwistLeastWait",
+            100,
+            0,
+            72000,
+            "Minimum twist interval | 最短扭转间隔");
+        public final int sailsTwistLongestWait = ticks(
+            "sailsTwistLongestWait",
+            400,
+            0,
+            72000,
+            "Maximum twist interval | 最长扭转间隔");
+    }
+
+    public enum Message implements MachineMessage {
+
+        // #tr
+        // # Speed up multiplier
+        // #zh_CN 速度倍率
+        SPEED_MULTIPLIER,
+
+        // IKey.lang formats GUI labels even without arguments. Escape literal percent signs as %%.
+        // #tr
+        // # Dynamic Structure Settings
+        // #zh_CN 动态结构设置
+        GUI_SETTINGS,
+
+        // #tr
+        // # Dynamic structure animation
+        // #zh_CN 动态结构动画
+        GUI_MASTER,
+
+        // #tr
+        // # Rotation direction
+        // #zh_CN 旋转方向模式
+        GUI_DIRECTION,
+
+        // #tr
+        // # Alternating
+        // #zh_CN 偶数环逆向
+        GUI_DIRECTION_ALTERNATE,
+
+        // #tr
+        // # Synchronized
+        // #zh_CN 全部同向
+        GUI_DIRECTION_SYNC,
+
+        // #tr
+        // # Odd ring speed (deg/t)
+        // #zh_CN 奇数环转速 (度/tick)
+        GUI_ODD_SPEED,
+
+        // #tr
+        // # Even ring speed (deg/t)
+        // #zh_CN 偶数环转速 (度/tick)
+        GUI_EVEN_SPEED,
+
+        // #tr
+        // # Force field speed (deg/t)
+        // #zh_CN 力场转速 (度/tick)
+        GUI_BARRIER_SPEED,
+
+        // #tr
+        // # Force field opacity (%%)
+        // #zh_CN 力场透明度 (%%)
+        GUI_BARRIER_OPACITY,
+
+        // #tr
+        // # Force field pattern size (%%)
+        // #zh_CN 力场网格大小 (%%)
+        GUI_BARRIER_SCALE,
+
+        // #tr
+        // # Force field membrane (%%)
+        // #zh_CN 力场薄膜浓度 (%%)
+        GUI_BARRIER_MEMBRANE,
+
+        // #tr
+        // # Sphere speed (deg/t)
+        // #zh_CN 力场球转速 (度/tick)
+        GUI_SPHERE_SPEED,
+
+        // #tr
+        // # Sphere opacity (%%)
+        // #zh_CN 力场球透明度 (%%)
+        GUI_SPHERE_OPACITY,
+
+        // #tr
+        // # Sphere pattern size (%%)
+        // #zh_CN 力场球网格大小 (%%)
+        GUI_SPHERE_SCALE,
+
+        // #tr
+        // # Sphere membrane (%%)
+        // #zh_CN 力场球薄膜浓度 (%%)
+        GUI_SPHERE_MEMBRANE,
+
+        // #tr
+        // # Sphere radius (blocks)
+        // #zh_CN 力场球半径 (格)
+        GUI_SPHERE_RADIUS,
+
+        // #tr
+        // # Whole turn
+        // #zh_CN 整体旋转
+        GUI_TURNING,
+
+        // #tr
+        // # Turn speed (deg/t)
+        // #zh_CN 整体转速 (度/tick)
+        GUI_TURNING_SPEED,
+
+        // #tr
+        // # Axis tilt (deg)
+        // #zh_CN 轴倾角 (度)
+        GUI_AXIS_TILT,
+
+        // #tr
+        // # Axis azimuth (deg)
+        // #zh_CN 轴方位角 (度)
+        GUI_AXIS_AZIMUTH,
+
+        // #tr
+        // # Twisting
+        // #zh_CN 魔方扭动
+        GUI_TWISTING,
+
+        // #tr
+        // # Twist speed (deg/t)
+        // #zh_CN 扭动速度 (度/tick)
+        GUI_TWISTING_SPEED,
+
+        // #tr
+        // # Twist interval
+        // #zh_CN 间隔模式
+        GUI_TWIST_INTERVAL,
+
+        // #tr
+        // # Fixed
+        // #zh_CN 固定值
+        GUI_TWIST_INTERVAL_FIXED,
+
+        // #tr
+        // # Random range
+        // #zh_CN 随机区间
+        GUI_TWIST_INTERVAL_RANDOM,
+
+        // #tr
+        // # Fixed interval (t)
+        // #zh_CN 固定间隔 (tick)
+        GUI_TWIST_WAIT,
+
+        // #tr
+        // # Shortest interval (t)
+        // #zh_CN 最小间隔 (tick)
+        GUI_TWIST_LEAST_WAIT,
+
+        // #tr
+        // # Longest interval (t)
+        // #zh_CN 最大间隔 (tick)
+        GUI_TWIST_LONGEST_WAIT
+    }
+
+    private static Settings settings() {
+        return TstConfig.machine(Settings.class);
+    }
+
     // region Class Constructor
-    public GT_TileEntity_MiracleTop(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public GT_TileEntity_MiracleTop(int id) {
+        super(id, settings().text);
         registerTooltipCredits(ID.NXER);
     }
 
     public GT_TileEntity_MiracleTop(String aName) {
-        super(aName);
+        super(aName, settings().text);
     }
 
     @Override
@@ -195,7 +472,7 @@ public class GT_TileEntity_MiracleTop extends WirelessEnergyMultiMachineBase<GT_
 
     /**
      * Bounds of the settings of the first shape, for the settings to clamp what is entered by. The entries of
-     * {@code Config} that give the defaults keep the same bounds, written out there.
+     * {@code Settings} that give the defaults keep the same bounds, written out there.
      */
     public static final double MIN_RING_SPEED = 0.0;
     public static final double MAX_RING_SPEED = 30.0;
@@ -682,9 +959,10 @@ public class GT_TileEntity_MiracleTop extends WirelessEnergyMultiMachineBase<GT_
     }
 
     private void applyRingParameters() {
-        enablePerfectOverclock = amountRings >= RingsAmount_EnablePerfectOverclock_MiracleTop;
-        speedBonus = 1.0F / (amountRings * SpeedUpMultiplier_PerRing_MiracleTop);
-        maxParallel = amountRings * Parallel_PerRing_MiracleTop;
+        var cfg = settings();
+        enablePerfectOverclock = amountRings >= cfg.perfectOverclockRings;
+        speedBonus = 1.0F / (amountRings * cfg.speedPerRing);
+        maxParallel = amountRings * cfg.parallelPerRing;
     }
 
     /**
@@ -779,10 +1057,10 @@ public class GT_TileEntity_MiracleTop extends WirelessEnergyMultiMachineBase<GT_
         aPlayer.inventory.markDirty();
         // The shape changed under the controller: have it looked at within the next few ticks.
         mUpdated = true;
-        // #tr tst.machine.MiracleTop.second_form.upgraded
+        // #tr message.second_form.upgraded
         // # The controller now takes its second shape. Take the rings down and build the Gravity Sails.
         // #zh_CN 主机已切换为第二形态. 请拆下叠层环，搭建引力帆.
-        aPlayer.addChatMessage(new ChatComponentText(TSTUtils.tr("tst.machine.MiracleTop.second_form.upgraded")));
+        aPlayer.addChatMessage(new ChatComponentText(settings().text.tr("message.second_form.upgraded")));
     }
 
     /**
@@ -816,10 +1094,10 @@ public class GT_TileEntity_MiracleTop extends WirelessEnergyMultiMachineBase<GT_
             .hasKey(SECOND_FORM_ITEM_TAG)) {
             // Right under the item name, so that a controller which has had its chip is told from one that has not at
             // a glance.
-            // #tr tst.machine.MiracleTop.tooltip.second_form
+            // #tr tooltip.second_form
             // # Upgraded to the second shape with the Completion Upgrade Chip
             // #zh_CN 已使用完备化升级芯片升级至第二形态
-            tooltip.add(1, EnumChatFormatting.AQUA + TSTUtils.tr("tst.machine.MiracleTop.tooltip.second_form"));
+            tooltip.add(1, EnumChatFormatting.AQUA + settings().text.tr("tooltip.second_form"));
         }
     }
     // endregion
@@ -827,7 +1105,7 @@ public class GT_TileEntity_MiracleTop extends WirelessEnergyMultiMachineBase<GT_
     // region Dynamic Ring Rendering Lifecycle
     private boolean renderActive = false;
     // The settings of the first shape, as the config gives them until the player sets the machine's own.
-    private boolean rendererDisabled = !StructureAnimation_RenderDefault_MiracleTop;
+    private boolean rendererDisabled = !settings().structureAnimation;
     private int renderedRings = 0;
     /**
      * Facing the carrier and the rings were virtualised under. Putting them back has to use it, not whatever the
@@ -841,18 +1119,18 @@ public class GT_TileEntity_MiracleTop extends WirelessEnergyMultiMachineBase<GT_
      * new facing.
      */
     private boolean structureChecked = false;
-    private float oddRingSpeed = (float) RingSpeed_RenderDefault_MiracleTop;
-    private float evenRingSpeed = (float) RingSpeed_RenderDefault_MiracleTop;
-    private boolean alternateDirection = RingsAlternateDirection_RenderDefault_MiracleTop;
-    private float barrierSpeed = (float) BarrierSpeed_RenderDefault_MiracleTop;
-    private float barrierOpacity = BarrierOpacity_RenderDefault_MiracleTop / 100F;
-    private float barrierScale = BarrierScale_RenderDefault_MiracleTop / 100F;
-    private float barrierMembrane = BarrierMembrane_RenderDefault_MiracleTop / 100F;
+    private float oddRingSpeed = settings().ringSpeed;
+    private float evenRingSpeed = settings().ringSpeed;
+    private boolean alternateDirection = settings().ringsAlternateDirection;
+    private float barrierSpeed = settings().barrierSpeed;
+    private float barrierOpacity = settings().barrierOpacity / 100F;
+    private float barrierScale = settings().barrierScale / 100F;
+    private float barrierMembrane = settings().barrierMembrane / 100F;
 
     // region Second shape: parameters
     /**
      * Bounds of the settings of the second shape, for the settings to clamp what is entered by. The entries of
-     * {@code Config} that give the defaults keep the same bounds, written out there.
+     * {@code Settings} that give the defaults keep the same bounds, written out there.
      */
     public static final double MIN_SAILS_TURNING_SPEED = 0.0, MAX_SAILS_TURNING_SPEED = 10.0;
     public static final double MIN_AXIS_TILT = 0.0, MAX_AXIS_TILT = 180.0;
@@ -871,23 +1149,23 @@ public class GT_TileEntity_MiracleTop extends WirelessEnergyMultiMachineBase<GT_
     public static final ExtendedFacing SECOND_FORM_FACING = ExtendedFacing.DEFAULT;
 
     // The force field sphere round the core. Speeds in degrees per tick; opacity, pattern size and film in shares.
-    private float sphereFieldSpeed = (float) SphereFieldSpeed_RenderDefault_MiracleTop;
-    private float sphereFieldOpacity = SphereFieldOpacity_RenderDefault_MiracleTop / 100F;
-    private float sphereFieldScale = SphereFieldScale_RenderDefault_MiracleTop / 100F;
-    private float sphereFieldMembrane = SphereFieldMembrane_RenderDefault_MiracleTop / 100F;
-    private float sphereRadius = (float) SphereRadius_RenderDefault_MiracleTop;
+    private float sphereFieldSpeed = settings().sphereFieldSpeed;
+    private float sphereFieldOpacity = settings().sphereFieldOpacity / 100F;
+    private float sphereFieldScale = settings().sphereFieldScale / 100F;
+    private float sphereFieldMembrane = settings().sphereFieldMembrane / 100F;
+    private float sphereRadius = settings().sphereRadius;
     // The turn of the whole about one axis through the middle of the bubble.
-    private boolean sailsTurning = SailsTurning_RenderDefault_MiracleTop;
-    private float sailsTurningSpeed = (float) SailsTurningSpeed_RenderDefault_MiracleTop;
-    private float sailsTurningTilt = (float) SailsTurningTilt_RenderDefault_MiracleTop;
-    private float sailsTurningAzimuth = (float) SailsTurningAzimuth_RenderDefault_MiracleTop;
+    private boolean sailsTurning = settings().sailsTurning;
+    private float sailsTurningSpeed = settings().sailsTurningSpeed;
+    private float sailsTurningTilt = settings().sailsTurningTilt;
+    private float sailsTurningAzimuth = settings().sailsTurningAzimuth;
     // The twists of the halves of the cube. Waits in ticks.
-    private boolean sailsTwisting = SailsTwisting_RenderDefault_MiracleTop;
-    private float sailsTwistingSpeed = (float) SailsTwistingSpeed_RenderDefault_MiracleTop;
-    private boolean twistRandomWait = SailsTwistRandomWait_RenderDefault_MiracleTop;
-    private int twistWait = SailsTwistWait_RenderDefault_MiracleTop;
-    private int twistLeastWait = SailsTwistLeastWait_RenderDefault_MiracleTop;
-    private int twistLongestWait = SailsTwistLongestWait_RenderDefault_MiracleTop;
+    private boolean sailsTwisting = settings().sailsTwisting;
+    private float sailsTwistingSpeed = settings().sailsTwistingSpeed;
+    private boolean twistRandomWait = settings().sailsTwistRandomWait;
+    private int twistWait = settings().sailsTwistWait;
+    private int twistLeastWait = settings().sailsTwistLeastWait;
+    private int twistLongestWait = settings().sailsTwistLongestWait;
     /**
      * World tick the sequence of twists runs from: the one the machine was virtualised at, or the one its twists were
      * last set at. Every client works the sequence out from this tick and the settings, so all of them see the same
@@ -1618,26 +1896,34 @@ public class GT_TileEntity_MiracleTop extends WirelessEnergyMultiMachineBase<GT_
         ItemStack aTool) {
         if (rendererDisabled) {
             rendererDisabled = false;
-            // #tr tst.machine.MiracleTop.animation.enabled
+            // #tr message.animation.enabled
             // # Dynamic structure animation enabled.
             // #zh_CN 动态结构动画已开启.
-            aPlayer.addChatMessage(new ChatComponentText(TSTUtils.tr("tst.machine.MiracleTop.animation.enabled")));
+            aPlayer.addChatMessage(new ChatComponentText(settings().text.tr("message.animation.enabled")));
         } else {
             rendererDisabled = true;
             if (renderActive) {
                 destroyRenderer();
             }
-            // #tr tst.machine.MiracleTop.animation.disabled
+            // #tr message.animation.disabled
             // # Dynamic structure animation disabled.
             // #zh_CN 动态结构动画已关闭.
-            aPlayer.addChatMessage(new ChatComponentText(TSTUtils.tr("tst.machine.MiracleTop.animation.disabled")));
+            aPlayer.addChatMessage(new ChatComponentText(settings().text.tr("message.animation.disabled")));
         }
     }
     // endregion
 
     // region Processing Logic
-    public static final UITexture[] tMachineModeIcons = new UITexture[] {
-        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_COMPRESSING, GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_BENDING };
+    public static final UITexture[] tMachineModeIcons = {
+        // #tr mode.0
+        // # Mode: Miracle Top (Circuit Assembler)
+        // #zh_CN 电路装配模式
+        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_COMPRESSING,
+
+        // #tr mode.1
+        // # Mode: Gravitation Inversion
+        // #zh_CN 引力逆变模式
+        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_BENDING };
 
     public int amountRings = 1;
 
@@ -1662,35 +1948,10 @@ public class GT_TileEntity_MiracleTop extends WirelessEnergyMultiMachineBase<GT_
         return tMachineModeIcons;
     }
 
-    @Override
-    public String getMachineModeName() {
-        // #tr tst.machine.MiracleTop.mode.0
-        // # Mode: Miracle Top (Circuit Assembler)
-        // #zh_CN 电路装配模式
-
-        // #tr tst.machine.MiracleTop.mode.1
-        // # Mode: Gravitation Inversion
-        // #zh_CN 引力逆变模式
-        return StatCollector.translateToLocal("tst.machine.MiracleTop.mode." + machineMode);
-    }
-
-    /**
-     * The processing logic of the wireless base as it is written there, with one check more: a recipe that takes the
-     * Completion Upgrade is refused outside the second shape, and the controller says so.
-     */
+    /** Only the wireless second shape can process recipes marked for the Completion Upgrade. */
     @Override
     protected ProcessingLogic createProcessingLogic() {
-        return new GTCM_ProcessingLogic() {
-
-            @NotNull
-            @Override
-            public CheckRecipeResult process() {
-                setEuModifier(getEuModifier());
-                setSpeedBonus(getSpeedBonus());
-                setOverclockType(
-                    isEnablePerfectOverclock() ? OverclockType.PerfectOverclock : OverclockType.NormalOverclock);
-                return super.process();
-            }
+        return new MachineProcessingLogic() {
 
             @Nonnull
             @Override
@@ -1742,22 +2003,23 @@ public class GT_TileEntity_MiracleTop extends WirelessEnergyMultiMachineBase<GT_
 
     @Override
     public int getWirelessModeProcessingTime() {
-        return TickPerProgressing_WirelessMode_MiracleTop;
+        return settings().wirelessBatchTicks;
     }
 
     /** How the controller tells the player it is in wireless mode, and how long a batch takes there. */
-    // #tr tst.machine.MiracleTop.info.wireless_mode
+    // #tr info.wireless_mode
     // # Wireless mode: %s ticks per batch
     // #zh_CN 无线模式：每批 %s tick
     @Override
     public String[] getInfoData() {
-        String[] origin = super.getInfoData();
-        String[] ret = new String[origin.length + 1];
-        System.arraycopy(origin, 0, ret, 0, origin.length);
-        ret[origin.length] = wirelessMode
-            ? TSTUtils.tr("tst.machine.MiracleTop.info.wireless_mode", TickPerProgressing_WirelessMode_MiracleTop)
-            : "Speed up multiplier: " + this.amountRings * SpeedUpMultiplier_PerRing_MiracleTop;
-        return ret;
+        var cfg = settings();
+        return TSTUtils.buildInfoData(super.getInfoData(), info -> {
+            if (wirelessMode) {
+                info.add(encode(cfg.text.key("info.wireless_mode"), String.valueOf(cfg.wirelessBatchTicks)));
+            } else {
+                info.add(Message.SPEED_MULTIPLIER.scan(String.valueOf(amountRings * cfg.speedPerRing)));
+            }
+        });
     }
     // endregion
 
@@ -1803,61 +2065,51 @@ public class GT_TileEntity_MiracleTop extends WirelessEnergyMultiMachineBase<GT_
     public void loadNBTData(NBTTagCompound aNBT) {
         super.loadNBTData(aNBT);
         machineMode = aNBT.getByte("mode");
+        var cfg = settings();
         amountRings = aNBT.getInteger("amountRings");
         renderActive = aNBT.getBoolean("renderActive");
         rendererDisabled = aNBT.hasKey("rendererDisabled") ? aNBT.getBoolean("rendererDisabled")
-            : !StructureAnimation_RenderDefault_MiracleTop;
+            : !cfg.structureAnimation;
         renderedRings = aNBT.getInteger("renderedRings");
         int facing = aNBT.getInteger("renderedFacing");
         renderedFacing = renderActive && facing >= 0 && facing < ExtendedFacing.VALUES.length
             ? ExtendedFacing.VALUES[facing]
             : null;
         // A machine saved before a setting of the first shape existed starts with the one the config gives.
-        oddRingSpeed = aNBT.hasKey("oddRingSpeed") ? aNBT.getFloat("oddRingSpeed")
-            : (float) RingSpeed_RenderDefault_MiracleTop;
-        evenRingSpeed = aNBT.hasKey("evenRingSpeed") ? aNBT.getFloat("evenRingSpeed")
-            : (float) RingSpeed_RenderDefault_MiracleTop;
+        oddRingSpeed = aNBT.hasKey("oddRingSpeed") ? aNBT.getFloat("oddRingSpeed") : cfg.ringSpeed;
+        evenRingSpeed = aNBT.hasKey("evenRingSpeed") ? aNBT.getFloat("evenRingSpeed") : cfg.ringSpeed;
         alternateDirection = aNBT.hasKey("alternateDirection") ? aNBT.getBoolean("alternateDirection")
-            : RingsAlternateDirection_RenderDefault_MiracleTop;
-        barrierSpeed = aNBT.hasKey("barrierSpeed") ? aNBT.getFloat("barrierSpeed")
-            : (float) BarrierSpeed_RenderDefault_MiracleTop;
-        barrierOpacity = aNBT.hasKey("barrierOpacity") ? aNBT.getFloat("barrierOpacity")
-            : BarrierOpacity_RenderDefault_MiracleTop / 100F;
-        barrierScale = aNBT.hasKey("barrierScale") ? aNBT.getFloat("barrierScale")
-            : BarrierScale_RenderDefault_MiracleTop / 100F;
+            : cfg.ringsAlternateDirection;
+        barrierSpeed = aNBT.hasKey("barrierSpeed") ? aNBT.getFloat("barrierSpeed") : cfg.barrierSpeed;
+        barrierOpacity = aNBT.hasKey("barrierOpacity") ? aNBT.getFloat("barrierOpacity") : cfg.barrierOpacity / 100F;
+        barrierScale = aNBT.hasKey("barrierScale") ? aNBT.getFloat("barrierScale") : cfg.barrierScale / 100F;
         barrierMembrane = aNBT.hasKey("barrierMembrane") ? aNBT.getFloat("barrierMembrane")
-            : BarrierMembrane_RenderDefault_MiracleTop / 100F;
+            : cfg.barrierMembrane / 100F;
         secondFormUnlocked = aNBT.getBoolean("secondFormUnlocked");
         // A machine saved before the second shape had settings keeps the ones it starts with.
-        sphereFieldSpeed = aNBT.hasKey("sphereFieldSpeed") ? aNBT.getFloat("sphereFieldSpeed")
-            : (float) SphereFieldSpeed_RenderDefault_MiracleTop;
+        sphereFieldSpeed = aNBT.hasKey("sphereFieldSpeed") ? aNBT.getFloat("sphereFieldSpeed") : cfg.sphereFieldSpeed;
         sphereFieldOpacity = aNBT.hasKey("sphereFieldOpacity") ? aNBT.getFloat("sphereFieldOpacity")
-            : SphereFieldOpacity_RenderDefault_MiracleTop / 100F;
+            : cfg.sphereFieldOpacity / 100F;
         sphereFieldScale = aNBT.hasKey("sphereFieldScale") ? aNBT.getFloat("sphereFieldScale")
-            : SphereFieldScale_RenderDefault_MiracleTop / 100F;
+            : cfg.sphereFieldScale / 100F;
         sphereFieldMembrane = aNBT.hasKey("sphereFieldMembrane") ? aNBT.getFloat("sphereFieldMembrane")
-            : SphereFieldMembrane_RenderDefault_MiracleTop / 100F;
-        sphereRadius = aNBT.hasKey("sphereRadius") ? aNBT.getFloat("sphereRadius")
-            : (float) SphereRadius_RenderDefault_MiracleTop;
-        sailsTurning = aNBT.hasKey("sailsTurning") ? aNBT.getBoolean("sailsTurning")
-            : SailsTurning_RenderDefault_MiracleTop;
+            : cfg.sphereFieldMembrane / 100F;
+        sphereRadius = aNBT.hasKey("sphereRadius") ? aNBT.getFloat("sphereRadius") : cfg.sphereRadius;
+        sailsTurning = aNBT.hasKey("sailsTurning") ? aNBT.getBoolean("sailsTurning") : cfg.sailsTurning;
         sailsTurningSpeed = aNBT.hasKey("sailsTurningSpeed") ? aNBT.getFloat("sailsTurningSpeed")
-            : (float) SailsTurningSpeed_RenderDefault_MiracleTop;
-        sailsTurningTilt = aNBT.hasKey("sailsTurningTilt") ? aNBT.getFloat("sailsTurningTilt")
-            : (float) SailsTurningTilt_RenderDefault_MiracleTop;
+            : cfg.sailsTurningSpeed;
+        sailsTurningTilt = aNBT.hasKey("sailsTurningTilt") ? aNBT.getFloat("sailsTurningTilt") : cfg.sailsTurningTilt;
         sailsTurningAzimuth = aNBT.hasKey("sailsTurningAzimuth") ? aNBT.getFloat("sailsTurningAzimuth")
-            : (float) SailsTurningAzimuth_RenderDefault_MiracleTop;
-        sailsTwisting = aNBT.hasKey("sailsTwisting") ? aNBT.getBoolean("sailsTwisting")
-            : SailsTwisting_RenderDefault_MiracleTop;
+            : cfg.sailsTurningAzimuth;
+        sailsTwisting = aNBT.hasKey("sailsTwisting") ? aNBT.getBoolean("sailsTwisting") : cfg.sailsTwisting;
         sailsTwistingSpeed = aNBT.hasKey("sailsTwistingSpeed") ? aNBT.getFloat("sailsTwistingSpeed")
-            : (float) SailsTwistingSpeed_RenderDefault_MiracleTop;
+            : cfg.sailsTwistingSpeed;
         twistRandomWait = aNBT.hasKey("twistRandomWait") ? aNBT.getBoolean("twistRandomWait")
-            : SailsTwistRandomWait_RenderDefault_MiracleTop;
-        twistWait = aNBT.hasKey("twistWait") ? aNBT.getInteger("twistWait") : SailsTwistWait_RenderDefault_MiracleTop;
-        twistLeastWait = aNBT.hasKey("twistLeastWait") ? aNBT.getInteger("twistLeastWait")
-            : SailsTwistLeastWait_RenderDefault_MiracleTop;
+            : cfg.sailsTwistRandomWait;
+        twistWait = aNBT.hasKey("twistWait") ? aNBT.getInteger("twistWait") : cfg.sailsTwistWait;
+        twistLeastWait = aNBT.hasKey("twistLeastWait") ? aNBT.getInteger("twistLeastWait") : cfg.sailsTwistLeastWait;
         twistLongestWait = aNBT.hasKey("twistLongestWait") ? aNBT.getInteger("twistLongestWait")
-            : SailsTwistLongestWait_RenderDefault_MiracleTop;
+            : cfg.sailsTwistLongestWait;
         twistStartTick = aNBT.getLong("twistStartTick");
         turnStartTick = aNBT.getLong("turnStartTick");
         sailsTurnAngle = aNBT.getFloat("sailsTurnAngle");
@@ -1894,119 +2146,121 @@ public class GT_TileEntity_MiracleTop extends WirelessEnergyMultiMachineBase<GT_
      */
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        final TSTMultiblockTooltipBuilder tt = new TSTMultiblockTooltipBuilder();
+        var cfg = settings();
+        var tt = cfg.tooltip();
         // One step of indentation more than GregTech gives a structure line.
         final String indent = "   ";
         // spotless:off
         // The two lines on hatch slots stand in the text and again in the structure guide.
-        // #tr tst.machine.MiracleTop.tooltip.info.11
+        // #tr
         // # Hatch slots: the §e%1$s§7 blocks around the controller, or the §e%2$s§7 on the rear end cap.
         // #zh_CN 仓室位置: 主机周围的 §e%1$s§7 格, 或末尾结构尾端面的 §e%2$s§7 格.
-        final String hatchSlotsFirstShape = TSTUtils.tr("tst.machine.MiracleTop.tooltip.info.11",
+        final String hatchSlotsFirstShape = cfg.text.info(10,
             MiracleTopTooltipNumbers.hatchCellsRoundController(), MiracleTopTooltipNumbers.hatchCellsOnEndCap());
-        // #tr tst.machine.MiracleTop.tooltip.info.16
+        // #tr
         // # Hatch slots: the §e%1$s§7 Molecular Casing blocks of the core frame, and the §e%2$s§7 rods.
         // #zh_CN 仓室位置: 中心框架 §e%1$s§7 格分子机械方块位置, 以及 §e%2$s§7 根连杆.
-        final String hatchSlotsSecondShape = TSTUtils.tr("tst.machine.MiracleTop.tooltip.info.16",
+        final String hatchSlotsSecondShape = cfg.text.info(15,
             MiracleTopTooltipNumbers.frameHatchCells(), MiracleTopTooltipNumbers.rodCells());
 
         // 1. What the controller is.
-        // #tr tst.machine.MiracleTop.tooltip.machine_type
+        // #tr
         // # Circuit Assembler/Gravitation Breaker
         // #zh_CN 电路组装机/引力驱使核心
-        tt.addMachineType(TSTUtils.tr("tst.machine.MiracleTop.tooltip.machine_type"))
-            // #tr tst.machine.MiracleTop.tooltip.info.01
+        tt.addMachineType()
+            // #tr
             // # Controller block for the Miracle Top.
             // #zh_CN 奇迹顶点的控制器方块.
-            .addInfo(TSTUtils.tr("tst.machine.MiracleTop.tooltip.info.01"))
-            // #tr tst.machine.MiracleTop.tooltip.info.02
+            .addControllerInfo()
+            // #tr
             // # §dI never think about the future, because it will come sooner or later.
             // #zh_CN §d我从不思考未来, 因为未来迟早会来.
-            .addInfo(TSTUtils.tr("tst.machine.MiracleTop.tooltip.info.02"))
-            // #tr tst.machine.MiracleTop.tooltip.info.03
+            .addInfo(1)
+            .addInfo(textSpace)
+            // #tr
             // # For absolute precision and efficiency, please abandon traditional manufacturing methods.
             // #zh_CN 为了绝对的精准和高效, 请放弃传统的制造思路.
-            .addInfo(TSTUtils.tr("tst.machine.MiracleTop.tooltip.info.03"))
-            // #tr tst.machine.MiracleTop.tooltip.info.04
+            .addInfo(2)
+            // #tr
             // # Right-click controller with a screwdriver to toggle dynamic structure animation.
             // #zh_CN 使用螺丝刀右键控制器可开关动态结构动画.
-            .addInfo(TSTUtils.tr("tst.machine.MiracleTop.tooltip.info.04"))
+            .addInfo(3)
             .addSeparator()
             // 2. The first shape.
-            // #tr tst.machine.MiracleTop.tooltip.info.05
+            // #tr
             // # §e§lFirst shape · Stacked Rings
             // #zh_CN §e§l第一形态 · 叠层环
-            .addInfo(TSTUtils.tr("tst.machine.MiracleTop.tooltip.info.05"))
-            // #tr tst.machine.MiracleTop.tooltip.info.06
+            .addInfo(4)
+            // #tr
             // # The machine consists of a ring section and a conveying section.
             // #zh_CN 整个机器由环部分和传输部分组成.
-            .addInfo(TSTUtils.tr("tst.machine.MiracleTop.tooltip.info.06"))
-            // #tr tst.machine.MiracleTop.tooltip.info.07
+            .addInfo(5)
+            // #tr
             // # The number of rings is variable:  Maximum §6%1$s§7 rings, Minimum §6%2$s§7 rings (the first and the last).
             // #zh_CN 环的数量是可变的:  最多§6%1$s§7环, 最少§6%2$s§7环(第一个环和最后一个环).
-            .addInfo(TSTUtils.tr("tst.machine.MiracleTop.tooltip.info.07",
-                MiracleTopRingGeometry.MAX_RINGS, MiracleTopRingGeometry.MIN_RINGS))
-            // #tr tst.machine.MiracleTop.tooltip.info.08
+            .addInfo(6,
+                MiracleTopRingGeometry.MAX_RINGS, MiracleTopRingGeometry.MIN_RINGS)
+            // #tr
             // # Total speed multiplier is equal to §c%s%%§7 x num of rings.
             // #zh_CN 速度倍率 = 环数 x §c%s%%§7.
-            .addInfo(TSTUtils.tr("tst.machine.MiracleTop.tooltip.info.08",
-                MiracleTopTooltipNumbers.speedPercent(SpeedUpMultiplier_PerRing_MiracleTop)))
-            // #tr tst.machine.MiracleTop.tooltip.info.09
+            .addInfo(7,
+                MiracleTopTooltipNumbers.speedPercent(cfg.speedPerRing))
+            // #tr
             // # Enable Perfect overclock when num of rings >= §c%s§7.
             // #zh_CN 环数大于等于§c%s§7时开启无损超频.
-            .addInfo(TSTUtils.tr("tst.machine.MiracleTop.tooltip.info.09",
-                RingsAmount_EnablePerfectOverclock_MiracleTop))
-            // #tr tst.machine.MiracleTop.tooltip.info.10
+            .addInfo(8,
+                cfg.perfectOverclockRings)
+            // #tr
             // # §b%sx§7 Parallel per Ring.
             // #zh_CN 每环 §b%sx§7 并行.
-            .addInfo(TSTUtils.tr("tst.machine.MiracleTop.tooltip.info.10", Parallel_PerRing_MiracleTop))
+            .addInfo(9, cfg.parallelPerRing)
             .addInfo(hatchSlotsFirstShape);
 
         // 3. The upgrade to the second shape, between two separator lines.
         tt.addSeparator();
-        // #tr tst.machine.MiracleTop.tooltip.info.12
+        // #tr
         // # Use the §e§lMiracle Top Completion Upgrade Chip§r§7 to upgrade the machine to its second shape.
         // #zh_CN 使用§e§l奇迹顶点完备化升级芯片§r§7将机器升级至第二形态.
-        tt.addInfo(TSTUtils.tr("tst.machine.MiracleTop.tooltip.info.12"))
-            // #tr tst.machine.MiracleTop.tooltip.info.13
+        tt.addInfo(11)
+            // #tr
             // # §8Hold the chip and right-click the controller block to upgrade; the upgrade is irreversible.
             // #zh_CN §8手持升级芯片右键主机方块进行不可逆的升级.
-            .addInfo(TSTUtils.tr("tst.machine.MiracleTop.tooltip.info.13"));
+            .addInfo(12);
         tt.addSeparator();
 
         // 4. The second shape.
-        // #tr tst.machine.MiracleTop.tooltip.info.14
+        // #tr
         // # §e§lSecond shape · Gravity Sails
         // #zh_CN §e§l第二形态 · 引力帆
-        tt.addInfo(TSTUtils.tr("tst.machine.MiracleTop.tooltip.info.14"))
-            // #tr tst.machine.MiracleTop.tooltip.info.15
+        tt.addInfo(13)
+            // #tr
             // # A core holding the spatial bubble, with eight Gravity Sails round it.
             // #zh_CN 包着空间泡的核心与环绕它的八片引力帆.
-            .addInfo(TSTUtils.tr("tst.machine.MiracleTop.tooltip.info.15"))
+            .addInfo(14)
             .addInfo(hatchSlotsSecondShape)
-            // #tr tst.machine.MiracleTop.tooltip.info.17
+            // #tr
             // # §bWireless mode§7: uses energy straight from the wireless EU network.
             // #zh_CN §b无线模式§7: 直接使用无线电网中的能量.
-            .addInfo(TSTUtils.tr("tst.machine.MiracleTop.tooltip.info.17"))
-            // #tr tst.machine.MiracleTop.tooltip.info.18
+            .addInfo(16)
+            // #tr
             // # Each run takes a fixed §e%ss§7, unlimited parallel, across recipes.
             // #zh_CN 每次运行固定耗时 §e%ss§7, 无限并行, 跨配方并行.
-            .addInfo(TSTUtils.tr("tst.machine.MiracleTop.tooltip.info.18",
-                MiracleTopTooltipNumbers.seconds(TickPerProgressing_WirelessMode_MiracleTop)))
-            // #tr tst.machine.MiracleTop.tooltip.info.19
+            .addInfo(17,
+                MiracleTopTooltipNumbers.seconds(cfg.wirelessBatchTicks))
+            // #tr
             // # Recipes that take the Completion Upgrade run in this shape only.
             // #zh_CN 需要完备化升级的配方只能在此形态下运行.
-            .addInfo(TSTUtils.tr("tst.machine.MiracleTop.tooltip.info.19"));
+            .addInfo(18);
 
         // Structure guide, shown while LSHIFT is held. Both shapes go by their size, the first as a formula in n.
-        // #tr tst.machine.MiracleTop.tooltip.structure.01
+        // #tr
         // # (first shape)
         // #zh_CN (第一形态)
-        final String firstShapeTag = TSTUtils.tr("tst.machine.MiracleTop.tooltip.structure.01");
-        // #tr tst.machine.MiracleTop.tooltip.structure.02
+        final String firstShapeTag = cfg.text.structure(1);
+        // #tr
         // # (second shape)
         // #zh_CN (第二形态)
-        final String secondShapeTag = TSTUtils.tr("tst.machine.MiracleTop.tooltip.structure.02");
+        final String secondShapeTag = cfg.text.structure(2);
         final int secondShapeSize = MiracleTopTooltipNumbers.secondShapeSize();
         tt.beginColoredStructureBlock(
             EnumChatFormatting.GOLD + "(" + MiracleTopRingGeometry.RING_DEPTH + "+"
@@ -2016,65 +2270,74 @@ public class GT_TileEntity_MiracleTop extends WirelessEnergyMultiMachineBase<GT_
                 + EnumChatFormatting.GOLD + secondShapeSize + "x" + secondShapeSize + "x" + secondShapeSize
                 + EnumChatFormatting.GRAY + " " + secondShapeTag,
             false);
-        // #tr tst.machine.MiracleTop.tooltip.structure.03
+        // #tr
         // # front center of the first shape; on the outward face of the core in the second
         // #zh_CN 第一形态在前端面中央, 第二形态在核心朝外一面的中央
-        tt.addController(TSTUtils.tr("tst.machine.MiracleTop.tooltip.structure.03"));
-        // #tr tst.machine.MiracleTop.tooltip.structure.04
+        tt.addController(cfg.text.structure(3));
+        // #tr
         // # §bFirst shape · Stacked Rings§7 (§an§7 = rings - 1, %1$s-%2$s rings)
         // #zh_CN §b第一形态 · 叠层环§7 (§an§7 = 环数 - 1, 共 %1$s-%2$s 环)
-        tt.addStructureInfo(TSTUtils.tr("tst.machine.MiracleTop.tooltip.structure.04",
-            MiracleTopRingGeometry.MIN_RINGS, MiracleTopRingGeometry.MAX_RINGS));
-        // #tr tst.machine.MiracleTop.tooltip.structure.05
-        // # Each ring: §e%1$s§f x Molecular Casing, §e%2$s§f x Quantum Force Transformer Coil Casings, §e%3$s§f x Quantum Glass
-        // #zh_CN 每个环: §e%1$s§f x 分子机械方块, §e%2$s§f x 量子操纵者线圈方块, §e%3$s§f x 量子玻璃
-        tt.addStructureInfo(indent + TSTUtils.tr("tst.machine.MiracleTop.tooltip.structure.05",
-            MiracleTopTooltipNumbers.ringCasingCells(), MiracleTopTooltipNumbers.ringCoilCells(),
-            MiracleTopTooltipNumbers.ringGlassCells()));
-        // #tr tst.machine.MiracleTop.tooltip.structure.06
-        // # Shaft: Molecular Casings and Molecular Coils at both ends, Spacetime Altering Casings in between, wrapped in Quantum Glass
-        // #zh_CN 主轴: 两端为分子机械方块与分子线圈, 中段为时空扭曲机械方块, 外面包管状量子玻璃
-        tt.addStructureInfo(indent + TSTUtils.tr("tst.machine.MiracleTop.tooltip.structure.06"));
+        tt.addStructureInfo(4,
+            MiracleTopRingGeometry.MIN_RINGS, MiracleTopRingGeometry.MAX_RINGS);
+        tt.addStructureInfo(
+            // #tr
+            // # Each ring: §e%1$s§f x Molecular Casing, §e%2$s§f x Quantum Force Transformer Coil Casings, §e%3$s§f x Quantum Glass
+            // #zh_CN 每个环: §e%1$s§f x 分子机械方块, §e%2$s§f x 量子操纵者线圈方块, §e%3$s§f x 量子玻璃
+            indent + cfg.text.structure(5,
+                MiracleTopTooltipNumbers.ringCasingCells(), MiracleTopTooltipNumbers.ringCoilCells(),
+                MiracleTopTooltipNumbers.ringGlassCells()));
+        tt.addStructureInfo(
+            // #tr
+            // # Shaft: Molecular Casings and Molecular Coils at both ends, Spacetime Altering Casings in between, wrapped in Quantum Glass
+            // #zh_CN 主轴: 两端为分子机械方块与分子线圈, 中段为时空扭曲机械方块, 外面包管状量子玻璃
+            indent + cfg.text.structure(6));
         tt.addStructureInfo(indent + hatchSlotsFirstShape);
-        // #tr tst.machine.MiracleTop.tooltip.structure.07
+        // #tr
         // # §bSecond shape · Gravity Sails§7
         // #zh_CN §b第二形态 · 引力帆§7
-        tt.addStructureInfo(TSTUtils.tr("tst.machine.MiracleTop.tooltip.structure.07"));
-        // #tr tst.machine.MiracleTop.tooltip.structure.08
-        // # Core: Molecular Casing shell, one block of air inside it, the bubble (§e%s§f x Electromagnetic Waveguide) at the center
-        // #zh_CN 核心: 分子机械方块外壳, 内留一格空隙, 中心是空间泡 (§e%s§f x 电磁波导)
-        tt.addStructureInfo(indent + TSTUtils.tr("tst.machine.MiracleTop.tooltip.structure.08",
-            MiracleTopTooltipNumbers.bubbleCells()));
-        // #tr tst.machine.MiracleTop.tooltip.structure.09
-        // # Gravity Sails x%s:
-        // #zh_CN 引力帆 x%s:
-        tt.addStructureInfo(indent + TSTUtils.tr("tst.machine.MiracleTop.tooltip.structure.09",
-            MiracleTopTooltipNumbers.sailCount()));
-        // #tr tst.machine.MiracleTop.tooltip.structure.10
-        // # §e%s§f x Molecular Casing
-        // #zh_CN §e%s§f x 分子机械方块
-        tt.addStructureInfo(indent + indent + TSTUtils.tr("tst.machine.MiracleTop.tooltip.structure.10",
-            MiracleTopTooltipNumbers.sailCells(SKELETON)));
-        // #tr tst.machine.MiracleTop.tooltip.structure.11
-        // # §e%s§f x Gravity Constrictor
-        // #zh_CN §e%s§f x 引力约束器
-        tt.addStructureInfo(indent + indent + TSTUtils.tr("tst.machine.MiracleTop.tooltip.structure.11",
-            MiracleTopTooltipNumbers.sailCells(CONSTRICTOR)));
-        // #tr tst.machine.MiracleTop.tooltip.structure.12
-        // # §e%s§f x Force Field Boundary Constrictor
-        // #zh_CN §e%s§f x 力场边界约束器
-        tt.addStructureInfo(indent + indent + TSTUtils.tr("tst.machine.MiracleTop.tooltip.structure.12",
-            MiracleTopTooltipNumbers.sailCells(BOUNDARY_CONSTRICTOR)));
-        // #tr tst.machine.MiracleTop.tooltip.structure.13
-        // # §e%s§f x Gravity Iris
-        // #zh_CN §e%s§f x 引力虹膜
-        tt.addStructureInfo(indent + indent + TSTUtils.tr("tst.machine.MiracleTop.tooltip.structure.13",
-            MiracleTopTooltipNumbers.sailCells(IRIS)));
-        // #tr tst.machine.MiracleTop.tooltip.structure.14
-        // # §e%1$s§f x Gravity Beam, §e%2$s§f x Gravity Singularity
-        // #zh_CN §e%1$s§f x 引力束, §e%2$s§f x 引力奇点
-        tt.addStructureInfo(indent + indent + TSTUtils.tr("tst.machine.MiracleTop.tooltip.structure.14",
-            MiracleTopTooltipNumbers.sailCells(BEAM), MiracleTopTooltipNumbers.sailCells(SINGULARITY)));
+        tt.addStructureInfo(7);
+        tt.addStructureInfo(
+            // #tr
+            // # Core: Molecular Casing shell, one block of air inside it, the bubble (§e%s§f x Electromagnetic Waveguide) at the center
+            // #zh_CN 核心: 分子机械方块外壳, 内留一格空隙, 中心是空间泡 (§e%s§f x 电磁波导)
+            indent + cfg.text.structure(8,
+                MiracleTopTooltipNumbers.bubbleCells()));
+        tt.addStructureInfo(
+            // #tr
+            // # Gravity Sails x%s:
+            // #zh_CN 引力帆 x%s:
+            indent + cfg.text.structure(9,
+                MiracleTopTooltipNumbers.sailCount()));
+        tt.addStructureInfo(
+            // #tr
+            // # §e%s§f x Molecular Casing
+            // #zh_CN §e%s§f x 分子机械方块
+            indent + indent + cfg.text.structure(10,
+                MiracleTopTooltipNumbers.sailCells(SKELETON)));
+        tt.addStructureInfo(
+            // #tr
+            // # §e%s§f x Gravity Constrictor
+            // #zh_CN §e%s§f x 引力约束器
+            indent + indent + cfg.text.structure(11,
+                MiracleTopTooltipNumbers.sailCells(CONSTRICTOR)));
+        tt.addStructureInfo(
+            // #tr
+            // # §e%s§f x Force Field Boundary Constrictor
+            // #zh_CN §e%s§f x 力场边界约束器
+            indent + indent + cfg.text.structure(12,
+                MiracleTopTooltipNumbers.sailCells(BOUNDARY_CONSTRICTOR)));
+        tt.addStructureInfo(
+            // #tr
+            // # §e%s§f x Gravity Iris
+            // #zh_CN §e%s§f x 引力虹膜
+            indent + indent + cfg.text.structure(13,
+                MiracleTopTooltipNumbers.sailCells(IRIS)));
+        tt.addStructureInfo(
+            // #tr
+            // # §e%1$s§f x Gravity Beam, §e%2$s§f x Gravity Singularity
+            // #zh_CN §e%1$s§f x 引力束, §e%2$s§f x 引力奇点
+            indent + indent + cfg.text.structure(14,
+                MiracleTopTooltipNumbers.sailCells(BEAM), MiracleTopTooltipNumbers.sailCells(SINGULARITY)));
         tt.addStructureInfo(indent + hatchSlotsSecondShape);
 
         // The hatches stand on hint dot 1 in both shapes.
