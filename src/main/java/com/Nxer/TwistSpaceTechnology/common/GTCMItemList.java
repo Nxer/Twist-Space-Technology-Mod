@@ -315,6 +315,7 @@ public enum GTCMItemList {
     DeployedNanoCore,
     CoreDeviceOfHumanPowerGenerationFacility,
     BallLightning,
+    BallLightningLegacy,
     StarcoreMiner,
     Disassembler,
     SpaceApiaryT1,

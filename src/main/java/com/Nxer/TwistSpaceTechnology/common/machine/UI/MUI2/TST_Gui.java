@@ -84,7 +84,7 @@ public class TST_Gui<T extends GTCM_MultiMachineBase<T>> extends MTEMultiBlockBa
     @Override
     protected void registerSyncValues(PanelSyncManager syncManager) {
         super.registerSyncValues(syncManager);
-        syncManager.syncValue("tstMEOutputEnabled", new BooleanSyncValue(multiblock::isMEOutputEnabled));
+        syncManager.syncValue("tstMEOutputEnabled", new BooleanSyncValue(this::showLongOutputs));
 
         syncManager.syncValue(
             "tstMEItemOutput",
@@ -140,6 +140,14 @@ public class TST_Gui<T extends GTCM_MultiMachineBase<T>> extends MTEMultiBlockBa
     /** Machine-specific operating details share the terminal, immediately above its ME outputs. */
     protected void addMachineStatus(ListWidget<IWidget, ?> terminal, PanelSyncManager syncManager) {}
 
+    protected boolean showLongOutputs() {
+        return multiblock.isMEOutputEnabled();
+    }
+
+    protected boolean sortOutputsByAmount() {
+        return true;
+    }
+
     private void notifyMERecipeHandler(DynamicSyncHandler recipeHandler,
         GenericListSyncHandler<ItemStackLong> itemOutputSyncer,
         GenericListSyncHandler<FluidStackLong> fluidOutputSyncer) {
@@ -165,7 +173,7 @@ public class TST_Gui<T extends GTCM_MultiMachineBase<T>> extends MTEMultiBlockBa
             ItemStackLong output = readItemOutput(packet);
             if (output.itemStack() != null) itemOutputs.add(output);
         }
-        itemOutputs.sort(
+        if (sortOutputsByAmount()) itemOutputs.sort(
             Comparator.comparingLong(ItemStackLong::stackSize)
                 .reversed());
         for (ItemStackLong output : itemOutputs) column.child(createItemOutputRow(output, syncManager));
@@ -176,7 +184,7 @@ public class TST_Gui<T extends GTCM_MultiMachineBase<T>> extends MTEMultiBlockBa
             FluidStackLong output = readFluidOutput(packet);
             if (output.fluidStack() != null) fluidOutputs.add(output);
         }
-        fluidOutputs.sort(
+        if (sortOutputsByAmount()) fluidOutputs.sort(
             Comparator.comparingLong(FluidStackLong::amount)
                 .reversed());
         for (FluidStackLong output : fluidOutputs) column.child(createFluidOutputRow(output, syncManager));
@@ -219,7 +227,7 @@ public class TST_Gui<T extends GTCM_MultiMachineBase<T>> extends MTEMultiBlockBa
             .child(createOutputText(stack.getLocalizedName(), output.amount(), true, syncManager));
     }
 
-    private IWidget createOutputText(String name, long amount, boolean fluid, PanelSyncManager syncManager) {
+    protected IWidget createOutputText(String name, long amount, boolean fluid, PanelSyncManager syncManager) {
         IntSyncValue maxProgressSyncer = (IntSyncValue) syncManager.getSyncHandlerFromMapKey("maxProgressTime:0");
         String coloredName = EnumChatFormatting.AQUA + name + EnumChatFormatting.RESET;
         return new TextWidget<>(IKey.dynamic(() -> {

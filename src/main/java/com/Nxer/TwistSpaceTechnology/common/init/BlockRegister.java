@@ -16,10 +16,12 @@ import static com.Nxer.TwistSpaceTechnology.common.init.TstBlocks.SpaceStationAn
 import static com.Nxer.TwistSpaceTechnology.common.init.TstBlocks.SpaceStationStructureBlock;
 
 import com.Nxer.TwistSpaceTechnology.common.GTCMItemList;
+import com.Nxer.TwistSpaceTechnology.common.block.BlockBallLightningRender;
 import com.Nxer.TwistSpaceTechnology.common.block.BlockPowerChair;
 import com.Nxer.TwistSpaceTechnology.common.entity.TileEntityLaserBeacon;
 import com.Nxer.TwistSpaceTechnology.common.item.blockItem.TstMetaBlockItem;
 import com.Nxer.TwistSpaceTechnology.common.material.MaterialsTST;
+import com.Nxer.TwistSpaceTechnology.common.tile.BallLightningRenderTile;
 import com.Nxer.TwistSpaceTechnology.common.tile.TileArcaneHole;
 import com.Nxer.TwistSpaceTechnology.common.tile.TileEyeOfWoodRender;
 import com.Nxer.TwistSpaceTechnology.common.tile.TileLargeSolarBoilerRender;
@@ -46,6 +48,8 @@ public class BlockRegister {
 
         GameRegistry.registerBlock(TstBlocks.CondensedStarCore, TstMetaBlockItem.class, TstBlocks.CondensedStarCore.unlocalizedName);
         GameRegistry.registerTileEntity(TileStarContainment.class, "TSTStarContainment");
+        GameRegistry.registerBlock(BlockBallLightningRender.INSTANCE, null, "BallLightningRender");
+        GameRegistry.registerTileEntity(BallLightningRenderTile.class, "TSTBallLightningRender");
 
         GameRegistry
             .registerBlock(TstBlocks.MetaBlockCasing01, TstMetaBlockItem.class, MetaBlockCasing01.unlocalizedName);

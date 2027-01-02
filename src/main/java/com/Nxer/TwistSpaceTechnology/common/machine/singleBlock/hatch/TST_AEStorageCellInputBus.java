@@ -407,16 +407,38 @@ public class TST_AEStorageCellInputBus extends MTEHatchInputBusME
             for (ItemStack stack : ordinaryInputs) inputs.add(InputSource.of(owners.getOrDefault(stack, stack), stack));
             for (List<ItemSource> sources : longInputs.values()) {
                 for (ItemSource source : sources) {
-                    inputs.add(
-                        new InputSource(
-                            source.bus.getTSTInputSource(),
-                            source.config,
-                            () -> simulateLong(source.bus, source.config),
-                            amount -> extractLong(source.bus, source.config, amount),
-                            true));
+                    inputs.add(cellSource(source.bus, source.config));
                 }
             }
             return InputSource.unique(inputs);
+        }
+
+        private static InputSource cellSource(TST_AEStorageCellInputBus bus, ItemStack config) {
+            return new InputSource(
+                bus.getTSTInputSource(),
+                config,
+                () -> simulateLong(bus, config),
+                amount -> extractLong(bus, config, amount),
+                true);
+        }
+
+        /** Export just this bus, for consumers that must keep physical inputs separate. */
+        public static void appendSources(TST_AEStorageCellInputBus bus, List<InputSource> inputs) {
+            if (!bus.processingRecipe) throw new IllegalStateException("Recipe processing has not started");
+            bus.setLongInputMode();
+            for (int i = bus.specialInputHandler.getSlots() - 1; i >= 0; i--) {
+                ItemStack stack = bus.specialInputHandler.getStackInSlot(i);
+                if (stack != null) inputs.add(InputSource.of(stack, stack));
+            }
+            ItemStack circuit = bus.mInventory[bus.getCircuitSlot()];
+            if (circuit != null) inputs.add(InputSource.of(circuit, circuit));
+            Set<GTUtility.ItemId> seen = new HashSet<>();
+            for (Slot slot : bus.slots) {
+                if (slot == null || slot.config == null
+                    || slot.config.stackSize <= 0
+                    || !seen.add(GTUtility.ItemId.createNoCopy(slot.config))) continue;
+                inputs.add(cellSource(bus, GTUtility.copyAmount(1, slot.config)));
+            }
         }
 
         public List<ItemStack> getItemTypes() {

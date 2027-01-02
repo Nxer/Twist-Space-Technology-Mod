@@ -9,6 +9,7 @@ import net.minecraftforge.client.MinecraftForgeClient;
 import net.minecraftforge.client.model.AdvancedModelLoader;
 import net.minecraftforge.client.model.IModelCustom;
 
+import com.Nxer.TwistSpaceTechnology.client.render.BallLightningRenderer;
 import com.Nxer.TwistSpaceTechnology.client.render.ItemRenderers.EcoSphereItemRenderer;
 import com.Nxer.TwistSpaceTechnology.client.render.ItemRenderers.EyeOfWoodRender;
 import com.Nxer.TwistSpaceTechnology.client.render.ItemRenderers.PowerChairRenderer;
@@ -52,5 +53,6 @@ public class RendereLoader {
         new TileEntityRenderer(PowerChairModel, new ResourceLocation("gtnhcommunitymod", "model/PowerChair.png"));
         new MeteorMinerRenderer();
         new StarContainmentRenderer();
+        new BallLightningRenderer();
     }
 }

@@ -300,7 +300,7 @@ public class GTCMRecipe {
         .progressBar(GTUITextures.PROGRESSBAR_ARROW_MULTIPLE)
         .frontend(TST_GeneralFrontend::new)
         .neiHandlerInfo(
-            builder -> builder.setDisplayStack(GTCMItemList.BallLightning.get(1))
+            builder -> builder.setDisplayStack(GTCMItemList.BallLightningLegacy.get(1))
                 .setMultipleWidgetsAllowed(false))
         .build();
 
